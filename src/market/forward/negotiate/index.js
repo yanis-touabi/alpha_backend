@@ -1,0 +1,281 @@
+const { extendType, intArg, booleanArg, floatArg, nonNull } = require("nexus");
+const { GraphQLError } = require("graphql");
+const { getUserSessionId, getSession, getSocketUserSessionId } = require("../../../utils/index.js");
+
+/**
+ * @namespace NegociateForward
+ */
+
+const NegotiateForwardQuery = extendType({
+  type: "Query",
+  definition(t) {
+    /**
+     * Retrieves a list of completed Negotiate Forward transactions.
+     * @param {boolean} [transactionType] - Filter by transaction type.
+     * @returns {BlotterForward[]} List of completed Negotiate Forward transactions.
+     * @throws {GraphQLError} Throws an error if the user session is invalid.
+     * @memberOf NegociateForward
+     * @name loadUserNegociateForward
+     * @function
+     */
+    t.list.field("loadUserNegociateForward", {
+      type: "NegotiateForward",
+      resolve: async (_, args, context) => {
+        // get the userSeesionId of the user
+        const userSessionId = getUserSessionId(context);
+        if (!userSessionId) {
+          return new GraphQLError("invalid Token");
+        }
+
+        loadNegotiateBlotterFwd = await context.prisma.negotiateForward.findMany(
+          {
+            where: {
+              OR: [
+                {
+                  senderId: userSessionId,
+                  ask: 0,
+                  bid: 0
+                },
+                {
+                  recipientId: userSessionId,
+                },
+              ],
+              finished: false,
+            },
+            orderBy: {
+              id: "desc"
+            }
+          }
+        );
+        return loadNegotiateBlotterFwd;
+      },
+    });
+  },
+});
+
+const NegociateForwardMutation = extendType({
+  type: "Mutation",
+  definition(t) {
+    /**
+     * Adds a new negotiation for a forward transaction.
+     *
+     * @param {float} args.amount - The amount to negotiate.
+     * @param {int} args.senderId - The ID of the sender.
+     * @param {int} args.tenorId - The ID of the tenor.
+     * @param {int} args.currencyId - The ID of the session currency.
+     * @param {boolean} args.type - The type of the negotiation (true = SELL, false = BUY).
+     * @returns {NegotiateForward} The newly created negotiation.
+     * @memberOf NegociateForward
+     * @name addNegotiateForward
+     * @function
+     */
+    t.field("addNegotiateForward", {
+      type: "NegotiateForward",
+      args: {
+        amount: nonNull(floatArg()),
+        senderId: nonNull(intArg()),
+        tenorId: nonNull(intArg()),
+        currencyId: nonNull(intArg()),
+      },
+      resolve: async (_, args, context) => {
+        recipientId = getUserSessionId(context);
+        senderId = args.senderId;
+
+        // get the session
+        session = getSession(context);
+
+
+        // Create a new Transaction
+        const transaction = await context.prisma.fwdTransaction.create();
+
+        // Create a new NegotiateForward
+        const createdNegotiateForward = await context.prisma.NegotiateForward.create({
+          data: {
+            amount: args.amount,
+            recipientId: recipientId,
+            senderId: senderId,
+            tenorId: args.tenorId,
+            transactionId: transaction.id,
+          },
+        });
+
+
+        context.pubsub.publish("NEGOTIATE_FORWARD_ADDED", {
+          negotiateForwardAdded: createdNegotiateForward,
+          id: createdNegotiateForward.senderId,
+        });
+
+        // Introduce a 60-second delay using a Promise
+        setTimeout(async () => {
+          const isdealaccepted = await context.prisma.NegotiateForward.findUnique({
+            where: {
+              id: createdNegotiateForward.id,
+            },
+          });
+
+          if (isdealaccepted.ask == 0 && isdealaccepted.bid == 0) {
+            const rate = await context.prisma.lastFwdUserQotation.findFirst({
+              where: {
+                tenorId: args.tenorId,
+                userSessionId: senderId,
+                currencyId: args.currencyId,
+              },
+              select: {
+                ask: true,
+                bid: true
+              }
+            })
+            const newNego = await context.prisma.negotiateForward.update({
+              data: {
+                ask: rate.ask,
+                bid: rate.bid,
+              },
+              where: {
+                id: isdealaccepted.id
+              }
+            })
+            context.pubsub.publish("NEGOTIATE_FORWARD_ADDED", {
+              negotiateForwardAdded: newNego,
+              id: createdNegotiateForward.recipientId,
+            });
+
+          }
+        }, 60000);
+
+        return createdNegotiateForward;
+      },
+    });
+
+
+    t.field("setNegotiateForward", {
+      type: "NegotiateForward",
+      args: {
+        id: nonNull(intArg()), // You should pass the ID of the negotiation to update
+        ask: nonNull(floatArg()),
+        bid: nonNull(floatArg())
+      },
+      resolve: async (_, args, context) => {
+
+        // Check if the negotiation exists
+        const existingNegotiation = await context.prisma.negotiateForward.findUnique(
+          {
+            where: {
+              id: args.id,
+            },
+          }
+        );
+
+        if (!existingNegotiation) {
+          // Return a new GraphQLError to create a GraphQL error
+          return new GraphQLError(
+            "Negotiation element with id: " + args.id + " not found or finished"
+          );
+        }
+        if (existingNegotiation.ask == 0 && existingNegotiation.bid == 0) {
+          // Update the negotiation with finished: true
+          const newNego = await context.prisma.negotiateForward.update(
+            {
+              where: {
+                id: args.id,
+              },
+              data: {
+                ask: args.ask,
+                bid: args.bid
+              },
+            }
+          );
+
+          context.pubsub.publish("NEGOTIATE_FORWARD_ADDED", {
+            negotiateForwardAdded: newNego,
+            id: newNego.recipientId
+          });
+          return newNego;
+        }
+
+        // set a publish function here
+
+
+        return existingNegotiation;
+      },
+    });
+
+
+    /**
+     * Accepts a negotiation for a forward transaction, marking it as finished.
+     *
+     * @param {int} args.id - The ID of the negotiation to accept.
+     * @memberOf NegociateForward
+     * @name acceptNegotiateForward
+     * @function
+     * @returns {NegotiateForward} The updated negotiation with finished: true.
+     */
+    t.field("accept", {
+      type: "BlotterForward",
+      args: {
+        id: nonNull(intArg()), // You should pass the ID of the negotiation to update
+        type: nonNull(booleanArg()),
+      },
+      resolve: async (_, args, context) => {
+        const id = getUserSessionId(context);
+
+        // Check if the negotiation exists
+        const existingNegotiation = await context.prisma.negotiateForward.findUnique(
+          {
+            where: {
+              id: args.id,
+            },
+          }
+        );
+
+        if (!existingNegotiation) {
+          // Return a new GraphQLError to create a GraphQL error
+          return new GraphQLError(
+            "Negotiation element with id: " + args.id + " not found or finished"
+          );
+        }
+
+        await context.prisma.fwdTransaction.update({
+          where: {
+            id: existingNegotiation.transactionId,
+          },
+          data: {
+            type: args.type,
+          },
+        });
+
+        // Update the negotiation with finished: true
+        await context.prisma.negotiateForward.update(
+          {
+            where: {
+              id: args.id,
+            },
+            data: {
+              finished: true,
+            },
+          }
+        );
+
+        const BlotterForward = await context.prisma.BlotterForward.findUnique({
+          where: {
+            transactionId: existingNegotiation.transactionId,
+          },
+        });
+
+
+        context.pubsub.publish("DIRECT_FORWARD_ADDED", {
+          directForwardAdded: BlotterForward,
+          senderId: BlotterForward.senderId
+        });
+        // set a publish function here
+
+
+        return BlotterForward;
+      },
+    });
+  },
+});
+
+module.exports = {
+  NegociateForwardMutation,
+  NegotiateForwardQuery,
+};

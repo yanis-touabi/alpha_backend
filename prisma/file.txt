@@ -1,0 +1,7 @@
+
+CREATE OR REPLACE VIEW FullCheckPoint AS (
+
+    select * from public."GraphCheckPoint" where id in (
+        select max(id) from public."GraphCheckPoint" where index = true group by "graphId",value 
+    )
+)

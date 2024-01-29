@@ -1,0 +1,1177 @@
+generator client {
+  provider        = "prisma-client-js"
+  previewFeatures = ["views"]
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// SUPER_USER 2 ADMIN 1 USER 0
+model SuperUser {
+  id         Int    @id @default(autoincrement())
+  maxSession Int    @default(0)
+  admin      Admin? @relation(fields: [adminId], references: [id])
+  adminId    Int?
+
+  @@unique([adminId])
+}
+
+model User {
+  id          Int           @id @default(autoincrement())
+  fullname    String
+  email       String        @unique
+  pass        String
+  baned       Boolean       @default(false)
+  phone       Int
+  role        Boolean       @default(true)
+  created     DateTime      @default(now())
+  lastLogin   DateTime      @default(now())
+  userSession UserSession[]
+  admin       Admin?
+  Token       Token[]
+}
+
+model Admin {
+  id              Int     @id @default(autoincrement())
+  permissionLevel Int     @default(0)
+  isAdminLogged   Boolean @default(false)
+  maxSession      Int     @default(0)
+  user            User?   @relation(fields: [userId], references: [id])
+  userId          Int?
+
+  sessions  AdminSession[]
+  superUser SuperUser?
+
+  @@unique([userId])
+}
+
+model AdminSession {
+  id        Int      @id @default(autoincrement())
+  admin     Admin?   @relation(fields: [adminId], references: [id])
+  adminId   Int?
+  session   Session? @relation(fields: [sessionId], references: [id])
+  sessionId Int?
+  type      Boolean  @default(false) //View 0 Create 1
+
+  @@unique([adminId, sessionId])
+}
+
+model Session {
+  id                Int                @id @default(autoincrement())
+  name              String             @unique
+  code              String
+  numComp           Int
+  startedPos        Float
+  limit             Float
+  direct            Float
+  starting          DateTime           @default(now())
+  interval          Int
+  defaultCurrencyId Int?
+  positionLimit     Int                @default(0)
+  graph             Graph[]
+  news              News[]
+  currency          Currency?          @relation(fields: [defaultCurrencyId], references: [id])
+  config            SessionConfig?
+  sessionCurrency   SessionCurrency[]
+  spread            Spread[]
+  users             UserSession[]
+  responsible       AdminSession[]
+  sessionRate       SessionRate[]
+  MmkTransaction    MmkTransaction[]
+  sessionMmkRate    SessionMmkRate[]
+  ForwardCorporate  ForwardCorporate[]
+}
+
+model UserSession {
+  id                       Int                    @id @default(autoincrement())
+  sessionId                Int
+  userId                   Int
+  isLoggedIn               Boolean                @default(false)
+  login                    Boolean                @default(false) //LOGGED In TRUE , ELSE FALSE              
+  isBaned                  Boolean                @default(false)
+  chatRecipient            Chat[]
+  chatSender               Chat[]                 @relation("sender")
+  CorporateDeal            CorporateDeal[]
+  DirectSpot               DirectSpot[]
+  negociateSpotRecipient   NegociateSpot[]
+  negociateSpotSender      NegociateSpot[]        @relation("negociate")
+  rates                    Rate[]
+  session                  Session                @relation(fields: [sessionId], references: [id])
+  user                     User                   @relation(fields: [userId], references: [id])
+  // Token                  Token[]
+  userScore                UserScore[]
+  MmkUserRates             MmkUserRates[]
+  DirectForward            DirectForward[]
+  NegotiateForward         NegotiateForward[]     @relation("recipient")
+  NegotiateForwardRecipent NegotiateForward[]     @relation("sender")
+  ForwardCorporateDeal     ForwardCorporateDeal[]
+  DealerCorporateSwap      DealerCorporateSwap[]
+  MmkCorporateDeal         MmkCorporateDeal[]
+  MmkDirectTransaction     MmkDirectTransaction[]
+  NegotiateMmk             NegotiateMmk[]         @relation("recipient")
+  NegotiateMmkRecipent     NegotiateMmk[]         @relation("sender")
+
+  @@unique([sessionId, userId])
+}
+
+model UserScore {
+  id            Int          @id @default(autoincrement())
+  avgBuy        Float        @default(0)
+  avgSell       Float        @default(0)
+  staticPnl     Float        @default(0)
+  buyCount      Float        @default(0)
+  sellCount     Float        @default(0)
+  userSession   UserSession? @relation(fields: [userSessionId], references: [id])
+  userSessionId Int?
+  currency      Currency?    @relation(fields: [currencyId], references: [id])
+  currencyId    Int?
+
+  @@unique([userSessionId, currencyId])
+}
+
+model News {
+  id        Int      @id @default(autoincrement())
+  detail    String
+  date      DateTime @default(now())
+  sessionId Int?
+  Session   Session? @relation(fields: [sessionId], references: [id])
+}
+
+model Graphs {
+  id     Int     @id @default(autoincrement())
+  title  String
+  graphs Graph[]
+}
+
+model Graph {
+  id              Int               @id @default(autoincrement())
+  sessionId       Int?
+  session         Session?          @relation(fields: [sessionId], references: [id])
+  graphs          Graphs?           @relation(fields: [graphsId], references: [id])
+  graphsId        Int?
+  GraphCheckPoint GraphCheckPoint[]
+}
+
+model GraphCheckPoint {
+  id      Int      @id @default(autoincrement())
+  date    DateTime
+  value   Float
+  index   Boolean  @default(false)
+  gid     Int      @default(0)
+  graph   Graph?   @relation(fields: [graphId], references: [id])
+  graphId Int?
+}
+
+model FullCheckPoint {
+  id      Int      @id @default(autoincrement())
+  date    DateTime
+  value   Float
+  gid     Int
+  graphId Int?
+}
+
+model Currency {
+  id               Int                @id @default(autoincrement())
+  name             String             @unique
+  rates            Rate[]
+  sessions         Session[]
+  sessionCurrency  SessionCurrency[]
+  userScore        UserScore[]
+  sessionRate      SessionRate[]
+  MmkTransaction   MmkTransaction[]
+  MmkUserRates     MmkUserRates[]
+  NegotiateSwap    NegotiateSwap[]
+  SessionMmkRate   SessionMmkRate[]
+  ForwardCorporate ForwardCorporate[]
+  NegotiateForward NegotiateForward[]
+}
+
+model SessionCurrency {
+  id         Int       @id @default(autoincrement())
+  currencyId Int?
+  sessionId  Int?
+  currency   Currency? @relation(fields: [currencyId], references: [id])
+  session    Session?  @relation(fields: [sessionId], references: [id])
+
+  @@unique([sessionId, currencyId])
+}
+
+model SessionRate {
+  id           Int           @id @default(autoincrement())
+  rate         Float
+  state        Int           @default(0) //Close  :1 // Open  :2
+  sessionId    Int?
+  currencyId   Int?
+  date         DateTime      @default(now())
+  transactions Transaction[]
+  Session      Session?      @relation(fields: [sessionId], references: [id])
+  Currency     Currency?     @relation(fields: [currencyId], references: [id])
+}
+
+model SessionMmkRate {
+  id           Int            @id @default(autoincrement())
+  rate         Float
+  state        Int            @default(0) //Close  :1 // Open  :2
+  sessionId    Int?
+  currencyId   Int?
+  tenorId      Int?
+  date         DateTime       @default(now())
+  session      Session?       @relation(fields: [sessionId], references: [id])
+  currency     Currency?      @relation(fields: [currencyId], references: [id])
+  Tenor        Tenor?         @relation(fields: [tenorId], references: [id])
+  MTransaction MTransaction[]
+}
+
+model SessionConfig {
+  id        Int     @id @default(autoincrement())
+  pause     Boolean @default(false)
+  closed    Boolean @default(false)
+  sessionId Int     @unique
+  session   Session @relation(fields: [sessionId], references: [id])
+}
+
+model Spread {
+  id        Int      @id @default(autoincrement())
+  value     Int
+  sessionId Int
+  date      DateTime @default(now())
+  session   Session  @relation(fields: [sessionId], references: [id])
+}
+
+model Rate {
+  id            Int             @id @default(autoincrement())
+  buy           Float
+  sell          Float
+  currencyId    Int?
+  userSessionId Int?
+  date          DateTime        @default(now())
+  deal          DirectSpot[]
+  currency      Currency?       @relation(fields: [currencyId], references: [id])
+  userSession   UserSession?    @relation(fields: [userSessionId], references: [id])
+  FwdRates      FwdRates[]
+  BestSpotRates BestSpotRates[]
+}
+
+model Transaction {
+  id                 Int      @id @default(autoincrement())
+  type               Boolean?
+  time               DateTime @default(now())
+  sessionRateId      Int?
+  bestSpotRatesAskId Int?
+  bestSpotRatesBidId Int?
+
+  corporate     Corporate?
+  directSpot    DirectSpot?
+  negociateSpot NegociateSpot?
+  offreChat     OffreChat?
+
+  sessionRate      SessionRate?   @relation(fields: [sessionRateId], references: [id])
+  bestSpotAskRates BestSpotRates? @relation("ask", fields: [bestSpotRatesAskId], references: [id])
+  bestSpotBidRates BestSpotRates? @relation("bid", fields: [bestSpotRatesBidId], references: [id])
+}
+
+model DirectSpot {
+  id            Int          @id @default(autoincrement())
+  transactionId Int?         @unique
+  recipientId   Int?
+  rateId        Int?
+  rate          Rate?        @relation(fields: [rateId], references: [id])
+  recipient     UserSession? @relation(fields: [recipientId], references: [id])
+  transaction   Transaction? @relation(fields: [transactionId], references: [id])
+}
+
+model NegociateSpot {
+  id            Int          @id @default(autoincrement())
+  amount        Int
+  buy           Float        @default(0)
+  sell          Float        @default(0)
+  notif         Int          @default(0)
+  finished      Boolean      @default(false)
+  recipientId   Int?
+  senderId      Int?
+  transactionId Int?         @unique
+  recipient     UserSession? @relation(fields: [recipientId], references: [id])
+  sender        UserSession? @relation("negociate", fields: [senderId], references: [id])
+  transaction   Transaction? @relation(fields: [transactionId], references: [id])
+}
+
+model Chat {
+  id          Int          @id @default(autoincrement())
+  senderId    Int?
+  recipientId Int?
+  date        DateTime     @default(now())
+  recipient   UserSession? @relation(fields: [recipientId], references: [id])
+  sender      UserSession? @relation("sender", fields: [senderId], references: [id])
+  offre       OffreChat?
+  chat        SimpleChat?
+}
+
+model SimpleChat {
+  id     Int    @id @default(autoincrement())
+  msg    String
+  chatId Int?   @unique
+  chat   Chat?  @relation(fields: [chatId], references: [id])
+}
+
+model OffreChat {
+  id            Int          @id @default(autoincrement())
+  amount        Int
+  transactionId Int?         @unique
+  chatId        Int?         @unique
+  buy           Float        @default(0)
+  sell          Float        @default(0)
+  type          Int          @default(0)
+  chat          Chat?        @relation(fields: [chatId], references: [id])
+  transaction   Transaction? @relation(fields: [transactionId], references: [id])
+}
+
+model Corporate {
+  id             Int             @id @default(autoincrement())
+  amount         Int
+  finished       Boolean         @default(false)
+  transactionId  Int?            @unique
+  transaction    Transaction?    @relation(fields: [transactionId], references: [id])
+  corporateDeals CorporateDeal[]
+}
+
+model CorporateDeal {
+  id          Int          @id @default(autoincrement())
+  price       Float
+  dealerId    Int?
+  corporateId Int?
+  corporate   Corporate?   @relation(fields: [corporateId], references: [id])
+  dealer      UserSession? @relation(fields: [dealerId], references: [id])
+}
+
+model Token {
+  id           String   @id @default(uuid())
+  userId       Int
+  refreshToken String
+  expiresAt    DateTime
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+  user         User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("tokens")
+}
+
+model BestSpotRates {
+  id         Int     @id @default(autoincrement())
+  type       Boolean
+  spotRateId Int
+
+  rate            Rate?         @relation(fields: [spotRateId], references: [id])
+  transactiosnAsk Transaction[] @relation("ask")
+  transactionsBid Transaction[] @relation("bid")
+}
+
+model SocketToken {
+  id        String   @id @default(uuid())
+  token     String   @unique
+  sessionId Int      @default(0)
+  userId    Int      @unique @default(0)
+  time      DateTime @default(now())
+}
+
+model Tenor {
+  id    Int @id @default(autoincrement())
+  tenor Int
+
+  fwdRates         FwdRates[]
+  NegotiateForward NegotiateForward[]
+  ForwardCorporate ForwardCorporate[]
+  MmkTransaction   MmkTransaction[]
+  negotiateSwap    NegotiateSwap[]
+  MmkUserRates     MmkUserRates[]
+  MmkCorporate     MmkCorporate[]
+  NegotiateMmk     NegotiateMmk[]
+  SessionMmkRate   SessionMmkRate[]
+}
+
+//******************************** BEGIN MMK ************************//
+
+model MmkTransaction {
+  id         Int   @id @default(autoincrement())
+  bid        Float
+  ask        Float
+  tenorId    Int?
+  sessionId  Int?
+  currencyId Int?
+
+  session       Session?        @relation(fields: [sessionId], references: [id])
+  currency      Currency?       @relation(fields: [currencyId], references: [id])
+  tenor         Tenor?          @relation(fields: [tenorId], references: [id])
+  CorporateSwap CorporateSwap[]
+}
+
+model MmkUserRates {
+  id            Int      @id @default(autoincrement())
+  deposit       Float
+  loan          Float
+  tenorId       Int
+  currencyId    Int
+  userSessionId Int
+  date          DateTime @default(now())
+
+  tenor                Tenor?                 @relation(fields: [tenorId], references: [id])
+  currency             Currency?              @relation(fields: [currencyId], references: [id])
+  userSession          UserSession?           @relation(fields: [userSessionId], references: [id])
+  FwdRates             FwdRates[]             @relation("Value")
+  FwdRatesCv           FwdRates[]             @relation("Counter_value")
+  BestMmkUserRates     BestMmkUserRates[]
+  MmkDirectTransaction MmkDirectTransaction[]
+}
+
+model MTransaction {
+  id                   Int                    @id @default(autoincrement())
+  type                 Boolean? // 1 deposit, 0 loan
+  time                 DateTime               @default(now())
+  dynamicRate          Float                  @default(0)
+  MmkCorporate         MmkCorporate[]
+  MmkDirectTransaction MmkDirectTransaction[]
+  NegotiateMmk         NegotiateMmk[]
+  SessionMmkRate       SessionMmkRate?        @relation(fields: [sessionMmkRateId], references: [id])
+  sessionMmkRateId     Int?
+}
+
+model BestMmkUserRates {
+  id            Int     @id @default(autoincrement())
+  type          Boolean
+  mmkUserRateId Int
+
+  MmkUserRates MmkUserRates? @relation(fields: [mmkUserRateId], references: [id])
+}
+
+model MmkCorporate {
+  id            Int     @id @default(autoincrement())
+  amount        Int
+  finished      Boolean @default(false)
+  tenorId       Int
+  transactionId Int
+
+  tenor            Tenor?             @relation(fields: [tenorId], references: [id])
+  mtransaction     MTransaction?      @relation(fields: [transactionId], references: [id])
+  MmkCorporateDeal MmkCorporateDeal[]
+}
+
+model MmkCorporateDeal {
+  id          Int   @id @default(autoincrement())
+  price       Float
+  dealerId    Int
+  corporateId Int
+
+  MmkCorporate MmkCorporate? @relation(fields: [corporateId], references: [id])
+  dealer       UserSession?  @relation(fields: [dealerId], references: [id])
+}
+
+model MmkDirectTransaction {
+  id            Int @id @default(autoincrement())
+  transactionId Int
+  mmkUserRateId Int
+  recipientId   Int
+
+  mmkUserRate  MmkUserRates? @relation(fields: [mmkUserRateId], references: [id])
+  recipient    UserSession?  @relation(fields: [recipientId], references: [id])
+  mtransaction MTransaction? @relation(fields: [transactionId], references: [id])
+}
+
+model NegotiateMmk {
+  id            Int     @id @default(autoincrement())
+  amount        Float
+  loan          Float   @default(0)
+  deposit       Float   @default(0)
+  notify        Int?
+  finished      Boolean @default(false)
+  recipientId   Int
+  senderId      Int
+  transactionId Int
+  tenorId       Int
+
+  recipient    UserSession?  @relation("recipient", fields: [recipientId], references: [id])
+  sender       UserSession?  @relation("sender", fields: [senderId], references: [id])
+  mtransaction MTransaction? @relation(fields: [transactionId], references: [id])
+  tenor        Tenor?        @relation(fields: [tenorId], references: [id])
+}
+
+//******************************** END MMK ************************//
+
+//******************************** BEGIN FORWARD ************************//
+
+model FwdRates {
+  id                  Int      @id @default(autoincrement())
+  mmkUserRatesValueId Int
+  mmkUserRatesCvId    Int
+  rateId              Int
+  date                DateTime @default(now())
+
+  mmkUserRatesValue   MmkUserRates?   @relation("Value", fields: [mmkUserRatesValueId], references: [id])
+  mmkUserRatesCv      MmkUserRates?   @relation("Counter_value", fields: [mmkUserRatesCvId], references: [id])
+  rate                Rate?           @relation(fields: [rateId], references: [id])
+  DirectForward       DirectForward[]
+  BestFwdRates        BestFwdRates[]
+  directSwap          DirectSwap[]    @relation("recipient")
+  directSwapSender    DirectSwap[]    @relation("sender")
+  negotiateSwap       NegotiateSwap[] @relation("recipient")
+  negotiateSwapSender NegotiateSwap[] @relation("sender")
+  Tenor               Tenor?          @relation(fields: [tenorId], references: [id])
+  tenorId             Int?
+
+  @@unique([mmkUserRatesCvId, mmkUserRatesValueId, rateId])
+}
+
+model FwdTransaction {
+  id   Int      @id @default(autoincrement())
+  type Boolean?
+  time DateTime @default(now())
+
+  corporate     ForwardCorporate?
+  directSpot    DirectForward?
+  negociateSpot NegotiateForward?
+
+  BestFwdRates   BestFwdRates? @relation(fields: [bestFwdRatesId], references: [id])
+  bestFwdRatesId Int?
+}
+
+model DirectForward {
+  id            Int     @id @default(autoincrement())
+  type          Boolean
+  transactionId Int     @unique
+  FwdRatesId    Int
+  recipientId   Int
+
+  FwdRates    FwdRates?       @relation(fields: [FwdRatesId], references: [id])
+  recipient   UserSession?    @relation(fields: [recipientId], references: [id])
+  Transaction FwdTransaction? @relation(fields: [transactionId], references: [id])
+}
+
+model NegotiateForward {
+  id            Int     @id @default(autoincrement())
+  amount        Float
+  ask           Float   @default(0)
+  bid           Float   @default(0)
+  currencyId    Int
+  notify        Int?
+  finished      Boolean @default(false)
+  recipientId   Int
+  senderId      Int
+  transactionId Int     @unique
+  tenorId       Int
+
+  recipient   UserSession?    @relation("recipient", fields: [recipientId], references: [id])
+  sender      UserSession?    @relation("sender", fields: [senderId], references: [id])
+  transaction FwdTransaction? @relation(fields: [transactionId], references: [id])
+  tenor       Tenor?          @relation(fields: [tenorId], references: [id])
+  currency    Currency?       @relation(fields: [currencyId], references: [id])
+}
+
+model ForwardCorporate {
+  id            Int     @id @default(autoincrement())
+  amount        Float
+  finished      Boolean @default(false)
+  tenorId       Int
+  sessionId     Int
+  currencyId    Int
+  transactionId Int     @unique
+
+  tenor                Tenor?                 @relation(fields: [tenorId], references: [id])
+  session              Session?               @relation(fields: [sessionId], references: [id])
+  currency             Currency?              @relation(fields: [currencyId], references: [id])
+  transaction          FwdTransaction?        @relation(fields: [transactionId], references: [id])
+  ForwardCorporateDeal ForwardCorporateDeal[]
+}
+
+model ForwardCorporateDeal {
+  id          Int   @id @default(autoincrement())
+  price       Float
+  dealerId    Int
+  corporateId Int
+
+  ForwardCorporate ForwardCorporate? @relation(fields: [corporateId], references: [id])
+  dealer           UserSession?      @relation(fields: [dealerId], references: [id])
+}
+
+model Hedged {
+  id                       Int      @id @default(autoincrement())
+  bestmmkUserRateDepositId Int?
+  bestmmkUserRateLoanId    Int?
+  transactionId            Int
+  bestMarketId             Int?
+  date                     DateTime @default(now())
+}
+
+model BestFwdRates {
+  id         Int     @id @default(autoincrement())
+  type       Boolean
+  fwdRatesId Int
+
+  FwdRates       FwdRates?        @relation(fields: [fwdRatesId], references: [id])
+  FwdTransaction FwdTransaction[]
+}
+
+//******************************** END FORWARD ************************//
+//******************************** BEGIN SWAP ************************//
+
+model DirectSwap {
+  id                 Int      @id @default(autoincrement())
+  amount             Float
+  fwdRateRecipientId Int
+  fwdRateSenderId    Int
+  // transactionId      Int
+  type               Boolean
+  date               DateTime @default(now())
+
+  fwdRateRecipient FwdRates? @relation("recipient", fields: [fwdRateRecipientId], references: [id])
+  fwdRateSender    FwdRates? @relation("sender", fields: [fwdRateSenderId], references: [id])
+  // transaction      Transaction? @relation(fields: [transactionId], references: [id])
+}
+
+model NegotiateSwap {
+  id             Int      @id @default(autoincrement())
+  amount         Float
+  fwdAsk         Float    @default(0)
+  fwdBid         Float    @default(0)
+  fwdRecipientId Int
+  fwdSenderId    Int
+  // transactionId  Int
+  isFinished     Boolean
+  tenorId        Int
+  type           Boolean
+  currencyId     Int
+  date           DateTime @default(now())
+
+  fwdRecipient FwdRates? @relation("recipient", fields: [fwdRecipientId], references: [id])
+  fwdSender    FwdRates? @relation("sender", fields: [fwdSenderId], references: [id])
+  // transaction  Transaction? @relation(fields: [transactionId], references: [id])
+  tenor        Tenor?    @relation(fields: [tenorId], references: [id])
+  currency     Currency  @relation(fields: [currencyId], references: [id])
+}
+
+model CorporateSwap {
+  id         Int     @id @default(autoincrement())
+  mmkRateId  Int
+  // spotBestMarketRateId Int
+  amount     Float
+  // transactionId        Int
+  isFinished Boolean
+
+  mmkRate             MmkTransaction?       @relation(fields: [mmkRateId], references: [id])
+  // spotBestMarketRate  Rate?                 @relation(fields: [spotBestMarketRateId], references: [id])
+  // transaction         Transaction?          @relation(fields: [transactionId], references: [id])
+  dealerCorporateSwap DealerCorporateSwap[]
+}
+
+model DealerCorporateSwap {
+  id            Int   @id @default(autoincrement())
+  corporateId   Int
+  dealerId      Int
+  amount_dealer Float
+
+  corporate CorporateSwap? @relation(fields: [corporateId], references: [id])
+  dealer    UserSession?   @relation(fields: [dealerId], references: [id])
+}
+
+//********************************END SWAP************************//
+
+//********************************BEGIN VIEWS************************//
+
+/// ******************************* SPOT VIEWS *******************************///
+
+view BestSpotRatesHistory {
+  id            Int     @unique
+  rateId        Int
+  sell          Float
+  buy           Float
+  currencyId    Int
+  userSessionId Int
+  type          Boolean
+}
+
+view MarketRate {
+  id            Int      @unique
+  buy           Float
+  sell          Float
+  currencyId    Int
+  userSessionId Int
+  userId        Int
+  fullname      String
+  email         String
+  baned         Boolean
+  created       DateTime
+  lastLogin     DateTime
+  currencyName  String
+  sessionId     Int
+}
+
+view LastSpotQuotation {
+  id            Int      @unique
+  buy           Float
+  sell          Float
+  currencyId    Int
+  userSessionId Int
+  userId        Int
+  fullname      String
+  email         String
+  baned         Boolean
+  created       DateTime
+  lastLogin     DateTime
+  currencyName  String
+  sessionId     Int
+}
+
+view FirstSpotQuotation {
+  id            Int      @unique
+  buy           Float
+  sell          Float
+  currencyId    Int
+  userSessionId Int
+  userId        Int
+  fullname      String
+  email         String
+  baned         Boolean
+  created       DateTime
+  lastLogin     DateTime
+  currencyName  String
+  sessionId     Int
+}
+
+view ActiveMarketRate {
+  id            Int      @unique
+  buy           Float
+  sell          Float
+  currencyId    Int
+  userSessionId Int
+  userId        Int
+  fullname      String
+  email         String
+  baned         Boolean
+  created       DateTime
+  lastLogin     DateTime
+  currencyName  String
+  sessionId     Int
+}
+
+view TransactionRate {
+  id                 Int      @unique
+  buy                Float
+  sell               Float
+  dynamicRate        Float
+  type               Boolean
+  time               DateTime
+  sessionRateId      Int
+  bestSpotRatesAskId Int
+  bestSpotRatesBidId Int
+}
+
+view BestMarketRate {
+  id            Int      @unique
+  buy           Float
+  sell          Float
+  currencyId    Int
+  userSessionId Int
+  sessionId     Int
+  userId        Int
+  fullname      String
+  email         String
+  baned         Boolean
+  created       DateTime
+  lastLogin     DateTime
+  currencyName  String
+  type          Boolean
+}
+
+view RealBestMarket {
+  id            Int      @unique
+  buy           Float
+  sell          Float
+  currencyId    Int
+  userSessionId Int
+  sessionId     Int
+  userId        Int
+  fullname      String
+  email         String
+  baned         Boolean
+  created       DateTime
+  lastLogin     DateTime
+  currencyName  String
+  type          Boolean
+}
+
+view FxBlotterDirectSpot {
+  id                Int      @unique
+  market            String
+  action            Boolean
+  senderId          Int
+  recipientId       Int
+  sessionId         Int
+  currencyId        Int
+  fullnameSender    String
+  fullnameRecipient String
+  time              DateTime
+  buy               Float
+  sell              Float
+  currency          String
+  amount            Int
+  price             Float
+  dynamicRate       Float
+}
+
+view BestDealers {
+  id            Int      @unique
+  amount        Int
+  finished      Boolean
+  transactionId Int
+  price         Float
+  dealerId      Int
+  time          DateTime
+  sessionRateId Int
+  type          Boolean
+}
+
+view LastSessionRate {
+  id         Int      @unique
+  rate       Float
+  state      Int
+  sessionId  Int?
+  currencyId Int?
+  date       DateTime
+}
+
+view SpotRank {
+  rank          Int
+  userSessionId Int   @unique
+  sessionId     Int
+  staticPnl     Float
+  dynamicPnl    Float
+  position      Float
+}
+
+view SpotDynamicRate {
+  usId       Int   @unique
+  dynamicPnl Float
+}
+
+/// ******************************* FWD VIEWS *******************************///
+
+view BestFwdRatesHistory {
+  id            Int     @unique
+  fwdRatesId    Int
+  bid           Float
+  ask           Float
+  tenorId       Int
+  userSessionId Int
+  currencyId    Int
+  type          Boolean
+  sessionId     Int
+}
+
+view BestFwdRatesView {
+  id                    Int     @unique
+  bestFwdRatesHistoryId Int
+  fwdRatesId            Int
+  bid                   Float
+  ask                   Float
+  type                  Boolean
+  currencyId            Int
+  userSessionId         Int
+  sessionId             Int
+  tenorId               Int
+  fullname              String
+
+  // Add a unique constraint for bestFwdRatesHistoryId and fwdRatesId
+  @@unique([bestFwdRatesHistoryId, fwdRatesId])
+}
+
+view LastFwdUserQotation {
+  id                  Int   @unique
+  bid                 Float
+  ask                 Float
+  buy                 Float
+  sell                Float
+  cvDeposit           Float
+  vLoan               Float
+  vDeposit            Float
+  cvLoan              Float
+  tenorId             Int
+  userSessionId       Int
+  sessionId           Int
+  currencyId          Int
+  mmkUserRatesCvId    Int
+  mmkUserRatesValueId Int
+}
+
+view BestFwdQotation {
+  id            Int     @unique
+  bid           Float
+  ask           Float
+  currencyId    Int
+  userSessionId Int
+  tenorId       Int
+  type          Boolean
+}
+
+view FairValue {
+  id             Int   @unique
+  sessionId      Int
+  ask            Float
+  sell           Float
+  buy            Float
+  bid            Float
+  tenorId        Int
+  currencyId     Int
+  defaultDeposit Float
+  counterLoan    Float
+  counterDeposit Float
+  defaultLoan    Float
+  defDepoId      Int
+  cvLoanId       Int
+  cvDepoId       Int
+  defLoanId      Int
+  spotAskId      Int
+  spotBidId      Int
+}
+
+view PhoneCallDelear {
+  id                 Int     @unique
+  fwdCorporateId     Int
+  amount             Float
+  finished           Boolean
+  tenorId            Int
+  transactionId      Int
+  fwdCorporateDealId Int
+  dealPrice          Float
+  dealerId           Int
+  corporateId        Int
+}
+
+view BlotterForward {
+  transactionId     Int      @unique
+  transactionType   Boolean?
+  amount            Float?
+  bid               Float?
+  ask               Float?
+  recipientId       Int?
+  fullNameRecipient String
+  senderId          Int?
+  fullNameSender    String
+  currencyId        Int
+  currency          String
+  tenorId           Int
+  tenor             Int
+  finished          Boolean
+  method            String
+  isHedged          Boolean
+  time              DateTime
+  isDeposit         Boolean
+  isLoan            Boolean
+  isSpot            Boolean
+  hedgedId          Int?
+}
+
+view ForwardCorporateBestDealer {
+  id            Int     @unique
+  amount        Int
+  finished      Boolean
+  tenorId       Int
+  transactionId Int
+  dealerId      Int
+  price         Float
+  corporateId   Int
+}
+
+view ForwardCorporateCurrentBestDealer {
+  id            Int     @unique
+  amount        Int
+  finished      Boolean
+  tenorId       Int
+  transactionId Int
+  dealerId      Int
+  price         Float
+  corporateId   Int
+}
+
+view FwdRatesView {
+  id                  Int      @unique
+  bid                 Float
+  ask                 Float
+  currencyIdValue     Int
+  tenorId             Int
+  currencyIdCv        Int
+  userSessionId       Int
+  currencyId          Int
+  date                DateTime
+  sessionId           Int
+  mmkUserRatesCvId    Int
+  mmkUserRatesValueId Int
+}
+
+view RealForwardRate {
+  id                  Int @unique
+  mmkUserRatesValueId Int
+  mmkUserRatesCvId    Int
+  rateId              Int
+  userSessionId       Int
+}
+
+/// ******************************* SWAP VIEWS *******************************///
+
+view BlotterSwap {
+  transactionId      Int     @unique
+  transactionType    Boolean
+  bid                Float?
+  ask                Float?
+  fwdRateRecipientId Int?
+  fwdRateSenderId    Int?
+  tenorId            Int
+  finished           Boolean
+  method             String
+}
+
+view SwapCorporateCurrentBestDealer {
+  id            Int     @unique
+  amount        Int
+  isFinished    Boolean
+  tenorId       Int
+  transactionId Int
+  dealerId      Int
+  amount_dealer Float
+  corporateId   Int
+}
+
+view SwapCorporateBestDealer {
+  id            Int     @unique
+  amount        Int
+  isFinished    Boolean
+  tenorId       Int
+  transactionId Int
+  dealerId      Int
+  amount_dealer Float
+  corporateId   Int
+}
+
+/// ******************************* MMK VIEWS *******************************///
+
+view LastSessionMmkRate {
+  id         Int      @unique
+  rate       Float
+  state      Int
+  sessionId  Int?
+  currencyId Int?
+  tenorId    Int?
+  date       DateTime
+}
+
+view LastMmkUserQotation {
+  id            Int   @unique
+  deposit       Float
+  loan          Float
+  tenorId       Int
+  currencyId    Int
+  userSessionId Int
+  sessionId     Int
+}
+
+view BestMmkQotation {
+  id            Int     @unique
+  deposit       Float
+  loan          Float
+  currencyId    Int
+  userSessionId Int
+  tenorId       Int
+  type          Boolean
+}
+
+view BestMmkRatesHistory {
+  id            Int     @unique
+  mmkUserRateId Int
+  deposit       Float
+  loan          Float
+  tenorId       Int
+  currencyId    Int
+  userSessionId Int
+  type          Boolean
+  sessionId     Int
+}
+
+view BestMmkRatesView {
+  id                    Int     @unique
+  bestMmkRatesHistoryId Int
+  mmkUserRateId         Int
+  sessionId             Int
+  deposit               Float
+  loan                  Float
+  tenorId               Int
+  currencyId            Int
+  userSessionId         Int
+  type                  Boolean
+  currency              String
+  fullname              String
+  tenor                 Int
+
+  // Add a unique constraint for bestFwdRatesHistoryId and fwdRatesId
+  @@unique([bestMmkRatesHistoryId, mmkUserRateId])
+}
+
+view MmkCorporateCurrentBestDealer {
+  id            Int     @unique
+  amount        Float
+  finished      Boolean
+  tenorId       Int
+  transactionId Int
+  dealerId      Int
+  price         Float
+  corporateId   Int
+}
+
+view MmkCorporateBestDealer {
+  id            Int     @unique
+  amount        Int
+  finished      Boolean
+  tenorId       Int
+  transactionId Int
+  dealerId      Int
+  price         Float
+  corporateId   Int
+}
+
+view lastMmkTransaction {
+  id         Int   @unique
+  bid        Float
+  ask        Float
+  tenorId    Int
+  currencyId Int
+  sessionId  Int
+}
+
+view BlotterMmk {
+  transactionId     Int      @unique
+  transactionType   Boolean?
+  amount            Float?
+  deposit           Float?
+  loan              Float?
+  recipientId       Int?
+  fullNameRecipient String
+  senderId          Int?
+  fullNameSender    String
+  currencyId        Int
+  currency          String
+  tenorId           Int
+  tenor             Int
+  finished          Boolean
+  sessionId         Int
+  method            String
+}
+
+view MmkNegotiateSession {
+  negotiateMmkId Int     @unique
+  transactionId  Int
+  sessionRateId  Boolean
+  currencyId     Int
+  sessionId      Int
+}
+
+enum Type {
+  Buy
+  Sell
+}

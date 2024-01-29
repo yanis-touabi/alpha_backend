@@ -1,0 +1,357 @@
+const { inputObjectType, objectType, nonNull, intArg, arg, list } = require('nexus')
+const { DateTime, generateGraph, loadGraphData } = require('../utils/types')
+const fs = require("fs");
+const path = require('path');
+const { fileRenamer } = require('../utils/types');
+const { utils, read } = require('xlsx');
+const { getUserType, getUserId } = require('../auth/jwt');
+const { GraphQLError } = require('graphql');
+
+
+const Query = objectType({
+    name: "Query",
+    definition(t) {
+        // t.nonNull.list.nonNull.field('AllSessions', {
+        //     type: 'Session',
+        //     resolve: (_, args, context) => {
+        //         return context.prisma.session.findMany({
+        //             include: {
+        //                 news: true,
+        //                 sessionCurrency: true,
+        //                 spread: true,
+        //                 graph: true,
+        //                 users: true,
+        //             },
+        //         })
+        //     }
+        // })
+        t.nonNull.list.nonNull.field('AllSessions', {
+            type: 'Session',
+            resolve: async (_, args, context) => {
+                const userType = getUserType(context)
+                const adminId = getUserId(context)
+                if (userType == 2) {
+                    return context.prisma.session.findMany({
+                        include: {
+                            news: true,
+                            sessionCurrency: true,
+                            spread: true,
+                            graph: true,
+                            users: true,
+                        },
+                        orderBy: {
+                            id: "desc"
+                        }
+                    })
+                }
+                const values = await context.prisma.adminSession.findMany({
+                    where: {
+                        adminId: adminId
+                    },
+                    orderBy: {
+                        session: {
+                            id: "desc"
+                        }
+                    },
+                    include: {
+                        session: {
+                            include: {
+                                news: true,
+                                sessionCurrency: true,
+                                spread: true,
+                                graph: true,
+                                users: true,
+                            }
+                        }
+                    }
+                })
+                const sessions = []
+                values.map((v, i) => {
+                    sessions.push(v.session)
+                })
+                return sessions
+            }
+        })
+        t.field('SessionById', {
+            type: 'Session',
+            args: {
+                id: intArg(),
+            },
+            resolve: (_, args, context) => {
+                return context.prisma.session.findFirst({
+                    where: {
+                        id: args.id
+                    }
+                })
+            }
+        })
+    }
+})
+
+
+
+const Mutation = objectType({
+    name: "Mutation",
+    definition(t) {
+        t.field('CreateSession', {
+            type: 'Session',
+            args: {
+                data: nonNull(
+                    arg({
+                        type: 'SessionCreateInput',
+                    }),
+                ),
+            },
+            resolve: async (_, args, context) => {
+
+                const { maxSession } = await context.prisma.superUser.findFirst()
+                const { _count } = await context.prisma.session.aggregate({
+                    _count: {
+                        _all: true,
+                    },
+                })
+                // 
+                if (_count._all < maxSession) {
+                    try {
+                        //console.log(args.data.sessionRate)
+                        let urlForArray = fileRenamer("alfa_");
+                        const tenors = await context.prisma.tenor.findMany();
+                        const sessionMmkRate = []
+                        args.data.sessionCurrency.map((v) => tenors.map((val) => {
+                            sessionMmkRate.push({
+                                rate: 1,
+                                tenorId: val.id,
+                                currencyId: v.currencyId
+                            })
+                        }))
+                        tenors.map((val) => {
+                            sessionMmkRate.push({
+                                rate: 1,
+                                tenorId: val.id,
+                                currencyId: args.data.defaultCurrencyId
+                            })
+                        })
+                        const session = await context.prisma.session.create({
+                            data: {
+                                name: args.data.name,
+                                code: args.data.code,
+                                numComp: args.data.numComp,
+                                startedPos: args.data.startedPos,
+                                limit: args.data.limit,
+                                sessionLimit: args.data.sessionLimit,
+                                direct: args.data.direct,
+                                starting: args.data.starting,
+                                interval: args.data.interval,
+                                defaultCurrencyId: args.data.defaultCurrencyId,
+                                config: {
+                                    create: {}
+                                },
+                                spread: {
+                                    create: args.data.spread
+                                },
+                                sessionCurrency: {
+                                    create: args.data.sessionCurrency,
+                                },
+                                sessionRate: {
+                                    create: args.data.sessionRate,
+                                },
+                                sessionMmkRate: {
+                                    create: sessionMmkRate,
+                                },
+                                graph: {
+                                    create: {
+                                        graphsId: args.data.graph,
+                                    }
+                                }
+                            },
+                            include: {
+                                spread: true,
+                                config: true,
+                                sessionCurrency: true,
+                                graph: true
+                            },
+                        })
+                        return session
+                    }
+                    catch (e) {
+                        //console.log(e)
+                        new GraphQLError(
+                            "Please Use different Name"
+                        )
+                    }
+                } else {
+
+                    return Promise.reject(
+                        new GraphQLError(
+                            "Not allowed u Reached Max Sessions"
+                        )
+                    )
+                }
+            }
+        })
+        t.nonNull.field('PauseMarket', {
+            type: 'SessionConfig',
+            args: {
+                id: nonNull(intArg())
+            },
+            resolve: async (_, args, context) => {
+                const config = await context.prisma.sessionConfig.findFirst({
+                    where: {
+                        sessionId: args.id
+                    }
+                })
+                const value = await context.prisma.sessionConfig.update({
+                    data: {
+                        pause: !config.pause
+                    },
+                    where: {
+                        sessionId: args.id
+                    }
+                })
+                context.pubsub.publish('loadConfig', {
+                    value: value,
+                    type: 0
+                })
+                return value
+            }
+        })
+
+        t.nonNull.field('CloseMarket', {
+            type: 'SessionConfig',
+            args: {
+                data: list(arg({ type: "SessionItems" })),
+                id: nonNull(intArg())
+            },
+            resolve: async (_, args, context) => {
+                let data = []
+                try {
+                    const config = await context.prisma.sessionConfig.findFirst({
+                        where: {
+                            sessionId: args.id
+                        }
+                    })
+                    args.data.map((v, i) => {
+                        data.push({
+                            currencyId: v.id,
+                            sessionId: args.id,
+                            rate: v.value,
+                            state: config.closed ? 1 : 2
+                        })
+                    })
+                    const [_v, value] = await context.prisma.$transaction([
+                        context.prisma.sessionRate.createMany({
+                            data: data
+                        }),
+                        context.prisma.sessionConfig.update({
+                            data: {
+                                closed: !config.closed
+                            },
+                            where: {
+                                sessionId: args.id
+                            }
+                        })
+                    ])
+                    context.pubsub.publish('loadConfig', {
+                        value: value,
+                        data: data,
+                        type: 0
+                    })
+                    return value;
+                }
+                catch (e) {
+                    return new GraphQLError("something Wrong please try again")
+                }
+            }
+        })
+
+        t.nonNull.field('isCLosed', {
+            type: 'SessionConfig',
+            args: {
+                id: nonNull(intArg())
+            },
+            resolve: (_, args, context) => {
+                return context.prisma.sessionConfig.findUnique({
+                    where: {
+                        sessionId: args.id
+                    }
+                }).sessionConfig()
+            }
+        })
+
+    }
+})
+
+
+const SessionCreateInput = inputObjectType({
+    name: 'SessionCreateInput',
+    definition(t) {
+        t.string('name')
+        t.string('code')
+        t.int('numComp')
+        t.float('startedPos')
+        t.float('limit')
+        t.float('direct')
+        t.int('defaultCurrencyId')
+        t.field('starting', { type: "DateTime", default: DateTime.value })
+        t.int('interval')
+        t.int('sessionLimit')
+        t.field('config', {
+            type: "SessionCreatConfigInput"
+        })
+        t.field('spread', {
+            type: "SpreadCreateInput"
+        })
+        t.nonNull.list.nonNull.field("sessionRate", { type: "SessionCurrencyRateInput" })
+        t.int('graph')
+        t.nonNull.list.nonNull.field("sessionCurrency", {
+            type: "SessionCurrenciesInput"
+        })
+    },
+})
+
+
+
+
+const SessionCurrencyInput = inputObjectType({
+    name: 'SessionCurrencyInput',
+    definition(t) {
+        t.int("currencyId")
+    },
+})
+
+const Create = inputObjectType({
+    name: 'Create',
+    definition(t) {
+        t.field("create", { type: "SessionCurrencyRateInput" })
+    },
+})
+const SessionCurrenciesInput = inputObjectType({
+    name: 'SessionCurrenciesInput',
+    definition(t) {
+        t.int("currencyId")
+    },
+})
+
+const SessionCurrencyRateInput = inputObjectType({
+    name: 'SessionCurrencyRateInput',
+    definition(t) {
+        t.int("currencyId")
+        t.float("rate")
+    },
+})
+
+const SessionCreatConfigInput = inputObjectType({
+    name: 'SessionCreatConfigInput',
+    definition(t) {
+        t.boolean('pause')
+        t.boolean('closed')
+    },
+})
+const SessionItems = inputObjectType({
+    name: 'SessionItems',
+    definition(t) {
+        t.int('id')
+        t.float('value')
+    },
+})
+module.exports = { SessionCreateInput, SessionItems, Create, SessionCurrenciesInput, SessionCurrencyRateInput, SessionCurrencyInput, SessionCreatConfigInput, Mutation, Query }
