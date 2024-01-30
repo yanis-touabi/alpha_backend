@@ -1,3 +1,4 @@
+-- SQLBook: Code
 -- This is an empty migration.
 
 --
@@ -7,10 +8,10 @@
 
 --
 -- TOC entry 331 (class 1259 OID 1552905)
--- Name: BestMmkRatesHistory; Type: VIEW; Schema: public; Owner: -
+-- Name: MmkBestRatesHistory; Type: VIEW; Schema: public; Owner: -
 --
 
-CREATE VIEW public."BestMmkRatesHistory" AS
+CREATE VIEW public."MmkBestRatesHistory" AS
  SELECT (bmur.id)::bigint AS id,
     mur.id AS "mmkRateId",
     mur.deposit,
@@ -27,12 +28,12 @@ CREATE VIEW public."BestMmkRatesHistory" AS
 
 --
 -- TOC entry 332 (class 1259 OID 1552910)
--- Name: BestMmkMarketRate; Type: VIEW; Schema: public; Owner: -
+-- Name: MmkBestMarketRate; Type: VIEW; Schema: public; Owner: -
 --
 
-CREATE VIEW public."BestMmkMarketRate" AS
+CREATE VIEW public."MmkBestMarketRate" AS
  SELECT row_number() OVER (ORDER BY bmr.id) AS id,
-    bmr.id AS "bestMmkRatesHistoryId",
+    bmr.id AS "MmkBestRatesHistoryId",
     bmr."mmkRateId",
     bmr.deposit,
     bmr.loan,
@@ -44,23 +45,23 @@ CREATE VIEW public."BestMmkMarketRate" AS
     c.name AS currency,
     t.tenor,
     u.fullname
-   FROM ((((public."BestMmkRatesHistory" bmr
+   FROM ((((public."MmkBestRatesHistory" bmr
      LEFT JOIN public."Currency" c ON ((bmr."currencyId" = c.id)))
      LEFT JOIN public."Tenor" t ON ((bmr."tenorId" = t.id)))
      LEFT JOIN public."UserSession" us ON ((bmr."userSessionId" = us.id)))
      JOIN public."User" u ON ((us."userId" = u.id)))
-  WHERE (bmr.id IN ( SELECT max("BestMmkRatesHistory".id) AS max
-           FROM public."BestMmkRatesHistory"
-          GROUP BY "BestMmkRatesHistory".type, us."sessionId", "BestMmkRatesHistory"."currencyId", "BestMmkRatesHistory"."tenorId"));
+  WHERE (bmr.id IN ( SELECT max("MmkBestRatesHistory".id) AS max
+           FROM public."MmkBestRatesHistory"
+          GROUP BY "MmkBestRatesHistory".type, us."sessionId", "MmkBestRatesHistory"."currencyId", "MmkBestRatesHistory"."tenorId"));
 
 
 
 --
 -- TOC entry 334 (class 1259 OID 1552920)
--- Name: FirstMmkQuotation; Type: VIEW; Schema: public; Owner: -
+-- Name: MmkFirstQuotation; Type: VIEW; Schema: public; Owner: -
 --
 
-CREATE VIEW public."FirstMmkQuotation" AS
+CREATE VIEW public."MmkFirstQuotation" AS
  SELECT m.id,
     m.deposit,
     m.loan,
@@ -265,10 +266,10 @@ UNION
 
 --
 -- TOC entry 340 (class 1259 OID 1566079)
--- Name: UserBlotterMmk; Type: VIEW; Schema: public; Owner: -
+-- Name: MmkUserBlotter; Type: VIEW; Schema: public; Owner: -
 --
 
-CREATE VIEW public."UserBlotterMmk" AS
+CREATE VIEW public."MmkUserBlotter" AS
  SELECT mb.id,
     us.id AS "usId",
     mb.market,
@@ -291,10 +292,10 @@ CREATE VIEW public."UserBlotterMmk" AS
 
 --
 -- TOC entry 342 (class 1259 OID 1566089)
--- Name: FullUserDynamicMmkView; Type: VIEW; Schema: public; Owner: -
+-- Name: MmkFullUserDynamicView; Type: VIEW; Schema: public; Owner: -
 --
 
-CREATE VIEW public."FullUserDynamicMmkView" AS
+CREATE VIEW public."MmkFullUserDynamicView" AS
  SELECT a."usId",
     (s."startedPos" + a.amount) AS amount,
     COALESCE(a."avgLoan", (0)::double precision) AS "avgLoan",
@@ -319,16 +320,16 @@ CREATE VIEW public."FullUserDynamicMmkView" AS
                 END) AS "avgLoan",
             um."sessionId",
             um."currencyId"
-           FROM public."UserBlotterMmk" um
+           FROM public."MmkUserBlotter" um
           GROUP BY um."usId", um."sessionId", um."currencyId") a
      JOIN public."Session" s ON ((a."sessionId" = s.id)));
 
 --
 -- TOC entry 330 (class 1259 OID 1548576)
--- Name: LastMmkQotation; Type: VIEW; Schema: public; Owner: -
+-- Name: MmkLastQotation; Type: VIEW; Schema: public; Owner: -
 --
 
-CREATE VIEW public."LastMmkQotation" AS
+CREATE VIEW public."MmkLastQotation" AS
  SELECT m.id,
     m.deposit,
     m.loan,
@@ -344,10 +345,10 @@ CREATE VIEW public."LastMmkQotation" AS
 
 --
 -- TOC entry 333 (class 1259 OID 1552915)
--- Name: LastMmkQuotation; Type: VIEW; Schema: public; Owner: -
+-- Name: MmkLastQuotation; Type: VIEW; Schema: public; Owner: -
 --
 
-CREATE VIEW public."LastMmkQuotation" AS
+CREATE VIEW public."MmkLastQuotation" AS
  SELECT m.id,
     m.deposit,
     m.loan,
@@ -371,10 +372,10 @@ CREATE VIEW public."LastMmkQuotation" AS
 
 --
 -- TOC entry 343 (class 1259 OID 1566094)
--- Name: LastMmkSessionRate; Type: VIEW; Schema: public; Owner: -
+-- Name: LastMmkSessioMmknRatType: VIEW; Schema: public; Owner: -
 --
 
-CREATE VIEW public."LastMmkSessionRate" AS
+CREATE VIEW public."MmkLastSessionRate" AS
  SELECT id,
     rate,
     state,
@@ -418,8 +419,8 @@ CREATE VIEW public."MmkCentralRates" AS
                 END AS sell,
             bm_1."sessionId",
             bm_1."currencyId"
-           FROM (public."BestMmkMarketRate" bm_1
-             JOIN public."BestMmkMarketRate" bmn ON (((bmn."sessionId" = bm_1."sessionId") AND (bmn."currencyId" = bm_1."currencyId") AND (bmn.type <> bm_1.type))))) bm
+           FROM (public."MmkBestMarketRate" bm_1
+             JOIN public."MmkBestMarketRate" bmn ON (((bmn."sessionId" = bm_1."sessionId") AND (bmn."currencyId" = bm_1."currencyId") AND (bmn.type <> bm_1.type))))) bm
      JOIN public."Session" s ON ((s.id = bm."sessionId")))
      RIGHT JOIN ( SELECT sr_1.id,
             sr_1.rate,
@@ -448,7 +449,7 @@ CREATE VIEW public."MmkDynamicRate" AS
     sc."sessionId",
     sc."currencyId",
     fd.amount
-   FROM (public."FullUserDynamicMmkView" fd
+   FROM (public."MmkFullUserDynamicView" fd
      JOIN public."MmkCentralRates" sc ON (((fd."sessionId" = sc."sessionId") AND (fd."currencyId" = sc."currencyId"))));
 
 --
@@ -457,35 +458,35 @@ CREATE VIEW public."MmkDynamicRate" AS
 --
 
 CREATE VIEW public."MmkMarketRate" AS
- SELECT "LastMmkQuotation".id,
-    "LastMmkQuotation".deposit,
-    "LastMmkQuotation".loan,
-    "LastMmkQuotation"."currencyId",
-    "LastMmkQuotation"."userSessionId",
-    "LastMmkQuotation"."userId",
-    "LastMmkQuotation".email,
-    "LastMmkQuotation".baned,
-    "LastMmkQuotation".created,
-    "LastMmkQuotation"."lastLogin",
-    "LastMmkQuotation"."currencyName",
-    "LastMmkQuotation".fullname,
-    "LastMmkQuotation"."sessionId"
-   FROM public."LastMmkQuotation"
+ SELECT "MmkLastQuotation".id,
+    "MmkLastQuotation".deposit,
+    "MmkLastQuotation".loan,
+    "MmkLastQuotation"."currencyId",
+    "MmkLastQuotation"."userSessionId",
+    "MmkLastQuotation"."userId",
+    "MmkLastQuotation".email,
+    "MmkLastQuotation".baned,
+    "MmkLastQuotation".created,
+    "MmkLastQuotation"."lastLogin",
+    "MmkLastQuotation"."currencyName",
+    "MmkLastQuotation".fullname,
+    "MmkLastQuotation"."sessionId"
+   FROM public."MmkLastQuotation"
 EXCEPT
- SELECT "FirstMmkQuotation".id,
-    "FirstMmkQuotation".deposit,
-    "FirstMmkQuotation".loan,
-    "FirstMmkQuotation"."currencyId",
-    "FirstMmkQuotation"."userSessionId",
-    "FirstMmkQuotation"."userId",
-    "FirstMmkQuotation".email,
-    "FirstMmkQuotation".baned,
-    "FirstMmkQuotation".created,
-    "FirstMmkQuotation"."lastLogin",
-    "FirstMmkQuotation"."currencyName",
-    "FirstMmkQuotation".fullname,
-    "FirstMmkQuotation"."sessionId"
-   FROM public."FirstMmkQuotation";
+ SELECT "MmkFirstQuotation".id,
+    "MmkFirstQuotation".deposit,
+    "MmkFirstQuotation".loan,
+    "MmkFirstQuotation"."currencyId",
+    "MmkFirstQuotation"."userSessionId",
+    "MmkFirstQuotation"."userId",
+    "MmkFirstQuotation".email,
+    "MmkFirstQuotation".baned,
+    "MmkFirstQuotation".created,
+    "MmkFirstQuotation"."lastLogin",
+    "MmkFirstQuotation"."currencyName",
+    "MmkFirstQuotation".fullname,
+    "MmkFirstQuotation"."sessionId"
+   FROM public."MmkFirstQuotation";
 
 --
 -- TOC entry 345 (class 1259 OID 1566103)
@@ -514,10 +515,10 @@ CREATE VIEW public."MmkRank" AS
 
 --
 -- TOC entry 336 (class 1259 OID 1552930)
--- Name: RealBestMmkMarket; Type: VIEW; Schema: public; Owner: -
+-- Name: MmkRealBestMarket; Type: VIEW; Schema: public; Owner: -
 --
 
-CREATE VIEW public."RealBestMmkMarket" AS
+CREATE VIEW public."MmkRealBestMarket" AS
  SELECT m.id,
     m.deposit,
     m.loan,
