@@ -79,7 +79,6 @@ model Session {
   users             UserSession[]
   responsible       AdminSession[]
   sessionRate       SessionRate[]
-  MmkTransaction    MmkTransaction[]
   sessionMmkRate    SessionMmkRate[]
   ForwardCorporate  ForwardCorporate[]
 }
@@ -102,14 +101,14 @@ model UserSession {
   user                     User                   @relation(fields: [userId], references: [id])
   // Token                  Token[]
   userScore                UserScore[]
-  MmkUserRates             MmkUserRates[]
+  MmkUserRates             MmkRate[]
   DirectForward            DirectForward[]
   NegotiateForward         NegotiateForward[]     @relation("recipient")
   NegotiateForwardRecipent NegotiateForward[]     @relation("sender")
   ForwardCorporateDeal     ForwardCorporateDeal[]
   DealerCorporateSwap      DealerCorporateSwap[]
   MmkCorporateDeal         MmkCorporateDeal[]
-  MmkDirectTransaction     MmkDirectTransaction[]
+  MmkDirectTransaction     DirectMmk[]
   NegotiateMmk             NegotiateMmk[]         @relation("recipient")
   NegotiateMmkRecipent     NegotiateMmk[]         @relation("sender")
 
@@ -180,8 +179,7 @@ model Currency {
   sessionCurrency  SessionCurrency[]
   userScore        UserScore[]
   sessionRate      SessionRate[]
-  MmkTransaction   MmkTransaction[]
-  MmkUserRates     MmkUserRates[]
+  MmkUserRates     MmkRate[]
   NegotiateSwap    NegotiateSwap[]
   SessionMmkRate   SessionMmkRate[]
   ForwardCorporate ForwardCorporate[]
@@ -208,20 +206,6 @@ model SessionRate {
   transactions Transaction[]
   Session      Session?      @relation(fields: [sessionId], references: [id])
   Currency     Currency?     @relation(fields: [currencyId], references: [id])
-}
-
-model SessionMmkRate {
-  id           Int            @id @default(autoincrement())
-  rate         Float
-  state        Int            @default(0) //Close  :1 // Open  :2
-  sessionId    Int?
-  currencyId   Int?
-  tenorId      Int?
-  date         DateTime       @default(now())
-  session      Session?       @relation(fields: [sessionId], references: [id])
-  currency     Currency?      @relation(fields: [currencyId], references: [id])
-  Tenor        Tenor?         @relation(fields: [tenorId], references: [id])
-  MTransaction MTransaction[]
 }
 
 model SessionConfig {
@@ -382,9 +366,8 @@ model Tenor {
   fwdRates         FwdRates[]
   NegotiateForward NegotiateForward[]
   ForwardCorporate ForwardCorporate[]
-  MmkTransaction   MmkTransaction[]
   negotiateSwap    NegotiateSwap[]
-  MmkUserRates     MmkUserRates[]
+  MmkUserRates     MmkRate[]
   MmkCorporate     MmkCorporate[]
   NegotiateMmk     NegotiateMmk[]
   SessionMmkRate   SessionMmkRate[]
@@ -392,21 +375,38 @@ model Tenor {
 
 //******************************** BEGIN MMK ************************//
 
-model MmkTransaction {
-  id         Int   @id @default(autoincrement())
-  bid        Float
-  ask        Float
-  tenorId    Int?
-  sessionId  Int?
-  currencyId Int?
-
-  session       Session?        @relation(fields: [sessionId], references: [id])
-  currency      Currency?       @relation(fields: [currencyId], references: [id])
-  tenor         Tenor?          @relation(fields: [tenorId], references: [id])
-  CorporateSwap CorporateSwap[]
+model SessionMmkRate {
+  id           Int              @id @default(autoincrement())
+  rate         Float
+  state        Int              @default(0) //Close  :1 // Open  :2
+  sessionId    Int?
+  currencyId   Int?
+  tenorId      Int?
+  date         DateTime         @default(now())
+  session      Session?         @relation(fields: [sessionId], references: [id])
+  currency     Currency?        @relation(fields: [currencyId], references: [id])
+  Tenor        Tenor?           @relation(fields: [tenorId], references: [id])
+  MTransaction MmkTransaction[]
 }
 
-model MmkUserRates {
+model MmkTransaction {
+  id                    Int      @id @default(autoincrement())
+  type                  Boolean? // 1 deposit, 0 loan
+  time                  DateTime @default(now())
+  dynamicRate           Float    @default(0)
+  sessionMmkRateId      Int?
+  bestMmkRatesLoanId    Int?
+  bestMmkRatesDepositId Int?
+
+  MmkCorporate         MmkCorporate[]
+  MmkDirectTransaction DirectMmk[]
+  NegotiateMmk         NegotiateMmk[]
+  SessionMmkRate       SessionMmkRate? @relation(fields: [sessionMmkRateId], references: [id])
+  bestMmkDepositRates  BestMmkRates?   @relation("deposit", fields: [bestMmkRatesDepositId], references: [id])
+  bestMmkLoanRates     BestMmkRates?   @relation("loan", fields: [bestMmkRatesLoanId], references: [id])
+}
+
+model MmkRate {
   id            Int      @id @default(autoincrement())
   deposit       Float
   loan          Float
@@ -415,33 +415,23 @@ model MmkUserRates {
   userSessionId Int
   date          DateTime @default(now())
 
-  tenor                Tenor?                 @relation(fields: [tenorId], references: [id])
-  currency             Currency?              @relation(fields: [currencyId], references: [id])
-  userSession          UserSession?           @relation(fields: [userSessionId], references: [id])
-  FwdRates             FwdRates[]             @relation("Value")
-  FwdRatesCv           FwdRates[]             @relation("Counter_value")
-  BestMmkUserRates     BestMmkUserRates[]
-  MmkDirectTransaction MmkDirectTransaction[]
+  tenor                Tenor?         @relation(fields: [tenorId], references: [id])
+  currency             Currency?      @relation(fields: [currencyId], references: [id])
+  userSession          UserSession?   @relation(fields: [userSessionId], references: [id])
+  FwdRates             FwdRates[]     @relation("Value")
+  FwdRatesCv           FwdRates[]     @relation("Counter_value")
+  BestMmkRates         BestMmkRates[]
+  MmkDirectTransaction DirectMmk[]
 }
 
-model MTransaction {
-  id                   Int                    @id @default(autoincrement())
-  type                 Boolean? // 1 deposit, 0 loan
-  time                 DateTime               @default(now())
-  dynamicRate          Float                  @default(0)
-  MmkCorporate         MmkCorporate[]
-  MmkDirectTransaction MmkDirectTransaction[]
-  NegotiateMmk         NegotiateMmk[]
-  SessionMmkRate       SessionMmkRate?        @relation(fields: [sessionMmkRateId], references: [id])
-  sessionMmkRateId     Int?
-}
+model BestMmkRates {
+  id        Int     @id @default(autoincrement())
+  type      Boolean
+  mmkRateId Int
 
-model BestMmkUserRates {
-  id            Int     @id @default(autoincrement())
-  type          Boolean
-  mmkUserRateId Int
-
-  MmkUserRates MmkUserRates? @relation(fields: [mmkUserRateId], references: [id])
+  MmkUserRates    MmkRate?         @relation(fields: [mmkRateId], references: [id])
+  MmkTransactionD MmkTransaction[] @relation("deposit")
+  MmkTransactionL MmkTransaction[] @relation("loan")
 }
 
 model MmkCorporate {
@@ -452,7 +442,7 @@ model MmkCorporate {
   transactionId Int
 
   tenor            Tenor?             @relation(fields: [tenorId], references: [id])
-  mtransaction     MTransaction?      @relation(fields: [transactionId], references: [id])
+  mtransaction     MmkTransaction?    @relation(fields: [transactionId], references: [id])
   MmkCorporateDeal MmkCorporateDeal[]
 }
 
@@ -466,15 +456,15 @@ model MmkCorporateDeal {
   dealer       UserSession?  @relation(fields: [dealerId], references: [id])
 }
 
-model MmkDirectTransaction {
+model DirectMmk {
   id            Int @id @default(autoincrement())
   transactionId Int
-  mmkUserRateId Int
+  mmkRateId     Int
   recipientId   Int
 
-  mmkUserRate  MmkUserRates? @relation(fields: [mmkUserRateId], references: [id])
-  recipient    UserSession?  @relation(fields: [recipientId], references: [id])
-  mtransaction MTransaction? @relation(fields: [transactionId], references: [id])
+  mmkUserRate  MmkRate?        @relation(fields: [mmkRateId], references: [id])
+  recipient    UserSession?    @relation(fields: [recipientId], references: [id])
+  mtransaction MmkTransaction? @relation(fields: [transactionId], references: [id])
 }
 
 model NegotiateMmk {
@@ -489,10 +479,10 @@ model NegotiateMmk {
   transactionId Int
   tenorId       Int
 
-  recipient    UserSession?  @relation("recipient", fields: [recipientId], references: [id])
-  sender       UserSession?  @relation("sender", fields: [senderId], references: [id])
-  mtransaction MTransaction? @relation(fields: [transactionId], references: [id])
-  tenor        Tenor?        @relation(fields: [tenorId], references: [id])
+  recipient    UserSession?    @relation("recipient", fields: [recipientId], references: [id])
+  sender       UserSession?    @relation("sender", fields: [senderId], references: [id])
+  mtransaction MmkTransaction? @relation(fields: [transactionId], references: [id])
+  tenor        Tenor?          @relation(fields: [tenorId], references: [id])
 }
 
 //******************************** END MMK ************************//
@@ -506,8 +496,8 @@ model FwdRates {
   rateId              Int
   date                DateTime @default(now())
 
-  mmkUserRatesValue   MmkUserRates?   @relation("Value", fields: [mmkUserRatesValueId], references: [id])
-  mmkUserRatesCv      MmkUserRates?   @relation("Counter_value", fields: [mmkUserRatesCvId], references: [id])
+  mmkUserRatesValue   MmkRate?        @relation("Value", fields: [mmkUserRatesValueId], references: [id])
+  mmkUserRatesCv      MmkRate?        @relation("Counter_value", fields: [mmkUserRatesCvId], references: [id])
   rate                Rate?           @relation(fields: [rateId], references: [id])
   DirectForward       DirectForward[]
   BestFwdRates        BestFwdRates[]
@@ -656,7 +646,6 @@ model CorporateSwap {
   // transactionId        Int
   isFinished Boolean
 
-  mmkRate             MmkTransaction?       @relation(fields: [mmkRateId], references: [id])
   // spotBestMarketRate  Rate?                 @relation(fields: [spotBestMarketRateId], references: [id])
   // transaction         Transaction?          @relation(fields: [transactionId], references: [id])
   dealerCorporateSwap DealerCorporateSwap[]
