@@ -512,16 +512,18 @@ model FwdRates {
 }
 
 model FwdTransaction {
-  id   Int      @id @default(autoincrement())
-  type Boolean?
-  time DateTime @default(now())
+  id                Int      @id @default(autoincrement())
+  type              Boolean?
+  time              DateTime @default(now())
+  bestFwdRatesAskId Int?
+  bestFwdRatesBidId Int?
 
   corporate     ForwardCorporate?
   directSpot    DirectForward?
   negociateSpot NegotiateForward?
 
-  BestFwdRates   BestFwdRates? @relation(fields: [bestFwdRatesId], references: [id])
-  bestFwdRatesId Int?
+  BestFwdRatesAsk BestFwdRates? @relation("ask", fields: [bestFwdRatesAskId], references: [id])
+  BestFwdRatesBid BestFwdRates? @relation("bid", fields: [bestFwdRatesBidId], references: [id])
 }
 
 model DirectForward {
@@ -596,8 +598,9 @@ model BestFwdRates {
   type       Boolean
   fwdRatesId Int
 
-  FwdRates       FwdRates?        @relation(fields: [fwdRatesId], references: [id])
-  FwdTransaction FwdTransaction[]
+  FwdRates          FwdRates?        @relation(fields: [fwdRatesId], references: [id])
+  FwdTransactionAsk FwdTransaction[] @relation("ask")
+  FwdTransactionBid FwdTransaction[] @relation("bid")
 }
 
 //******************************** END FORWARD ************************//
