@@ -12,7 +12,8 @@
 --
 
 CREATE VIEW public."MmkBestRatesHistory" AS
- SELECT (bmur.id)::bigint AS id,
+ SELECT 
+   (bmur.id)::bigint AS id,
     mur.id AS "mmkRateId",
     mur.deposit,
     mur.loan,
@@ -32,7 +33,8 @@ CREATE VIEW public."MmkBestRatesHistory" AS
 --
 
 CREATE VIEW public."MmkBestMarketRate" AS
- SELECT row_number() OVER (ORDER BY bmr.id) AS id,
+ SELECT 
+    row_number() OVER (ORDER BY bmr.id) AS id,
     bmr.id AS "MmkBestRatesHistoryId",
     bmr."mmkRateId",
     bmr.deposit,
@@ -62,7 +64,8 @@ CREATE VIEW public."MmkBestMarketRate" AS
 --
 
 CREATE VIEW public."MmkFirstQuotation" AS
- SELECT m.id,
+ SELECT 
+    m.id,
     m.deposit,
     m.loan,
     m."currencyId",
@@ -111,16 +114,15 @@ CREATE VIEW public."MmkTransactionRate" AS
     t."bestMmkRatesLoanId",
     t."bestMmkRatesDepositId",
     t."sessionMmkRateId",
-    sm."tenorId",
+    s."tenorId",
     tn.tenor
    FROM (((((public."MmkTransaction" t
      LEFT JOIN public."BestMmkRates" ba ON ((t."bestMmkRatesDepositId" = ba.id)))
      LEFT JOIN public."BestMmkRates" bb ON ((t."bestMmkRatesLoanId" = bb.id)))
      LEFT JOIN public."MmkRate" ra ON ((ba."mmkRateId" = ra.id)))
      LEFT JOIN public."MmkRate" rb ON ((bb."mmkRateId" = rb.id)))
-	 LEFT JOIN public."SessionMmkRate" sm ON ((t."sessionMmkRateId" = sm.id))		
-     LEFT JOIN public."Tenor" tn ON ((sm."tenorId" = tn.id))
-     JOIN public."SessionMmkRate" s ON ((t."sessionMmkRateId" = s.id)));
+	 LEFT JOIN public."SessionMmkRate" s ON ((t."sessionMmkRateId" = s.id))		
+     LEFT JOIN public."Tenor" tn ON ((s."tenorId" = tn.id)));
 
 
 --
@@ -202,7 +204,8 @@ UNION
 --
 
 CREATE VIEW public."MmkBlotter" AS
- SELECT t.id,
+ SELECT 
+    t.id,
     'SPOT'::text AS market,
     t.type AS action,
     r."userSessionId" AS "senderId",
@@ -349,11 +352,6 @@ CREATE VIEW public."MmkFullUserDynamicView" AS
      JOIN public."Session" s ON ((a."sessionId" = s.id)));
 
 --
--- TOC entry 330 (class 1259 OID 1548576)
--- Name: MmkLastQotation; Type: VIEW; Schema: public; Owner: -
---
-
---
 -- TOC entry 333 (class 1259 OID 1552915)
 -- Name: MmkLastQuotation; Type: VIEW; Schema: public; Owner: -
 --
@@ -385,7 +383,7 @@ CREATE VIEW public."MmkLastQuotation" AS
 
 --
 -- TOC entry 343 (class 1259 OID 1566094)
--- Name: LastMmkSessioMmknRatType: VIEW; Schema: public; Owner: -
+-- Name: MmkLastSessionRate: VIEW; Schema: public; Owner: -
 --
 
 CREATE VIEW public."MmkLastSessionRate" AS
@@ -514,7 +512,8 @@ EXCEPT
 --
 
 CREATE VIEW public."MmkRank" AS
- SELECT row_number() OVER (PARTITION BY a."sessionId" ORDER BY (b."staticPnl" + a."dynamicPnl") DESC) AS rank,
+ SELECT 
+    row_number() OVER (PARTITION BY a."sessionId" ORDER BY (b."staticPnl" + a."dynamicPnl") DESC) AS rank,
     a."usId" AS "userSessionId",
     a."dynamicPnl",
     b."staticPnl",

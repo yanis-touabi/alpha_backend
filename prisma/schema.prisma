@@ -846,165 +846,277 @@ view SpotDynamicRate {
 
 /// ******************************* FWD VIEWS *******************************///
 
-view BestFwdRatesHistory {
-  id            Int     @unique
+view FwdRatesView {
+  id                  Int      @unique
+  bid                 Float
+  ask                 Float
+  cvDeposit           Float
+  cvLoan              Float
+  vDeposit            Float
+  vLoan               Float
+  buy                 Float
+  sell                Float
+  currencyIdValue     Int
+  currencyIdCv        Int
+  userSessionId       Int
+  currencyId          Int
+  date                DateTime
+  sessionId           Int
+  tenorId             Int
+  mmkUserRatesValueId Int
+  mmkUserRatesCvId    Int
+  rateId              Int
+}
+
+// FwdBestRatesHistory view
+model FwdBestRatesHistory {
+  id            Int    @unique
   fwdRatesId    Int
   bid           Float
   ask           Float
   tenorId       Int
-  userSessionId Int
   currencyId    Int
-  type          Boolean
+  userSessionId Int
+  type          String
   sessionId     Int
 }
 
-view BestFwdRatesView {
-  id                    Int     @unique
-  bestFwdRatesHistoryId Int
-  fwdRatesId            Int
-  bid                   Float
-  ask                   Float
-  type                  Boolean
-  currencyId            Int
-  userSessionId         Int
-  sessionId             Int
-  tenorId               Int
-  fullname              String
-
-  // Add a unique constraint for bestFwdRatesHistoryId and fwdRatesId
-  @@unique([bestFwdRatesHistoryId, fwdRatesId])
-}
-
-view LastFwdUserQotation {
-  id                  Int   @unique
-  bid                 Float
-  ask                 Float
-  buy                 Float
-  sell                Float
-  cvDeposit           Float
-  vLoan               Float
-  vDeposit            Float
-  cvLoan              Float
-  tenorId             Int
-  userSessionId       Int
-  sessionId           Int
-  currencyId          Int
-  mmkUserRatesCvId    Int
-  mmkUserRatesValueId Int
-}
-
-view BestFwdQotation {
-  id            Int     @unique
+// FwdBestMarketRate view
+model FwdBestMarketRate {
+  id            Int    @unique
+  fwdRatesId    Int
   bid           Float
   ask           Float
-  currencyId    Int
+  type          String
   userSessionId Int
+  currencyId    Int
   tenorId       Int
-  type          Boolean
+  sessionId     Int
+  currency      String
+  tenor         String
+  fullname      String
+
+  @@unique([id, fwdRatesId])
 }
 
-view FairValue {
-  id             Int   @unique
-  sessionId      Int
-  ask            Float
-  sell           Float
-  buy            Float
-  bid            Float
-  tenorId        Int
-  currencyId     Int
-  defaultDeposit Float
-  counterLoan    Float
-  counterDeposit Float
-  defaultLoan    Float
-  defDepoId      Int
-  cvLoanId       Int
-  cvDepoId       Int
-  defLoanId      Int
-  spotAskId      Int
-  spotBidId      Int
+// FwdFirstQuotation view
+model FwdFirstQuotation {
+  id                  Int      @unique
+  bid                 Float
+  ask                 Float
+  mmkUserRatesValueId Int
+  mmkUserRatesCvId    Int
+  currencyId          Int
+  userSessionId       Int
+  userId              Int
+  email               String
+  baned               Boolean
+  created             DateTime
+  lastLogin           DateTime
+  currencyName        String
+  fullname            String
+  sessionId           Int
+  tenorId             Int
+  tenor               String
 }
 
-view PhoneCallDelear {
-  id                 Int     @unique
-  fwdCorporateId     Int
-  amount             Float
-  finished           Boolean
-  tenorId            Int
-  transactionId      Int
-  fwdCorporateDealId Int
-  dealPrice          Float
-  dealerId           Int
-  corporateId        Int
+// FwdBestDealers view
+model FwdBestDealers {
+  id            Int      @unique
+  amount        Float
+  finished      Boolean
+  transactionId Int
+  price         Float
+  dealerId      Int
+  time          DateTime
+  type          String
+  tenorId       Int
+  currencyId    Int
 }
 
-view BlotterForward {
-  transactionId     Int      @unique
-  transactionType   Boolean?
-  amount            Float?
-  bid               Float?
-  ask               Float?
-  recipientId       Int?
+// FwdBlotter view
+model FwdBlotter {
+  id                Int      @unique
+  action            String
+  bid               Float
+  ask               Float
+  amount            Float
+  recipientId       Int
   fullNameRecipient String
-  senderId          Int?
+  senderId          Int
   fullNameSender    String
+  tenorId           Int
+  tenor             String
+  finished          Boolean
+  market            String
   currencyId        Int
   currency          String
-  tenorId           Int
-  tenor             Int
-  finished          Boolean
-  method            String
-  isHedged          Boolean
   time              DateTime
+  sessionId         Int
+  isHedged          Boolean
   isDeposit         Boolean
   isLoan            Boolean
   isSpot            Boolean
   hedgedId          Int?
 }
 
-view ForwardCorporateBestDealer {
-  id            Int     @unique
-  amount        Int
-  finished      Boolean
+// FwdUserBlotter view
+model FwdUserBlotter {
+  id          Int     @unique
+  usId        Int
+  market      String
+  senderId    Int
+  recipientId Int
+  price       Float
+  action      Boolean
+  amount      Float
+  sessionId   Int
+  currencyId  Int
+  tenorId     Int
+}
+
+// FwdFullUserDynamicView view
+model FwdFullUserDynamicView {
+  usId       Int   @unique
+  amount     Float
+  avgBid     Float
+  avgAsk     Float
+  sessionId  Int
+  currencyId Int
+  tenorId    Int
+}
+
+// FwdLastQuotation view
+model FwdLastQuotation {
+  id            Int      @unique
+  bid           Float
+  ask           Float
+  currencyId    Int
+  userSessionId Int
+  userId        Int
+  email         String
+  baned         Boolean
+  created       DateTime
+  lastLogin     DateTime
+  currencyName  String
+  fullname      String
+  sessionId     Int
   tenorId       Int
-  transactionId Int
-  dealerId      Int
-  price         Float
-  corporateId   Int
+  tenor         String
 }
 
-view ForwardCorporateCurrentBestDealer {
-  id            Int     @unique
-  amount        Int
-  finished      Boolean
+// FwdCentralRates view
+model FwdCentralRates {
+  bid        Float
+  ask        Float
+  sessionId  Int
+  currencyId Int
+  tenorId    Int
+
+  @@unique([bid, ask])
+}
+
+// FwdDynamicRate view
+model FwdDynamicRate {
+  usId       Int   @unique
+  dynamicPnl Float
+  sessionId  Int
+  currencyId Int
+  tenorId    Int
+  amount     Float
+}
+
+// FwdMarketRate view
+model FwdMarketRate {
+  id            Int      @unique
+  bid           Float
+  ask           Float
+  userSessionId Int
+  userId        Int
+  email         String
+  baned         Boolean
+  created       DateTime
+  lastLogin     DateTime
+  currencyName  String
+  fullname      String
+  sessionId     Int
   tenorId       Int
-  transactionId Int
-  dealerId      Int
-  price         Float
-  corporateId   Int
 }
 
-view FwdRatesView {
-  id                  Int      @unique
-  bid                 Float
-  ask                 Float
-  currencyIdValue     Int
-  tenorId             Int
-  currencyIdCv        Int
-  userSessionId       Int
-  currencyId          Int
-  date                DateTime
-  sessionId           Int
-  mmkUserRatesCvId    Int
-  mmkUserRatesValueId Int
+// FwdRank view
+model FwdRank {
+  rank          Int   @unique
+  userSessionId Int
+  dynamicPnl    Float
+  staticPnl     Float
+  sessionId     Int
+  position      Float
 }
 
-view RealForwardRate {
-  id                  Int @unique
-  mmkUserRatesValueId Int
-  mmkUserRatesCvId    Int
-  rateId              Int
-  userSessionId       Int
+// FwdRealBestMarket view
+model FwdRealBestMarket {
+  id            Int      @unique
+  bid           Float
+  ask           Float
+  currencyId    Int
+  userSessionId Int
+  userId        Int
+  email         String
+  baned         Boolean
+  created       DateTime
+  lastLogin     DateTime
+  currencyName  String
+  fullname      String
+  sessionId     Int
+  tenorId       Int
+  type          Boolean
 }
+
+// ******************************************************************* //
+
+// view BestFwdQotation {
+//   id            Int     @unique
+//   bid           Float
+//   ask           Float
+//   currencyId    Int
+//   userSessionId Int
+//   tenorId       Int
+//   type          Boolean
+// }
+
+// view FairValue {
+//   id             Int   @unique
+//   sessionId      Int
+//   ask            Float
+//   sell           Float
+//   buy            Float
+//   bid            Float
+//   tenorId        Int
+//   currencyId     Int
+//   defaultDeposit Float
+//   counterLoan    Float
+//   counterDeposit Float
+//   defaultLoan    Float
+//   defDepoId      Int
+//   cvLoanId       Int
+//   cvDepoId       Int
+//   defLoanId      Int
+//   spotAskId      Int
+//   spotBidId      Int
+// }
+
+// view PhoneCallDelear {
+//   id                 Int     @unique
+//   fwdCorporateId     Int
+//   amount             Float
+//   finished           Boolean
+//   tenorId            Int
+//   transactionId      Int
+//   fwdCorporateDealId Int
+//   dealPrice          Float
+//   dealerId           Int
+//   corporateId        Int
+// }
 
 /// ******************************* SWAP VIEWS *******************************///
 
@@ -1044,39 +1156,9 @@ view SwapCorporateBestDealer {
 
 /// ******************************* MMK VIEWS *******************************///
 
-view LastSessionMmkRate {
-  id         Int      @unique
-  rate       Float
-  state      Int
-  sessionId  Int?
-  currencyId Int?
-  tenorId    Int?
-  date       DateTime
-}
-
-view LastMmkUserQotation {
-  id            Int   @unique
-  deposit       Float
-  loan          Float
-  tenorId       Int
-  currencyId    Int
-  userSessionId Int
-  sessionId     Int
-}
-
-view BestMmkQotation {
+view MmkBestRatesHistory {
   id            Int     @unique
-  deposit       Float
-  loan          Float
-  currencyId    Int
-  userSessionId Int
-  tenorId       Int
-  type          Boolean
-}
-
-view BestMmkRatesHistory {
-  id            Int     @unique
-  mmkUserRateId Int
+  mmkRateId     Int
   deposit       Float
   loan          Float
   tenorId       Int
@@ -1086,10 +1168,10 @@ view BestMmkRatesHistory {
   sessionId     Int
 }
 
-view BestMmkRatesView {
+view MmkBestMarketRate {
   id                    Int     @unique
   bestMmkRatesHistoryId Int
-  mmkUserRateId         Int
+  mmkRateId             Int
   sessionId             Int
   deposit               Float
   loan                  Float
@@ -1102,68 +1184,211 @@ view BestMmkRatesView {
   tenor                 Int
 
   // Add a unique constraint for bestFwdRatesHistoryId and fwdRatesId
-  @@unique([bestMmkRatesHistoryId, mmkUserRateId])
+  @@unique([bestMmkRatesHistoryId, mmkRateId])
 }
 
-view MmkCorporateCurrentBestDealer {
-  id            Int     @unique
-  amount        Float
-  finished      Boolean
+view MmkFirstQuotation {
+  id            Int      @unique
+  deposit       Float
+  loan          Float
+  currencyId    Int
+  userSessionId Int
+  userId        Int
+  email         String
+  baned         Boolean
+  created       DateTime
+  lastLogin     DateTime
+  currencyName  String
+  fullname      String
   tenorId       Int
-  transactionId Int
-  dealerId      Int
-  price         Float
-  corporateId   Int
+  tenor         Int
+  sessionId     Int
 }
 
-view MmkCorporateBestDealer {
-  id            Int     @unique
-  amount        Int
-  finished      Boolean
-  tenorId       Int
-  transactionId Int
-  dealerId      Int
-  price         Float
-  corporateId   Int
+view MmkTransactionRate {
+  id                    Int      @unique
+  dynamicRate           Float
+  loan                  Float
+  deposit               Float
+  time                  DateTime
+  bestMmkRatesLoanId    Int
+  bestMmkRatesDepositId Int
+  sessionMmkRateId      Int
+  tenorId               Int
+  tenor                 Int
 }
 
-view lastMmkTransaction {
-  id         Int   @unique
-  bid        Float
-  ask        Float
-  tenorId    Int
-  currencyId Int
-  sessionId  Int
+view MmkBestDealers {
+  id               Int      @unique
+  amount           Float
+  finished         Boolean
+  transactionId    Int
+  tenorId          Int
+  dealerId         Int
+  price            Float
+  corporateId      Int
+  dynamicRate      Float
+  time             DateTime
+  sessionMmkRateId Int
+  type             Boolean
+  tenor            Int
 }
 
-view BlotterMmk {
-  transactionId     Int      @unique
-  transactionType   Boolean?
-  amount            Float?
-  deposit           Float?
-  loan              Float?
+view MmkBlotter {
+  id                Int      @unique // transactionId tbedal l id
+  market            String
+  action            Boolean? // transactionType tbedal l action
+  senderId          Int?
   recipientId       Int?
   fullNameRecipient String
-  senderId          Int?
   fullNameSender    String
-  currencyId        Int
+  time              DateTime
+  loan              Float?
+  deposit           Float?
+  dynamicRate       Float
   currency          String
+  sessionId         Int
+  amount            Float?
+  price             Float?
+  currencyId        Int
   tenorId           Int
   tenor             Int
   finished          Boolean
-  sessionId         Int
-  method            String
 }
 
-view MmkNegotiateSession {
-  negotiateMmkId Int     @unique
-  transactionId  Int
-  sessionRateId  Boolean
-  currencyId     Int
-  sessionId      Int
+view MmkUserBlotter {
+  id          Int     @unique
+  usId        Int
+  market      String
+  senderId    Int?
+  recipientId Int?
+  price       Float
+  action      Boolean
+  dynamicRate Float
+  amount      Float?
+  sessionId   Int
+  currencyId  Int
+  tenorId     Int
 }
 
-enum Type {
-  Buy
-  Sell
+view MmkFullUserDynamicView {
+  usId       Int   @unique
+  amount     Float
+  avgLoan    Float
+  avgDeposit Float
+  sessionId  Int
+  currencyId Int
+  tenorId    Int
 }
+
+view MmkLastQuotation {
+  id            Int       @unique
+  deposit       Float
+  loan          Float
+  currencyId    Int
+  userSessionId Int
+  userId        Int
+  email         String
+  baned         Boolean
+  created       DateTime
+  lastLogin     DateTime?
+  currencyName  String
+  fullname      String
+  sessionId     Int
+  tenorId       Int
+  tenor         Int
+}
+
+view MmkLastSessionRate {
+  id         Int      @unique
+  rate       Float
+  state      Int
+  sessionId  Int
+  currencyId Int
+  tenorId    Int
+  date       DateTime
+}
+
+view MmkCentralRates {
+  loan       Float
+  deposit    Float
+  sessionId  Int
+  currencyId Int
+  tenorId    Int
+  state      Int
+
+  @@unique([loan, deposit])
+}
+
+view MmkDynamicRate {
+  usId       Int   @unique
+  dynamicPnl Float
+  sessionId  Int
+  currencyId Int
+  tenorId    Int
+  amount     Float
+}
+
+view MmkMarketRate {
+  id            Int       @unique
+  deposit       Float
+  loan          Float
+  currencyId    Int
+  userSessionId Int
+  userId        Int
+  email         String
+  baned         Boolean
+  created       DateTime
+  lastLogin     DateTime?
+  currencyName  String
+  fullname      String
+  sessionId     Int
+  tenorId       Int
+  tenor         Int
+}
+
+view MmkRank {
+  rank          Int   @unique
+  userSessionId Int
+  dynamicPnl    Float
+  staticPnl     Float
+  sessionId     Int
+  position      Float
+}
+
+view MmkRealBestMarket {
+  id            Int       @unique
+  deposit       Float
+  loan          Float
+  currencyId    Int
+  userSessionId Int
+  userId        Int
+  email         String
+  baned         Boolean
+  created       DateTime
+  lastLogin     DateTime?
+  currencyName  String
+  fullname      String
+  sessionId     Int
+  tenorId       Int
+  type          Boolean
+}
+
+// view BestMmkQotation {
+//   id            Int     @unique
+//   deposit       Float
+//   loan          Float
+//   currencyId    Int
+//   userSessionId Int
+//   tenorId       Int
+//   type          Boolean
+// }
+
+// view lastMmkTransaction {
+//   id         Int   @unique
+//   bid        Float
+//   ask        Float
+//   tenorId    Int
+//   currencyId Int
+//   sessionId  Int
+// }

@@ -48,6 +48,7 @@ CREATE OR REPLACE VIEW public."FwdRatesView"
 CREATE
 OR REPLACE VIEW "FwdBestRatesHistory" AS (
     SELECT
+        ROW_NUMBER() OVER (ORDER BY fr."id") AS "id",
         fr.id AS "fwdRatesId",
         fr.bid,
         fr.ask,
@@ -71,6 +72,7 @@ OR REPLACE VIEW "FwdBestRatesHistory" AS (
 CREATE OR REPLACE VIEW "FwdBestMarketRate" AS
 (
   SELECT
+    ROW_NUMBER() OVER (ORDER BY bfr."id") AS "id",
     bfr."fwdRatesId",
     bfr.bid,
     bfr.ask,
@@ -334,7 +336,7 @@ UNION
 
 --
 -- TOC entry 340 (class 1259 OID 1566079)
--- Name: MmkUserBlotter; Type: VIEW; Schema: public; Owner: -
+-- Name: FwdUserBlotter; Type: VIEW; Schema: public; Owner: -
 --
 
 CREATE VIEW public."FwdUserBlotter" AS
@@ -358,3 +360,243 @@ CREATE VIEW public."FwdUserBlotter" AS
     mb."tenorId"
    FROM (public."UserSession" us
      JOIN public."FwdBlotter" mb ON (((us.id = mb."recipientId") OR (us.id = mb."senderId"))));
+
+
+--
+-- TOC entry 342 (class 1259 OID 1566089)
+-- Name: FwdFullUserDynamicView; Type: VIEW; Schema: public; Owner: -
+--
+
+CREATE VIEW public."FwdFullUserDynamicView" AS
+ SELECT 
+    a."usId",
+    (s."startedPos" + a.amount) AS amount,
+    COALESCE(a."avgBid", (0)::double precision) AS "avgBid",
+    COALESCE(a."avgAsk", (0)::double precision) AS "avgAsk",
+    a."sessionId",
+    a."currencyId",
+    a."tenorId"
+   FROM (( SELECT um."usId",
+            sum(
+                CASE
+                    WHEN um.action THEN (- um.amount)
+                    ELSE um.amount
+                END) AS amount,
+            avg(
+                CASE
+                    WHEN um.action THEN um.price
+                END) AS "avgBid",
+            avg(
+                CASE
+                    WHEN (NOT um.action) THEN um.price
+                END) AS "avgAsk",
+            um."sessionId",
+            um."currencyId",
+            um."tenorId"
+           FROM public."FwdUserBlotter" um
+          GROUP BY um."usId", um."sessionId", um."currencyId", um."tenorId") a
+     JOIN public."Session" s ON ((a."sessionId" = s.id)));
+
+--
+-- TOC entry 333 (class 1259 OID 1552915)
+-- Name: FwdLastQuotation; Type: VIEW; Schema: public; Owner: -
+--
+
+CREATE VIEW public."FwdLastQuotation" AS
+ SELECT 
+    m.id,
+    m.bid,
+    m.ask,
+    m."currencyId",
+    m."userSessionId",
+    us."userId",
+    u.email,
+    u.baned,
+    u.created,
+    u."lastLogin",
+    c.name AS "currencyName",
+    u.fullname,
+    us."sessionId",
+    m."tenorId",
+    t.tenor
+   FROM (((public."FwdRatesView" m
+     JOIN public."UserSession" us ON ((m."userSessionId" = us.id)))
+     JOIN public."User" u ON ((us."userId" = u.id)))
+     JOIN public."Currency" c ON ((m."currencyId" = c.id)))
+     JOIN public."Tenor" t ON ((m."tenorId" = t.id))
+  WHERE (m.id IN ( SELECT max(m_1.id) AS max
+           FROM public."FwdRatesView" m_1
+          GROUP BY m_1."userSessionId", m_1."currencyId", m_1."tenorId"));
+
+
+
+CREATE VIEW public."FwdCentralRates" AS
+SELECT 
+    forward_formula(sc.buy, mcr.loan, mcr.deposit, t.tenor) AS "bid",
+    forward_formula(sc.sell, mcr.deposit, mcr.loan, t.tenor) AS "ask",
+    mcr."sessionId",
+    mcr."currencyId",
+    mcr."tenorId"
+FROM "MmkCentralRates" mcr 
+JOIN "MmkCentralRates" mcr_1 ON mcr_1."currencyId" IN (
+    SELECT s."defaultCurrencyId" 
+    FROM "Session" s
+    JOIN "MmkCentralRates" ON s."id" = mcr."sessionId"
+)
+JOIN "SpotCentralRates" sc ON (
+    mcr."currencyId" = sc."currencyId"
+    AND mcr."sessionId" = sc."sessionId"
+)
+JOIN "Tenor" t on mcr."tenorId" = t."id"
+;
+
+
+--
+-- TOC entry 344 (class 1259 OID 1566098)
+-- Name: FwdDynamicRate; Type: VIEW; Schema: public; Owner: -
+--
+
+CREATE VIEW public."FwdDynamicRate" AS
+ SELECT fd."usId",
+        CASE
+            WHEN ((fd.amount > (0)::double precision) AND (fd."avgAsk" > (0)::double precision)) THEN (fd.amount * (sc.bid - fd."avgAsk"))
+            WHEN ((fd.amount < (0)::double precision) AND (fd."avgBid" > (0)::double precision)) THEN (fd.amount * (fd."avgBid" - sc.ask))
+            ELSE (0)::double precision
+        END AS "dynamicPnl",
+    sc."sessionId",
+    sc."currencyId",
+    sc."tenorId",
+    fd.amount
+   FROM (public."FwdFullUserDynamicView" fd
+     JOIN public."FwdCentralRates" sc ON (((fd."sessionId" = sc."sessionId") AND (fd."currencyId" = sc."currencyId") AND (fd."tenorId" = sc."tenorId"))));
+
+
+--
+-- TOC entry 335 (class 1259 OID 1552925)
+-- Name: FwdMarketRate; Type: VIEW; Schema: public; Owner: -
+--
+
+CREATE VIEW public."FwdMarketRate" AS
+ SELECT "FwdLastQuotation".id,
+    "FwdLastQuotation".bid,
+    "FwdLastQuotation".ask,
+    "FwdLastQuotation"."currencyId",
+    "FwdLastQuotation"."userSessionId",
+    "FwdLastQuotation"."userId",
+    "FwdLastQuotation".email,
+    "FwdLastQuotation".baned,
+    "FwdLastQuotation".created,
+    "FwdLastQuotation"."lastLogin",
+    "FwdLastQuotation"."currencyName",
+    "FwdLastQuotation".fullname,
+    "FwdLastQuotation"."sessionId",
+    "FwdLastQuotation"."tenorId"
+   FROM public."FwdLastQuotation"
+EXCEPT
+ SELECT "FwdFirstQuotation".id,
+    "FwdFirstQuotation".bid,
+    "FwdFirstQuotation".ask,
+    "FwdFirstQuotation"."currencyId",
+    "FwdFirstQuotation"."userSessionId",
+    "FwdFirstQuotation"."userId",
+    "FwdFirstQuotation".email,
+    "FwdFirstQuotation".baned,
+    "FwdFirstQuotation".created,
+    "FwdFirstQuotation"."lastLogin",
+    "FwdFirstQuotation"."currencyName",
+    "FwdFirstQuotation".fullname,
+    "FwdFirstQuotation"."sessionId",
+    "FwdFirstQuotation"."tenorId"
+   FROM public."FwdFirstQuotation";
+
+
+--
+-- TOC entry 345 (class 1259 OID 1566103)
+-- Name: FwdRank; Type: VIEW; Schema: public; Owner: -
+--
+
+CREATE VIEW public."FwdRank" AS
+ SELECT row_number() OVER (PARTITION BY a."sessionId" ORDER BY (b."staticPnl" + a."dynamicPnl") DESC) AS rank,
+    a."usId" AS "userSessionId",
+    a."dynamicPnl",
+    b."staticPnl",
+    a."sessionId",
+    (b."staticPnl" + a."dynamicPnl") AS "position"
+   FROM (( SELECT "FwdDynamicRate"."usId",
+            sum("FwdDynamicRate"."dynamicPnl") AS "dynamicPnl",
+            "FwdDynamicRate"."sessionId"
+           FROM public."FwdDynamicRate"
+          GROUP BY "FwdDynamicRate"."usId", "FwdDynamicRate"."sessionId") a
+     JOIN ( SELECT "UserScore"."userSessionId" AS "usId",
+            sum("UserScore"."staticPnl") AS "staticPnl",
+            "UserSession"."sessionId"
+           FROM (public."UserScore"
+             JOIN public."UserSession" ON (("UserScore"."userSessionId" = "UserSession".id)))
+          GROUP BY "UserScore"."userSessionId", "UserSession"."sessionId") b ON ((a."usId" = b."usId")));
+
+
+
+--
+-- TOC entry 336 (class 1259 OID 1552930)
+-- Name: FwdRealBestMarket; Type: VIEW; Schema: public; Owner: -
+--
+
+CREATE VIEW public."FwdRealBestMarket" AS
+ SELECT m.id,
+    m.bid,
+    m.ask,
+    m."currencyId",
+    m."userSessionId",
+    m."userId",
+    m.email,
+    m.baned,
+    m.created,
+    m."lastLogin",
+    m."currencyName",
+    m.fullname,
+    m."sessionId",
+    m."tenorId",
+    false AS type
+   FROM public."FwdMarketRate" m
+  WHERE (m.id IN ( SELECT max(m_1.id) AS id
+           FROM ((public."FwdMarketRate" m_1
+             JOIN public."SocketToken" s ON ((s."userId" = m_1."userSessionId")))
+             JOIN ( SELECT min(m_2.ask) AS ask,
+                    m_2."sessionId",
+                    m_2."currencyId",
+                    m_2."tenorId"
+                   FROM (public."FwdMarketRate" m_2
+                     JOIN public."SocketToken" s_1 ON ((s_1."userId" = m_2."userSessionId")))
+                  GROUP BY m_2."sessionId", m_2."currencyId", m_2."tenorId") b ON (((m_1.ask = b.ask) AND (m_1."sessionId" = b."sessionId") AND (m_1."currencyId" = b."currencyId") AND (m_1."tenorId" = b."tenorId"))))
+          GROUP BY m_1."sessionId", m_1."currencyId", m_1."tenorId"))
+UNION
+ SELECT m.id,
+    m.bid,
+    m.ask,
+    m."currencyId",
+    m."userSessionId",
+    m."userId",
+    m.email,
+    m.baned,
+    m.created,
+    m."lastLogin",
+    m."currencyName",
+    m.fullname,
+    m."sessionId",
+    m."tenorId",
+    true AS type
+   FROM public."FwdMarketRate" m
+  WHERE (m.id IN ( SELECT max(m_1.id) AS id
+           FROM ((public."FwdMarketRate" m_1
+             JOIN public."SocketToken" s ON ((s."userId" = m_1."userSessionId")))
+             JOIN ( SELECT max(m_2.bid) AS bid,
+                    m_2."sessionId",
+                    m_2."currencyId",
+                    m_2."tenorId"
+                   FROM (public."FwdMarketRate" m_2
+                     JOIN public."SocketToken" s_1 ON ((s_1."userId" = m_2."userSessionId")))
+                  GROUP BY m_2."sessionId", m_2."currencyId", m_2."tenorId") b ON (((m_1.bid = b.bid) AND (m_1."sessionId" = b."sessionId") AND (m_1."currencyId" = b."currencyId") AND (m_1."tenorId" = b."tenorId"))))
+          GROUP BY m_1."sessionId", m_1."currencyId", m_1."tenorId"));
+
+
+
