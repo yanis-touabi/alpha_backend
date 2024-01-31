@@ -1,246 +1,22 @@
-const { objectType } = require("nexus");
+const { objectType } = require('nexus')
+
+// ******************************** MMK TABLES ********************************
+// ********************************   START    ********************************
 
 /**
- * Represents an MmkTransaction in GraphQL.
- * @typedef {object} MmkTransaction
- * @property {int} id - The ID of the MmkTransaction.
- * @property {float} bid - The bid rate.
- * @property {float} ask - The ask rate.
- * @property {int} tenorId - The ID of the tenor associated with this transaction.
- * @property {int} currencyId - The ID of the currency associated with this transaction.
- * @property {int} sessionId - The ID of the session associated with this transaction.
- * @property {Session} Session - The Session associated with this transaction.
- * @property {Currency} Currency - The Currency associated with this transaction.
- * @property {Tenor} Tenor - The Tenor associated with this transaction.
+ * Represents Session Mmk Rate in GraphQL.
+ * @typedef {object} SessionMmkRate
+ * @property {int} id - The ID of the Session Mmk Rate.
+ * @property {float} rate - The rate associated with the Session Mmk Rate.
+ * @property {int} state - The state of the Session Mmk Rate (0 for Close, 1 for Open).
+ * @property {int} sessionId - The ID of the associated Session.
+ * @property {int} currencyId - The ID of the associated Currency.
+ * @property {int} tenorId - The ID of the associated Tenor.
+ * @property {DateTime} date - The date associated with the Session Mmk Rate.
+ * @property {Session} session - The Session associated with the Session Mmk Rate.
+ * @property {Currency} currency - The Currency associated with the Session Mmk Rate.
+ * @property {Tenor} tenor - The Tenor associated with the Session Mmk Rate.
  */
-const MmkTransaction = objectType({
-  name: "MmkTransaction",
-  definition(t) {
-    t.int("id");
-    t.float("bid");
-    t.float("ask");
-    t.int("tenorId");
-    t.int("currencyId");
-    t.int("sessionId");
-
-    t.field("session", {
-      type: "Session",
-      resolve: (parent, _, context) => {
-        context.prisma.mmkTransaction.findUnique({
-          where: { id: parent.sessionId },
-        });
-      },
-    });
-
-    t.field("currency", {
-      type: "Currency",
-      resolve: (parent, _, context) => {
-        return context.prisma.currency.findUnique({
-          where: {
-            id: parent.currencyId,
-          },
-        });
-      },
-    });
-
-    t.field("tenor", {
-      type: "Tenor",
-      resolve: (parent, _, context) => {
-        return context.prisma.Tenor.findUnique({
-          where: { id: parent.tenorId },
-        });
-      },
-    });
-  },
-});
-
-/**
- * Represents an MmkFairValue in GraphQL.
- * @typedef {object} MmkFairValue
- * @property {int} id - The ID of the MmkFairValue.
- * @property {float} fairValue - The fair value.
- * @property {int} sessionId - The ID of the session associated with this fair value.
- * @property {int} tenorId - The ID of the tenor associated with this fair value.
- * @property {int} currencyId - The ID of the currency associated with this fair value.
- * @property {boolean} type - The type of the value (true or false).
- * @property {Session} Session - The Session associated with this fair value.
- * @property {Currency} Currency - The Currency associated with this fair value.
- * @property {Tenor} Tenor - The Tenor associated with this fair value.
- */
-const MmkFairValue = objectType({
-  name: "MmkFairValue",
-  definition(t) {
-    t.int("id");
-    t.float("ask");
-    t.float("bid");
-    t.float("buy");
-    t.float("sell");
-    t.float("defaultDeposit");
-    t.float("counterLoan");
-    t.float("counterDeposit");
-    t.float("defaultLoan");
-    t.int("defDepoId");
-    t.int("cvLoanId");
-    t.int("cvDepoId");
-    t.int("defLoanId");
-    t.int("spotAskId");
-    t.int("spotBidId");
-    t.int("sessionId");
-    t.int("tenorId");
-    t.int("currencyId");
-
-    t.field("session", {
-      type: "Session",
-      resolve: (parent, _, context) => {
-        context.prisma.mmkTransaction.findUnique({
-          where: { id: parent.sessionId },
-        });
-      },
-    });
-
-    t.field("currency", {
-      type: "Currency",
-      resolve: (parent, _, context) => {
-        return context.prisma.currency.findUnique({
-          where: {
-            id: parent.currencyId,
-          },
-        });
-      },
-    });
-
-    t.field("tenor", {
-      type: "Tenor",
-      resolve: (parent, _, context) => {
-        return context.prisma.Tenor.findUnique({
-          where: { id: parent.tenorId },
-        });
-      },
-    });
-  },
-});
-/**
- * Represents an MmkUserRates in GraphQL.
- * @typedef {object} MmkUserRates
- * @property {int} id - The ID of the MmkUserRates.
- * @property {float} deposit - The deposit amount.
- * @property {float} loan - The loan amount.
- * @property {int} tenorId - The ID of the tenor associated with this MmkUserRates.
- * @property {int} currencyId - The ID of the currency associated with this MmkUserRates.
- * @property {int} userSessionId - The ID of the user session associated with this MmkUserRates.
- * @property {Date} date - The date associated with this MmkUserRates.
- * @property {Tenor} tenor - The Tenor associated with this MmkUserRates.
- * @property {UserSession} userSession - The UserSession associated with this MmkUserRates.
- */
-const MmkUserRates = objectType({
-  name: "MmkUserRates",
-  definition(t) {
-    t.int("id");
-    t.float("deposit");
-    t.float("loan");
-    t.int("tenorId");
-    t.int("currencyId");
-    t.int("userSessionId");
-    t.field("date", { type: "DateTime" });
-
-    t.field("tenor", {
-      type: "Tenor",
-      resolve: (parent, _, context) => {
-        return context.prisma.Tenor.findUnique({
-          where: { id: parent.tenorId },
-        });
-      },
-    });
-
-    t.field("currency", {
-      type: "Currency",
-      resolve: (parent, _, context) => {
-        return context.prisma.currency.findUnique({
-          where: { id: parent.currencyId },
-        });
-      },
-    });
-
-    t.field("userSession", {
-      type: "UserSession",
-      resolve: (parent, _, context) => {
-        return context.prisma.userSession.findUnique({
-          where: { id: parent.userSessionId },
-        });
-      },
-    });
-  },
-});
-
-/**
- * Represents an mmkDirectTransaction in GraphQL.
- * @typedef {object} mmkDirectTransaction
- * @property {int} id - The ID of the mmkDirectTransaction.
- * @property {float} amount - The transaction amount.
- * @property {int} transactionId - The ID of the transaction associated with this mmkDirectTransaction.
- * @property {int} mmkUserRateId - The ID of the MmkUserRates associated with this mmkDirectTransaction.
- * @property {int} recipientId - The ID of the recipient user session.
- * @property {MmkUserRates} mmkUserRate - The MmkUserRates associated with this mmkDirectTransaction.
- * @property {UserSession} recipient - The UserSession of the recipient.
- * @property {Transaction} Transaction - The Transaction associated with this mmkDirectTransaction.
- */
-const mmkDirectTransaction = objectType({
-  name: "MmkDirectTransaction",
-  definition(t) {
-    t.int("id");
-    t.float("amount");
-    t.int("transactionId");
-    t.int("mmkUserRateId");
-    t.int("recipientId");
-
-    t.field("mmkUserRate", {
-      type: "MmkUserRates",
-      resolve: (parent, _, context) => {
-        return context.prisma.mmkUserRates.findUnique({
-          where: { id: parent.mmkUserRateId },
-        });
-      },
-    });
-
-    t.field("recipient", {
-      type: "UserSession",
-      resolve: (parent, _, context) => {
-        return context.prisma.userSession.findUnique({
-          where: { id: parent.recipientId },
-        });
-      },
-    });
-
-    t.field("transaction", {
-      type: "MTransaction",
-      resolve: (parent, _, context) => {
-        return context.prisma.MTransaction.findUnique({
-          where: { id: parent.transactionId },
-        });
-      },
-    });
-  },
-});
-
-const MTransaction = objectType({
-  name: 'MTransaction',
-  definition(t) {
-    t.nonNull.int('id')
-    t.field('type', { type: "Type" })
-    t.field("time", { type: "DateTime" })
-    t.int('sessionMmkRateId')
-    t.nonNull.field('sessionMmkRate', {
-      type: 'SessionMmkRate',
-      resolve: (parent, _, context) => {
-        return context.prisma.sessionMmkRate
-          .findUnique({
-            where: { id: parent.sessionMmkRateId }
-          })
-      },
-    })
-  },
-})
-
 const SessionMmkRate = objectType({
   name: 'SessionMmkRate',
   definition(t) {
@@ -253,196 +29,334 @@ const SessionMmkRate = objectType({
     t.nonNull.field('currency', {
       type: 'Currency',
       resolve: (parent, _, context) => {
-        return context.prisma.currency
-          .findUnique({
-            where: {
-              id: parent.currencyId,
-            },
-          })
+        return context.prisma.currency.findUnique({
+          where: {
+            id: parent.currencyId,
+          },
+        })
       },
     })
     t.nonNull.field('tenor', {
       type: 'Tenor',
       resolve: (parent, _, context) => {
-        return context.prisma.tenor
-          .findUnique({
-            where: {
-              id: parent.tenorId,
-            },
-          })
+        return context.prisma.tenor.findUnique({
+          where: {
+            id: parent.tenorId,
+          },
+        })
       },
     })
     t.nonNull.field('sessionCurrency', {
       type: 'SessionCurrency',
       resolve: (parent, _, context) => {
-        return context.prisma.sessionCurrency
-          .findUnique({
-            where: {
-              sessionId_currencyId: {
-                sessionId: parent.sessionId,
-                currencyId: parent.currencyId,
-              }
+        return context.prisma.sessionCurrency.findUnique({
+          where: {
+            sessionId_currencyId: {
+              sessionId: parent.sessionId,
+              currencyId: parent.currencyId,
             },
-          })
+          },
+        })
       },
     })
   },
 })
+
 /**
- * Represents an mmkBlotterTransaction in GraphQL.
- * @typedef {object} mmkBlotterTransaction
- * @property {int} transactionId - The ID of the mmkBlotterTransaction.
- * @property {int} transactionType - The type of transaction.
- * @property {float} deposit - The deposit amount.
- * @property {float} loan - The loan amount.
- * @property {int} recipient - The ID of the recipient user session.
- * @property {int} sender - The ID of the sender user session.
- * @property {int} tenorId - The ID of the tenor associated with this transaction.
- * @property {UserSession} recipient - The UserSession of the recipient.
- * @property {UserSession} sender - The UserSession of the sender.
- * @property {Transaction} Transaction - The Transaction associated with this mmkBlotterTransaction.
- * @property {Tenor} tenor - The Tenor associated with this transaction.
+ * Represents Mmk Transaction in GraphQL.
+ * @typedef {object} MmkTransaction
+ * @property {int} id - The ID of the Mmk Transaction.
+ * @property {boolean} type - The type of the Mmk Transaction (1 for deposit, 0 for loan).
+ * @property {DateTime} time - The timestamp of the Mmk Transaction.
+ * @property {float} dynamicRate - The dynamic rate associated with the Mmk Transaction.
+ * @property {int} sessionMmkRateId - The ID of the associated Session Mmk Rate.
+ * @property {int} bestMmkRatesLoanId - The ID of the associated Best Mmk Rates for loan.
+ * @property {int} bestMmkRatesDepositId - The ID of the associated Best Mmk Rates for deposit.
+ * @property {MmkCorporate[]} MmkCorporate - The Mmk Corporates associated with the Mmk Transaction.
+ * @property {DirectMmk[]} MmkDirectTransaction - The Direct Mmks associated with the Mmk Transaction.
+ * @property {NegotiateMmk[]} NegotiateMmk - The Negotiate Mmks associated with the Mmk Transaction.
+ * @property {SessionMmkRate} SessionMmkRate - The Session Mmk Rate associated with the Mmk Transaction.
+ * @property {BestMmkRates} bestMmkDepositRates - The Best Mmk Rates associated with the Mmk Transaction for deposit.
+ * @property {BestMmkRates} bestMmkLoanRates - The Best Mmk Rates associated with the Mmk Transaction for loan.
  */
-const mmkBlotterTransaction = objectType({
-  name: "mmkBlotterTransaction",
+const MmkTransaction = objectType({
+  name: 'MmkTransaction',
   definition(t) {
-    t.int("transactionId");
-    t.int("transactionType");
-    t.float("deposit");
-    t.float("loan");
-    t.int("recipient");
-    t.int("sender");
-    t.int("tenorId");
+    t.int('id')
+    t.boolean('type')
+    t.field('time', { type: 'DateTime' })
+    t.float('dynamicRate')
+    t.int('sessionMmkRateId')
+    t.int('bestMmkRatesLoanId')
+    t.int('bestMmkRatesDepositId')
 
-    t.field("recipient", {
-      type: "UserSession",
+    t.field('mmkCorporate', {
+      type: 'MmkCorporate',
       resolve: (parent, _, context) => {
-        return context.prisma.userSession.findUnique({
-          where: { id: parent.recipient },
-        });
+        return context.prisma.mmkCorporate.findMany({
+          where: { mmkTransactionId: parent.id },
+        })
       },
-    });
+    })
 
-    t.field("sender", {
-      type: "UserSession",
+    t.field('mmkDirectTransaction', {
+      type: 'DirectMmk',
       resolve: (parent, _, context) => {
-        return context.prisma.userSession.findUnique({
-          where: { id: parent.sender },
-        });
+        return context.prisma.directMmk.findMany({
+          where: { mmkTransactionId: parent.id },
+        })
       },
-    });
+    })
 
-    t.field("transaction", {
-      type: "MTransaction",
+    t.field('negotiateMmk', {
+      type: 'NegotiateMmk',
       resolve: (parent, _, context) => {
-        return context.prisma.MTransaction.findUnique({
-          where: { id: parent.transactionId },
-        });
+        return context.prisma.negotiateMmk.findMany({
+          where: { mmkTransactionId: parent.id },
+        })
       },
-    });
+    })
 
-    t.field("tenor", {
-      type: "Tenor",
+    t.field('sessionMmkRate', {
+      type: 'SessionMmkRate',
       resolve: (parent, _, context) => {
-        return context.prisma.Tenor.findUnique({
+        return context.prisma.sessionMmkRate.findUnique({
+          where: { id: parent.sessionMmkRateId },
+        })
+      },
+    })
+
+    t.field('bestMmkDepositRates', {
+      type: 'BestMmkRates',
+      resolve: (parent, _, context) => {
+        return context.prisma.bestMmkRates.findUnique({
+          where: { id: parent.bestMmkRatesDepositId },
+        })
+      },
+    })
+
+    t.field('bestMmkLoanRates', {
+      type: 'BestMmkRates',
+      resolve: (parent, _, context) => {
+        return context.prisma.bestMmkRates.findUnique({
+          where: { id: parent.bestMmkRatesLoanId },
+        })
+      },
+    })
+  },
+})
+
+/**
+ * Represents Mmk Rate in GraphQL.
+ * @typedef {object} MmkRate
+ * @property {int} id - The ID of the Mmk Rate.
+ * @property {float} deposit - The deposit rate associated with the Mmk Rate.
+ * @property {float} loan - The loan rate associated with the Mmk Rate.
+ * @property {int} tenorId - The ID of the associated Tenor.
+ * @property {int} currencyId - The ID of the associated Currency.
+ * @property {int} userSessionId - The ID of the associated User Session.
+ * @property {DateTime} date - The date associated with the Mmk Rate.
+ * @property {Tenor} tenor - The Tenor associated with the Mmk Rate.
+ * @property {Currency} currency - The Currency associated with the Mmk Rate.
+ * @property {UserSession} userSession - The User Session associated with the Mmk Rate.
+ * @property {FwdRates[]} FwdRates - The Fwd Rates associated with the Mmk Rate (Value).
+ * @property {FwdRates[]} FwdRatesCv - The Fwd Rates associated with the Mmk Rate (Counter value).
+ * @property {BestMmkRates[]} BestMmkRates - The Best Mmk Rates associated with the Mmk Rate.
+ * @property {DirectMmk[]} MmkDirectTransaction - The Direct Mmk Transactions associated with the Mmk Rate.
+ */
+const MmkRate = objectType({
+  name: 'MmkRate',
+  definition(t) {
+    t.int('id')
+    t.float('deposit')
+    t.float('loan')
+    t.int('tenorId')
+    t.int('currencyId')
+    t.int('userSessionId')
+    t.field('date', { type: 'DateTime' })
+
+    t.field('tenor', {
+      type: 'Tenor',
+      resolve: (parent, _, context) => {
+        return context.prisma.tenor.findUnique({
           where: { id: parent.tenorId },
-        });
+        })
       },
-    });
-  },
-});
+    })
 
-/**
- * Represents BestMmkUserRates in GraphQL.
- * @typedef {object} BestMmkUserRates
- * @property {int} id - The ID of the BestMmkUserRates.
- * @property {boolean} type - The type of the mmk user rates.
- * @property {int} mmkUserRateId - The ID of the MmkUserRates associated with the best mmk user rates.
- * @property {MmkUserRates} MmkUserRates - The MmkUserRates associated with the best mmk user rates.
- */
-const BestMmkUserRates = objectType({
-  name: "BestMmkUserRates",
-  definition(t) {
-    t.int("id");
-    t.boolean("type");
-    t.int("mmkUserRateId");
-    t.field("MmkUserRates", {
-      type: "MmkUserRates",
-      resolve: (parent, _, context) => {
-        return context.prisma.FwdRates.findUnique({
-          where: { id: parent.mmkUserRateId },
-        });
-      },
-    });
-  },
-});
-
-/**
- * Represents BestMmkRatesView in GraphQL.
- * @typedef {object} BestMmkRatesView
- * @property {int} id - The ID of the BestMmkRatesView.
- * @property {int} bestMmkRatesHistoryId - The ID of the best MMK rates history associated with these rates.
- * @property {int} mmkUserRateId - The ID of the MmkUserRates associated with the best mmk rates.
- * @property {float} deposit - The deposit amount for the mmk rates.
- * @property {float} loan - The loan amount for the mmk rates.
- * @property {int} currencyId - The ID of the session currency.
- * @property {int} tenorId - The ID of the tenor associated with these mmk rates.
- * @property {int} userSessionId - The ID of the user session.
- * @property {boolean} type - The type of the mmk rates.
- * @property {string} currency - The currency associated with these mmk rates.
- * @property {string} tenor - The tenor associated with these mmk rates.
- * @property {currency} currency - The currency associated with these mmk rates.
- * @property {UserSession} UserSession - The UserSession associated with these mmk rates.
- * @property {Tenor} Tenor - The Tenor associated with these mmk rates.
- */
-
-const BestMmkRatesView = objectType({
-  name: "BestMmkRatesView",
-  definition(t) {
-    t.int("id");
-    t.int("mmkUserRateId");
-    t.float("deposit");
-    t.float("loan");
-    t.int("sessionId");
-    t.int("currencyId");
-    t.int("tenorId");
-    t.int("userSessionId");
-    t.boolean("type");
-    t.int("currencyId");
-    t.string("currency");
-    t.int("tenrorId");
-    t.string("fullname");
-    t.int("tenor");
-
-    t.field("currency", {
-      type: "Currency",
+    t.field('currency', {
+      type: 'Currency',
       resolve: (parent, _, context) => {
         return context.prisma.currency.findUnique({
-          where: {
-            id: parent.currencyId,
-          },
-        });
+          where: { id: parent.currencyId },
+        })
       },
-    });
-    t.field("userSession", {
-      type: "UserSession",
+    })
+
+    t.field('userSession', {
+      type: 'UserSession',
       resolve: (parent, _, context) => {
         return context.prisma.UserSession.findUnique({
           where: { id: parent.userSessionId },
-        });
+        })
       },
-    });
+    })
 
-    t.field("session", {
-      type: "Session",
+    t.list.field('FwdRates', {
+      type: 'FwdRates',
       resolve: (parent, _, context) => {
-        return context.prisma.Session.findUnique({
-          where: { id: parent.sessionId },
-        });
+        return context.prisma.FwdRates.findMany({
+          where: { currencyIdValue: parent.currencyId },
+        })
       },
-    });
+    })
+
+    t.list.field('FwdRatesCv', {
+      type: 'FwdRates',
+      resolve: (parent, _, context) => {
+        return context.prisma.FwdRates.findMany({
+          where: { currencyIdCv: parent.currencyId },
+        })
+      },
+    })
+
+    t.list.field('BestMmkRates', {
+      type: 'BestMmkRates',
+      resolve: (parent, _, context) => {
+        return context.prisma.bestMmkRates.findMany({
+          where: { mmkRatesId: parent.id },
+        })
+      },
+    })
+
+    t.list.field('MmkDirectTransaction', {
+      type: 'DirectMmk',
+      resolve: (parent, _, context) => {
+        return context.prisma.directMmk.findMany({
+          where: { mmkRatesId: parent.id },
+        })
+      },
+    })
   },
-});
+})
+
+/**
+ * Represents Direct Mmk in GraphQL.
+ * @typedef {object} DirectMmk
+ * @property {int} id - The ID of the Direct Mmk.
+ * @property {int} transactionId - The ID of the associated Mmk Transaction.
+ * @property {int} mmkRateId - The ID of the associated Mmk Rate.
+ * @property {int} recipientId - The ID of the associated Recipient (User Session).
+ * @property {MmkRate} mmkUserRate - The Mmk Rate associated with the Direct Mmk.
+ * @property {UserSession} recipient - The Recipient (User Session) associated with the Direct Mmk.
+ * @property {MmkTransaction} mtransaction - The Mmk Transaction associated with the Direct Mmk.
+ */
+const DirectMmk = objectType({
+  name: 'DirectMmk',
+  definition(t) {
+    t.int('id')
+    t.int('transactionId')
+    t.int('mmkRateId')
+    t.int('recipientId')
+
+    t.field('mmkUserRate', {
+      type: 'MmkRate',
+      resolve: (parent, _, context) => {
+        return context.prisma.mmkRate.findUnique({
+          where: { id: parent.mmkRateId },
+        })
+      },
+    })
+
+    t.field('recipient', {
+      type: 'UserSession',
+      resolve: (parent, _, context) => {
+        return context.prisma.UserSession.findUnique({
+          where: { id: parent.recipientId },
+        })
+      },
+    })
+
+    t.field('mmkTransaction', {
+      type: 'MmkTransaction',
+      resolve: (parent, _, context) => {
+        return context.prisma.mmkTransaction.findUnique({
+          where: { id: parent.transactionId },
+        })
+      },
+    })
+  },
+})
+
+/**
+ * Represents Negotiate Mmk in GraphQL.
+ * @typedef {object} NegotiateMmk
+ * @property {int} id - The ID of the Negotiate Mmk.
+ * @property {float} amount - The amount associated with the Negotiate Mmk.
+ * @property {float} loan - The loan associated with the Negotiate Mmk.
+ * @property {float} deposit - The deposit associated with the Negotiate Mmk.
+ * @property {int} notify - The notify status associated with the Negotiate Mmk.
+ * @property {boolean} finished - The finished status associated with the Negotiate Mmk.
+ * @property {int} recipientId - The ID of the associated Recipient (User Session).
+ * @property {int} senderId - The ID of the associated Sender (User Session).
+ * @property {int} transactionId - The ID of the associated Mmk Transaction.
+ * @property {int} tenorId - The ID of the associated Tenor.
+ * @property {UserSession} recipient - The Recipient (User Session) associated with the Negotiate Mmk.
+ * @property {UserSession} sender - The Sender (User Session) associated with the Negotiate Mmk.
+ * @property {MmkTransaction} Mmktransaction - The Mmk Transaction associated with the Negotiate Mmk.
+ * @property {Tenor} tenor - The Tenor associated with the Negotiate Mmk.
+ */
+const NegotiateMmk = objectType({
+  name: 'NegotiateMmk',
+  definition(t) {
+    t.int('id')
+    t.float('amount')
+    t.float('loan')
+    t.float('deposit')
+    t.int('notify')
+    t.boolean('finished')
+    t.int('recipientId')
+    t.int('senderId')
+    t.int('transactionId')
+    t.int('tenorId')
+
+    t.field('recipient', {
+      type: 'UserSession',
+      resolve: (parent, _, context) => {
+        return context.prisma.UserSession.findUnique({
+          where: { id: parent.recipientId },
+        })
+      },
+    })
+
+    t.field('sender', {
+      type: 'UserSession',
+      resolve: (parent, _, context) => {
+        return context.prisma.UserSession.findUnique({
+          where: { id: parent.senderId },
+        })
+      },
+    })
+
+    t.field('Mmktransaction', {
+      type: 'MmkTransaction',
+      resolve: (parent, _, context) => {
+        return context.prisma.mmkTransaction.findUnique({
+          where: { id: parent.transactionId },
+        })
+      },
+    })
+
+    t.field('tenor', {
+      type: 'Tenor',
+      resolve: (parent, _, context) => {
+        return context.prisma.tenor.findUnique({
+          where: { id: parent.tenorId },
+        })
+      },
+    })
+  },
+})
 
 /**
  * Represents MmkCorporate in GraphQL.
@@ -456,33 +370,33 @@ const BestMmkRatesView = objectType({
  * @property {Transaction} transaction - The Transaction associated with this mmk corporate entity.
  */
 const MmkCorporate = objectType({
-  name: "MmkCorporate",
+  name: 'MmkCorporate',
   definition(t) {
-    t.int("id");
-    t.int("amount");
-    t.boolean("finished");
-    t.int("tenorId");
-    t.int("transactionId");
+    t.int('id')
+    t.int('amount')
+    t.boolean('finished')
+    t.int('tenorId')
+    t.int('transactionId')
 
-    t.field("tenor", {
-      type: "Tenor", // Assuming you have a Tenor object type defined
+    t.field('tenor', {
+      type: 'Tenor', // Assuming you have a Tenor object type defined
       resolve: (parent, _, context) => {
         return context.prisma.Tenor.findUnique({
           where: { id: parent.tenorId },
-        });
+        })
       },
-    });
+    })
 
-    t.field("transaction", {
-      type: "MTransaction", // Assuming you have a Transaction object type defined
+    t.field('mmkTransaction', {
+      type: 'MmkTransaction', // Assuming you have a Transaction object type defined
       resolve: (parent, _, context) => {
-        return context.prisma.MTransaction.findUnique({
+        return context.prisma.mmkTransaction.findUnique({
           where: { id: parent.transactionId },
-        });
+        })
       },
-    });
+    })
   },
-});
+})
 
 /**
  * Represents MmkCorporateDeal in GraphQL.
@@ -495,239 +409,751 @@ const MmkCorporate = objectType({
  * @property {UserSession} dealer - The UserSession representing the dealer involved in the deal.
  */
 const MmkCorporateDeal = objectType({
-  name: "MmkCorporateDeal",
+  name: 'MmkCorporateDeal',
   definition(t) {
-    t.int("id");
-    t.float("price");
-    t.int("dealerId");
-    t.int("corporateId");
+    t.int('id')
+    t.float('price')
+    t.int('dealerId')
+    t.int('corporateId')
 
-    t.field("corporate", {
-      type: "MmkCorporate", // Assuming you have a Corporate object type defined
+    t.field('corporate', {
+      type: 'MmkCorporate', // Assuming you have a Corporate object type defined
       resolve: (parent, _, context) => {
         return context.prisma.MmkCorporate.findUnique({
           where: { id: parent.corporateId },
-        });
+        })
       },
-    });
+    })
 
-    t.field("dealer", {
-      type: "UserSession", // Assuming you have a UserSession object type defined
+    t.field('dealer', {
+      type: 'UserSession', // Assuming you have a UserSession object type defined
       resolve: (parent, _, context) => {
         return context.prisma.UserSession.findUnique({
           where: { id: parent.dealerId },
-        });
+        })
       },
-    });
+    })
   },
-});
+})
 
 /**
- * Represents a Blotter MMK in GraphQL.
- * @typedef {object} BlotterMmk
- * @property {number} transactionId - The ID of the associated transaction.
- * @property {boolean} transactionType - The type of the transaction.
- * @property {number} bid - The bid amount.
- * @property {number} ask - The ask amount.
- * @property {number} recipient - The ID of the recipient.
- * @property {string} fullNameRecipient - The full name of the recipient.
- * @property {number} sender - The ID of the sender.
- * @property {string} fullNameSender - The full name of the sender.
- * @property {number} tenorId - The ID of the tenor.
- * @property {number} tenor - The tenor of the forward.
- * @property {boolean} finished - Indicates whether the forward is finished.
- * @property {string} method - The method of the forward.
- * @property {boolean} isHedged - Indicates whether the forward is hedged.
- * @property {number} currencyId - The ID of the currency.
- * @property {string} currency - The currency of the forward.
+ * Represents Best Mmk Rates in GraphQL.
+ * @typedef {object} BestMmkRates
+ * @property {int} id - The ID of the Best Mmk Rates.
+ * @property {boolean} type - The type of the Best Mmk Rates (true for deposit, false for loan).
+ * @property {int} mmkRateId - The ID of the associated Mmk Rate.
+ * @property {MmkRate} MmkUserRates - The Mmk Rate associated with the Best Mmk Rates.
+ * @property {MmkTransaction[]} MmkTransactionD - The Mmk Transactions associated with the Best Mmk Rates for deposit.
+ * @property {MmkTransaction[]} MmkTransactionL - The Mmk Transactions associated with the Best Mmk Rates for loan.
  */
-const BlotterMmk = objectType({
-  name: "BlotterMmk",
+const BestMmkRates = objectType({
+  name: 'BestMmkRates',
   definition(t) {
-    t.int("id");
-    t.int("transactionId");
-    t.boolean("transactionType");
-    t.float("deposit");
-    t.float("loan");
-    t.float("amount");
-    t.int("recipientId");
-    t.string("fullNameRecipient");
-    t.int("senderId");
-    t.string("fullNameSender");
-    t.int("tenorId");
-    t.int("tenor");
-    t.boolean("finished");
-    t.string("method");
-    t.int("currencyId");
-    t.int("sessionId");
-    t.string("currency");
+    t.int('id')
+    t.boolean('type')
+    t.int('mmkRateId')
+
+    t.field('mmkUserRates', {
+      type: 'MmkRate',
+      resolve: (parent, _, context) => {
+        return context.prisma.mmkRate.findUnique({
+          where: { id: parent.mmkRateId },
+        })
+      },
+    })
+
+    t.list.field('mmkTransactionD', {
+      type: 'MmkTransaction',
+      resolve: (parent, _, context) => {
+        return context.prisma.mmkTransaction.findMany({
+          where: { bestMmkRatesDepositId: parent.id },
+        })
+      },
+    })
+
+    t.list.field('mmkTransactionL', {
+      type: 'MmkTransaction',
+      resolve: (parent, _, context) => {
+        return context.prisma.mmkTransaction.findMany({
+          where: { bestMmkRatesLoanId: parent.id },
+        })
+      },
+    })
   },
-});
+})
+
+// ******************************** MMK VIEWS ********************************
+// ********************************   Start   ********************************
 
 /**
- * Represents MmkCorporateBestDealer in GraphQL.
- * @typedef {object} MmkCorporateBestDealer
- * @property {int} id - The ID of the MmkCorporateBestDealer.
- * @property {float} amount - The amount associated with the dealer's best offer.
- * @property {boolean} finished - Indicates if the corporate deal is finished.
- * @property {int} tenorId - The ID of the tenor associated with the deal.
- * @property {int} transactionId - The ID of the transaction associated with the deal.
- * @property {int} dealerId - The ID of the dealer who provided the best offer.
- * @property {float} price - The price offered by the dealer.
- * @property {int} corporateId - The ID of the corporate entity involved in the deal.
+ * Represents Mmk Best Market Rate in GraphQL.
+ * @typedef {object} MmkBestMarketRate
+ * @property {int} id - The ID of the Mmk Best Market Rate.
+ * @property {int} bestMmkRatesHistoryId - The ID of the associated Best Mmk Rates History.
+ * @property {int} mmkRateId - The ID of the associated Mmk Rate.
+ * @property {int} sessionId - The ID of the associated Session.
+ * @property {float} deposit - The deposit associated with the Mmk Best Market Rate.
+ * @property {float} loan - The loan associated with the Mmk Best Market Rate.
+ * @property {int} tenorId - The ID of the associated Tenor.
+ * @property {int} currencyId - The ID of the associated Currency.
+ * @property {int} userSessionId - The ID of the associated User Session.
+ * @property {boolean} type - The type associated with the Mmk Best Market Rate.
+ * @property {string} currency - The currency associated with the Mmk Best Market Rate.
+ * @property {string} fullname - The fullname associated with the Mmk Best Market Rate.
+ * @property {int} tenor - The tenor associated with the Mmk Best Market Rate.
  */
-const MmkCorporateBestDealer = objectType({
-  name: "MmkCorporateBestDealer",
+const MmkBestMarketRate = objectType({
+  name: 'MmkBestMarketRate',
   definition(t) {
-    t.int("id");
-    t.float("amount");
-    t.boolean("finished");
-    t.int("tenorId");
-    t.int("transactionId");
-    t.int("dealerId");
-    t.float("price");
-    t.int("corporateId");
-  },
-});
+    t.int('id')
+    t.int('bestMmkRatesHistoryId')
+    t.int('mmkRateId')
+    t.int('sessionId')
+    t.float('deposit')
+    t.float('loan')
+    t.int('tenorId')
+    t.int('currencyId')
+    t.int('userSessionId')
+    t.boolean('type')
+    t.string('currency')
+    t.string('fullname')
+    t.int('tenor')
 
-/**
- * Represents NegotiateMmk in GraphQL.
- * @typedef {object} NegotiateMmk
- * @property {int} id - The ID of the negotiation session.
- * @property {float} amount - The total amount involved in the negotiation.
- * @property {float} loan - The loan amount being negotiated.
- * @property {float} deposit - The deposit amount being negotiated.
- * @property {int} notify - The ID of the entity to be notified.
- * @property {boolean} finished - Indicates if the negotiation session is finished.
- * @property {int} recipientId - The ID of the recipient involved in the negotiation.
- * @property {int} senderId - The ID of the sender involved in the negotiation.
- * @property {int} transactionId - The ID of the transaction associated with the negotiation.
- * @property {int} tenorId - The ID of the tenor associated with the negotiation.
- * @property {currency} currency - The currency associated with the negotiation.
- * @property {UserSession} recipient - The UserSession representing the recipient of the negotiation.
- * @property {UserSession} sender - The UserSession representing the sender of the negotiation.
- * @property {Transaction} transaction - The Transaction associated with the negotiation.
- * @property {Tenor} tenor - The Tenor associated with the negotiation.
- */
-const NegotiateMmk = objectType({
-  name: "NegotiateMmk",
-  definition(t) {
-    t.int("id");
-    t.float("amount");
-    t.float("loan");
-    t.float("deposit");
-    t.int("notify");
-    t.boolean("finished");
-    t.int("recipientId");
-    t.int("senderId");
-    t.int("transactionId");
-    t.int("tenorId");
-
-    t.field("recipient", {
-      type: "UserSession",
-      resolve: (parent, _, context) => {
-        return context.prisma.UserSession.findUnique({
-          where: { id: parent.recipientId },
-        });
-      },
-    });
-
-    t.field("sender", {
-      type: "UserSession",
-      resolve: (parent, _, context) => {
-        return context.prisma.UserSession.findUnique({
-          where: { id: parent.senderId },
-        });
-      },
-    });
-
-    t.field("transaction", {
-      type: "MTransaction",
-      resolve: (parent, _, context) => {
-        return context.prisma.MTransaction.findUnique({
-          where: { id: parent.transactionId },
-        });
-      },
-    });
-
-    t.field("tenor", {
-      type: "Tenor",
-      resolve: (parent, _, context) => {
-        return context.prisma.Tenor.findUnique({
-          where: { id: parent.tenorId },
-        });
-      },
-    });
-  },
-});
-
-
-/**
- * Represents Last Mmk User Quotation in GraphQL.
- * @typedef {object} LastMmkUserQotation
- * @property {int} id - The ID of the LastMmkUserQotation entity.
- * @property {float} deposit - The deposit value associated with the LastMmkUserQotation entity.
- * @property {float} loan - The loan value associated with the LastMmkUserQotation entity.
- * @property {int} tenoryId - The ID of the tenor associated with the LastMmkUserQotation entity.
- * @property {int} userSessionId - The ID of the user session associated with the LastMmkUserQotation entity.
- * @property {int} currencyId - The ID of the currency associated with the LastMmkUserQotation entity.
- * @property {int} sessionId - The ID of the session associated with the LastMmkUserQotation entity.
- */
-const LastMmkUserQotation = objectType({
-  name: "LastMmkUserQotation",
-  definition(t) {
-    t.int("id");
-    t.float("deposit");
-    t.float("loan");
-    t.int("tenorId");
-    t.int("userSessionId");
-    t.int("currencyId");
-    t.int("sessionId");
-
-    t.field("userSession", {
-      type: "UserSession",
-      resolve: (parent, _, context) => {
-        return context.prisma.UserSession.findUnique({
-          where: { id: parent.userSessionId },
-        });
-      },
-    });
-
-    t.field("tenor", {
-      type: "Tenor",
-      resolve: (parent, _, context) => {
-        return context.prisma.Tenor.findUnique({
-          where: { id: parent.tenorId },
-        });
-      },
-    });
-    t.field("currency", {
-      type: "Currency",
+    t.field('currency', {
+      type: 'Currency',
       resolve: (parent, _, context) => {
         return context.prisma.currency.findUnique({
           where: {
             id: parent.currencyId,
           },
-        });
+        })
       },
-    });
+    })
+    t.field('userSession', {
+      type: 'UserSession',
+      resolve: (parent, _, context) => {
+        return context.prisma.UserSession.findUnique({
+          where: { id: parent.userSessionId },
+        })
+      },
+    })
+
+    t.field('session', {
+      type: 'Session',
+      resolve: (parent, _, context) => {
+        return context.prisma.Session.findUnique({
+          where: { id: parent.sessionId },
+        })
+      },
+    })
   },
-});
+})
+
+/**
+ * Represents Mmk First Quotation in GraphQL.
+ * @typedef {object} MmkFirstQuotation
+ * @property {int} id - The ID of the Mmk First Quotation.
+ * @property {float} deposit - The deposit associated with the Mmk First Quotation.
+ * @property {float} loan - The loan associated with the Mmk First Quotation.
+ * @property {int} currencyId - The ID of the associated Currency.
+ * @property {int} userSessionId - The ID of the associated User Session.
+ * @property {int} userId - The ID of the associated User.
+ * @property {string} email - The email associated with the User.
+ * @property {boolean} baned - The baned status associated with the User.
+ * @property {DateTime} created - The created timestamp associated with the User.
+ * @property {DateTime} lastLogin - The last login timestamp associated with the User.
+ * @property {string} currencyName - The currency name associated with the Mmk First Quotation.
+ * @property {string} fullname - The fullname associated with the Mmk First Quotation.
+ * @property {int} tenorId - The ID of the associated Tenor.
+ * @property {int} tenor - The tenor associated with the Mmk First Quotation.
+ * @property {int} sessionId - The ID of the associated Session.
+ * @property {Currency} Currency - The Currency associated with the Mmk First Quotation.
+ * @property {UserSession} UserSession - The User Session associated with the Mmk First Quotation.
+ * @property {User} User - The User associated with the Mmk First Quotation.
+ * @property {Tenor} Tenor - The Tenor associated with the Mmk First Quotation.
+ */
+const MmkQuotation = objectType({
+  name: 'MmkFirstQuotation',
+  definition(t) {
+    t.int('id')
+    t.float('deposit')
+    t.float('loan')
+    t.int('currencyId')
+    t.int('userSessionId')
+    t.int('userId')
+    t.string('email')
+    t.boolean('baned')
+    t.field('created', { type: 'DateTime' })
+    t.field('lastLogin', { type: 'DateTime' })
+    t.string('currencyName')
+    t.string('fullname')
+    t.int('tenorId')
+    t.int('tenor')
+    t.int('sessionId')
+
+    t.field('currency', {
+      type: 'Currency',
+      resolve: (parent, _, context) => {
+        return context.prisma.currency.findUnique({
+          where: { id: parent.currencyId },
+        })
+      },
+    })
+
+    t.field('userSession', {
+      type: 'UserSession',
+      resolve: (parent, _, context) => {
+        return context.prisma.UserSession.findUnique({
+          where: { id: parent.userSessionId },
+        })
+      },
+    })
+
+    t.field('user', {
+      type: 'User',
+      resolve: (parent, _, context) => {
+        return context.prisma.User.findUnique({
+          where: { id: parent.userId },
+        })
+      },
+    })
+
+    t.field('tenor', {
+      type: 'Tenor',
+      resolve: (parent, _, context) => {
+        return context.prisma.tenor.findUnique({
+          where: { id: parent.tenorId },
+        })
+      },
+    })
+  },
+})
+
+/**
+ * Represents Mmk Transaction Rate in GraphQL.
+ * @typedef {object} MmkTransactionRate
+ * @property {int} id - The ID of the Mmk Transaction Rate.
+ * @property {float} dynamicRate - The dynamic rate associated with the Mmk Transaction Rate.
+ * @property {float} loan - The loan associated with the Mmk Transaction Rate.
+ * @property {float} deposit - The deposit associated with the Mmk Transaction Rate.
+ * @property {DateTime} time - The timestamp associated with the Mmk Transaction Rate.
+ * @property {int} bestMmkRatesLoanId - The ID of the associated Best Mmk Rates for loan.
+ * @property {int} bestMmkRatesDepositId - The ID of the associated Best Mmk Rates for deposit.
+ * @property {int} sessionMmkRateId - The ID of the associated Session Mmk Rate.
+ * @property {int} tenorId - The ID of the associated Tenor.
+ * @property {int} tenor - The tenor associated with the Mmk Transaction Rate.
+ */
+const MmkTransactionRate = objectType({
+  name: 'MmkTransactionRate',
+  definition(t) {
+    t.int('id')
+    t.float('dynamicRate')
+    t.float('loan')
+    t.float('deposit')
+    t.field('time', { type: 'DateTime' })
+    t.int('bestMmkRatesLoanId')
+    t.int('bestMmkRatesDepositId')
+    t.int('sessionMmkRateId')
+    t.int('tenorId')
+    t.int('tenor')
+
+    t.field('bestMmkRatesLoan', {
+      type: 'BestMmkRates',
+      resolve: (parent, _, context) => {
+        return context.prisma.bestMmkRates.findUnique({
+          where: { id: parent.bestMmkRatesLoanId },
+        })
+      },
+    })
+
+    t.field('bestMmkRatesDeposit', {
+      type: 'BestMmkRates',
+      resolve: (parent, _, context) => {
+        return context.prisma.bestMmkRates.findUnique({
+          where: { id: parent.bestMmkRatesDepositId },
+        })
+      },
+    })
+
+    t.field('sessionMmkRate', {
+      type: 'SessionMmkRate',
+      resolve: (parent, _, context) => {
+        return context.prisma.sessionMmkRate.findUnique({
+          where: { id: parent.sessionMmkRateId },
+        })
+      },
+    })
+
+    t.field('tenor', {
+      type: 'Tenor',
+      resolve: (parent, _, context) => {
+        return context.prisma.tenor.findUnique({
+          where: { id: parent.tenorId },
+        })
+      },
+    })
+  },
+})
+
+/**
+ * Represents Mmk Best Dealers in GraphQL.
+ * @typedef {object} MmkBestDealers
+ * @property {int} id - The ID of the Mmk Best Dealers.
+ * @property {float} amount - The amount associated with the Mmk Best Dealers.
+ * @property {boolean} finished - The finished status associated with the Mmk Best Dealers.
+ * @property {int} transactionId - The ID of the associated Mmk Transaction.
+ * @property {int} tenorId - The ID of the associated Tenor.
+ * @property {int} dealerId - The ID of the associated Dealer.
+ * @property {float} price - The price associated with the Mmk Best Dealers.
+ * @property {int} corporateId - The ID of the associated Corporate.
+ * @property {float} dynamicRate - The dynamic rate associated with the Mmk Best Dealers.
+ * @property {DateTime} time - The timestamp associated with the Mmk Best Dealers.
+ * @property {int} sessionMmkRateId - The ID of the associated Session Mmk Rate.
+ * @property {boolean} type - The type associated with the Mmk Best Dealers.
+ * @property {int} tenor - The tenor associated with the Mmk Best Dealers.
+ */
+const MmkBestDealers = objectType({
+  name: 'MmkBestDealers',
+  definition(t) {
+    t.int('id')
+    t.float('amount')
+    t.boolean('finished')
+    t.int('transactionId')
+    t.int('tenorId')
+    t.int('dealerId')
+    t.float('price')
+    t.int('corporateId')
+    t.float('dynamicRate')
+    t.field('time', { type: 'DateTime' })
+    t.int('sessionMmkRateId')
+    t.boolean('type')
+    t.int('tenor')
+
+    t.field('mmkTransaction', {
+      type: 'MmkTransaction',
+      resolve: (parent, _, context) => {
+        return context.prisma.mmkTransaction.findUnique({
+          where: { id: parent.transactionId },
+        })
+      },
+    })
+
+    t.field('tenor', {
+      type: 'Tenor',
+      resolve: (parent, _, context) => {
+        return context.prisma.tenor.findUnique({
+          where: { id: parent.tenorId },
+        })
+      },
+    })
+
+    t.field('dealer', {
+      type: 'Dealer',
+      resolve: (parent, _, context) => {
+        return context.prisma.dealer.findUnique({
+          where: { id: parent.dealerId },
+        })
+      },
+    })
+
+    t.field('corporate', {
+      type: 'Corporate',
+      resolve: (parent, _, context) => {
+        return context.prisma.corporate.findUnique({
+          where: { id: parent.corporateId },
+        })
+      },
+    })
+
+    t.field('sessionMmkRate', {
+      type: 'SessionMmkRate',
+      resolve: (parent, _, context) => {
+        return context.prisma.sessionMmkRate.findUnique({
+          where: { id: parent.sessionMmkRateId },
+        })
+      },
+    })
+  },
+})
+
+/**
+ * Represents Mmk Blotter in GraphQL.
+ * @typedef {object} MmkBlotter
+ * @property {int} id - The ID of the Mmk Blotter.
+ * @property {string} market - The market associated with the Mmk Blotter.
+ * @property {boolean} action - The action associated with the Mmk Blotter.
+ * @property {int} senderId - The ID of the associated Sender.
+ * @property {int} recipientId - The ID of the associated Recipient.
+ * @property {string} fullNameRecipient - The full name of the Recipient.
+ * @property {string} fullNameSender - The full name of the Sender.
+ * @property {DateTime} time - The timestamp associated with the Mmk Blotter.
+ * @property {float} loan - The loan associated with the Mmk Blotter.
+ * @property {float} deposit - The deposit associated with the Mmk Blotter.
+ * @property {float} dynamicRate - The dynamic rate associated with the Mmk Blotter.
+ * @property {string} currency - The currency associated with the Mmk Blotter.
+ * @property {int} sessionId - The ID of the associated Session.
+ * @property {float} amount - The amount associated with the Mmk Blotter.
+ * @property {float} price - The price associated with the Mmk Blotter.
+ * @property {int} currencyId - The ID of the associated Currency.
+ * @property {int} tenorId - The ID of the associated Tenor.
+ * @property {int} tenor - The tenor associated with the Mmk Blotter.
+ * @property {boolean} finished - The finished status associated with the Mmk Blotter.
+ */
+const MmkBlotter = objectType({
+  name: 'MmkBlotter',
+  definition(t) {
+    t.int('id')
+    t.string('market')
+    t.boolean('action')
+    t.int('senderId')
+    t.int('recipientId')
+    t.string('fullNameRecipient')
+    t.string('fullNameSender')
+    t.field('time', { type: 'DateTime' })
+    t.float('loan')
+    t.float('deposit')
+    t.float('dynamicRate')
+    t.string('currency')
+    t.int('sessionId')
+    t.float('amount')
+    t.float('price')
+    t.int('currencyId')
+    t.int('tenorId')
+    t.int('tenor')
+    t.boolean('finished')
+  },
+})
+
+/**
+ * Represents Mmk User Blotter in GraphQL.
+ * @typedef {object} MmkUserBlotter
+ * @property {int} id - The ID of the Mmk User Blotter.
+ * @property {int} usId - The ID of the associated User Session.
+ * @property {string} market - The market associated with the Mmk User Blotter.
+ * @property {int} senderId - The ID of the associated Sender.
+ * @property {int} recipientId - The ID of the associated Recipient.
+ * @property {float} price - The price associated with the Mmk User Blotter.
+ * @property {boolean} action - The action associated with the Mmk User Blotter.
+ * @property {float} dynamicRate - The dynamic rate associated with the Mmk User Blotter.
+ * @property {float} amount - The amount associated with the Mmk User Blotter.
+ * @property {int} sessionId - The ID of the associated Session.
+ * @property {int} currencyId - The ID of the associated Currency.
+ * @property {int} tenorId - The ID of the associated Tenor.
+ */
+const MmkUserBlotter = objectType({
+  name: 'MmkUserBlotter',
+  definition(t) {
+    t.int('id')
+    t.int('usId')
+    t.string('market')
+    t.int('senderId')
+    t.int('recipientId')
+    t.float('price')
+    t.boolean('action')
+    t.float('dynamicRate')
+    t.float('amount')
+    t.int('sessionId')
+    t.int('currencyId')
+    t.int('tenorId')
+
+    t.field('sender', {
+      type: 'UserSession',
+      resolve: (parent, _, context) => {
+        return context.prisma.userSession.findUnique({
+          where: { id: parent.senderId },
+        })
+      },
+    })
+
+    t.field('recipient', {
+      type: 'UserSession',
+      resolve: (parent, _, context) => {
+        return context.prisma.userSession.findUnique({
+          where: { id: parent.recipientId },
+        })
+      },
+    })
+
+    t.field('currency', {
+      type: 'Currency',
+      resolve: (parent, _, context) => {
+        return context.prisma.currency.findUnique({
+          where: { id: parent.currencyId },
+        })
+      },
+    })
+
+    t.field('tenor', {
+      type: 'Tenor',
+      resolve: (parent, _, context) => {
+        return context.prisma.tenor.findUnique({
+          where: { id: parent.tenorId },
+        })
+      },
+    })
+  },
+})
+
+/**
+ * Represents Mmk Full User Dynamic View in GraphQL.
+ * @typedef {object} MmkFullUserDynamicView
+ * @property {int} usId - The ID of the User Session.
+ * @property {float} amount - The total amount associated with the User.
+ * @property {float} avgLoan - The average loan amount associated with the User.
+ * @property {float} avgDeposit - The average deposit amount associated with the User.
+ * @property {int} sessionId - The ID of the associated Session.
+ * @property {int} currencyId - The ID of the associated Currency.
+ * @property {int} tenorId - The ID of the associated Tenor.
+ */
+const MmkFullUserDynamicView = objectType({
+  name: 'MmkFullUserDynamicView',
+  definition(t) {
+    t.int('usId')
+    t.float('amount')
+    t.float('avgLoan')
+    t.float('avgDeposit')
+    t.int('sessionId')
+    t.int('currencyId')
+    t.int('tenorId')
+
+    t.field('userSession', {
+      type: 'UserSession',
+      resolve: (parent, _, context) => {
+        return context.prisma.UserSession.findUnique({
+          where: { id: parent.usId },
+        })
+      },
+    })
+
+    t.field('currency', {
+      type: 'Currency',
+      resolve: (parent, _, context) => {
+        return context.prisma.currency.findUnique({
+          where: { id: parent.currencyId },
+        })
+      },
+    })
+
+    t.field('tenor', {
+      type: 'Tenor',
+      resolve: (parent, _, context) => {
+        return context.prisma.tenor.findUnique({
+          where: { id: parent.tenorId },
+        })
+      },
+    })
+  },
+})
+
+/**
+ * Represents Mmk Last Session Rate in GraphQL.
+ * @typedef {object} MmkLastSessionRate
+ * @property {int} id - The ID of the Mmk Last Session Rate.
+ * @property {float} rate - The rate associated with the Mmk Last Session Rate.
+ * @property {int} state - The state associated with the Mmk Last Session Rate.
+ * @property {int} sessionId - The ID of the associated Session.
+ * @property {int} currencyId - The ID of the associated Currency.
+ * @property {int} tenorId - The ID of the associated Tenor.
+ * @property {DateTime} date - The timestamp associated with the Mmk Last Session Rate.
+ */
+const MmkLastSessionRate = objectType({
+  name: 'MmkLastSessionRate',
+  definition(t) {
+    t.int('id')
+    t.float('rate')
+    t.int('state')
+    t.int('sessionId')
+    t.int('currencyId')
+    t.int('tenorId')
+    t.field('date', { type: 'DateTime' })
+
+    t.field('session', {
+      type: 'Session',
+      resolve: (parent, _, context) => {
+        return context.prisma.session.findUnique({
+          where: { id: parent.sessionId },
+        })
+      },
+    })
+
+    t.field('currency', {
+      type: 'Currency',
+      resolve: (parent, _, context) => {
+        return context.prisma.currency.findUnique({
+          where: { id: parent.currencyId },
+        })
+      },
+    })
+
+    t.field('tenor', {
+      type: 'Tenor',
+      resolve: (parent, _, context) => {
+        return context.prisma.tenor.findUnique({
+          where: { id: parent.tenorId },
+        })
+      },
+    })
+  },
+})
+
+/**
+ * Represents Mmk Central Rates in GraphQL.
+ * @typedef {object} MmkCentralRates
+ * @property {float} loan - The loan associated with the Mmk Central Rates.
+ * @property {float} deposit - The deposit associated with the Mmk Central Rates.
+ * @property {int} sessionId - The ID of the associated Session.
+ * @property {int} currencyId - The ID of the associated Currency.
+ * @property {int} tenorId - The ID of the associated Tenor.
+ * @property {int} state - The state associated with the Mmk Central Rates.
+ */
+const MmkCentralRates = objectType({
+  name: 'MmkCentralRates',
+  definition(t) {
+    t.float('loan')
+    t.float('deposit')
+    t.int('sessionId')
+    t.int('currencyId')
+    t.int('tenorId')
+    t.int('state')
+
+    t.field('session', {
+      type: 'Session',
+      resolve: (parent, _, context) => {
+        return context.prisma.session.findUnique({
+          where: { id: parent.sessionId },
+        })
+      },
+    })
+
+    t.field('currency', {
+      type: 'Currency',
+      resolve: (parent, _, context) => {
+        return context.prisma.currency.findUnique({
+          where: { id: parent.currencyId },
+        })
+      },
+    })
+
+    t.field('tenor', {
+      type: 'Tenor',
+      resolve: (parent, _, context) => {
+        return context.prisma.tenor.findUnique({
+          where: { id: parent.tenorId },
+        })
+      },
+    })
+  },
+})
+
+/**
+ * Represents Mmk Dynamic Rate in GraphQL.
+ * @typedef {object} MmkDynamicRate
+ * @property {int} usId - The ID of the User Session.
+ * @property {float} dynamicPnl - The dynamic PNL associated with the User.
+ * @property {int} sessionId - The ID of the associated Session.
+ * @property {int} currencyId - The ID of the associated Currency.
+ * @property {int} tenorId - The ID of the associated Tenor.
+ * @property {float} amount - The total amount associated with the User.
+ */
+const MmkDynamicRate = objectType({
+  name: 'MmkDynamicRate',
+  definition(t) {
+    t.int('usId')
+    t.float('dynamicPnl')
+    t.int('sessionId')
+    t.int('currencyId')
+    t.int('tenorId')
+    t.float('amount')
+
+    t.field('userSession', {
+      type: 'UserSession',
+      resolve: (parent, _, context) => {
+        return context.prisma.UserSession.findUnique({
+          where: { id: parent.usId },
+        })
+      },
+    })
+
+    t.field('currency', {
+      type: 'Currency',
+      resolve: (parent, _, context) => {
+        return context.prisma.currency.findUnique({
+          where: { id: parent.currencyId },
+        })
+      },
+    })
+
+    t.field('tenor', {
+      type: 'Tenor',
+      resolve: (parent, _, context) => {
+        return context.prisma.tenor.findUnique({
+          where: { id: parent.tenorId },
+        })
+      },
+    })
+  },
+})
+
+/**
+ * Represents Mmk Rank in GraphQL.
+ * @typedef {object} MmkRank
+ * @property {int} rank - The rank associated with the Mmk Rank.
+ * @property {int} userSessionId - The ID of the associated User Session.
+ * @property {float} dynamicPnl - The dynamic PNL associated with the Mmk Rank.
+ * @property {float} staticPnl - The static PNL associated with the Mmk Rank.
+ * @property {int} sessionId - The ID of the associated Session.
+ * @property {float} position - The position associated with the Mmk Rank.
+ */
+const MmkRank = objectType({
+  name: 'MmkRank',
+  definition(t) {
+    t.int('rank')
+    t.int('userSessionId')
+    t.float('dynamicPnl')
+    t.float('staticPnl')
+    t.int('sessionId')
+    t.float('position')
+
+    t.field('userSession', {
+      type: 'UserSession',
+      resolve: (parent, _, context) => {
+        return context.prisma.UserSession.findUnique({
+          where: { id: parent.userSessionId },
+        })
+      },
+    })
+
+    t.field('session', {
+      type: 'Session',
+      resolve: (parent, _, context) => {
+        return context.prisma.session.findUnique({
+          where: { id: parent.sessionId },
+        })
+      },
+    })
+  },
+})
 
 module.exports = {
-  MmkFairValue,
+  // tables
+  SessionMmkRate,
   MmkTransaction,
-  MmkUserRates,
-  mmkDirectTransaction,
-  mmkBlotterTransaction,
-  BestMmkUserRates,
-  BestMmkRatesView,
+  MmkRate,
+  DirectMmk,
+  NegotiateMmk,
   MmkCorporate,
   MmkCorporateDeal,
-  BlotterMmk,
-  MmkCorporateBestDealer,
-  NegotiateMmk,
-  LastMmkUserQotation,
-  SessionMmkRate,
-  MTransaction
-};
+  BestMmkRates,
+  // views
+  MmkBestMarketRate,
+  MmkQuotation,
+  MmkTransactionRate,
+  MmkBestDealers,
+  MmkBlotter,
+  MmkUserBlotter,
+  MmkFullUserDynamicView,
+  MmkLastSessionRate,
+  MmkCentralRates,
+  MmkDynamicRate,
+  MmkRank,
+}

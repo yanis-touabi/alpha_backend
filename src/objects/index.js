@@ -1,6 +1,5 @@
 const dayjs = require('dayjs')
 const { objectType, enumType, nonNull, intArg, unionType } = require('nexus')
-const Corporates = require('./corporate')
 const Forwards = require('./fwd')
 const Hedgeds = require('./hedged')
 const Swaps = require('./swap')
