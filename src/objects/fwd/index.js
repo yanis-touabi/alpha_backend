@@ -25,7 +25,7 @@ const FwdRates = objectType({
     t.int('rateId')
     t.int('mmkUserRatesValueId')
     t.int('mmkUserRatesCvId')
-    t.date('date')
+    t.field('date', { type: 'DateTime' })
   },
 })
 
@@ -108,7 +108,6 @@ const DirectForward = objectType({
   name: 'DirectForward',
   definition(t) {
     t.int('id')
-    t.float('amount')
     t.boolean('type')
     t.int('transactionId')
     t.int('FwdRatesId')
@@ -481,6 +480,46 @@ const FwdBestRatesHistory = objectType({
 })
 
 /**
+ * Represents Forward Last Quotation in GraphQL.
+ * @typedef {object} FwdLastQuotation
+ * @property {int} id - The ID of the Forward Last Quotation.
+ * @property {float} bid - The bid rate associated with the Forward Last Quotation.
+ * @property {float} ask - The ask rate associated with the Forward Last Quotation.
+ * @property {int} currencyId - The ID of the associated Currency.
+ * @property {int} userSessionId - The ID of the associated User Session.
+ * @property {int} userId - The ID of the associated User.
+ * @property {string} email - The email associated with the User.
+ * @property {boolean} baned - The baned status associated with the User.
+ * @property {DateTime} created - The creation timestamp associated with the Forward Last Quotation.
+ * @property {DateTime} lastLogin - The last login timestamp associated with the User.
+ * @property {string} currencyName - The name of the associated Currency.
+ * @property {string} fullname - The full name associated with the User.
+ * @property {int} sessionId - The ID of the associated Session.
+ * @property {int} tenorId - The ID of the associated Tenor.
+ * @property {string} tenor - The Tenor associated with the Forward Last Quotation.
+ */
+const FwdLastQuotation = objectType({
+  name: 'FwdLastQuotation',
+  definition(t) {
+    t.int('id')
+    t.float('bid')
+    t.float('ask')
+    t.int('currencyId')
+    t.int('userSessionId')
+    t.int('userId')
+    t.string('email')
+    t.boolean('baned')
+    t.field('created', { type: 'DateTime' })
+    t.field('lastLogin', { type: 'DateTime' })
+    t.string('currencyName')
+    t.string('fullname')
+    t.int('sessionId')
+    t.int('tenorId')
+    t.string('tenor')
+  },
+})
+
+/**
  * Represents Forward Best Market Rate in GraphQL.
  * @typedef {object} FwdBestMarketRate
  * @property {int} id - The ID of the Forward Best Market Rate.
@@ -677,9 +716,9 @@ const FwdBestDealers = objectType({
     })
 
     t.field('dealer', {
-      type: 'Dealer',
+      type: 'UserSession',
       resolve: (parent, _, context) => {
-        return context.prisma.dealer.findUnique({
+        return context.prisma.userSession.findUnique({
           where: { id: parent.dealerId },
         })
       },
@@ -735,7 +774,7 @@ const FwdBlotter = objectType({
   name: 'FwdBlotter',
   definition(t) {
     t.int('id')
-    t.string('action')
+    t.boolean('action')
     t.float('bid')
     t.float('ask')
     t.float('amount')
@@ -1022,6 +1061,7 @@ module.exports = {
   FwdBestRatesHistory,
   FwdBestMarketRate,
   FwdQuotation,
+  FwdLastQuotation,
   FwdBestDealers,
   FwdBlotter,
   FwdUserBlotter,

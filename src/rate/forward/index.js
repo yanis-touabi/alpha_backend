@@ -65,8 +65,8 @@ const FwdRatesQuery = extendType({
      * @name loadBestFwdRates
      * @function
      */
-    t.list.field('loadBestFwdRates', {
-      type: 'BestFwdRatesView',
+    t.list.field('loadFwdBestMarketRate', {
+      type: 'FwdBestMarketRate',
       resolve: (_, args, context) => {
         // const session = getSession(context)
         // if (!session) {
@@ -74,7 +74,7 @@ const FwdRatesQuery = extendType({
         // }
         //! I set the sessionId to 1 to test the integration don't forget to change it
         const session = { id: 1 }
-        return context.prisma.bestFwdRatesView.findMany({
+        return context.prisma.FwdBestMarketRate.findMany({
           where: {
             sessionId: session.id,
           },
@@ -106,57 +106,57 @@ const FwdRatesQuery = extendType({
      * @name loadFairValue
      * @function
      */
-    t.list.field('loadFairValue', {
-      type: 'MmkFairValue',
-      args: {
-        currencyId: nonNull(intArg()),
-        // tenorId: nonNull(intArg()),
-      },
-      resolve: (_, args, context) => {
-        const session = getSession(context)
-        if (!session) {
-          return new GraphQLError('invalid Token')
-        }
+    // t.list.field('loadFairValue', {
+    //   type: 'MmkFairValue',
+    //   args: {
+    //     currencyId: nonNull(intArg()),
+    //     // tenorId: nonNull(intArg()),
+    //   },
+    //   resolve: (_, args, context) => {
+    //     const session = getSession(context)
+    //     if (!session) {
+    //       return new GraphQLError('invalid Token')
+    //     }
 
-        const loadFairValue = context.prisma.fairValue.findMany({
-          where: {
-            currencyId: args.currencyId,
-            // tenorId: args.tenorId,
-            sessionId: session.id,
-          },
-          orderBy: {
-            tenorId: 'asc',
-          },
-        })
-        return loadFairValue
-      },
-    })
+    //     const loadFairValue = context.prisma.fairValue.findMany({
+    //       where: {
+    //         currencyId: args.currencyId,
+    //         // tenorId: args.tenorId,
+    //         sessionId: session.id,
+    //       },
+    //       orderBy: {
+    //         tenorId: 'asc',
+    //       },
+    //     })
+    //     return loadFairValue
+    //   },
+    // })
 
-    t.field('loadFairValueWithTenor', {
-      type: 'MmkFairValue',
-      args: {
-        currencyId: nonNull(intArg()),
-        tenorId: nonNull(intArg()),
-      },
-      resolve: (_, args, context) => {
-        const session = getSession(context)
-        if (!session) {
-          return new GraphQLError('invalid Token')
-        }
+    // t.field('loadFairValueWithTenor', {
+    //   type: 'MmkFairValue',
+    //   args: {
+    //     currencyId: nonNull(intArg()),
+    //     tenorId: nonNull(intArg()),
+    //   },
+    //   resolve: (_, args, context) => {
+    //     const session = getSession(context)
+    //     if (!session) {
+    //       return new GraphQLError('invalid Token')
+    //     }
 
-        const loadFairValue = context.prisma.fairValue.findFirst({
-          where: {
-            currencyId: args.currencyId,
-            tenorId: args.tenorId,
-            sessionId: session.id,
-          },
-          orderBy: {
-            tenorId: 'asc',
-          },
-        })
-        return loadFairValue
-      },
-    })
+    //     const loadFairValue = context.prisma.fairValue.findFirst({
+    //       where: {
+    //         currencyId: args.currencyId,
+    //         tenorId: args.tenorId,
+    //         sessionId: session.id,
+    //       },
+    //       orderBy: {
+    //         tenorId: 'asc',
+    //       },
+    //     })
+    //     return loadFairValue
+    //   },
+    // })
 
     /**
      * Represents the loadBlotterForward field in GraphQL.
@@ -168,8 +168,8 @@ const FwdRatesQuery = extendType({
      * @name loadBlotterForward
      * @function
      */
-    t.list.field('loadBlotterForward', {
-      type: 'BlotterForward',
+    t.list.field('loadFwdUserBlotter', {
+      type: 'FwdUserBlotter',
       resolve: async (_, args, context) => {
         // get the userSeesionId of the user
         const userSessionId = getUserSessionId(context)
@@ -177,16 +177,9 @@ const FwdRatesQuery = extendType({
           return new GraphQLError('invalid Token')
         }
 
-        const value = await context.prisma.BlotterForward.findMany({
+        const value = await context.prisma.FwdUserBlotter.findMany({
           where: {
-            OR: [
-              {
-                senderId: userSessionId,
-              },
-              {
-                recipientId: userSessionId,
-              },
-            ],
+            userId: userSessionId,
             isHedged: false,
           },
           orderBy: {
@@ -208,7 +201,7 @@ const FwdRatesQuery = extendType({
      * @function
      */
     t.list.field('loadLastFwdUserQuotation', {
-      type: 'LastFwdUserQotation',
+      type: 'FwdLastQuotation',
       args: {
         currencyId: intArg(),
       },
@@ -220,7 +213,7 @@ const FwdRatesQuery = extendType({
         }
 
         const loadLastFwdUserQotation =
-          await context.prisma.lastFwdUserQotation.findMany({
+          await context.prisma.fwdLastQuotation.findMany({
             where: {
               currencyId: args.currencyId,
               userSessionId: userSessionId,
@@ -245,8 +238,8 @@ const FwdRatesQuery = extendType({
      * @name loadLastFwdQuotation
      * @function
      */
-    t.list.field('loadLastFwdQuotation', {
-      type: 'LastFwdUserQotation',
+    t.list.field('loadLastFwdPlayerQuotation', {
+      type: 'FwdLastQuotation',
       args: {
         currencyId: nonNull(intArg()),
         tenorId: nonNull(intArg()),
@@ -256,8 +249,8 @@ const FwdRatesQuery = extendType({
         if (!userSessionId) {
           return new GraphQLError('invalid Token')
         }
-        const loadLastFwdUserQotation =
-          await context.prisma.lastFwdUserQotation.findMany({
+        const loadLastFwdPlayerQotation =
+          await context.prisma.fwdLastQuotation.findMany({
             where: {
               currencyId: args.currencyId,
               tenorId: args.tenorId,
@@ -270,8 +263,7 @@ const FwdRatesQuery = extendType({
             },
           })
 
-        //console.log(loadLastFwdUserQotation)
-        return loadLastFwdUserQotation
+        return loadLastFwdPlayerQotation
       },
     })
 
@@ -285,7 +277,7 @@ const FwdRatesQuery = extendType({
      * @function
      */
     t.list.field('lastFwdUserQuotation', {
-      type: 'LastFwdUserQotation',
+      type: 'FwdLastQuotation',
       args: {
         userSessionId: nonNull(intArg()),
       },
@@ -295,7 +287,7 @@ const FwdRatesQuery = extendType({
         }
 
         const loadLastFwdUserQotation =
-          await context.prisma.lastFwdUserQotation.findMany({
+          await context.prisma.fwdLastQuotation.findMany({
             where: {
               userSessionId: args.userSessionId,
             },
@@ -376,7 +368,7 @@ const FwdRatesMutation = extendType({
           shouldInsert = true
         }
 
-        let lastMmkUseRate = await context.prisma.MmkUserRates.findFirst({
+        let lastMmkUseRate = await context.prisma.MmkRate.findFirst({
           where: {
             tenorId: args.tenorId,
             currencyId: session.defaultCurrencyId,
@@ -393,7 +385,7 @@ const FwdRatesMutation = extendType({
           lastMmkUseRate?.deposit !== args.mmkRateDepositValue
         ) {
           // add a new MmkUserRates record with the given values for deposit and loan (value)
-          lastMmkUseRate = await context.prisma.MmkUserRates.create({
+          lastMmkUseRate = await context.prisma.MmkRate.create({
             data: {
               tenorId: args.tenorId,
               currencyId: session.defaultCurrencyId,
@@ -405,7 +397,7 @@ const FwdRatesMutation = extendType({
           shouldInsert = true
         }
 
-        let lastMmkUserRateCv = await context.prisma.MmkUserRates.create({
+        let lastMmkUserRateCv = await context.prisma.MmkRate.create({
           data: {
             tenorId: args.tenorId,
             currencyId: args.currencyCvId,
@@ -421,7 +413,7 @@ const FwdRatesMutation = extendType({
           lastMmkUserRateCv?.deposit !== args.mmkRateDepositValue
         ) {
           // add a new MmkUserRates record with the given values for deposit and loan (value)
-          lastMmkUserRateCv = await context.prisma.MmkUserRates.create({
+          lastMmkUserRateCv = await context.prisma.MmkRate.create({
             data: {
               tenorId: args.tenorId,
               currencyId: args.currencyCvId,
@@ -442,8 +434,10 @@ const FwdRatesMutation = extendType({
               mmkUserRatesCvId: lastMmkUserRateCv.id,
             },
           })
+          // Background operations
+          processInBackground(context, fwdRateToInsert, args)
           if (shouldupdateRate) {
-            const allRates = await context.prisma.lastFwdUserQotation.findMany({
+            const allRates = await context.prisma.fwdLastQuotation.findMany({
               where: {
                 NOT: {
                   tenorId: args.tenorId,
@@ -483,8 +477,8 @@ const FwdRatesMutation = extendType({
             },
           })
 
-          let loadBestFwdRates = await context.prisma.bestFwdRatesView.findMany(
-            {
+          let loadBestFwdRates =
+            await context.prisma.fwdBestMarketRate.findMany({
               where: {
                 sessionId: session.id,
                 currencyId: args.currencyCvId,
@@ -492,8 +486,7 @@ const FwdRatesMutation = extendType({
               orderBy: {
                 tenorId: 'asc',
               },
-            },
-          )
+            })
 
           context.pubsub.publish('FAIR_VALUE', {
             fairValue: loadFairValue,
@@ -518,33 +511,6 @@ const FwdRatesMutation = extendType({
         }
       },
     })
-
-    /**
-     * FwdRates mutation to add a new bestFwdRates.
-     * @param {boolean} args.type - the type of the FwdRates (true for bid, false for ask)
-     * @param {int} args.fwdRatesId - the ID of the FwdRates.
-     * @returns {BestFwdRates} The bestFwdRates added.
-     * @memberOf Rates
-     * @name addBestFwdRates
-     * @function
-     */
-    t.field('addBestForwardRates', {
-      type: 'BestFwdRates',
-      args: {
-        type: nonNull(booleanArg()),
-        fwdRatesId: nonNull(intArg()),
-      },
-      resolve: async (_, args, context) => {
-        const bestFwdRates = await context.prisma.bestFwdRates.create({
-          data: {
-            type: args.type,
-            fwdRatesId: args.fwdRatesId,
-          },
-        })
-
-        return bestFwdRates
-      },
-    })
   },
 })
 
@@ -561,23 +527,21 @@ async function processInBackground(context, fwdRateToInsert, args) {
 
   // ! change the type when inserting, true for ask, false for bid
 
-  const lastMaxQotationBid = await context.prisma.lastFwdUserQotation.findFirst(
-    {
-      where: {
-        currencyId: args.currencyId,
-        tenorId: args.tenorId,
-      },
-      select: {
-        id: true,
-        bid: true,
-      },
-      orderBy: {
-        bid: 'desc', // Order by 'bid' column in descending order
-      },
+  const lastMaxQotationBid = await context.prisma.fwdLastQuotation.findFirst({
+    where: {
+      currencyId: args.currencyId,
+      tenorId: args.tenorId,
     },
-  )
+    select: {
+      id: true,
+      bid: true,
+    },
+    orderBy: {
+      bid: 'desc', // Order by 'bid' column in descending order
+    },
+  })
 
-  const lastMaxBidId = await context.prisma.bestFwdRatesHistory.findFirst({
+  const lastMaxBidId = await context.prisma.fwdBestRatesHistory.findFirst({
     where: {
       type: false,
       currencyId: args.currencyId,
@@ -609,23 +573,21 @@ async function processInBackground(context, fwdRateToInsert, args) {
     })
   }
 
-  const lastMinQotationAsk = await context.prisma.lastFwdUserQotation.findFirst(
-    {
-      where: {
-        currencyId: args.currencyId,
-        tenorId: args.tenorId,
-      },
-      select: {
-        id: true,
-        ask: true,
-      },
-      orderBy: {
-        ask: 'asc', // Order by 'ask' column in ascending order
-      },
+  const lastMinQotationAsk = await context.prisma.fwdLastQuotation.findFirst({
+    where: {
+      currencyId: args.currencyId,
+      tenorId: args.tenorId,
     },
-  )
+    select: {
+      id: true,
+      ask: true,
+    },
+    orderBy: {
+      ask: 'asc', // Order by 'ask' column in ascending order
+    },
+  })
 
-  const lastMinAskId = await context.prisma.bestFwdRatesHistory.findFirst({
+  const lastMinAskId = await context.prisma.fwdBestRatesHistory.findFirst({
     where: {
       currencyId: args.currencyId,
       tenorId: args.tenorId,
@@ -658,7 +620,7 @@ async function processInBackground(context, fwdRateToInsert, args) {
   }
 
   if (bestFwdRatesBid) {
-    let bestFwdRates = await context.prisma.bestFwdRatesView.findUnique({
+    let bestFwdRates = await context.prisma.fwdBestMarketRate.findUnique({
       where: {
         bestFwdRatesHistoryId_fwdRatesId: {
           bestFwdRatesHistoryId: bestFwdRatesBid.id,
@@ -676,7 +638,7 @@ async function processInBackground(context, fwdRateToInsert, args) {
   }
 
   if (bestFwdRatesAsk) {
-    let bestFwdRates = await context.prisma.bestFwdRatesView.findUnique({
+    let bestFwdRates = await context.prisma.fwdBestMarketRate.findUnique({
       where: {
         bestFwdRatesHistoryId_fwdRatesId: {
           bestFwdRatesHistoryId: bestFwdRatesAsk.id,

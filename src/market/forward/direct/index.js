@@ -1,14 +1,14 @@
-const { extendType, intArg, booleanArg, floatArg, nonNull } = require("nexus");
-const TRANSACTION_TYPES = process.env.TRANSACTION_TYPES;
-const { GraphQLError } = require("graphql");
-const { getUserSessionId, getSession } = require("../../../utils/index.js");
+const { extendType, intArg, booleanArg, floatArg, nonNull } = require('nexus')
+const TRANSACTION_TYPES = process.env.TRANSACTION_TYPES
+const { GraphQLError } = require('graphql')
+const { getUserSessionId, getSession } = require('../../../utils/index.js')
 
 /**
  * @namespace DirectFwd
  */
 
 const DirectForwardQuery = extendType({
-  type: "Query",
+  type: 'Query',
   definition(t) {
     /**
      * Retrieves a list of completed Direct Forward transactions.
@@ -19,71 +19,35 @@ const DirectForwardQuery = extendType({
      * @name loadUserDirectForward
      * @function
      */
-    t.list.field("loadUserDirectForward", {
-      type: "BlotterForward",
+    t.list.field('loadUserDirectForward', {
+      type: 'FwdUserBlotter',
       args: {
-        transactionType: nonNull(booleanArg()),
+        action: booleanArg(),
       },
       resolve: async (_, args, context) => {
-        // get the userSeesionId of the user
-        const userSessionId = getUserSessionId(context);
+        // get the userSession id of the user
+        const userSessionId = getUserSessionId(context)
         if (!userSessionId) {
-          return new GraphQLError("invalid Token");
-        }
-        let loadDirectBlotterFwd;
-
-        if (args.transactionType == null) {
-          loadDirectBlotterFwd = await context.prisma.BlotterForward.findMany({
-            where: {
-              OR: [
-                {
-                  senderId: userSessionId,
-                },
-                {
-                  recipientId: userSessionId,
-                },
-              ],
-              method: "DIRECT",
-            },
-          });
-        } else if (args.transactionType) {
-          loadDirectBlotterFwd = context.prisma.BlotterForward.findMany({
-            where: {
-              AND: [
-                {
-                  recipient: userSessionId,
-                },
-                {
-                  finished: true,
-                },
-              ],
-              method: "DIRECT",
-            },
-          });
-        } else {
-          loadDirectBlotterFwd = context.prisma.BlotterForward.findMany({
-            where: {
-              AND: [
-                {
-                  senderId: userSessionId,
-                },
-                {
-                  finished: true,
-                },
-              ],
-              method: "DIRECT",
-            },
-          });
+          return new GraphQLError('invalid Token')
         }
 
-        return loadDirectBlotterFwd;
+        const loadUserDirectFwdBlotter =
+          await context.prisma.FwdUserBlotter.findMany({
+            where: {
+              userId: userSessionId,
+              market: 'DIRECT',
+              action: args.action,
+            },
+          })
+
+        return loadUserDirectFwdBlotter
       },
-    });
+    })
   },
-});
+})
 
 const DirectForwardMutation = extendType({
-  type: "Mutation",
+  type: 'Mutation',
   definition(t) {
     /**
      * Adds a new Direct Forward transaction to the system.
@@ -100,74 +64,67 @@ const DirectForwardMutation = extendType({
      * @name addDirectForward
      * @function
      */
-    t.field("addDirectForward", {
-      type: "BlotterForward",
+    t.field('addDirectForward', {
+      type: 'FwdBlotter',
       args: {
         type: nonNull(booleanArg()),
         ForwardRateId: nonNull(intArg()),
       },
       resolve: async (_, args, context) => {
         // fetch the recipient id
-        const recipientId = getUserSessionId(context);
+        const recipientId = getUserSessionId(context)
 
         // Fetch currencyId based on ForwardRateId
         const fwdRate = await context.prisma.fwdRatesView.findUnique({
           where: { id: args.ForwardRateId },
-        });
+        })
 
         if (!fwdRate) {
           // Return a new GraphQLError to create a GraphQL error
           return new GraphQLError(
-            "FwdRatesView element with the id " +
-            args.ForwardRateId +
-            " not found"
-          );
+            'FwdRatesView element with the id ' +
+              args.ForwardRateId +
+              ' not found',
+          )
         }
-
-        const currency = await context.prisma.currency.findFirst({
-          where: {
-            id: fwdRate.currencyIdCv,
-          },
-        });
-
-        // Fetch the SessionRate associated with the currencyId
-
 
         // Create a new Transaction
         const transaction = await context.prisma.fwdTransaction.create({
           data: {
             type: args.type,
           },
-        });
+        })
 
         // Create a new DirectForward associated with the Transaction
-        const createdDirectForward = await context.prisma.DirectForward.create({
+        const createdDirectForward = await context.prisma.directForward.create({
           data: {
             type: args.type,
             FwdRatesId: args.ForwardRateId,
             recipientId: recipientId,
             transactionId: transaction.id,
-          }
-        });
-
-        const BlotterForward = await context.prisma.BlotterForward.findUnique({
-          where: {
-            transactionId: createdDirectForward.transactionId,
           },
-        });
+        })
 
-        context.pubsub.publish("DIRECT_FORWARD_ADDED", {
+        // get the details about the transaction from the fwdBlotter view
+        const BlotterForward = await context.prisma.fwdBlotter.findUnique({
+          where: {
+            id: createdDirectForward.transactionId,
+          },
+        })
+
+        // send subscription
+        context.pubsub.publish('DIRECT_FORWARD_ADDED', {
           directForwardAdded: BlotterForward,
-          senderId: BlotterForward.senderId
-        });
+          senderId: BlotterForward.senderId,
+        })
 
-        return BlotterForward;
+        return BlotterForward
       },
-    });
+    })
   },
-});
+})
 
 module.exports = {
   DirectForwardMutation,
   DirectForwardQuery,
-};
+}

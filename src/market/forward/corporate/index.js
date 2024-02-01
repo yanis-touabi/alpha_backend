@@ -25,15 +25,16 @@ const corporateQuery = extendType({
      * @function
      */
     t.list.field('loadAllPhoneCalls', {
-      type: 'BlotterForward',
+      type: 'FwdBlotter',
       args: {
         sessionId: intArg(),
       },
       resolve: async (_, args, context) => {
-        const phoneCalls = await context.prisma.blotterForward.findMany({
+        const phoneCalls = await context.prisma.fwdBlotter.findMany({
           where: {
             finished: true,
-            method: 'CORPORATE',
+            market: 'CORPORATE',
+            sessionId: args.sessionId,
           },
         })
         return phoneCalls
@@ -49,9 +50,9 @@ const corporateQuery = extendType({
      * @function
      */
     t.list.field('loadUserFwdCorporateDeal', {
-      type: 'BlotterForward',
+      type: 'FwdUserBlotter',
       args: {
-        transactionType: nonNull(booleanArg()),
+        action: booleanArg(),
       },
       resolve: async (_, args, context) => {
         // get the userSeesionId of the user
@@ -59,51 +60,16 @@ const corporateQuery = extendType({
         if (!userSessionId) {
           return new GraphQLError('invalid Token')
         }
-        let loadFwdCorporateDeal
 
-        if (args.transactionType == null) {
-          loadFwdCorporateDeal = await context.prisma.BlotterForward.findMany({
+        const loadFwdCorporateDeal =
+          await context.prisma.FwdUserBlotter.findMany({
             where: {
-              OR: [
-                {
-                  senderId: userSessionId,
-                },
-                {
-                  recipientId: userSessionId,
-                },
-              ],
-              method: 'CORPORATE',
+              userId: userSessionId,
+              market: 'CORPORATE',
+              action: args.action,
             },
           })
-        } else if (args.transactionType) {
-          loadFwdCorporateDeal = context.prisma.BlotterForward.findMany({
-            where: {
-              AND: [
-                {
-                  recipient: userSessionId,
-                },
-                {
-                  finished: true,
-                },
-              ],
-              method: 'CORPORATE',
-            },
-          })
-        } else {
-          loadFwdCorporateDeal = context.prisma.BlotterForward.findMany({
-            where: {
-              AND: [
-                {
-                  senderId: userSessionId,
-                },
-                {
-                  finished: true,
-                },
-              ],
-              method: 'CORPORATE',
-            },
-          })
-        }
+
         return loadFwdCorporateDeal
       },
     })
@@ -175,7 +141,7 @@ const CorporateMutation = extendType({
           })
 
           const ForwardCorporateBestDealer =
-            await prisma.forwardCorporateBestDealer.findUnique({
+            await prisma.fwdBestDealers.findUnique({
               where: {
                 id: createdForwardCorporate.id,
                 transactionId: createdForwardCorporate.transactionId,
@@ -248,9 +214,10 @@ const CorporateMutation = extendType({
           })
 
         const ForwardCorporateCurrentBestDealer =
-          await context.prisma.ForwardCorporateCurrentBestDealer.findFirst({
+          await context.prisma.FwdBestDealers.findFirst({
             where: {
               corporateId: args.corporateId,
+              finished: false,
             },
             orderBy: {
               id: 'desc',

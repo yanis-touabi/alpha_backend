@@ -1,4 +1,4 @@
-const { objectType } = require("nexus");
+const { objectType } = require('nexus')
 
 /**
  * Represents the Hedged object in GraphQL.
@@ -11,14 +11,14 @@ const { objectType } = require("nexus");
  * @property {Date} date - The date associated with the Hedged entity.
  */
 const Hedged = objectType({
-  name: "Hedged",
+  name: 'Hedged',
   definition(t) {
-    t.int("id");
-    t.int("mmkUserRateDepositId");
-    t.int("mmkUserRateLoanId");
-    t.int("transactionId");
-    t.int("bestMarketId");
-    t.date("date");
+    t.int('id')
+    t.int('mmkUserRateDepositId')
+    t.int('mmkUserRateLoanId')
+    t.int('transactionId')
+    t.int('bestMarketId')
+    t.field('date', { type: 'DateTime' })
 
     // t.field("mmkTransaction", {
     //   type: "MmkTransaction",
@@ -31,17 +31,17 @@ const Hedged = objectType({
     //   },
     // });
 
-    t.field("transaction", {
-      type: "Transaction",
+    t.field('transaction', {
+      type: 'Transaction',
       resolve: (parent, _, context) => {
         return context.prisma.Transaction.findUnique({
           where: { id: parent.transactionId },
-        });
+        })
       },
-    });
+    })
   },
-});
+})
 
 module.exports = {
   Hedged,
-};
+}

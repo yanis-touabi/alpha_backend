@@ -550,6 +550,46 @@ const MmkBestMarketRate = objectType({
 })
 
 /**
+ * Represents Mmk Last Quotation in GraphQL.
+ * @typedef {object} MmkLastQuotation
+ * @property {int} id - The ID of the Mmk Last Quotation.
+ * @property {float} deposit - The deposit rate associated with the Mmk Last Quotation.
+ * @property {float} loan - The loan rate associated with the Mmk Last Quotation.
+ * @property {int} currencyId - The ID of the associated Currency.
+ * @property {int} userSessionId - The ID of the associated User Session.
+ * @property {int} userId - The ID of the associated User.
+ * @property {string} email - The email associated with the User.
+ * @property {boolean} baned - The baned status associated with the User.
+ * @property {DateTime} created - The creation timestamp associated with the Mmk Last Quotation.
+ * @property {DateTime} lastLogin - The last login timestamp associated with the User.
+ * @property {string} currencyName - The name of the associated Currency.
+ * @property {string} fullname - The full name associated with the User.
+ * @property {int} sessionId - The ID of the associated Session.
+ * @property {int} tenorId - The ID of the associated Tenor.
+ * @property {int} tenor - The Tenor associated with the Mmk Last Quotation.
+ */
+const MmkLastQuotation = objectType({
+  name: 'MmkLastQuotation',
+  definition(t) {
+    t.int('id')
+    t.float('deposit')
+    t.float('loan')
+    t.int('currencyId')
+    t.int('userSessionId')
+    t.int('userId')
+    t.string('email')
+    t.boolean('baned')
+    t.field('created', { type: 'DateTime' })
+    t.field('lastLogin', { type: 'DateTime', nullable: true })
+    t.string('currencyName')
+    t.string('fullname')
+    t.int('sessionId')
+    t.int('tenorId')
+    t.int('tenor')
+  },
+})
+
+/**
  * Represents Mmk First Quotation in GraphQL.
  * @typedef {object} MmkFirstQuotation
  * @property {int} id - The ID of the Mmk First Quotation.
@@ -748,9 +788,9 @@ const MmkBestDealers = objectType({
     })
 
     t.field('dealer', {
-      type: 'Dealer',
+      type: 'UserSession',
       resolve: (parent, _, context) => {
-        return context.prisma.dealer.findUnique({
+        return context.prisma.userSession.findUnique({
           where: { id: parent.dealerId },
         })
       },

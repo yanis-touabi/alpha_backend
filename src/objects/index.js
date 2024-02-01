@@ -1089,7 +1089,6 @@ module.exports = {
   MarketRate,
   Admin,
   AuthAdminPayload,
-  Corporates,
   Forwards,
   Hedgeds,
   Swaps,

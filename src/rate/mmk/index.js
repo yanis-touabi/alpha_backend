@@ -19,7 +19,7 @@ const mmkRateQuery = extendType({
      * @function
      */
     t.list.field('loadLastMmkUsersRates', {
-      type: 'MmkUserRates',
+      type: 'MmkRate',
       args: {
         currencyId: nonNull(intArg()),
         tenorId: nonNull(intArg()),
@@ -30,19 +30,18 @@ const mmkRateQuery = extendType({
           return new GraphQLError('invalid Token')
         }
 
-        const lastMmkUserRate =
-          await context.prisma.lastMmkUserQotation.findMany({
-            where: {
-              currencyId: args.currencyId,
-              tenorId: args.tenorId,
-              userSessionId: {
-                not: userSessionId,
-              },
+        const lastMmkUserRate = await context.prisma.MmkLastQuotation.findMany({
+          where: {
+            currencyId: args.currencyId,
+            tenorId: args.tenorId,
+            userSessionId: {
+              not: userSessionId,
             },
-            orderBy: {
-              tenorId: 'asc', // 'asc' for ascending order, 'desc' for descending order
-            },
-          })
+          },
+          orderBy: {
+            tenorId: 'asc', // 'asc' for ascending order, 'desc' for descending order
+          },
+        })
 
         return lastMmkUserRate
       },
@@ -80,7 +79,7 @@ const mmkRateQuery = extendType({
      * @function
      */
     t.list.field('loadLastMmkUserQuotation', {
-      type: 'LastMmkUserQotation',
+      type: 'MmkLastQuotation',
       args: {
         currencyId: intArg(),
       },
@@ -92,7 +91,7 @@ const mmkRateQuery = extendType({
         }
 
         const loadLastMmkUserQotation =
-          await context.prisma.lastMmkUserQotation.findMany({
+          await context.prisma.MmkLastQuotation.findMany({
             where: {
               currencyId: args.currencyId,
               userSessionId: userSessionId,
@@ -106,7 +105,7 @@ const mmkRateQuery = extendType({
       },
     })
     t.list.field('lastMmkUserQuotation', {
-      type: 'LastMmkUserQotation',
+      type: 'MmkLastQuotation',
       args: {
         userSessionId: nonNull(intArg()),
       },
@@ -116,7 +115,7 @@ const mmkRateQuery = extendType({
         }
 
         const loadLastMmkUserQotation =
-          await context.prisma.lastMmkUserQotation.findMany({
+          await context.prisma.mmkLastQuotation.findMany({
             where: {
               userSessionId: userSessionId,
             },
@@ -138,7 +137,7 @@ const mmkRateQuery = extendType({
      */
 
     t.list.field('loadBestMmkRates', {
-      type: 'BestMmkRatesView',
+      type: 'MmkBestMarketRate',
       args: {
         currencyId: nonNull(intArg()),
       },
@@ -147,7 +146,7 @@ const mmkRateQuery = extendType({
         if (!session) {
           return new GraphQLError('invalid Token')
         }
-        return context.prisma.bestMmkRatesView.findMany({
+        return context.prisma.MmkBestMarketRate.findMany({
           where: {
             currencyId: args.currencyId,
             sessionId: session.id,
@@ -167,7 +166,7 @@ const mmkRateQuery = extendType({
      * @function
      */
     t.list.field('loadBlotterMmk', {
-      type: 'BlotterMmk',
+      type: 'MmkUserBlotter',
       resolve: async (_, args, context) => {
         // get the userSeesionId of the user
         const userSessionId = getUserSessionId(context)
@@ -175,14 +174,9 @@ const mmkRateQuery = extendType({
           return new GraphQLError('invalid Token')
         }
 
-        const loadBlotterMmk = await context.prisma.BlotterMmk.findMany({
+        const loadBlotterMmk = await context.prisma.mmkUserBlotter.findMany({
           where: {
-            OR: [
-              { senderId: userSessionId },
-              {
-                recipientId: userSessionId,
-              },
-            ],
+            userId: userSessionId,
           },
           orderBy: {
             transactionId: 'desc',
@@ -214,7 +208,7 @@ const MmkRateMutation = extendType({
      * @function
      */
     t.field('addMmkUserRates', {
-      type: 'MmkUserRates',
+      type: 'MmkRate',
       args: {
         deposit: nonNull(floatArg()),
         loan: nonNull(floatArg()),
@@ -227,7 +221,7 @@ const MmkRateMutation = extendType({
         const session = await getSession(context)
 
         // create the new mmkUserPosition
-        const mmkUserRates = await context.prisma.mmkUserRates.create({
+        const mmkUserRates = await context.prisma.mmkRate.create({
           data: {
             deposit: args.deposit,
             loan: args.loan,

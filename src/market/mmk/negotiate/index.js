@@ -1,14 +1,14 @@
-const { extendType, intArg, booleanArg, floatArg, nonNull } = require("nexus");
-const { prisma } = require("../../../context.js");
-const { GraphQLError } = require("graphql");
-const { getSession, getUserSessionId } = require("../../../utils/index.js");
+const { extendType, intArg, booleanArg, floatArg, nonNull } = require('nexus')
+const { prisma } = require('../../../context.js')
+const { GraphQLError } = require('graphql')
+const { getSession, getUserSessionId } = require('../../../utils/index.js')
 
 /**
  * @namespace NegotiateMmkQuery
  */
 
 const NegotiateMmkQuery = extendType({
-  type: "Query",
+  type: 'Query',
   definition(t) {
     /**
      * Retrieves a list of completed Negotiate Mmk transactions for a specific user.
@@ -20,48 +20,46 @@ const NegotiateMmkQuery = extendType({
      * @name loadUserNegotiateMmk
      * @function
      */
-    t.list.field("loadUserNegotiateMmk", {
-      type: "NegotiateMmk",
+    t.list.field('loadUserNegotiateMmk', {
+      type: 'NegotiateMmk',
       resolve: async (_, args, context) => {
         // get the userSeesionId of the user
-        const userSessionId = getUserSessionId(context);
+        const userSessionId = getUserSessionId(context)
         if (!userSessionId) {
-          return new GraphQLError("invalid Token");
+          return new GraphQLError('invalid Token')
         }
 
-        loadNegotiateMmk = await context.prisma.negotiateMmk.findMany(
-          {
-            where: {
-              OR: [
-                {
-                  senderId: userSessionId,
-                  deposit: 0,
-                  loan: 0
-                },
-                {
-                  recipientId: userSessionId,
-                },
-              ],
-              finished: false,
-            },
-            orderBy: {
-              id: "desc"
-            }
-          }
-        );
+        loadNegotiateMmk = await context.prisma.negotiateMmk.findMany({
+          where: {
+            OR: [
+              {
+                senderId: userSessionId,
+                deposit: 0,
+                loan: 0,
+              },
+              {
+                recipientId: userSessionId,
+              },
+            ],
+            finished: false,
+          },
+          orderBy: {
+            id: 'desc',
+          },
+        })
 
-        return loadNegotiateMmk;
+        return loadNegotiateMmk
       },
-    });
+    })
   },
-});
+})
 
 /**
  * @namespace NegociateMmkMutation
  */
 
 const NegociateMmkMutation = extendType({
-  type: "Mutation",
+  type: 'Mutation',
   definition(t) {
     /**
      * Add a negotiated MMK transaction.
@@ -76,8 +74,8 @@ const NegociateMmkMutation = extendType({
      * @name addNegotiateMmk
      * @function
      */
-    t.field("addNegotiateMmk", {
-      type: "NegotiateMmk",
+    t.field('addNegotiateMmk', {
+      type: 'NegotiateMmk',
       args: {
         amount: nonNull(floatArg()),
         senderId: nonNull(intArg()),
@@ -85,20 +83,20 @@ const NegociateMmkMutation = extendType({
         currencyId: nonNull(intArg()),
       },
       resolve: async (_, args, context) => {
-        session = getSession(context);
-        recipientId = getUserSessionId(context);
-        senderId = args.senderId;
+        session = getSession(context)
+        recipientId = getUserSessionId(context)
+        senderId = args.senderId
 
         const sessionRate = await context.prisma.sessionMmkRate.findFirst({
           where: {
             currencyId: args.currencyId,
-            tenorId: args.tenorId
+            tenorId: args.tenorId,
           },
-        });
+        })
 
         if (!sessionRate) {
           // Return a new GraphQLError to create a GraphQL error
-          return new GraphQLError("SessionRate element not found");
+          return new GraphQLError('SessionRate element not found')
         }
 
         // Create a new Transaction
@@ -106,7 +104,7 @@ const NegociateMmkMutation = extendType({
           data: {
             sessionMmkRateId: sessionRate.id, // Use the sessionRateId obtained from the previous step
           },
-        });
+        })
 
         // Create a new NegotiateMmk
         const createdNegotiateMmk = await context.prisma.NegotiateMmk.create({
@@ -117,24 +115,22 @@ const NegociateMmkMutation = extendType({
             tenorId: args.tenorId,
             transactionId: transaction.id,
           },
-        });
+        })
 
-        context.pubsub.publish("NEGOTIATE_MMK_ADDED", {
+        context.pubsub.publish('NEGOTIATE_MMK_ADDED', {
           negotiateMmkAdded: createdNegotiateMmk,
           id: createdNegotiateMmk.senderId,
-        });
+        })
 
         // Introduce a 60-second delay using a Promise
         setTimeout(async () => {
-
           const isdealaccepted = await context.prisma.negotiateMmk.findUnique({
             where: {
               id: createdNegotiateMmk.id,
             },
-          });
+          })
           if (isdealaccepted.loan == 0 && isdealaccepted.deposit == 0) {
-
-            const rate = await context.prisma.lastMmkUserQotation.findFirst({
+            const rate = await context.prisma.MmkLastQuotation.findFirst({
               where: {
                 tenorId: args.tenorId,
                 userSessionId: senderId,
@@ -142,8 +138,8 @@ const NegociateMmkMutation = extendType({
               },
               select: {
                 deposit: true,
-                loan: true
-              }
+                loan: true,
+              },
             })
 
             const newNego = await context.prisma.negotiateMmk.update({
@@ -152,71 +148,67 @@ const NegociateMmkMutation = extendType({
                 loan: rate.loan,
               },
               where: {
-                id: isdealaccepted.id
-              }
+                id: isdealaccepted.id,
+              },
             })
-            context.pubsub.publish("NEGOTIATE_MMK_ADDED", {
+            context.pubsub.publish('NEGOTIATE_MMK_ADDED', {
               negotiateMmkAdded: newNego,
               id: createdNegotiateMmk.recipientId,
-            });
+            })
           }
-        }, 60000);
+        }, 60000)
 
-        return createdNegotiateMmk;
+        return createdNegotiateMmk
       },
-    });
+    })
 
-    t.field("setNegotiateMmk", {
-      type: "NegotiateMmk",
+    t.field('setNegotiateMmk', {
+      type: 'NegotiateMmk',
       args: {
         id: nonNull(intArg()), // You should pass the ID of the negotiation to update
         deposit: nonNull(floatArg()),
-        loan: nonNull(floatArg())
+        loan: nonNull(floatArg()),
       },
       resolve: async (_, args, context) => {
-
         // Check if the negotiation exists
-        const existingNegotiation = await context.prisma.negotiateMmk.findUnique(
-          {
+        const existingNegotiation =
+          await context.prisma.negotiateMmk.findUnique({
             where: {
               id: args.id,
             },
-          }
-        );
+          })
 
         if (!existingNegotiation) {
           // Return a new GraphQLError to create a GraphQL error
           return new GraphQLError(
-            "Negotiation element with id: " + args.id + " not found or finished"
-          );
+            'Negotiation element with id: ' +
+              args.id +
+              ' not found or finished',
+          )
         }
         if (existingNegotiation.deposit == 0 && existingNegotiation.loan == 0) {
           // Update the negotiation with finished: true
-          const newNego = await context.prisma.negotiateMmk.update(
-            {
-              where: {
-                id: args.id,
-              },
-              data: {
-                deposit: args.deposit,
-                loan: args.loan
-              },
-            }
-          );
+          const newNego = await context.prisma.negotiateMmk.update({
+            where: {
+              id: args.id,
+            },
+            data: {
+              deposit: args.deposit,
+              loan: args.loan,
+            },
+          })
 
-          context.pubsub.publish("NEGOTIATE_MMK_ADDED", {
+          context.pubsub.publish('NEGOTIATE_MMK_ADDED', {
             negotiateMmkAdded: newNego,
-            id: newNego.recipientId
-          });
-          return newNego;
+            id: newNego.recipientId,
+          })
+          return newNego
         }
         // set a publish function here
 
-
-        return existingNegotiation;
+        return existingNegotiation
       },
-    });
-
+    })
 
     /**
      * Accept a negotiated MMK transaction.
@@ -226,37 +218,40 @@ const NegociateMmkMutation = extendType({
      * @name accept
      * @function
      */
-    t.field("acceptMmk", {
-      type: "BlotterMmk",
+    t.field('acceptMmk', {
+      type: 'MmkBlotter',
       args: {
         id: nonNull(intArg()), // You should pass the ID of the negotiation to update
         type: nonNull(booleanArg()),
       },
       resolve: async (_, args, context) => {
-        session = getSession(context);
+        session = getSession(context)
 
         // Check if the negotiation exists
-        const existingNegotiation = await context.prisma.negotiateMmk.findUnique({
-          where: {
-            id: args.id,
-          },
-        });
+        const existingNegotiation =
+          await context.prisma.negotiateMmk.findUnique({
+            where: {
+              id: args.id,
+            },
+          })
 
         if (!existingNegotiation) {
           // Return a new GraphQLError to create a GraphQL error
           return new GraphQLError(
-            "Negotiation element with id: " + args.id + " not found or finished"
-          );
+            'Negotiation element with id: ' +
+              args.id +
+              ' not found or finished',
+          )
         }
 
-        const updatedTransaction = await context.prisma.mTransaction.update({
+        const updatedTransaction = await context.prisma.mmkTransaction.update({
           where: {
             id: existingNegotiation.transactionId,
           },
           data: {
             type: args.type,
           },
-        });
+        })
 
         // Update the negotiation with finished: true
         const updatedNegotiation = await context.prisma.negotiateMmk.update({
@@ -266,30 +261,30 @@ const NegociateMmkMutation = extendType({
           data: {
             finished: true,
           },
-        });
+        })
 
-        const BlotterMmk = await context.prisma.BlotterMmk.findUnique({
+        const MmkBlotter = await context.prisma.mmkBlotter.findUnique({
           where: {
-            transactionId: updatedNegotiation.transactionId
+            id: updatedNegotiation.transactionId,
           },
-        });
+        })
 
-        if (!BlotterMmk) {
-          return new GraphQLError("Blotter Mmk Forward does not exist");
+        if (!MmkBlotter) {
+          return new GraphQLError('Blotter Mmk Forward does not exist')
         }
         // set a publish function here
-        context.pubsub.publish("DIRECT_MMK_ADDED", {
-          directMmkAdded: BlotterMmk,
-          senderId: BlotterMmk.senderId
-        });
+        context.pubsub.publish('DIRECT_MMK_ADDED', {
+          directMmkAdded: MmkBlotter,
+          senderId: MmkBlotter.senderId,
+        })
 
-        return BlotterMmk;
+        return MmkBlotter
       },
-    });
+    })
   },
-});
+})
 
 module.exports = {
   NegociateMmkMutation,
   NegotiateMmkQuery,
-};
+}

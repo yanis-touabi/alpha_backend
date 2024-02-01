@@ -1,4 +1,4 @@
-const { objectType } = require("nexus");
+const { objectType } = require('nexus')
 
 /**
  * Represents a Direct Swap object in GraphQL.
@@ -16,44 +16,44 @@ const { objectType } = require("nexus");
  */
 
 const DirectSwap = objectType({
-  name: "DirectSwap",
+  name: 'DirectSwap',
   definition(t) {
-    t.int("id");
-    t.float("amount");
-    t.int("fwdRateRecipientId");
-    t.int("fwdRateSenderId");
-    t.int("transactionId");
-    t.boolean("type");
-    t.date("date");
+    t.int('id')
+    t.float('amount')
+    t.int('fwdRateRecipientId')
+    t.int('fwdRateSenderId')
+    t.int('transactionId')
+    t.boolean('type')
+    t.field('date', { type: 'DateTime' })
 
-    t.field("fwdRateRecipient", {
-      type: "UserSession",
+    t.field('fwdRateRecipient', {
+      type: 'UserSession',
       resolve: (parent, _, context) => {
         return context.prisma.UserSession.findUnique({
           where: { id: parent.fwdRateRecipientId },
-        });
+        })
       },
-    });
+    })
 
-    t.field("fwdRateSender", {
-      type: "FwdRates",
+    t.field('fwdRateSender', {
+      type: 'FwdRates',
       resolve: (parent, _, context) => {
         return context.prisma.FwdRatesView.findUnique({
           where: { id: parent.fwdRateSenderId },
-        });
+        })
       },
-    });
+    })
 
-    t.field("transaction", {
-      type: "Transaction",
+    t.field('transaction', {
+      type: 'Transaction',
       resolve: (parent, _, context) => {
         return context.prisma.Transaction.findUnique({
           where: { id: parent.transactionId },
-        });
+        })
       },
-    });
+    })
   },
-});
+})
 
 /**
  * Represents a Negotiate Swap object in GraphQL.
@@ -77,68 +77,68 @@ const DirectSwap = objectType({
  */
 
 const NegotiateSwap = objectType({
-  name: "NegotiateSwap",
+  name: 'NegotiateSwap',
   definition(t) {
-    t.int("id");
-    t.float("amount");
-    t.float("fwdAsk");
-    t.float("fwdBid");
-    t.int("fwdRecipientId");
-    t.int("fwdSenderId");
-    t.int("transactionId");
-    t.boolean("isFinished");
-    t.int("currencyId");
-    t.int("tenorId");
-    t.boolean("type");
+    t.int('id')
+    t.float('amount')
+    t.float('fwdAsk')
+    t.float('fwdBid')
+    t.int('fwdRecipientId')
+    t.int('fwdSenderId')
+    t.int('transactionId')
+    t.boolean('isFinished')
+    t.int('currencyId')
+    t.int('tenorId')
+    t.boolean('type')
 
-    t.field("currency", {
-      type: "Currency",
+    t.field('currency', {
+      type: 'Currency',
       resolve: (parent, _, context) => {
         return context.prisma.currency.findUnique({
           where: {
             id: parent.currencyId,
           },
-        });
+        })
       },
-    });
+    })
 
-    t.field("fwdRecipient", {
-      type: "UserSession",
+    t.field('fwdRecipient', {
+      type: 'UserSession',
       resolve: (parent, _, context) => {
         return context.prisma.UserSession.findUnique({
           where: { id: parent.fwdRecipientId },
-        });
+        })
       },
-    });
+    })
 
-    t.field("fwdSender", {
-      type: "FwdRates",
+    t.field('fwdSender', {
+      type: 'FwdRates',
       resolve: (parent, _, context) => {
         return context.prisma.FwdRatesView.findUnique({
           where: { id: parent.fwdSenderId },
-        });
+        })
       },
-    });
+    })
 
-    t.field("transaction", {
-      type: "Transaction",
+    t.field('transaction', {
+      type: 'Transaction',
       resolve: (parent, _, context) => {
         return context.prisma.Transaction.findUnique({
           where: { id: parent.transactionId },
-        });
+        })
       },
-    });
+    })
 
-    t.field("tenor", {
-      type: "Tenor",
+    t.field('tenor', {
+      type: 'Tenor',
       resolve: (parent, _, context) => {
         return context.prisma.Tenor.findUnique({
           where: { id: parent.tenorId },
-        });
+        })
       },
-    });
+    })
   },
-});
+})
 
 /**
  * Represents a Corporate Swap object in GraphQL.
@@ -154,43 +154,43 @@ const NegotiateSwap = objectType({
  * @property {transaction} transaction - The Transaction associated with this CorporateSwap.
  */
 const CorporateSwap = objectType({
-  name: "CorporateSwap",
+  name: 'CorporateSwap',
   definition(t) {
-    t.int("id");
-    t.float("amount");
-    t.int("spotBestMarketRateId");
-    t.int("mmkRateId");
-    t.int("transactionId");
-    t.boolean("isFinished");
+    t.int('id')
+    t.float('amount')
+    t.int('spotBestMarketRateId')
+    t.int('mmkRateId')
+    t.int('transactionId')
+    t.boolean('isFinished')
 
-    t.field("spotBestMarketRate", {
-      type: "Rate",
+    t.field('spotBestMarketRate', {
+      type: 'Rate',
       resolve: (parent, _, context) => {
         return context.prisma.Rate.findUnique({
           where: { id: parent.spotBestMarketRateId },
-        });
+        })
       },
-    });
+    })
 
-    t.field("mmkRate", {
-      type: "MmkTransaction",
+    t.field('mmkRate', {
+      type: 'MmkTransaction',
       resolve: (parent, _, context) => {
         return context.prisma.MmkTransaction.findUnique({
           where: { id: parent.mmkRateId },
-        });
+        })
       },
-    });
+    })
 
-    t.field("transaction", {
-      type: "Transaction",
+    t.field('transaction', {
+      type: 'Transaction',
       resolve: (parent, _, context) => {
         return context.prisma.Transaction.findUnique({
           where: { id: parent.transactionId },
-        });
+        })
       },
-    });
+    })
   },
-});
+})
 
 /**
  * Represents a SwapCorporateDeal object in GraphQL.
@@ -203,32 +203,32 @@ const CorporateSwap = objectType({
  * @property {UserSession} dealer - The UserSession associated with the dealer.
  */
 const SwapCorporateDeal = objectType({
-  name: "SwapCorporateDeal",
+  name: 'SwapCorporateDeal',
   definition(t) {
-    t.int("id");
-    t.float("amount_dealer");
-    t.int("dealerId");
-    t.int("corporateId");
+    t.int('id')
+    t.float('amount_dealer')
+    t.int('dealerId')
+    t.int('corporateId')
 
-    t.field("corporate", {
-      type: "CorporateSwap",
+    t.field('corporate', {
+      type: 'CorporateSwap',
       resolve: (parent, _, context) => {
         return context.prisma.CorporateSwap.findUnique({
           where: { id: parent.corporateId },
-        });
+        })
       },
-    });
+    })
 
-    t.field("dealer", {
-      type: "UserSession", // Assuming you have a UserSession object type defined
+    t.field('dealer', {
+      type: 'UserSession', // Assuming you have a UserSession object type defined
       resolve: (parent, _, context) => {
         return context.prisma.UserSession.findUnique({
           where: { id: parent.dealerId },
-        });
+        })
       },
-    });
+    })
   },
-});
+})
 
 /**
  * Represents a BlotterSwap object in GraphQL.
@@ -244,19 +244,19 @@ const SwapCorporateDeal = objectType({
  * @property {string} method - The method of the swap.
  */
 const BlotterSwap = objectType({
-  name: "BlotterSwap",
+  name: 'BlotterSwap',
   definition(t) {
-    t.int("transactionId");
-    t.boolean("transactionType");
-    t.float("bid");
-    t.float("ask");
-    t.int("fwdRateRecipientId");
-    t.int("fwdRateSenderId");
-    t.int("tenorId");
-    t.boolean("finished");
-    t.string("method");
+    t.int('transactionId')
+    t.boolean('transactionType')
+    t.float('bid')
+    t.float('ask')
+    t.int('fwdRateRecipientId')
+    t.int('fwdRateSenderId')
+    t.int('tenorId')
+    t.boolean('finished')
+    t.string('method')
   },
-});
+})
 
 /**
  * Represents a SwapCorporateCurrentBestDealer object in GraphQL.
@@ -271,18 +271,18 @@ const BlotterSwap = objectType({
  * @property {int} corporateId - The ID of the associated CorporateSwap.
  */
 const SwapCorporateCurrentBestDealer = objectType({
-  name: "SwapCorporateCurrentBestDealer",
+  name: 'SwapCorporateCurrentBestDealer',
   definition(t) {
-    t.int("id");
-    t.float("amount");
-    t.boolean("isFinished");
-    t.int("tenorId");
-    t.int("transactionId");
-    t.int("dealerId");
-    t.float("amount_dealer");
-    t.int("corporateId");
+    t.int('id')
+    t.float('amount')
+    t.boolean('isFinished')
+    t.int('tenorId')
+    t.int('transactionId')
+    t.int('dealerId')
+    t.float('amount_dealer')
+    t.int('corporateId')
   },
-});
+})
 
 /**
  * Represents a SwapCorporateBestDealer object in GraphQL.
@@ -297,18 +297,18 @@ const SwapCorporateCurrentBestDealer = objectType({
  * @property {number} corporateId - The ID of the associated CorporateSwap.
  */
 const SwapCorporateBestDealer = objectType({
-  name: "SwapCorporateBestDealer",
+  name: 'SwapCorporateBestDealer',
   definition(t) {
-    t.int("id");
-    t.float("amount");
-    t.boolean("isFinished");
-    t.int("tenorId");
-    t.int("transactionId");
-    t.int("dealerId");
-    t.float("ampunt_dealer");
-    t.int("corporateId");
+    t.int('id')
+    t.float('amount')
+    t.boolean('isFinished')
+    t.int('tenorId')
+    t.int('transactionId')
+    t.int('dealerId')
+    t.float('ampunt_dealer')
+    t.int('corporateId')
   },
-});
+})
 
 module.exports = {
   DirectSwap,
@@ -318,4 +318,4 @@ module.exports = {
   BlotterSwap,
   SwapCorporateCurrentBestDealer,
   SwapCorporateBestDealer,
-};
+}
