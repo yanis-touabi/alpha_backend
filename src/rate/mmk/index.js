@@ -46,6 +46,7 @@ const mmkRateQuery = extendType({
         return lastMmkUserRate
       },
     })
+
     t.list.field('loadMmkCurrencies', {
       type: 'Currency',
       resolve: async (_, args, context) => {
@@ -91,7 +92,7 @@ const mmkRateQuery = extendType({
         }
 
         const loadLastMmkUserQotation =
-          await context.prisma.MmkLastQuotation.findMany({
+          await context.prisma.mmkLastQuotation.findMany({
             where: {
               currencyId: args.currencyId,
               userSessionId: userSessionId,
@@ -104,6 +105,7 @@ const mmkRateQuery = extendType({
         return loadLastMmkUserQotation
       },
     })
+
     t.list.field('lastMmkUserQuotation', {
       type: 'MmkLastQuotation',
       args: {
@@ -127,6 +129,7 @@ const mmkRateQuery = extendType({
         return loadLastMmkUserQotation
       },
     })
+
     /**
      * Load the best MMK rates.
      * @param {boolean} args.type - The type of rates (true for deposit, false for loan).
@@ -135,7 +138,6 @@ const mmkRateQuery = extendType({
      * @name loadBestMmkRates
      * @function
      */
-
     t.list.field('loadBestMmkRates', {
       type: 'MmkBestMarketRate',
       args: {

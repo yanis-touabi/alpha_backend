@@ -580,7 +580,7 @@ const MmkLastQuotation = objectType({
     t.string('email')
     t.boolean('baned')
     t.field('created', { type: 'DateTime' })
-    t.field('lastLogin', { type: 'DateTime', nullable: true })
+    t.field('lastLogin', { type: 'DateTime' })
     t.string('currencyName')
     t.string('fullname')
     t.int('sessionId')
@@ -1187,6 +1187,7 @@ module.exports = {
   // views
   MmkBestMarketRate,
   MmkQuotation,
+  MmkLastQuotation,
   MmkTransactionRate,
   MmkBestDealers,
   MmkBlotter,
