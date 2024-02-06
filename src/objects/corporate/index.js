@@ -28,7 +28,7 @@ const ForwardCorporate = objectType({
     })
 
     t.field('transaction', {
-      type: 'Transaction', // Assuming you have a Transaction object type defined
+      type: "SpotTransaction", // Assuming you have a Transaction object type defined
       resolve: (parent, _, context) => {
         return context.prisma.fwdTransaction.findUnique({
           where: { id: parent.transactionId },

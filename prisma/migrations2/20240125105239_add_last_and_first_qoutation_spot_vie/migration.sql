@@ -15,12 +15,12 @@ CREATE OR REPLACE VIEW public."SpotLastQuotation"
     c.name AS "currencyName",
     u.fullname,
     us."sessionId"
-   FROM "Rate" m
+   FROM "SpotRate" m
      JOIN "UserSession" us ON m."userSessionId" = us.id
      JOIN "User" u ON us."userId" = u.id
      JOIN "Currency" c ON m."currencyId" = c.id
   WHERE (m.id IN ( SELECT max(m_1.id) AS max
-           FROM "Rate" m_1
+           FROM "SpotRate" m_1
           GROUP BY m_1."userSessionId", m_1."currencyId"));
 
 CREATE OR REPLACE VIEW public."SpotFirstQuotation"
@@ -38,10 +38,10 @@ CREATE OR REPLACE VIEW public."SpotFirstQuotation"
     c.name AS "currencyName",
     u.fullname,
     us."sessionId"
-   FROM "Rate" m
+   FROM "SpotRate" m
      JOIN "UserSession" us ON m."userSessionId" = us.id
      JOIN "User" u ON us."userId" = u.id
      JOIN "Currency" c ON m."currencyId" = c.id
   WHERE (m.id IN ( SELECT min(m_1.id) AS min
-           FROM "Rate" m_1
+           FROM "SpotRate" m_1
           GROUP BY m_1."userSessionId", m_1."currencyId"));

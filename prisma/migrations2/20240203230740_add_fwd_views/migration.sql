@@ -30,10 +30,10 @@ CREATE OR REPLACE VIEW public."FwdRatesView"
     fr."mmkUserRatesValueId",
     fr."mmkUserRatesCvId",
     fr."rateId"
-   FROM "FwdRates" fr
+   FROM "FwdRate" fr
      JOIN "MmkRate" murv ON fr."mmkUserRatesValueId" = murv.id
      JOIN "MmkRate" murcv ON fr."mmkUserRatesCvId" = murcv.id
-     JOIN "Rate" r ON fr."rateId" = r.id
+     JOIN "SpotRate" r ON fr."rateId" = r.id
      JOIN "UserSession" us ON us.id = murcv."userSessionId"
      JOIN "Tenor" t ON t.id = murv."tenorId"
      ;
@@ -299,7 +299,7 @@ UNION
     fcb."dealerId" AS "recipientId",
     u1.fullname AS "fullNameRecipient",
     '-1'::integer AS "senderId",
-    'Corporate'::text AS "fullNameSender",
+    "SpotCorporate"::text AS "fullNameSender",
     fcb."tenorId",
     tn.tenor,
     fcb.finished,

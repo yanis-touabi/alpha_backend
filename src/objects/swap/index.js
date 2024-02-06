@@ -36,7 +36,7 @@ const DirectSwap = objectType({
     })
 
     t.field('fwdRateSender', {
-      type: 'FwdRates',
+      type: "FwdRate",
       resolve: (parent, _, context) => {
         return context.prisma.FwdRatesView.findUnique({
           where: { id: parent.fwdRateSenderId },
@@ -45,7 +45,7 @@ const DirectSwap = objectType({
     })
 
     t.field('transaction', {
-      type: 'Transaction',
+      type: "SpotTransaction",
       resolve: (parent, _, context) => {
         return context.prisma.Transaction.findUnique({
           where: { id: parent.transactionId },
@@ -112,7 +112,7 @@ const NegotiateSwap = objectType({
     })
 
     t.field('fwdSender', {
-      type: 'FwdRates',
+      type: "FwdRate",
       resolve: (parent, _, context) => {
         return context.prisma.FwdRatesView.findUnique({
           where: { id: parent.fwdSenderId },
@@ -121,7 +121,7 @@ const NegotiateSwap = objectType({
     })
 
     t.field('transaction', {
-      type: 'Transaction',
+      type: "SpotTransaction",
       resolve: (parent, _, context) => {
         return context.prisma.Transaction.findUnique({
           where: { id: parent.transactionId },
@@ -164,7 +164,7 @@ const CorporateSwap = objectType({
     t.boolean('isFinished')
 
     t.field('spotBestMarketRate', {
-      type: 'Rate',
+      type: "SpotRate",
       resolve: (parent, _, context) => {
         return context.prisma.Rate.findUnique({
           where: { id: parent.spotBestMarketRateId },
@@ -182,7 +182,7 @@ const CorporateSwap = objectType({
     })
 
     t.field('transaction', {
-      type: 'Transaction',
+      type: "SpotTransaction",
       resolve: (parent, _, context) => {
         return context.prisma.Transaction.findUnique({
           where: { id: parent.transactionId },

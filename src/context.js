@@ -55,7 +55,7 @@ const xprisma = prisma.$extends({
             sell: 'desc', // Order by 'bid' column in descending order
           },
         })
-        const lastMaxBidId = await prisma.bestMarketRate.findFirst({
+        const lastMaxBidId = await prisma.spotBestMarketRate.findFirst({
           where: {
             type: true,
             currencyId: args.currencyId,
@@ -101,7 +101,7 @@ const xprisma = prisma.$extends({
           },
         })
 
-        const lastMinAskId = await prisma.bestMarketRate.findFirst({
+        const lastMinAskId = await prisma.spotBestMarketRate.findFirst({
           where: {
             type: false,
             currencyId: args.currencyId,
@@ -323,12 +323,12 @@ const xprisma = prisma.$extends({
     socketToken: {
       async create({ model, operation, args, query }) {
         const value = await query(args)
-        const items = await prisma.bestMarketRate.findMany({
+        const items = await prisma.spotBestMarketRate.findMany({
           where: {
             sessionId: value.sessionId,
           },
         })
-        const values = await prisma.realBestMarket.findMany({
+        const values = await prisma.spotRealBestMarket.findMany({
           where: {
             sessionId: value.sessionId,
           },
@@ -372,12 +372,12 @@ const xprisma = prisma.$extends({
       },
       async delete({ model, operation, args, query }) {
         const value = await query(args)
-        const items = await prisma.bestMarketRate.findMany({
+        const items = await prisma.spotBestMarketRate.findMany({
           where: {
             sessionId: value.sessionId,
           },
         })
-        const values = await prisma.realBestMarket.findMany({
+        const values = await prisma.spotRealBestMarket.findMany({
           where: {
             sessionId: value.sessionId,
           },
@@ -428,14 +428,14 @@ const xprisma = prisma.$extends({
           },
         })
         await query(args)
-        const items = await prisma.bestMarketRate.findMany({
+        const items = await prisma.spotBestMarketRate.findMany({
           where: {
             sessionId: {
               in: value.map((v) => v.sessionId),
             },
           },
         })
-        const values = await prisma.realBestMarket.findMany({
+        const values = await prisma.spotRealBestMarket.findMany({
           where: {
             sessionId: {
               in: value.map((v) => v.sessionId),

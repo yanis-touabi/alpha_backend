@@ -8,7 +8,7 @@ const Subscription = subscriptionType({
   definition(t) {
     //SPOT
     t.nonNull.list.nonNull.field('bestmarket', {
-      type: 'BestMarketRate',
+      type: "SpotBestMarketRate",
       subscribe(_root, _args, ctx) {
         return ctx.pubsub.asyncIterator('bestmarket')
       },
@@ -19,7 +19,7 @@ const Subscription = subscriptionType({
             id: userId ?? 0,
           },
         })
-        return context.prisma.bestMarketRate.findMany({
+        return context.prisma.spotBestMarketRate.findMany({
           where: {
             sessionId: session.sessionId,
           },
@@ -30,7 +30,7 @@ const Subscription = subscriptionType({
       },
     })
     t.nonNull.list.nonNull.field('BestmarketBySession', {
-      type: 'BestMarketRate',
+      type: "SpotBestMarketRate",
       args: {
         id: intArg(),
       },
@@ -38,7 +38,7 @@ const Subscription = subscriptionType({
         return ctx.pubsub.asyncIterator('bestmarketsession')
       },
       resolve: async (_, args, context) => {
-        return context.prisma.bestMarketRate.findMany({
+        return context.prisma.spotBestMarketRate.findMany({
           where: {
             sessionId: args.id,
           },
@@ -185,7 +185,7 @@ const Subscription = subscriptionType({
       },
     })
     t.field('TransactionsByUserSession', {
-      type: 'FxBlotterDirectSpot',
+      type: 'SpotBlotter',
       subscribe: withFilter(
         (_, _args, ctx) => ctx.pubsub.asyncIterator('updateblotter'),
         (payload, variables, ctx) => {
@@ -286,7 +286,7 @@ const Subscription = subscriptionType({
       ),
       resolve: (payload, args, context) => {
         const userId = getSocketUserId(context)
-        return context.prisma.marketRate.findFirst({
+        return context.prisma.spotMarketRate.findFirst({
           where: {
             userSessionId: userId,
             currencyId: payload.currencyId,
@@ -316,7 +316,7 @@ const Subscription = subscriptionType({
     })
 
     t.nonNull.list.nonNull.field('TransactionsBySession', {
-      type: 'FxBlotterDirectSpot',
+      type: 'SpotBlotter',
       subscribe(_root, _args, ctx) {
         return ctx.pubsub.asyncIterator('TransactionsBySession')
       },
@@ -325,7 +325,7 @@ const Subscription = subscriptionType({
       },
       async resolve(payload, args, context, info) {
         const { sessionId } = args
-        return context.prisma.fxBlotterDirectSpot.findMany({
+        return context.prisma.spotBlotter.findMany({
           where: {
             sessionId: sessionId,
           },
@@ -593,7 +593,7 @@ const Subscription = subscriptionType({
     })
 
     t.field('fwdRates', {
-      type: 'FwdRates',
+      type: "FwdRate",
       subscribe: (payload, args, ctx) => {
         const session = getSocketSession(ctx)
         return pipe(

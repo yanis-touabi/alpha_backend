@@ -202,8 +202,8 @@ const MmkRate = objectType({
       },
     })
 
-    t.list.field('FwdRates', {
-      type: 'FwdRates',
+    t.list.field("FwdRate", {
+      type: "FwdRate",
       resolve: (parent, _, context) => {
         return context.prisma.FwdRates.findMany({
           where: { currencyIdValue: parent.currencyId },
@@ -212,7 +212,7 @@ const MmkRate = objectType({
     })
 
     t.list.field('FwdRatesCv', {
-      type: 'FwdRates',
+      type: "FwdRate",
       resolve: (parent, _, context) => {
         return context.prisma.FwdRates.findMany({
           where: { currencyIdCv: parent.currencyId },
@@ -839,9 +839,9 @@ const MmkBestDealers = objectType({
     })
 
     t.field('corporate', {
-      type: 'Corporate',
+      type: "SpotCorporate",
       resolve: (parent, _, context) => {
-        return context.prisma.corporate.findUnique({
+        return context.prisma.spotCorporate.findUnique({
           where: { id: parent.corporateId },
         })
       },

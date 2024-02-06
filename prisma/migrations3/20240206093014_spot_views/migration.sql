@@ -16,12 +16,12 @@ CREATE OR REPLACE VIEW public."SpotFirstQuotation"
     c.name AS "currencyName",
     u.fullname,
     us."sessionId"
-   FROM "Rate" m
+   FROM "SpotRate" m
      JOIN "UserSession" us ON m."userSessionId" = us.id
      JOIN "User" u ON us."userId" = u.id
      JOIN "Currency" c ON m."currencyId" = c.id
   WHERE (m.id IN ( SELECT min(m_1.id) AS min
-           FROM "Rate" m_1
+           FROM "SpotRate" m_1
           GROUP BY m_1."userSessionId", m_1."currencyId"));
 
 ALTER TABLE public."SpotFirstQuotation"
@@ -42,12 +42,12 @@ CREATE OR REPLACE VIEW public."SpotLastQuotation"
     c.name AS "currencyName",
     u.fullname,
     us."sessionId"
-   FROM "Rate" m
+   FROM "SpotRate" m
      JOIN "UserSession" us ON m."userSessionId" = us.id
      JOIN "User" u ON us."userId" = u.id
      JOIN "Currency" c ON m."currencyId" = c.id
   WHERE (m.id IN ( SELECT max(m_1.id) AS max
-           FROM "Rate" m_1
+           FROM "SpotRate" m_1
           GROUP BY m_1."userSessionId", m_1."currencyId"));
 
 ALTER TABLE public."SpotLastQuotation"
@@ -88,7 +88,8 @@ EXCEPT
 
 ALTER TABLE public."SpotMarketRate"
     OWNER TO postgres;
-CREATE OR REPLACE VIEW public."BestSpotRatesHistory"
+
+CREATE OR REPLACE VIEW public."SpotBestRatesHistory"
  AS
  SELECT bf.id::bigint AS id,
     fr.id AS "rateId",
@@ -101,12 +102,12 @@ CREATE OR REPLACE VIEW public."BestSpotRatesHistory"
    FROM "SpotMarketRate" fr
      RIGHT JOIN "BestSpotRates" bf ON fr.id = bf."spotRateId";
 
-ALTER TABLE public."BestSpotRatesHistory"
+ALTER TABLE public."SpotBestRatesHistory"
     OWNER TO postgres;
 
 
 
-CREATE OR REPLACE VIEW public."BestMarketRate"
+CREATE OR REPLACE VIEW public."SpotBestMarketRate"
  AS
  SELECT bfr."rateId" AS id,
     bfr.id::integer AS "bestSpotId",
@@ -123,19 +124,19 @@ CREATE OR REPLACE VIEW public."BestMarketRate"
     us."sessionId",
     c.name AS "currencyName",
     u.fullname
-   FROM "BestSpotRatesHistory" bfr
+   FROM "SpotBestRatesHistory" bfr
      JOIN "Currency" c ON bfr."currencyId" = c.id
      JOIN "UserSession" us ON bfr."userSessionId" = us.id
      JOIN "User" u ON us."userId" = u.id
-  WHERE (bfr.id IN ( SELECT max("BestSpotRatesHistory".id) AS max
-           FROM "BestSpotRatesHistory"
-             JOIN "SocketToken" st ON "BestSpotRatesHistory"."userSessionId" = st."userId"
-          GROUP BY "BestSpotRatesHistory".type, "BestSpotRatesHistory"."sessionId", "BestSpotRatesHistory"."currencyId"));
+  WHERE (bfr.id IN ( SELECT max("SpotBestRatesHistory".id) AS max
+           FROM "SpotBestRatesHistory"
+             JOIN "SocketToken" st ON "SpotBestRatesHistory"."userSessionId" = st."userId"
+          GROUP BY "SpotBestRatesHistory".type, "SpotBestRatesHistory"."sessionId", "SpotBestRatesHistory"."currencyId"));
 
-ALTER TABLE public."BestMarketRate"
+ALTER TABLE public."SpotBestMarketRate"
     OWNER TO postgres;
 
-CREATE OR REPLACE VIEW public."TransactionRate"
+CREATE OR REPLACE VIEW public."SpotTransactionRate"
  AS
  SELECT t.id,
         CASE
@@ -155,18 +156,18 @@ CREATE OR REPLACE VIEW public."TransactionRate"
     t."sessionRateId",
     t."bestSpotRatesAskId",
     t."bestSpotRatesBidId"
-   FROM "Transaction" t
+   FROM "SpotTransaction" t
      LEFT JOIN "BestSpotRates" ba ON t."bestSpotRatesAskId" = ba.id
      LEFT JOIN "BestSpotRates" bb ON t."bestSpotRatesBidId" = bb.id
-     LEFT JOIN "Rate" ra ON ba."spotRateId" = ra.id
-     LEFT JOIN "Rate" rb ON bb."spotRateId" = rb.id
+     LEFT JOIN "SpotRate" ra ON ba."spotRateId" = ra.id
+     LEFT JOIN "SpotRate" rb ON bb."spotRateId" = rb.id
      JOIN "SessionRate" s ON t."sessionRateId" = s.id;
 
-ALTER TABLE public."TransactionRate"
+ALTER TABLE public."SpotTransactionRate"
     OWNER TO postgres;
 
 
-CREATE OR REPLACE VIEW public."BestDealers"
+CREATE OR REPLACE VIEW public."SpotBestDealers"
  AS
  SELECT a.id,
     a.amount,
@@ -188,14 +189,14 @@ CREATE OR REPLACE VIEW public."BestDealers"
             t."time",
             t."sessionRateId",
             t.type
-           FROM "Corporate" c
-             JOIN "CorporateDeal" cd ON c.id = cd."corporateId"
-             JOIN "TransactionRate" t ON t.id = c."transactionId"
+           FROM "SpotCorporate" c
+             JOIN "SpotCorporateDeal" cd ON c.id = cd."corporateId"
+             JOIN "SpotTransactionRate" t ON t.id = c."transactionId"
           WHERE t.type = true) a
-     JOIN ( SELECT min("CorporateDeal".price) AS prices,
-            "CorporateDeal"."corporateId"
-           FROM "CorporateDeal"
-          GROUP BY "CorporateDeal"."corporateId") b ON a.price = b.prices AND a.id = b."corporateId"
+     JOIN ( SELECT min("SpotCorporateDeal".price) AS prices,
+            "SpotCorporateDeal"."corporateId"
+           FROM "SpotCorporateDeal"
+          GROUP BY "SpotCorporateDeal"."corporateId") b ON a.price = b.prices AND a.id = b."corporateId"
 UNION
  SELECT a.id,
     a.amount,
@@ -217,18 +218,19 @@ UNION
             t."time",
             t."sessionRateId",
             t.type
-           FROM "Corporate" c
-             JOIN "CorporateDeal" cd ON c.id = cd."corporateId"
-             JOIN "TransactionRate" t ON t.id = c."transactionId"
+           FROM "SpotCorporate" c
+             JOIN "SpotCorporateDeal" cd ON c.id = cd."corporateId"
+             JOIN "SpotTransactionRate" t ON t.id = c."transactionId"
           WHERE t.type = false) a
-     JOIN ( SELECT max("CorporateDeal".price) AS prices,
-            "CorporateDeal"."corporateId"
-           FROM "CorporateDeal"
-          GROUP BY "CorporateDeal"."corporateId") b ON a.price = b.prices AND a.id = b."corporateId";
+     JOIN ( SELECT max("SpotCorporateDeal".price) AS prices,
+            "SpotCorporateDeal"."corporateId"
+           FROM "SpotCorporateDeal"
+          GROUP BY "SpotCorporateDeal"."corporateId") b ON a.price = b.prices AND a.id = b."corporateId";
 
-ALTER TABLE public."BestDealers"
+ALTER TABLE public."SpotBestDealers"
     OWNER TO postgres;
-CREATE OR REPLACE VIEW public."FxBlotterDirectSpot"
+
+CREATE OR REPLACE VIEW public."SpotBlotter"
  AS
  SELECT t.id,
     'SPOT'::text AS market,
@@ -246,9 +248,9 @@ CREATE OR REPLACE VIEW public."FxBlotterDirectSpot"
     se.direct AS amount,
     s.rate AS price,
     c.id AS "currencyId"
-   FROM "TransactionRate" t
+   FROM "SpotTransactionRate" t
      JOIN "DirectSpot" d ON t.id = d."transactionId"
-     JOIN "Rate" r ON d."rateId" = r.id
+     JOIN "SpotRate" r ON d."rateId" = r.id
      JOIN "UserSession" us ON r."userSessionId" = us.id
      JOIN "User" u ON us."userId" = u.id
      JOIN "UserSession" uss ON d."recipientId" = uss.id
@@ -273,7 +275,7 @@ UNION
     d.amount,
     s.rate AS price,
     c.id AS "currencyId"
-   FROM "TransactionRate" t
+   FROM "SpotTransactionRate" t
      JOIN "NegociateSpot" d ON t.id = d."transactionId"
      JOIN "UserSession" us ON d."senderId" = us.id
      JOIN "User" u ON us."userId" = u.id
@@ -289,7 +291,7 @@ UNION
     d.type AS action,
     '-1'::integer AS "senderId",
     d."dealerId" AS "recipientId",
-    'Corporate'::text AS "fullnameSender",
+    "SpotCorporate"::text AS "fullnameSender",
     u.fullname AS "fullnameRecipient",
     d."time",
     d.price AS buy,
@@ -300,19 +302,19 @@ UNION
     d.amount,
     s.rate AS price,
     c.id AS "currencyId"
-   FROM "BestDealers" d
+   FROM "SpotBestDealers" d
      JOIN "UserSession" us ON d."dealerId" = us.id
      JOIN "User" u ON us."userId" = u.id
      JOIN "SessionRate" s ON d."sessionRateId" = s.id
      JOIN "Session" se ON s."sessionId" = se.id
      JOIN "Currency" c ON s."currencyId" = c.id;
 
-ALTER TABLE public."FxBlotterDirectSpot"
+ALTER TABLE public."SpotBlotter"
     OWNER TO postgres;
 
 
 
-CREATE OR REPLACE VIEW public."LastSessionRate"
+CREATE OR REPLACE VIEW public."SpotLastSessionRate"
  AS
  SELECT id,
     rate,
@@ -325,7 +327,7 @@ CREATE OR REPLACE VIEW public."LastSessionRate"
            FROM "SessionRate" s_1
           GROUP BY s_1."sessionId", s_1."currencyId"));
 
-ALTER TABLE public."LastSessionRate"
+ALTER TABLE public."SpotLastSessionRate"
     OWNER TO postgres;
 
 
@@ -335,9 +337,9 @@ ALTER TABLE public."LastSessionRate"
 
 -- View: public.RealBestMarket
 
--- DROP VIEW public."RealBestMarket";
+-- DROP VIEW public."SpotRealBestMarket";
 
-CREATE OR REPLACE VIEW public."RealBestMarket"
+CREATE OR REPLACE VIEW public."SpotRealBestMarket"
  AS
  SELECT m.id,
     m.buy,
@@ -391,12 +393,12 @@ UNION
                   GROUP BY m_2."sessionId", m_2."currencyId") b ON m_1.sell = b.sell AND m_1."sessionId" = b."sessionId" AND m_1."currencyId" = b."currencyId"
           GROUP BY m_1."sessionId", m_1."currencyId"));
 
-ALTER TABLE public."RealBestMarket"
+ALTER TABLE public."SpotRealBestMarket"
     OWNER TO postgres;
 
 
 
-CREATE OR REPLACE VIEW public."UserBlotterSpot"
+CREATE OR REPLACE VIEW public."SpotUserBlotter"
  AS
  SELECT fx.id,
     us.id AS "usId",
@@ -416,14 +418,14 @@ CREATE OR REPLACE VIEW public."UserBlotterSpot"
     fx."sessionId",
     fx."currencyId"
    FROM "UserSession" us
-     JOIN "FxBlotterDirectSpot" fx ON us.id = fx."recipientId" OR us.id = fx."senderId";
+     JOIN "SpotBlotter" fx ON us.id = fx."recipientId" OR us.id = fx."senderId";
 
-ALTER TABLE public."UserBlotterSpot"
+ALTER TABLE public."SpotUserBlotter"
     OWNER TO postgres;
 
 
 
-CREATE OR REPLACE VIEW public."FullUserDynamicSpotView"
+CREATE OR REPLACE VIEW public."SpotFullUserDynamicView"
  AS
  SELECT a."usId",
     s."startedPos" + a.amount AS amount,
@@ -449,14 +451,14 @@ CREATE OR REPLACE VIEW public."FullUserDynamicSpotView"
                 END) AS "avgBuy",
             um."sessionId",
             um."currencyId"
-           FROM "UserBlotterSpot" um
+           FROM "SpotUserBlotter" um
           GROUP BY um."usId", um."sessionId", um."currencyId") a
      JOIN "Session" s ON a."sessionId" = s.id;
 
-ALTER TABLE public."FullUserDynamicSpotView"
+ALTER TABLE public."SpotFullUserDynamicView"
     OWNER TO postgres;
 
-CREATE OR REPLACE VIEW public."ActiveMarketRate"
+CREATE OR REPLACE VIEW public."SpotActiveMarketRate"
  AS
  SELECT m.id,
     m.buy,
@@ -474,7 +476,7 @@ CREATE OR REPLACE VIEW public."ActiveMarketRate"
    FROM "SpotMarketRate" m
      JOIN "SocketToken" s ON m."userSessionId" = s."userId";
 
-ALTER TABLE public."ActiveMarketRate"
+ALTER TABLE public."SpotActiveMarketRate"
     OWNER TO postgres;
 
 
@@ -508,8 +510,8 @@ CREATE OR REPLACE VIEW public."SpotCentralRates"
                 END AS sell,
             bm_1."sessionId",
             bm_1."currencyId"
-           FROM "BestMarketRate" bm_1
-             JOIN "BestMarketRate" bmn ON bmn."sessionId" = bm_1."sessionId" AND bmn."currencyId" = bm_1."currencyId" AND bmn.type <> bm_1.type) bm
+           FROM "SpotBestMarketRate" bm_1
+             JOIN "SpotBestMarketRate" bmn ON bmn."sessionId" = bm_1."sessionId" AND bmn."currencyId" = bm_1."currencyId" AND bmn.type <> bm_1.type) bm
      JOIN "Session" s ON s.id = bm."sessionId"
      RIGHT JOIN ( SELECT sr_1.id,
             sr_1.rate,
@@ -537,7 +539,7 @@ CREATE OR REPLACE VIEW public."SpotDynamicRate"
     sc."sessionId",
     sc."currencyId",
     fd.amount
-   FROM "FullUserDynamicSpotView" fd
+   FROM "SpotFullUserDynamicView" fd
      JOIN "SpotCentralRates" sc ON fd."sessionId" = sc."sessionId" AND fd."currencyId" = sc."currencyId";
 
 ALTER TABLE public."SpotDynamicRate"

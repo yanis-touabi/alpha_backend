@@ -5,10 +5,10 @@
 
 */
 -- DropForeignKey
-ALTER TABLE "FwdRates" DROP CONSTRAINT "FwdRates_tenorId_fkey";
+ALTER TABLE "FwdRate" DROP CONSTRAINT "FwdRates_tenorId_fkey";
 
 -- AlterTable
-ALTER TABLE "FwdRates" DROP COLUMN "tenorId";
+ALTER TABLE "FwdRate" DROP COLUMN "tenorId";
 
 -- DropEnum
 DROP TYPE "Type";

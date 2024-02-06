@@ -113,7 +113,7 @@ const swapCorporateMutation = extendType({
         });
 
         // get the best marketRate from the best market view
-        const spotBestMarketRateId = await prisma.bestMarketRate.findFirst({
+        const spotBestMarketRateId = await prisma.spotBestMarketRate.findFirst({
           where: {
             sessionId: session.id,
             currencyId: session.currencyId,

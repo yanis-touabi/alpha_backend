@@ -252,7 +252,7 @@ const MmkRateMutation = extendType({
             },
           })
           .then((e) =>
-            context.prisma.fwdRates.create({
+            context.prisma.fwdRate.create({
               data: e,
             }),
           )

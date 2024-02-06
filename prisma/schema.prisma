@@ -110,11 +110,11 @@ model UserSession {
   isBaned                  Boolean                @default(false)
   chatRecipient            Chat[]
   chatSender               Chat[]                 @relation("sender")
-  CorporateDeal            CorporateDeal[]
+  CorporateDeal            SpotCorporateDeal[]
   DirectSpot               DirectSpot[]
   negociateSpotRecipient   NegociateSpot[]
   negociateSpotSender      NegociateSpot[]        @relation("negociate")
-  rates                    Rate[]
+  rates                    SpotRate[]
   session                  Session                @relation(fields: [sessionId], references: [id])
   user                     User                   @relation(fields: [userId], references: [id])
   // Token                  Token[]
@@ -192,7 +192,7 @@ model FullCheckPoint {
 model Currency {
   id               Int                @id @default(autoincrement())
   name             String             @unique
-  rates            Rate[]
+  rates            SpotRate[]
   sessions         Session[]
   sessionCurrency  SessionCurrency[]
   userScore        UserScore[]
@@ -215,15 +215,15 @@ model SessionCurrency {
 }
 
 model SessionRate {
-  id           Int           @id @default(autoincrement())
+  id           Int               @id @default(autoincrement())
   rate         Float
-  state        Int           @default(0) //Close  :1 // Open  :2
+  state        Int               @default(0) //Close  :1 // Open  :2
   sessionId    Int?
   currencyId   Int?
-  date         DateTime      @default(now())
-  transactions Transaction[]
-  Session      Session?      @relation(fields: [sessionId], references: [id])
-  Currency     Currency?     @relation(fields: [currencyId], references: [id])
+  date         DateTime          @default(now())
+  transactions SpotTransaction[]
+  Session      Session?          @relation(fields: [sessionId], references: [id])
+  Currency     Currency?         @relation(fields: [currencyId], references: [id])
 }
 
 model SessionConfig {
@@ -242,7 +242,7 @@ model Spread {
   session   Session  @relation(fields: [sessionId], references: [id])
 }
 
-model Rate {
+model SpotRate {
   id            Int             @id @default(autoincrement())
   buy           Float
   sell          Float
@@ -252,11 +252,11 @@ model Rate {
   deal          DirectSpot[]
   currency      Currency?       @relation(fields: [currencyId], references: [id])
   userSession   UserSession?    @relation(fields: [userSessionId], references: [id])
-  FwdRates      FwdRates[]
+  FwdRates      FwdRate[]
   BestSpotRates BestSpotRates[]
 }
 
-model Transaction {
+model SpotTransaction {
   id                 Int      @id @default(autoincrement())
   type               Boolean?
   time               DateTime @default(now())
@@ -264,7 +264,7 @@ model Transaction {
   bestSpotRatesAskId Int?
   bestSpotRatesBidId Int?
 
-  corporate     Corporate?
+  corporate     SpotCorporate?
   directSpot    DirectSpot?
   negociateSpot NegociateSpot?
   offreChat     OffreChat?
@@ -275,28 +275,28 @@ model Transaction {
 }
 
 model DirectSpot {
-  id            Int          @id @default(autoincrement())
-  transactionId Int?         @unique
+  id            Int              @id @default(autoincrement())
+  transactionId Int?             @unique
   recipientId   Int?
   rateId        Int?
-  rate          Rate?        @relation(fields: [rateId], references: [id])
-  recipient     UserSession? @relation(fields: [recipientId], references: [id])
-  transaction   Transaction? @relation(fields: [transactionId], references: [id])
+  rate          SpotRate?        @relation(fields: [rateId], references: [id])
+  recipient     UserSession?     @relation(fields: [recipientId], references: [id])
+  transaction   SpotTransaction? @relation(fields: [transactionId], references: [id])
 }
 
 model NegociateSpot {
-  id            Int          @id @default(autoincrement())
+  id            Int              @id @default(autoincrement())
   amount        Int
-  buy           Float        @default(0)
-  sell          Float        @default(0)
-  notif         Int          @default(0)
-  finished      Boolean      @default(false)
+  buy           Float            @default(0)
+  sell          Float            @default(0)
+  notif         Int              @default(0)
+  finished      Boolean          @default(false)
   recipientId   Int?
   senderId      Int?
-  transactionId Int?         @unique
-  recipient     UserSession? @relation(fields: [recipientId], references: [id])
-  sender        UserSession? @relation("negociate", fields: [senderId], references: [id])
-  transaction   Transaction? @relation(fields: [transactionId], references: [id])
+  transactionId Int?             @unique
+  recipient     UserSession?     @relation(fields: [recipientId], references: [id])
+  sender        UserSession?     @relation("negociate", fields: [senderId], references: [id])
+  transaction   SpotTransaction? @relation(fields: [transactionId], references: [id])
 }
 
 model Chat {
@@ -318,33 +318,33 @@ model SimpleChat {
 }
 
 model OffreChat {
-  id            Int          @id @default(autoincrement())
+  id            Int              @id @default(autoincrement())
   amount        Int
-  transactionId Int?         @unique
-  chatId        Int?         @unique
-  buy           Float        @default(0)
-  sell          Float        @default(0)
-  type          Int          @default(0)
-  chat          Chat?        @relation(fields: [chatId], references: [id])
-  transaction   Transaction? @relation(fields: [transactionId], references: [id])
+  transactionId Int?             @unique
+  chatId        Int?             @unique
+  buy           Float            @default(0)
+  sell          Float            @default(0)
+  type          Int              @default(0)
+  chat          Chat?            @relation(fields: [chatId], references: [id])
+  transaction   SpotTransaction? @relation(fields: [transactionId], references: [id])
 }
 
-model Corporate {
-  id             Int             @id @default(autoincrement())
+model SpotCorporate {
+  id             Int                 @id @default(autoincrement())
   amount         Int
-  finished       Boolean         @default(false)
-  transactionId  Int?            @unique
-  transaction    Transaction?    @relation(fields: [transactionId], references: [id])
-  corporateDeals CorporateDeal[]
+  finished       Boolean             @default(false)
+  transactionId  Int?                @unique
+  transaction    SpotTransaction?    @relation(fields: [transactionId], references: [id])
+  corporateDeals SpotCorporateDeal[]
 }
 
-model CorporateDeal {
-  id          Int          @id @default(autoincrement())
+model SpotCorporateDeal {
+  id          Int            @id @default(autoincrement())
   price       Float
   dealerId    Int?
   corporateId Int?
-  corporate   Corporate?   @relation(fields: [corporateId], references: [id])
-  dealer      UserSession? @relation(fields: [dealerId], references: [id])
+  corporate   SpotCorporate? @relation(fields: [corporateId], references: [id])
+  dealer      UserSession?   @relation(fields: [dealerId], references: [id])
 }
 
 model Token {
@@ -364,9 +364,9 @@ model BestSpotRates {
   type       Boolean
   spotRateId Int
 
-  rate            Rate?         @relation(fields: [spotRateId], references: [id])
-  transactiosnAsk Transaction[] @relation("ask")
-  transactionsBid Transaction[] @relation("bid")
+  rate            SpotRate?         @relation(fields: [spotRateId], references: [id])
+  transactiosnAsk SpotTransaction[] @relation("ask")
+  transactionsBid SpotTransaction[] @relation("bid")
 }
 
 model SocketToken {
@@ -435,8 +435,8 @@ model MmkRate {
   tenor                Tenor?         @relation(fields: [tenorId], references: [id])
   currency             Currency?      @relation(fields: [currencyId], references: [id])
   userSession          UserSession?   @relation(fields: [userSessionId], references: [id])
-  FwdRates             FwdRates[]     @relation("Value")
-  FwdRatesCv           FwdRates[]     @relation("Counter_value")
+  FwdRates             FwdRate[]      @relation("Value")
+  FwdRatesCv           FwdRate[]      @relation("Counter_value")
   BestMmkRates         BestMmkRates[]
   MmkDirectTransaction DirectMmk[]
 }
@@ -506,7 +506,7 @@ model NegotiateMmk {
 
 //******************************** BEGIN FORWARD ************************//
 
-model FwdRates {
+model FwdRate {
   id                  Int      @id @default(autoincrement())
   mmkUserRatesValueId Int
   mmkUserRatesCvId    Int
@@ -515,7 +515,7 @@ model FwdRates {
 
   mmkUserRatesValue   MmkRate?        @relation("Value", fields: [mmkUserRatesValueId], references: [id])
   mmkUserRatesCv      MmkRate?        @relation("Counter_value", fields: [mmkUserRatesCvId], references: [id])
-  rate                Rate?           @relation(fields: [rateId], references: [id])
+  rate                SpotRate?       @relation(fields: [rateId], references: [id])
   DirectForward       DirectForward[]
   BestFwdRates        BestFwdRates[]
   directSwap          DirectSwap[]    @relation("recipient")
@@ -548,7 +548,7 @@ model DirectForward {
   FwdRatesId    Int
   recipientId   Int
 
-  FwdRates    FwdRates?       @relation(fields: [FwdRatesId], references: [id])
+  FwdRates    FwdRate?        @relation(fields: [FwdRatesId], references: [id])
   recipient   UserSession?    @relation(fields: [recipientId], references: [id])
   Transaction FwdTransaction? @relation(fields: [transactionId], references: [id])
 }
@@ -613,7 +613,7 @@ model BestFwdRates {
   type       Boolean
   fwdRatesId Int
 
-  FwdRates          FwdRates?        @relation(fields: [fwdRatesId], references: [id])
+  FwdRates          FwdRate?         @relation(fields: [fwdRatesId], references: [id])
   FwdTransactionAsk FwdTransaction[] @relation("ask")
   FwdTransactionBid FwdTransaction[] @relation("bid")
 }
@@ -630,8 +630,8 @@ model DirectSwap {
   type               Boolean
   date               DateTime @default(now())
 
-  fwdRateRecipient FwdRates? @relation("recipient", fields: [fwdRateRecipientId], references: [id])
-  fwdRateSender    FwdRates? @relation("sender", fields: [fwdRateSenderId], references: [id])
+  fwdRateRecipient FwdRate? @relation("recipient", fields: [fwdRateRecipientId], references: [id])
+  fwdRateSender    FwdRate? @relation("sender", fields: [fwdRateSenderId], references: [id])
   // transaction      Transaction? @relation(fields: [transactionId], references: [id])
 }
 
@@ -649,11 +649,11 @@ model NegotiateSwap {
   currencyId     Int
   date           DateTime @default(now())
 
-  fwdRecipient FwdRates? @relation("recipient", fields: [fwdRecipientId], references: [id])
-  fwdSender    FwdRates? @relation("sender", fields: [fwdSenderId], references: [id])
+  fwdRecipient FwdRate? @relation("recipient", fields: [fwdRecipientId], references: [id])
+  fwdSender    FwdRate? @relation("sender", fields: [fwdSenderId], references: [id])
   // transaction  Transaction? @relation(fields: [transactionId], references: [id])
-  tenor        Tenor?    @relation(fields: [tenorId], references: [id])
-  currency     Currency  @relation(fields: [currencyId], references: [id])
+  tenor        Tenor?   @relation(fields: [tenorId], references: [id])
+  currency     Currency @relation(fields: [currencyId], references: [id])
 }
 
 model CorporateSwap {
@@ -685,7 +685,7 @@ model DealerCorporateSwap {
 
 /// ******************************* SPOT VIEWS *******************************///
 
-view BestSpotRatesHistory {
+view SpotBestRatesHistory {
   id            Int     @unique
   rateId        Int
   sell          Float
@@ -695,7 +695,7 @@ view BestSpotRatesHistory {
   type          Boolean
 }
 
-view MarketRate {
+view SpotMarketRate {
   id            Int      @unique
   buy           Float
   sell          Float
@@ -743,7 +743,7 @@ view SpotFirstQuotation {
   sessionId     Int
 }
 
-view ActiveMarketRate {
+view SpotActiveMarketRate {
   id            Int      @unique
   buy           Float
   sell          Float
@@ -759,7 +759,7 @@ view ActiveMarketRate {
   sessionId     Int
 }
 
-view TransactionRate {
+view SpotTransactionRate {
   id                 Int      @unique
   buy                Float
   sell               Float
@@ -771,7 +771,7 @@ view TransactionRate {
   bestSpotRatesBidId Int
 }
 
-view BestMarketRate {
+view SpotBestMarketRate {
   id            Int      @unique
   buy           Float
   sell          Float
@@ -788,7 +788,7 @@ view BestMarketRate {
   type          Boolean
 }
 
-view RealBestMarket {
+view SpotRealBestMarket {
   id            Int      @unique
   buy           Float
   sell          Float
@@ -805,7 +805,7 @@ view RealBestMarket {
   type          Boolean
 }
 
-view FxBlotterDirectSpot {
+view SpotBlotter {
   id                Int      @unique
   market            String
   action            Boolean
@@ -824,7 +824,7 @@ view FxBlotterDirectSpot {
   dynamicRate       Float
 }
 
-view BestDealers {
+view SpotBestDealers {
   id            Int      @unique
   amount        Int
   finished      Boolean
@@ -836,7 +836,7 @@ view BestDealers {
   type          Boolean
 }
 
-view LastSessionRate {
+view SpotLastSessionRate {
   id         Int      @unique
   rate       Float
   state      Int

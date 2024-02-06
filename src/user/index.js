@@ -724,7 +724,7 @@ const Mutation = extendType({
             data: mmkValues,
           })
 
-          await context.prisma.rate.createMany({
+          await context.prisma.spotRate.createMany({
             data: values,
           })
 
@@ -741,7 +741,7 @@ const Mutation = extendType({
               rateId: true
             }
           })
-          await context.prisma.fwdRates.createMany({
+          await context.prisma.fwdRate.createMany({
             data: values_1
           })
 

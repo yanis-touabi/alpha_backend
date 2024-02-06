@@ -5,7 +5,7 @@ const Query = extendType({
     type: "Query",
     definition(t) {
         // t.nonNull.list.nonNull.field('TransactionsBySession', {
-        //     type: 'Transaction',
+        //     type: "SpotTransaction",
         //     args: {
         //         id: nonNull(intArg())
         //     },
@@ -18,11 +18,11 @@ const Query = extendType({
         //     }
         // })
         t.nonNull.list.nonNull.field('TransactionsByUserSession', {
-            type: 'FxBlotterDirectSpot',
+            type: 'SpotBlotter',
             resolve: async (_, args, context) => {
                 const user = getUserId(context)
 
-                const value = await context.prisma.fxBlotterDirectSpot.findMany({
+                const value = await context.prisma.spotBlotter.findMany({
                     where: {
                         OR: [
                             {
@@ -42,12 +42,12 @@ const Query = extendType({
             }
         })
         t.nonNull.list.nonNull.field('TransactionsBySession', {
-            type: 'FxBlotterDirectSpot',
+            type: 'SpotBlotter',
             args: {
                 id: intArg()
             },
             resolve: (_, args, context) => {
-                return context.prisma.fxBlotterDirectSpot.findMany({
+                return context.prisma.spotBlotter.findMany({
                     where: {
                         sessionId: args.id || undefined
                     },

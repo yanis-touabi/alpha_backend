@@ -39,7 +39,7 @@ const Mutation = extendType({
             currencyId: args.cid
           }
           ))
-          context.prisma.rate.createMany({
+          context.prisma.spotRate.createMany({
             data: val
           }).then((data) => {
             context.pubsub.publish('userRate', {

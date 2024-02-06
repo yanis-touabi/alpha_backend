@@ -5,7 +5,7 @@ const Mutation = extendType({
   type: 'Mutation',
   definition(t) {
     t.nonNull.field('CreateDirectSpot', {
-      type: 'Transaction',
+      type: "SpotTransaction",
       args: {
         type: nonNull(arg({ type: 'Type' })),
         // recipientId: intArg(),
@@ -34,7 +34,7 @@ const Mutation = extendType({
         //         sessionId: session.sessionId,
         //     }
         // })).map(v => v.userId)
-        const best = await context.prisma.bestMarketRate.findMany({
+        const best = await context.prisma.spotBestMarketRate.findMany({
           distinct: ['currencyId', 'sessionId', 'type'],
           where: {
             // userId: {
@@ -50,7 +50,7 @@ const Mutation = extendType({
         let v1 = best[0]
         let v2 = best[1]
 
-        const value = await context.prisma.transaction.create({
+        const value = await context.prisma.spotTransaction.create({
           data: {
             type: args.type,
             sessionRateId: rate.id,
@@ -68,7 +68,7 @@ const Mutation = extendType({
           },
         })
 
-        const blotter = await context.prisma.fxBlotterDirectSpot.findUnique({
+        const blotter = await context.prisma.spotBlotter.findUnique({
           where: {
             id: value.id,
           },

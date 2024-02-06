@@ -13,7 +13,7 @@ const Mutation = extendType({
   type: 'Mutation',
   definition(t) {
     t.nonNull.field('CreateCorporate', {
-      type: 'Transaction',
+      type: "SpotTransaction",
       args: {
         type: arg({ type: 'Type' }),
         amount: intArg(),
@@ -37,7 +37,7 @@ const Mutation = extendType({
           //     sessionId: currency.sessionId,
           //   }
           // })).map(v => v.userId)
-          const best = await context.prisma.bestMarketRate.findMany({
+          const best = await context.prisma.spotBestMarketRate.findMany({
             distinct: ["currencyId", "sessionId", "type"],
             where: {
               currencyId: args.cid,
@@ -49,7 +49,7 @@ const Mutation = extendType({
           })
           let v1 = best[0]
           let v2 = best[1]
-          const data = await context.prisma.transaction.create({
+          const data = await context.prisma.spotTransaction.create({
             data: {
               type: args.type,
               sessionRateId: value.id,
@@ -80,9 +80,9 @@ const Mutation = extendType({
             },
           })
           setTimeout(async () => {
-            const value = await context.prisma.corporate.update({
+            const value = await context.prisma.spotCorporate.update({
               where: {
-                id: data.corporate.id,
+                id: data.spotCorporate.id,
               },
               data: {
                 finished: true,
@@ -93,7 +93,7 @@ const Mutation = extendType({
               pay: args.sid,
               type: 2,
             })
-            const values = await context.prisma.fxBlotterDirectSpot.findUnique({
+            const values = await context.prisma.spotBlotter.findUnique({
               where: {
                 id: data.id,
               },
@@ -166,14 +166,14 @@ const Mutation = extendType({
     })
 
     t.nonNull.field('AddDeal', {
-      type: 'CorporateDeal',
+      type: "SpotCorporateDeal",
       args: {
         price: floatArg(),
         corporateId: intArg(),
       },
       resolve: async (_, args, context) => {
         const dealerId = getUserId(context)
-        const val = await context.prisma.corporateDeal.create({
+        const val = await context.prisma.spotCorporateDeal.create({
           data: {
             price: args.price,
             dealerId: dealerId,
@@ -197,7 +197,7 @@ const Query = extendType({
   type: 'Query',
   definition(t) {
     t.nonNull.list.nonNull.field('SessionCalls', {
-      type: 'FxBlotterDirectSpot',
+      type: 'SpotBlotter',
       resolve: async (_, args, context) => {
         const userId = getUserId(context)
         const { sessionId } = await context.prisma.userSession.findUnique({
@@ -205,7 +205,7 @@ const Query = extendType({
             id: userId,
           },
         })
-        return context.prisma.fxBlotterDirectSpot.findMany({
+        return context.prisma.spotBlotter.findMany({
           where: {
             market: "CORPORATE",
             sessionId: sessionId
@@ -218,12 +218,12 @@ const Query = extendType({
       },
     })
     t.nonNull.list.nonNull.field('AllCalls', {
-      type: 'FxBlotterDirectSpot',
+      type: 'SpotBlotter',
       args: {
         id: nonNull(intArg()),
       },
       resolve: (_, args, context) => {
-        return context.prisma.fxBlotterDirectSpot.findMany({
+        return context.prisma.spotBlotter.findMany({
           where: {
             market: "CORPORATE",
             sessionId: args.id || undefined
@@ -235,7 +235,7 @@ const Query = extendType({
       },
     })
     t.nonNull.list.nonNull.field('AllGameCalls', {
-      type: 'Corporate',
+      type: "SpotCorporate",
       resolve: async (_, args, context) => {
         const id = getUserId(context)
         const { sessionId } = await context.prisma.userSession.findUnique({
@@ -243,7 +243,7 @@ const Query = extendType({
             id: id,
           },
         })
-        const value = await context.prisma.corporate.findMany({
+        const value = await context.prisma.spotCorporate.findMany({
           where: {
             finished: false,
             transaction: {

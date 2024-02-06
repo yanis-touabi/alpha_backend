@@ -1,6 +1,6 @@
 -- This is an empty migration.
 
-CREATE OR REPLACE VIEW public."BestMarketRate"
+CREATE OR REPLACE VIEW public."SpotBestMarketRate"
  AS
  SELECT bfr."rateId" AS id,
     bfr.id::integer AS "bestSpotId",
@@ -17,11 +17,11 @@ CREATE OR REPLACE VIEW public."BestMarketRate"
     us."sessionId",
     c.name AS "currencyName",
     u.fullname
-   FROM "BestSpotRatesHistory" bfr
+   FROM "SpotBestRatesHistory" bfr
      JOIN "Currency" c ON bfr."currencyId" = c.id
      JOIN "UserSession" us ON bfr."userSessionId" = us.id
      JOIN "User" u ON us."userId" = u.id
-  WHERE (bfr.id IN ( SELECT max("BestSpotRatesHistory".id) AS max
-           FROM "BestSpotRatesHistory"
-             JOIN "SocketToken" st ON "BestSpotRatesHistory"."userSessionId" = st."userId"
-          GROUP BY "BestSpotRatesHistory".type, "BestSpotRatesHistory"."sessionId", "BestSpotRatesHistory"."currencyId"))
+  WHERE (bfr.id IN ( SELECT max("SpotBestRatesHistory".id) AS max
+           FROM "SpotBestRatesHistory"
+             JOIN "SocketToken" st ON "SpotBestRatesHistory"."userSessionId" = st."userId"
+          GROUP BY "SpotBestRatesHistory".type, "SpotBestRatesHistory"."sessionId", "SpotBestRatesHistory"."currencyId"))

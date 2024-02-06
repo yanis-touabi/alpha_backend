@@ -17,7 +17,7 @@ const Mutation = extendType({
   type: 'Mutation',
   definition(t) {
     t.nonNull.field('CreatenegociateSpot', {
-      type: 'Transaction',
+      type: "SpotTransaction",
       args: {
         amount: nonNull(floatArg()),
         senderId: nonNull(intArg()),
@@ -47,7 +47,7 @@ const Mutation = extendType({
         //         sessionId: session.sessionId,
         //     }
         // })).map(v => v.userId)
-        const best = await context.prisma.bestMarketRate.findMany({
+        const best = await context.prisma.spotBestMarketRate.findMany({
           distinct: ['currencyId', 'sessionId', 'type'],
           where: {
             // userId: {
@@ -63,7 +63,7 @@ const Mutation = extendType({
         let v1 = best[0]
         let v2 = best[1]
 
-        const transaction = await context.prisma.transaction.create({
+        const transaction = await context.prisma.spotTransaction.create({
           data: {
             sessionRateId: rate.id,
             bestSpotRatesAskId: !v1?.type ? v1?.bestSpotId : v2?.bestSpotId,
@@ -90,7 +90,7 @@ const Mutation = extendType({
             },
           })
           if (value) {
-            const rates = await context.prisma.rate.findFirst({
+            const rates = await context.prisma.spotRate.findFirst({
               where: {
                 userSessionId: transaction.negociateSpot.senderId,
                 currencyId: args.currencyId,
@@ -117,7 +117,7 @@ const Mutation = extendType({
         }, MAX_NEGOCIATE)
 
         setTimeout(async () => {
-          const value = await context.prisma.transaction.findFirst({
+          const value = await context.prisma.spotTransaction.findFirst({
             where: {
               id: transaction.id,
               type: null,
@@ -218,9 +218,9 @@ const Mutation = extendType({
           value: transaction,
           type: 2,
         })
-        const blotter = await context.prisma.fxBlotterDirectSpot.findUnique({
+        const blotter = await context.prisma.spotBlotter.findUnique({
           where: {
-            id: transaction.transaction.id,
+            id: transaction.spotTransaction.id,
           },
         })
 

@@ -19,10 +19,10 @@ ALTER TABLE "BestMmkUserRates" DROP CONSTRAINT "BestMmkUserRates_mmkUserRateId_f
 ALTER TABLE "CorporateSwap" DROP CONSTRAINT "CorporateSwap_mmkRateId_fkey";
 
 -- DropForeignKey
-ALTER TABLE "FwdRates" DROP CONSTRAINT "FwdRates_mmkUserRatesCvId_fkey";
+ALTER TABLE "FwdRate" DROP CONSTRAINT "FwdRates_mmkUserRatesCvId_fkey";
 
 -- DropForeignKey
-ALTER TABLE "FwdRates" DROP CONSTRAINT "FwdRates_mmkUserRatesValueId_fkey";
+ALTER TABLE "FwdRate" DROP CONSTRAINT "FwdRates_mmkUserRatesValueId_fkey";
 
 -- DropForeignKey
 ALTER TABLE "MTransaction" DROP CONSTRAINT "MTransaction_sessionMmkRateId_fkey";
@@ -146,7 +146,7 @@ ALTER TABLE "DirectMmk" ADD CONSTRAINT "DirectMmk_transactionId_fkey" FOREIGN KE
 ALTER TABLE "NegotiateMmk" ADD CONSTRAINT "NegotiateMmk_transactionId_fkey" FOREIGN KEY ("transactionId") REFERENCES "MmkTransaction"("id") ON DELETE RESTRICT ON UPDATE CASCADE;
 
 -- AddForeignKey
-ALTER TABLE "FwdRates" ADD CONSTRAINT "FwdRates_mmkUserRatesValueId_fkey" FOREIGN KEY ("mmkUserRatesValueId") REFERENCES "MmkRate"("id") ON DELETE RESTRICT ON UPDATE CASCADE;
+ALTER TABLE "FwdRate" ADD CONSTRAINT "FwdRates_mmkUserRatesValueId_fkey" FOREIGN KEY ("mmkUserRatesValueId") REFERENCES "MmkRate"("id") ON DELETE RESTRICT ON UPDATE CASCADE;
 
 -- AddForeignKey
-ALTER TABLE "FwdRates" ADD CONSTRAINT "FwdRates_mmkUserRatesCvId_fkey" FOREIGN KEY ("mmkUserRatesCvId") REFERENCES "MmkRate"("id") ON DELETE RESTRICT ON UPDATE CASCADE;
+ALTER TABLE "FwdRate" ADD CONSTRAINT "FwdRates_mmkUserRatesCvId_fkey" FOREIGN KEY ("mmkUserRatesCvId") REFERENCES "MmkRate"("id") ON DELETE RESTRICT ON UPDATE CASCADE;

@@ -1,7 +1,7 @@
 -- This is an empty migration.
 
 
-CREATE OR REPLACE VIEW "RealBestMarket" AS
+CREATE OR REPLACE VIEW "SpotRealBestMarket" AS
 (
 SELECT m.*, false as type from "SpotMarketRate" m where m.id in 
 (SELECT max(m.id) as id from "SpotMarketRate" m join "SocketToken" s on 

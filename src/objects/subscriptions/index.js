@@ -130,7 +130,7 @@ const Subscription = objectType({
     });
 
     t.field("fwdRates", {
-      type: "FwdRates",
+      type: "FwdRate",
       subscribe: (payload, args, ctx) => {
         const session = getSession(ctx, getSocketUserSession);
         return pipe(

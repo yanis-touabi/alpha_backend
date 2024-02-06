@@ -427,7 +427,7 @@ const FwdRatesMutation = extendType({
 
         if (shouldInsert) {
           // Insert into the FwdRates table
-          const fwdRateToInsert = await context.prisma.fwdRates.create({
+          const fwdRateToInsert = await context.prisma.fwdRate.create({
             data: {
               rateId: lastSpot.id,
               mmkUserRatesValueId: lastMmkUseRate.id,
@@ -449,7 +449,7 @@ const FwdRatesMutation = extendType({
               },
             })
             const values = allRates.map((v) =>
-              context.prisma.fwdRates.create({
+              context.prisma.fwdRate.create({
                 data: {
                   rateId: lastSpot.id,
                   mmkUserRatesCvId: v.mmkUserRatesCvId,

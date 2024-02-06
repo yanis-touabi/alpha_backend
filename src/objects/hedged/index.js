@@ -32,7 +32,7 @@ const Hedged = objectType({
     // });
 
     t.field('transaction', {
-      type: 'Transaction',
+      type: "SpotTransaction",
       resolve: (parent, _, context) => {
         return context.prisma.Transaction.findUnique({
           where: { id: parent.transactionId },

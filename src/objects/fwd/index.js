@@ -19,7 +19,7 @@ const { objectType } = require('nexus')
  * @property {tenor} Tenor - The Tenor associated with these rates.
  */
 const FwdRates = objectType({
-  name: 'FwdRates',
+  name: "FwdRate",
   definition(t) {
     t.int('id')
     t.int('rateId')
@@ -47,17 +47,17 @@ const FwdTransaction = objectType({
     t.int('bestFwdRatesAskId')
     t.int('bestFwdRatesBidId')
     t.field('bestFwdRatesAsk', {
-      type: 'FwdRates',
+      type: "FwdRate",
       resolve: (parent, _, context) => {
-        return context.prisma.fwdRates.findUnique({
+        return context.prisma.fwdRate.findUnique({
           where: { id: parent.bestFwdRatesAskId || undefined },
         })
       },
     })
     t.field('bestFwdRatesBid', {
-      type: 'FwdRates',
+      type: "FwdRate",
       resolve: (parent, _, context) => {
-        return context.prisma.fwdRates.findUnique({
+        return context.prisma.fwdRate.findUnique({
           where: { id: parent.bestFwdRatesBidId || undefined },
         })
       },
@@ -242,7 +242,7 @@ const ForwardCorporate = objectType({
     })
 
     t.field('transaction', {
-      type: 'Transaction', // Assuming you have a Transaction object type defined
+      type: "SpotTransaction", // Assuming you have a Transaction object type defined
       resolve: (parent, _, context) => {
         return context.prisma.fwdTransaction.findUnique({
           where: { id: parent.transactionId },
@@ -303,7 +303,7 @@ const BestFwdRates = objectType({
     t.boolean('type')
     t.int('fwdRatesId')
     t.field('fwdRates', {
-      type: 'FwdRates',
+      type: "FwdRate",
       resolve: (parent, _, context) => {
         return context.prisma.FwdRatesView.findUnique({
           where: { id: parent.fwdRatesId },
@@ -433,9 +433,9 @@ const FwdBestRatesHistory = objectType({
     t.int('sessionId')
 
     t.field('fwdRates', {
-      type: 'FwdRates',
+      type: "FwdRate",
       resolve: (parent, _, context) => {
-        return context.prisma.fwdRates.findUnique({
+        return context.prisma.fwdRate.findUnique({
           where: { id: parent.fwdRatesId },
         })
       },
@@ -595,9 +595,9 @@ const FwdBestMarketRate = objectType({
     t.string('fullname')
     t.int("market")
     t.field('fwdRates', {
-      type: 'FwdRates',
+      type: "FwdRate",
       resolve: (parent, _, context) => {
-        return context.prisma.fwdRates.findUnique({
+        return context.prisma.fwdRate.findUnique({
           where: { id: parent.fwdRatesId },
         })
       },

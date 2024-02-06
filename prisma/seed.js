@@ -321,7 +321,7 @@ async function createFwdRates(rows) {
     userSession = userSessionIds[cpt5];
     currency = currencies[cpt6];
 
-    const fwdrateToInsert = await prisma.fwdRates.create({
+    const fwdrateToInsert = await prisma.fwdRate.create({
       data: {
         rateId: rate.id,
         mmkUserRatesValueId: mmkUserRatesValue.id,
@@ -467,7 +467,7 @@ async function createRandomRate(rows) {
       const currency = currencies[cpt1];
       const userSession = userSessions[cpt2];
 
-      await prisma.rate.create({
+      await prisma.spotRate.create({
         data: {
           buy: buy,
           sell: sell,
@@ -599,7 +599,7 @@ async function createSessionRate(rows) {
 async function createDirectForward(rows) {
   try {
     const sessionRates = await prisma.sessionRate.findMany();
-    const fwdRates = await prisma.fwdRates.findMany();
+    const fwdRates = await prisma.fwdRate.findMany();
     const userSessionIds = await prisma.userSession.findMany();
     // Generate a random Boolean (true or false)
     const randomBoolean = Math.random() < 0.5;

@@ -268,7 +268,7 @@ UNION
     d.type AS action,
     '-1'::integer AS "senderId",
     d."dealerId" AS "recipientId",
-    'Corporate'::text AS "fullnameSender",
+    "SpotCorporate"::text AS "fullnameSender",
     u.fullname AS "fullnameRecipient",
     d."time",
     d.price AS loan,

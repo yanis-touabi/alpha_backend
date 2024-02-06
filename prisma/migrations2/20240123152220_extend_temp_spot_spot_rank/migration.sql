@@ -11,7 +11,7 @@ CREATE OR REPLACE VIEW public."SpotDynamicRate"
     sc."sessionId",
     sc."currencyId",
     fd.amount
-   FROM "FullUserDynamicSpotView" fd
+   FROM "SpotFullUserDynamicView" fd
      JOIN "SpotCentralRates" sc ON fd."sessionId" = sc."sessionId" AND fd."currencyId" = sc."currencyId";
 
 

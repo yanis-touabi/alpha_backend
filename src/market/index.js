@@ -32,7 +32,7 @@ const Query = extendType({
                 resolve: async (_, args, context) => {
                     switch (args.marketId) {
                         case 1: {
-                            const value = await context.prisma.marketRate.findMany({
+                            const value = await context.prisma.spotMarketRate.findMany({
                                 where: {
                                     sessionId: args.id,
                                     currencyId: args.currencyId,
@@ -89,7 +89,7 @@ const Query = extendType({
                 resolve: async (_, args, context) => {
                     switch (args.marketId) {
                         case 1: {
-                            const value = await context.prisma.bestMarketRate.findMany({
+                            const value = await context.prisma.spotBestMarketRate.findMany({
                                 where: {
                                     sessionId: args.id,
                                 },
@@ -134,12 +134,12 @@ const Query = extendType({
                 },
             }),
             t.nonNull.list.nonNull.field('AllCalls', {
-                type: 'FxBlotterDirectSpot',
+                type: 'SpotBlotter',
                 args: {
                     id: nonNull(intArg()),
                 },
                 resolve: (_, args, context) => {
-                    return context.prisma.fxBlotterDirectSpot.findMany({
+                    return context.prisma.spotBlotter.findMany({
                         where: {
                             market: "CORPORATE",
                             sessionId: args.id || undefined
@@ -182,11 +182,11 @@ const SessionMarket = objectType({
 const BestMarketType = unionType({
     name: 'BestMarketType',
     definition(t) {
-        t.members('BestMarketRate', 'FwdBestMarketRate', 'MmkBestMarketRate')
+        t.members("SpotBestMarketRate", 'FwdBestMarketRate', 'MmkBestMarketRate')
     },
     resolveType: (v) => {
         switch (v.market) {
-            case 1: return "BestMarketRate";
+            case 1: return "SpotBestMarketRate";
             case 2: return "FwdBestMarketRate";
         }
         return "MmkBestMarketRate";

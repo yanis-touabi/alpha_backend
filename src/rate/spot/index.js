@@ -12,7 +12,7 @@ const Mutation = extendType({
   type: 'Mutation',
   definition(t) {
     t.nonNull.field('CreateRate', {
-      type: 'Rate',
+      type: "SpotRate",
       args: {
         data: nonNull(
           arg({
@@ -22,7 +22,7 @@ const Mutation = extendType({
       },
       resolve: async (_, args, context) => {
         const user = getUserId(context)
-        const value = await context.prisma.rate.create({
+        const value = await context.prisma.spotRate.create({
           data: {
             ...args.data,
             userSessionId: user,
@@ -41,7 +41,7 @@ const Mutation = extendType({
             },
           })
           .then((e) =>
-            context.prisma.fwdRates.createMany({
+            context.prisma.fwdRate.createMany({
               data: e,
             }),
           )
@@ -186,7 +186,7 @@ const Query = extendType({
     })
 
     t.nonNull.list.nonNull.field('bestmarket', {
-      type: 'BestMarketRate',
+      type: "SpotBestMarketRate",
       resolve: async (_, args, context) => {
         const userId = getUserId(context)
         const session = await context.prisma.userSession.findFirst({
@@ -194,7 +194,7 @@ const Query = extendType({
             id: userId ?? 0,
           },
         })
-        const value = await context.prisma.bestMarketRate.findMany({
+        const value = await context.prisma.spotBestMarketRate.findMany({
           distinct: ['currencyId', 'sessionId', 'type'],
           where: {
             // userId: {
@@ -212,12 +212,12 @@ const Query = extendType({
       },
     })
     // t.nonNull.list.nonNull.field('BestmarketBySession', {
-    //   type: 'BestMarketRate',
+    //   type: "SpotBestMarketRate",
     //   args: {
     //     id: intArg(),
     //   },
     //   resolve: async (_, args, context) => {
-    //     return context.prisma.bestMarketRate.findMany({
+    //     return context.prisma.spotBestMarketRate.findMany({
     //       where: {
     //         sessionId: args.id,
     //       },

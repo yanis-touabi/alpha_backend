@@ -68,7 +68,7 @@ HedgedQuery = extendType({
     });
 
     t.field("bestSpotRate", {
-      type: "Rate",
+      type: "SpotRate",
       args: {
         currencyId: nonNull(intArg()),
       },
@@ -255,7 +255,7 @@ const HedgedMutation = extendType({
           }
 
           // fetch the transaction
-          const transaction = await prisma.transaction.findUnique({
+          const transaction = await prisma.spotTransaction.findUnique({
             where: {
               id: inputData.transactionId,
             },
@@ -285,7 +285,7 @@ const HedgedMutation = extendType({
           let bestFwdRateDeposit;
           let bestFwdRateLoan;
 
-          if (inputData.bestMarketRate) {
+          if (inputData.spotBestMarketRate) {
             bestMarket = await context.prisma.BestMarketRate.findFirst({
               where: {
                 type: type ? 1 : 0,

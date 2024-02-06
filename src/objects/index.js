@@ -130,7 +130,7 @@ const UserSession = objectType({
     t.nonNull.list.nonNull.field('rates', {
       type: "SpotMarketRate",
       resolve: (parent, _, context) => {
-        return context.prisma.marketRate.findMany({
+        return context.prisma.spotMarketRate.findMany({
           where: {
             userSessionId: parent.id,
           },
@@ -148,9 +148,9 @@ const UserSession = objectType({
         },
       })
     t.nonNull.list.nonNull.field('blotter', {
-      type: 'FxBlotterDirectSpot',
+      type: 'SpotBlotter',
       resolve: (parent, _, context) => {
-        return context.prisma.fxBlotterDirectSpot.findMany({
+        return context.prisma.spotBlotter.findMany({
           where: {
             OR: [
               {
@@ -216,7 +216,7 @@ const UserSession = objectType({
     t.nonNull.field('position', {
       type: 'Position',
       resolve: async (parent, _, context) => {
-        const value = await context.prisma.fxBlotterDirectSpot.findMany({
+        const value = await context.prisma.spotBlotter.findMany({
           where: {
             OR: [
               {
@@ -382,7 +382,7 @@ const Session = objectType({
 })
 
 const Rate = objectType({
-  name: 'Rate',
+  name: "SpotRate",
   definition(t) {
     t.nonNull.int('id')
     t.float('buy')
@@ -567,7 +567,7 @@ const Spread = objectType({
 })
 
 const Transaction = objectType({
-  name: 'Transaction',
+  name: "SpotTransaction",
   definition(t) {
     t.nonNull.int('id')
     t.field('type', { type: 'Type' })
@@ -598,9 +598,9 @@ const Transaction = objectType({
       },
     })
     t.field('corporate', {
-      type: 'Corporate',
+      type: "SpotCorporate",
       resolve: (parent, _, context) => {
-        return context.prisma.corporate.findFirst({
+        return context.prisma.spotCorporate.findFirst({
           where: { transactionId: parent.id || undefined },
         })
       },
@@ -624,9 +624,9 @@ const DirectSpot = objectType({
     t.int('recipientId')
     t.int('rateId')
     t.nonNull.field('transaction', {
-      type: 'Transaction',
+      type: "SpotTransaction",
       resolve: (parent, _, context) => {
-        return context.prisma.transaction.findUnique({
+        return context.prisma.spotTransaction.findUnique({
           where: { id: parent.transactionId },
         })
       },
@@ -640,9 +640,9 @@ const DirectSpot = objectType({
       },
     })
     t.nonNull.field('rate', {
-      type: 'Rate',
+      type: "SpotRate",
       resolve: (parent, _, context) => {
-        return context.prisma.rate.findUnique({
+        return context.prisma.spotRate.findUnique({
           where: { id: parent.rateId },
         })
       },
@@ -662,9 +662,9 @@ const NegociateSpot = objectType({
     t.int('recipientId')
     t.int('transactionId')
     t.nonNull.field('transaction', {
-      type: 'Transaction',
+      type: "SpotTransaction",
       resolve: (parent, _, context) => {
-        return context.prisma.transaction.findUnique({
+        return context.prisma.spotTransaction.findUnique({
           where: { id: parent.transactionId },
         })
       },
@@ -699,43 +699,43 @@ const NegociateSpotWithData = objectType({
 const CorporateWithData = objectType({
   name: 'CorporateWithData',
   definition(t) {
-    t.nonNull.list.field('value', { type: 'Corporate' })
+    t.nonNull.list.field('value', { type: "SpotCorporate" })
     t.int('type')
   },
 })
 const Corporate = objectType({
-  name: 'Corporate',
+  name: "SpotCorporate",
   definition(t) {
     t.nonNull.int('id')
     t.int('amount')
     t.boolean('finished')
     t.int('transactionId')
     t.nonNull.field('transaction', {
-      type: 'Transaction',
+      type: "SpotTransaction",
       resolve: (parent, _, context) => {
-        return context.prisma.transaction.findUnique({
+        return context.prisma.spotTransaction.findUnique({
           where: { id: parent.transactionId },
         })
       },
     })
     t.nonNull.list.nonNull.field('corporateDeals', {
-      type: 'CorporateDeal',
+      type: "SpotCorporateDeal",
       resolve: (parent, _, context) => {
-        return context.prisma.corporateDeal.findMany({
+        return context.prisma.spotCorporateDeal.findMany({
           where: { corporateId: parent.id },
         })
       },
     })
     t.field('dealWinner', {
-      type: 'CorporateDeal',
+      type: "SpotCorporateDeal",
       resolve: async (parent, _, context) => {
-        const value = await context.prisma.transaction.findFirst({
+        const value = await context.prisma.spotTransaction.findFirst({
           where: {
             id: parent.transactionId,
           },
         })
         if (value.type) {
-          return context.prisma.corporateDeal.findFirst({
+          return context.prisma.spotCorporateDeal.findFirst({
             where: {
               corporateId: parent.id,
             },
@@ -744,7 +744,7 @@ const Corporate = objectType({
             },
           })
         } else {
-          return context.prisma.corporateDeal.findFirst({
+          return context.prisma.spotCorporateDeal.findFirst({
             where: {
               corporateId: parent.id,
             },
@@ -759,14 +759,14 @@ const Corporate = objectType({
 })
 
 const CorporateDeal = objectType({
-  name: 'CorporateDeal',
+  name: "SpotCorporateDeal",
   definition(t) {
     t.nonNull.int('id')
     t.float('price')
     t.int('dealerId')
     t.int('corporateId')
     t.nonNull.field('corporate', {
-      type: 'Corporate',
+      type: "SpotCorporate",
       resolve: (parent, _, context) => {
         return context.prisma.corporate
           .findUnique({
@@ -866,7 +866,7 @@ const SpotRank = objectType({
 })
 
 const BestMarketRate = objectType({
-  name: 'BestMarketRate',
+  name: "SpotBestMarketRate",
   definition(t) {
     t.nonNull.int('id')
     t.float('buy')
@@ -887,8 +887,8 @@ const BestMarketRate = objectType({
   },
 })
 
-const FxBlotterDirectSpot = objectType({
-  name: 'FxBlotterDirectSpot',
+const SpotBlotter = objectType({
+  name: 'SpotBlotter',
   definition(t) {
     t.nonNull.int('id')
     t.float('buy')
@@ -1095,7 +1095,7 @@ module.exports = {
   SimpleChat,
   NegociateSpotWithData,
   CorporateWithData,
-  FxBlotterDirectSpot,
+  SpotBlotter,
   BestMarketRate,
   Session,
   AuthPayload,
