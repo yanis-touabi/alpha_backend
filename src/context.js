@@ -37,8 +37,8 @@ const xprisma = prisma.$extends({
         const userSession = await prisma.userSession.findUnique({
           where: { id: args.userSessionId },
         })
-        let bestFwdRatesBid = null
-        let bestFwdRatesAsk = null
+        let bestFwdRateBid = null
+        let bestFwdRateAsk = null
 
         // ! change the type when inserting, true for ask, false for bid
 
@@ -71,15 +71,15 @@ const xprisma = prisma.$extends({
         })
 
         if (!lastMaxBidId) {
-          // Insert a new row into BestFwdRates for max bid
-          bestFwdRatesBid = await prisma.bestSpotRates.create({
+          // Insert a new row into BestFwdRate for max bid
+          bestFwdRateBid = await prisma.bestSpotRate.create({
             data: {
               type: true,
               spotRateId: result.id,
             },
           })
         } else if (lastMaxQotationBid.id != lastMaxBidId.id) {
-          bestFwdRatesBid = await prisma.bestSpotRates.create({
+          bestFwdRateBid = await prisma.bestSpotRate.create({
             data: {
               type: true,
               spotRateId: lastMaxQotationBid.id,
@@ -119,15 +119,15 @@ const xprisma = prisma.$extends({
         //console.log(lastMaxBidId, lastMaxQotationBid, lastMinAskId, lastMinQotationAsk, args.currencyId, userSession.sessionId)
 
         if (!lastMinAskId) {
-          // Insert a new row into BestFwdRates for max bid
-          bestFwdRatesAsk = await prisma.bestSpotRates.create({
+          // Insert a new row into BestFwdRate for max bid
+          bestFwdRateAsk = await prisma.bestSpotRate.create({
             data: {
               type: false,
               spotRateId: result.id,
             },
           })
         } else if (lastMinQotationAsk.id != lastMinAskId.id) {
-          bestFwdRatesAsk = await prisma.bestSpotRates.create({
+          bestFwdRateAsk = await prisma.bestSpotRate.create({
             data: {
               type: false,
               spotRateId: lastMinQotationAsk.id,
@@ -137,22 +137,22 @@ const xprisma = prisma.$extends({
 
         /** BEST FORWARD RATE */
 
-        if (bestFwdRatesBid) {
+        if (bestFwdRateBid) {
           // Publish a message to the "BEST_FWD_RATES_ADDED" channel
           // pubsub.publish("BEST_FWD_RATES", {
-          //   bestFwdRates: {
-          //     bestFwdRatesBid,
+          //   bestFwdRate: {
+          //     bestFwdRateBid,
           //     sessionId: session.id,
           //   },
           // });
           pubsub.publish('bestmarket')
         }
 
-        if (bestFwdRatesAsk) {
+        if (bestFwdRateAsk) {
           // Publish a message to the "BEST_FWD_RATES_ADDED" channel
           // pubsub.publish("BEST_FWD_RATES", {
-          //   bestFwdRates: {
-          //     bestFwdRatesAsk,
+          //   bestFwdRate: {
+          //     bestFwdRateAsk,
           //     sessionId: session.id,
           //   },
           // });
@@ -161,13 +161,13 @@ const xprisma = prisma.$extends({
         return result
       },
     },
-    fwdRates: {
+    fwdRate: {
       async create({ model, operation, args, query }) {
         const result = await query(args)
         args = args.data
 
         const userSession = await prisma.mmkRate.findFirst({
-          where: { id: args.mmkUserRatesCvId },
+          where: { id: args.mmkUserRateCvId },
           select: {
             userSession: {
               select: {
@@ -180,8 +180,8 @@ const xprisma = prisma.$extends({
         })
         userSession.sessionId = userSession.userSession.sessionId
         args = userSession
-        let bestFwdRatesBid = null
-        let bestFwdRatesAsk = null
+        let bestFwdRateBid = null
+        let bestFwdRateAsk = null
 
         // ! change the type when inserting, true for ask, false for bid
 
@@ -199,7 +199,7 @@ const xprisma = prisma.$extends({
             bid: 'desc', // Order by 'bid' column in descending order
           },
         })
-        const lastMaxBidId = await prisma.fwdBestRatesHistory.findFirst({
+        const lastMaxBidId = await prisma.fwdBestRateHistory.findFirst({
           where: {
             type: false,
             sessionId: userSession.sessionId,
@@ -207,7 +207,7 @@ const xprisma = prisma.$extends({
             tenorId: args.tenorId,
           },
           select: {
-            fwdRatesId: true,
+            fwdRateId: true,
             id: true,
           },
           orderBy: {
@@ -216,18 +216,18 @@ const xprisma = prisma.$extends({
         })
 
         if (!lastMaxBidId) {
-          // Insert a new row into BestFwdRates for max bid
-          bestFwdRatesBid = await prisma.bestFwdRates.create({
+          // Insert a new row into BestFwdRate for max bid
+          bestFwdRateBid = await prisma.bestFwdRate.create({
             data: {
               type: false,
-              fwdRatesId: result.id,
+              fwdRateId: result.id,
             },
           })
-        } else if (lastMaxQotationBid.id != lastMaxBidId.fwdRatesId) {
-          bestFwdRatesBid = await prisma.bestFwdRates.create({
+        } else if (lastMaxQotationBid.id != lastMaxBidId.fwdRateId) {
+          bestFwdRateBid = await prisma.bestFwdRate.create({
             data: {
               type: false,
-              fwdRatesId: lastMaxQotationBid.id,
+              fwdRateId: lastMaxQotationBid.id,
             },
           })
         }
@@ -247,7 +247,7 @@ const xprisma = prisma.$extends({
           },
         })
 
-        const lastMinAskId = await prisma.fwdBestRatesHistory.findFirst({
+        const lastMinAskId = await prisma.fwdBestRateHistory.findFirst({
           where: {
             sessionId: userSession.sessionId,
             currencyId: args.currencyId,
@@ -255,7 +255,7 @@ const xprisma = prisma.$extends({
             type: true,
           },
           select: {
-            fwdRatesId: true,
+            fwdRateId: true,
             id: true,
           },
           orderBy: {
@@ -264,55 +264,55 @@ const xprisma = prisma.$extends({
         })
 
         if (!lastMinAskId) {
-          // Insert a new row into BestFwdRates for max bid
-          bestFwdRatesAsk = await prisma.bestFwdRates.create({
+          // Insert a new row into BestFwdRate for max bid
+          bestFwdRateAsk = await prisma.bestFwdRate.create({
             data: {
               type: true,
-              fwdRatesId: result.id,
+              fwdRateId: result.id,
             },
           })
-        } else if (lastMinQotationAsk.id != lastMinAskId.fwdRatesId) {
-          bestFwdRatesAsk = await prisma.bestFwdRates.create({
+        } else if (lastMinQotationAsk.id != lastMinAskId.fwdRateId) {
+          bestFwdRateAsk = await prisma.bestFwdRate.create({
             data: {
               type: true,
-              fwdRatesId: lastMinQotationAsk.id,
+              fwdRateId: lastMinQotationAsk.id,
             },
           })
         }
 
         /** BEST FORWARD RATE */
 
-        if (bestFwdRatesBid) {
-          let bestFwdRates = await prisma.fwdBestMarketRate.findUnique({
+        if (bestFwdRateBid) {
+          let bestFwdRate = await prisma.fwdBestMarketRate.findUnique({
             where: {
-              bestFwdRatesHistoryId_fwdRatesId: {
-                bestFwdRatesHistoryId: bestFwdRatesBid.id,
-                fwdRatesId: bestFwdRatesBid.fwdRatesId,
+              bestFwdRateHistoryId_fwdRateId: {
+                bestFwdRateHistoryId: bestFwdRateBid.id,
+                fwdRateId: bestFwdRateBid.fwdRateId,
               },
             },
           })
           // Publish a message to the "BEST_FWD_RATES_ADDED" channel
           pubsub.publish('BEST_FWD_RATES', {
-            bestFwdRates: {
-              bestFwdRates,
+            bestFwdRate: {
+              bestFwdRate,
               sessionId: session.id,
             },
           })
         }
 
-        if (bestFwdRatesAsk) {
-          let bestFwdRates = await prisma.fwdBestMarketRate.findUnique({
+        if (bestFwdRateAsk) {
+          let bestFwdRate = await prisma.fwdBestMarketRate.findUnique({
             where: {
-              bestFwdRatesHistoryId_fwdRatesId: {
-                bestFwdRatesHistoryId: bestFwdRatesAsk.id,
-                fwdRatesId: bestFwdRatesAsk.fwdRatesId,
+              bestFwdRateHistoryId_fwdRateId: {
+                bestFwdRateHistoryId: bestFwdRateAsk.id,
+                fwdRateId: bestFwdRateAsk.fwdRateId,
               },
             },
           })
           // Publish a message to the "BEST_FWD_RATES_ADDED" channel
           pubsub.publish('BEST_FWD_RATES', {
-            bestFwdRates: {
-              bestFwdRates,
+            bestFwdRate: {
+              bestFwdRate,
               sessionId: session.id,
             },
           })
@@ -365,7 +365,7 @@ const xprisma = prisma.$extends({
           }
         })
         if (data.length > 0) {
-          await prisma.bestSpotRates.createMany({
+          await prisma.bestSpotRate.createMany({
             data: data,
           })
         }
@@ -414,7 +414,7 @@ const xprisma = prisma.$extends({
           }
         })
         if (data.length > 0) {
-          await prisma.bestSpotRates.createMany({
+          await prisma.bestSpotRate.createMany({
             data: data,
           })
         }
@@ -474,7 +474,7 @@ const xprisma = prisma.$extends({
           }
         })
         if (data.length > 0) {
-          await prisma.bestSpotRates.createMany({
+          await prisma.bestSpotRate.createMany({
             data: data,
           })
         }
@@ -489,8 +489,8 @@ const xprisma = prisma.$extends({
         const userSession = await prisma.userSession.findUnique({
           where: { id: args.userSessionId },
         })
-        let bestFwdRatesBid = null
-        let bestFwdRatesAsk = null
+        let bestFwdRateBid = null
+        let bestFwdRateAsk = null
 
         // ! change the type when inserting, true for ask, false for bid
 
@@ -526,15 +526,15 @@ const xprisma = prisma.$extends({
         })
 
         if (!lastMaxBidId) {
-          // Insert a new row into BestFwdRates for max bid
-          bestFwdRatesBid = await prisma.bestMmkRates.create({
+          // Insert a new row into BestFwdRate for max bid
+          bestFwdRateBid = await prisma.bestMmkRate.create({
             data: {
               type: true,
               mmkRateId: result.id,
             },
           })
-        } else if (lastMaxQotationBid.id != lastMaxBidId.fwdRatesId) {
-          bestFwdRatesBid = await prisma.bestMmkRates.create({
+        } else if (lastMaxQotationBid.id != lastMaxBidId.fwdRateId) {
+          bestFwdRateBid = await prisma.bestMmkRate.create({
             data: {
               type: true,
               mmkRateId: lastMaxQotationBid.id,
@@ -557,7 +557,7 @@ const xprisma = prisma.$extends({
           },
         })
 
-        const lastMinAskId = await prisma.mmkBestRatesHistory.findFirst({
+        const lastMinAskId = await prisma.mmkBestRateHistory.findFirst({
           where: {
             sessionId: userSession.sessionId,
             currencyId: args.currencyId,
@@ -574,15 +574,15 @@ const xprisma = prisma.$extends({
         })
 
         if (!lastMinAskId) {
-          // Insert a new row into BestFwdRates for max bid
-          bestFwdRatesAsk = await prisma.bestMmkRates.create({
+          // Insert a new row into BestFwdRate for max bid
+          bestFwdRateAsk = await prisma.bestMmkRate.create({
             data: {
               type: false,
               mmkRateId: result.id,
             },
           })
-        } else if (lastMinQotationAsk.id != lastMinAskId.fwdRatesId) {
-          bestFwdRatesAsk = await prisma.bestMmkRates.create({
+        } else if (lastMinQotationAsk.id != lastMinAskId.fwdRateId) {
+          bestFwdRateAsk = await prisma.bestMmkRate.create({
             data: {
               type: false,
               mmkRateId: lastMinQotationAsk.id,
@@ -593,27 +593,27 @@ const xprisma = prisma.$extends({
         /** BEST FORWARD RATE */
 
         // console.log({
-        //   loadBestMmkRates: bestFwdRatesBid,
+        //   loadBestMmkRate: bestFwdRateBid,
         //   sessionId: userSession.sessionId,
         //   currencyId: args.currencyId,
         //   id: args.userSessionId,
         //   tenorId: args.tenorId,
         // })
         // console.log({
-        //   loadBestMmkRates: bestFwdRatesAsk,
+        //   loadBestMmkRate: bestFwdRateAsk,
         //   sessionId: userSession.sessionId,
         //   currencyId: args.currencyId,
         //   id: args.userSessionId,
         //   tenorId: args.tenorId,
         // })
-        if (bestFwdRatesBid) {
+        if (bestFwdRateBid) {
           prisma.MmkBestMarketRate.findFirst({
             where: {
-              mmkRateId: bestFwdRatesBid.mmkRateId,
+              mmkRateId: bestFwdRateBid.mmkRateId,
             },
           }).then((e) =>
             pubsub.publish('BEST_MMK_RATES', {
-              loadBestMmkRates: e,
+              loadBestMmkRate: e,
               sessionId: userSession.sessionId,
               currencyId: args.currencyId,
               id: args.userSessionId,
@@ -621,14 +621,14 @@ const xprisma = prisma.$extends({
           )
         }
 
-        if (bestFwdRatesAsk) {
+        if (bestFwdRateAsk) {
           prisma.MmkBestMarketRate.findFirst({
             where: {
-              mmkRateId: bestFwdRatesBid.mmkRateId,
+              mmkRateId: bestFwdRateBid.mmkRateId,
             },
           }).then((e) =>
             pubsub.publish('BEST_MMK_RATES', {
-              loadBestMmkRates: e,
+              loadBestMmkRate: e,
               sessionId: userSession.sessionId,
               currencyId: args.currencyId,
               id: args.userSessionId,
@@ -639,26 +639,26 @@ const xprisma = prisma.$extends({
       },
     },
   },
-  result: {
-    bestMarketRate: {
-      market: {
-        needs: {},
-        compute: () => 1
-      },
-    },
-    bestFwdRatesView: {
-      market: {
-        needs: {},
-        compute: () => 2
-      },
-    },
-    bestMmkRatesView: {
-      market: {
-        needs: {},
-        compute: () => 3
-      },
-    }
-  }
+  // result: {
+  //   bestMarketRate: {
+  //     market: {
+  //       needs: {},
+  //       compute: () => 1
+  //     },
+  //   },
+  //   bestFwdRateView: {
+  //     market: {
+  //       needs: {},
+  //       compute: () => 2
+  //     },
+  //   },
+  //   bestMmkRateView: {
+  //     market: {
+  //       needs: {},
+  //       compute: () => 3
+  //     },
+  //   }
+  // }
 })
 async function createContext(req) {
   return {

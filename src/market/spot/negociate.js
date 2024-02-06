@@ -66,8 +66,8 @@ const Mutation = extendType({
         const transaction = await context.prisma.spotTransaction.create({
           data: {
             sessionRateId: rate.id,
-            bestSpotRatesAskId: !v1?.type ? v1?.bestSpotId : v2?.bestSpotId,
-            bestSpotRatesBidId: v1?.type ? v1?.bestSpotId : v2?.bestSpotId,
+            bestSpotRateAskId: !v1?.type ? v1?.bestSpotId : v2?.bestSpotId,
+            bestSpotRateBidId: v1?.type ? v1?.bestSpotId : v2?.bestSpotId,
             negociateSpot: {
               create: {
                 amount: args.amount,
@@ -90,7 +90,7 @@ const Mutation = extendType({
             },
           })
           if (value) {
-            const rates = await context.prisma.spotRate.findFirst({
+            const rate = await context.prisma.spotRate.findFirst({
               where: {
                 userSessionId: transaction.negociateSpot.senderId,
                 currencyId: args.currencyId,
@@ -102,8 +102,8 @@ const Mutation = extendType({
 
             const data = await context.prisma.negociateSpot.update({
               data: {
-                buy: rates.buy,
-                sell: rates.sell,
+                buy: rate.buy,
+                sell: rate.sell,
               },
               where: {
                 id: transaction.negociateSpot.id,

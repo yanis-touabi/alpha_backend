@@ -3,25 +3,25 @@ CREATE OR REPLACE VIEW public."SpotTransactionRate"
  AS
  SELECT t.id,
         CASE
-            WHEN t."bestSpotRatesAskId" IS NULL THEN s.rate
+            WHEN t."bestSpotRateAskId" IS NULL THEN s.rate
             ELSE (ra.buy + rb.sell) / 2::double precision
         END AS "dynamicRate",
         CASE
-            WHEN t."bestSpotRatesAskId" IS NULL THEN s.rate
+            WHEN t."bestSpotRateAskId" IS NULL THEN s.rate
             ELSE ra.buy
         END AS ask,
         CASE
-            WHEN t."bestSpotRatesBidId" IS NULL THEN s.rate
+            WHEN t."bestSpotRateBidId" IS NULL THEN s.rate
             ELSE rb.sell
         END AS bid,
     t.type,
     t."time",
     t."sessionRateId",
-    t."bestSpotRatesAskId",
-    t."bestSpotRatesBidId"
+    t."bestSpotRateAskId",
+    t."bestSpotRateBidId"
    FROM "SpotTransaction" t
-     LEFT JOIN "BestSpotRates" ba ON t."bestSpotRatesAskId" = ba.id
-     LEFT JOIN "BestSpotRates" bb ON t."bestSpotRatesBidId" = bb.id
+     LEFT JOIN "BestSpotRate" ba ON t."bestSpotRateAskId" = ba.id
+     LEFT JOIN "BestSpotRate" bb ON t."bestSpotRateBidId" = bb.id
      LEFT JOIN "SpotRate" ra ON ba."spotRateId" = ra.id
      LEFT JOIN "SpotRate" rb ON bb."spotRateId" = rb.id
      JOIN "SessionRate" s ON t."sessionRateId" = s.id;
@@ -196,7 +196,7 @@ CREATE OR REPLACE VIEW public."SpotMarketRate"
           GROUP BY m_1."userSessionId", m_1."currencyId"));
 
 
-CREATE OR REPLACE VIEW public."SpotBestRatesHistory"
+CREATE OR REPLACE VIEW public."SpotBestRateHistory"
  AS
  SELECT bf.id::bigint AS id,
     fr.id AS "rateId",
@@ -207,9 +207,9 @@ CREATE OR REPLACE VIEW public."SpotBestRatesHistory"
     bf.type,
     fr."sessionId"
    FROM "SpotMarketRate" fr
-     RIGHT JOIN "BestSpotRates" bf ON fr.id = bf."spotRateId";
+     RIGHT JOIN "BestSpotRate" bf ON fr.id = bf."spotRateId";
 
-ALTER TABLE public."SpotBestRatesHistory"
+ALTER TABLE public."SpotBestRateHistory"
     OWNER TO postgres;
 
 
@@ -230,14 +230,14 @@ CREATE OR REPLACE VIEW public."SpotBestMarketRate"
     us."sessionId",
     c.name AS "currencyName",
     u.fullname
-   FROM "SpotBestRatesHistory" bfr
+   FROM "SpotBestRateHistory" bfr
      JOIN "Currency" c ON bfr."currencyId" = c.id
      JOIN "UserSession" us ON bfr."userSessionId" = us.id
      JOIN "User" u ON us."userId" = u.id
-  WHERE (bfr.id IN ( SELECT max("SpotBestRatesHistory".id) AS max
-           FROM "SpotBestRatesHistory"
-             JOIN "SocketToken" st ON "SpotBestRatesHistory"."userSessionId" = st."userId"
-          GROUP BY "SpotBestRatesHistory".type, "SpotBestRatesHistory"."sessionId", "SpotBestRatesHistory"."currencyId"))
+  WHERE (bfr.id IN ( SELECT max("SpotBestRateHistory".id) AS max
+           FROM "SpotBestRateHistory"
+             JOIN "SocketToken" st ON "SpotBestRateHistory"."userSessionId" = st."userId"
+          GROUP BY "SpotBestRateHistory".type, "SpotBestRateHistory"."sessionId", "SpotBestRateHistory"."currencyId"))
 UNION
  SELECT q.id,
     q.id AS "bestSpotId",
@@ -319,14 +319,14 @@ UNION
             us."sessionId",
             c.name AS "currencyName",
             u.fullname
-           FROM "SpotBestRatesHistory" bfr
+           FROM "SpotBestRateHistory" bfr
              JOIN "Currency" c ON bfr."currencyId" = c.id
              JOIN "UserSession" us ON bfr."userSessionId" = us.id
              JOIN "User" u ON us."userId" = u.id
-          WHERE (bfr.id IN ( SELECT max("SpotBestRatesHistory".id) AS max
-                   FROM "SpotBestRatesHistory"
-                     JOIN "SocketToken" st ON "SpotBestRatesHistory"."userSessionId" = st."userId"
-                  GROUP BY "SpotBestRatesHistory".type, "SpotBestRatesHistory"."sessionId", "SpotBestRatesHistory"."currencyId")) AND q.type = bfr.type AND q."currencyId" = bfr."currencyId" AND q."sessionId" = bfr."sessionId"));
+          WHERE (bfr.id IN ( SELECT max("SpotBestRateHistory".id) AS max
+                   FROM "SpotBestRateHistory"
+                     JOIN "SocketToken" st ON "SpotBestRateHistory"."userSessionId" = st."userId"
+                  GROUP BY "SpotBestRateHistory".type, "SpotBestRateHistory"."sessionId", "SpotBestRateHistory"."currencyId")) AND q.type = bfr.type AND q."currencyId" = bfr."currencyId" AND q."sessionId" = bfr."sessionId"));
 
 
 
@@ -403,7 +403,7 @@ CREATE OR REPLACE VIEW public."SpotLastSessionRate"
 
 
 
-CREATE OR REPLACE VIEW public."SpotCentralRates"
+CREATE OR REPLACE VIEW public."SpotCentralRate"
  AS
  SELECT
         CASE
@@ -458,7 +458,7 @@ CREATE OR REPLACE VIEW public."SpotDynamicRate"
     sc."currencyId",
     fd.amount
    FROM "SpotFullUserDynamicView" fd
-     JOIN "SpotCentralRates" sc ON fd."sessionId" = sc."sessionId" AND fd."currencyId" = sc."currencyId";
+     JOIN "SpotCentralRate" sc ON fd."sessionId" = sc."sessionId" AND fd."currencyId" = sc."currencyId";
 
 
 

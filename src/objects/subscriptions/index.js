@@ -129,7 +129,7 @@ const Subscription = objectType({
       },
     });
 
-    t.field("fwdRates", {
+    t.field("fwdRate", {
       type: "FwdRate",
       subscribe: (payload, args, ctx) => {
         const session = getSession(ctx, getSocketUserSession);
@@ -145,22 +145,22 @@ const Subscription = objectType({
       },
     });
 
-    t.field("BestFwdRates", {
-      type: "BestFwdRatesView",
+    t.field("BestFwdRate", {
+      type: "BestFwdRateView",
       subscribe: (payload, args, ctx) => {
         const session = getSession(ctx, getSocketUserSession);
         return pipe(
           ctx.pubsub.asyncIterator("BEST_FWD_RATES"),
           map((payload) => {
-            return payload.bestFwdRates;
+            return payload.bestFwdRate;
           }),
-          filter((bestFwdRates) => {
-            return bestFwdRates.sessionId === session.id;
+          filter((bestFwdRate) => {
+            return bestFwdRate.sessionId === session.id;
           })
         );
       },
       resolve: (payload) => {
-        return payload.bestFwdRates;
+        return payload.bestFwdRate;
       },
     });
 

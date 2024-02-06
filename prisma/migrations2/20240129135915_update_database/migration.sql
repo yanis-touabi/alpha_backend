@@ -6,23 +6,23 @@
   - You are about to drop the column `currencyId` on the `MmkTransaction` table. All the data in the column will be lost.
   - You are about to drop the column `sessionId` on the `MmkTransaction` table. All the data in the column will be lost.
   - You are about to drop the column `tenorId` on the `MmkTransaction` table. All the data in the column will be lost.
-  - You are about to drop the `BestMmkUserRates` table. If the table is not empty, all the data it contains will be lost.
+  - You are about to drop the `BestMmkUserRate` table. If the table is not empty, all the data it contains will be lost.
   - You are about to drop the `MTransaction` table. If the table is not empty, all the data it contains will be lost.
   - You are about to drop the `MmkDirectTransaction` table. If the table is not empty, all the data it contains will be lost.
-  - You are about to drop the `MmkUserRates` table. If the table is not empty, all the data it contains will be lost.
+  - You are about to drop the `MmkUserRate` table. If the table is not empty, all the data it contains will be lost.
 
 */
 -- DropForeignKey
-ALTER TABLE "BestMmkUserRates" DROP CONSTRAINT "BestMmkUserRates_mmkUserRateId_fkey";
+ALTER TABLE "BestMmkUserRate" DROP CONSTRAINT "BestMmkUserRate_mmkUserRateId_fkey";
 
 -- DropForeignKey
 ALTER TABLE "CorporateSwap" DROP CONSTRAINT "CorporateSwap_mmkRateId_fkey";
 
 -- DropForeignKey
-ALTER TABLE "FwdRate" DROP CONSTRAINT "FwdRates_mmkUserRatesCvId_fkey";
+ALTER TABLE "FwdRate" DROP CONSTRAINT "FwdRate_mmkUserRateCvId_fkey";
 
 -- DropForeignKey
-ALTER TABLE "FwdRate" DROP CONSTRAINT "FwdRates_mmkUserRatesValueId_fkey";
+ALTER TABLE "FwdRate" DROP CONSTRAINT "FwdRate_mmkUserRateValueId_fkey";
 
 -- DropForeignKey
 ALTER TABLE "MTransaction" DROP CONSTRAINT "MTransaction_sessionMmkRateId_fkey";
@@ -49,13 +49,13 @@ ALTER TABLE "MmkTransaction" DROP CONSTRAINT "MmkTransaction_sessionId_fkey";
 ALTER TABLE "MmkTransaction" DROP CONSTRAINT "MmkTransaction_tenorId_fkey";
 
 -- DropForeignKey
-ALTER TABLE "MmkUserRates" DROP CONSTRAINT "MmkUserRates_currencyId_fkey";
+ALTER TABLE "MmkUserRate" DROP CONSTRAINT "MmkUserRate_currencyId_fkey";
 
 -- DropForeignKey
-ALTER TABLE "MmkUserRates" DROP CONSTRAINT "MmkUserRates_tenorId_fkey";
+ALTER TABLE "MmkUserRate" DROP CONSTRAINT "MmkUserRate_tenorId_fkey";
 
 -- DropForeignKey
-ALTER TABLE "MmkUserRates" DROP CONSTRAINT "MmkUserRates_userSessionId_fkey";
+ALTER TABLE "MmkUserRate" DROP CONSTRAINT "MmkUserRate_userSessionId_fkey";
 
 -- DropForeignKey
 ALTER TABLE "NegotiateMmk" DROP CONSTRAINT "NegotiateMmk_transactionId_fkey";
@@ -72,7 +72,7 @@ ADD COLUMN     "time" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
 ADD COLUMN     "type" BOOLEAN;
 
 -- DropTable
-DROP TABLE "BestMmkUserRates";
+DROP TABLE "BestMmkUserRate";
 
 -- DropTable
 DROP TABLE "MTransaction";
@@ -81,7 +81,7 @@ DROP TABLE "MTransaction";
 DROP TABLE "MmkDirectTransaction";
 
 -- DropTable
-DROP TABLE "MmkUserRates";
+DROP TABLE "MmkUserRate";
 
 -- CreateTable
 CREATE TABLE "MmkRate" (
@@ -97,12 +97,12 @@ CREATE TABLE "MmkRate" (
 );
 
 -- CreateTable
-CREATE TABLE "BestMmkRates" (
+CREATE TABLE "BestMmkRate" (
     "id" SERIAL NOT NULL,
     "type" BOOLEAN NOT NULL,
     "mmkUserRateId" INTEGER NOT NULL,
 
-    CONSTRAINT "BestMmkRates_pkey" PRIMARY KEY ("id")
+    CONSTRAINT "BestMmkRate_pkey" PRIMARY KEY ("id")
 );
 
 -- CreateTable
@@ -128,7 +128,7 @@ ALTER TABLE "MmkRate" ADD CONSTRAINT "MmkRate_currencyId_fkey" FOREIGN KEY ("cur
 ALTER TABLE "MmkRate" ADD CONSTRAINT "MmkRate_userSessionId_fkey" FOREIGN KEY ("userSessionId") REFERENCES "UserSession"("id") ON DELETE RESTRICT ON UPDATE CASCADE;
 
 -- AddForeignKey
-ALTER TABLE "BestMmkRates" ADD CONSTRAINT "BestMmkRates_mmkUserRateId_fkey" FOREIGN KEY ("mmkUserRateId") REFERENCES "MmkRate"("id") ON DELETE RESTRICT ON UPDATE CASCADE;
+ALTER TABLE "BestMmkRate" ADD CONSTRAINT "BestMmkRate_mmkUserRateId_fkey" FOREIGN KEY ("mmkUserRateId") REFERENCES "MmkRate"("id") ON DELETE RESTRICT ON UPDATE CASCADE;
 
 -- AddForeignKey
 ALTER TABLE "MmkCorporate" ADD CONSTRAINT "MmkCorporate_transactionId_fkey" FOREIGN KEY ("transactionId") REFERENCES "MmkTransaction"("id") ON DELETE RESTRICT ON UPDATE CASCADE;
@@ -146,7 +146,7 @@ ALTER TABLE "DirectMmk" ADD CONSTRAINT "DirectMmk_transactionId_fkey" FOREIGN KE
 ALTER TABLE "NegotiateMmk" ADD CONSTRAINT "NegotiateMmk_transactionId_fkey" FOREIGN KEY ("transactionId") REFERENCES "MmkTransaction"("id") ON DELETE RESTRICT ON UPDATE CASCADE;
 
 -- AddForeignKey
-ALTER TABLE "FwdRate" ADD CONSTRAINT "FwdRates_mmkUserRatesValueId_fkey" FOREIGN KEY ("mmkUserRatesValueId") REFERENCES "MmkRate"("id") ON DELETE RESTRICT ON UPDATE CASCADE;
+ALTER TABLE "FwdRate" ADD CONSTRAINT "FwdRate_mmkUserRateValueId_fkey" FOREIGN KEY ("mmkUserRateValueId") REFERENCES "MmkRate"("id") ON DELETE RESTRICT ON UPDATE CASCADE;
 
 -- AddForeignKey
-ALTER TABLE "FwdRate" ADD CONSTRAINT "FwdRates_mmkUserRatesCvId_fkey" FOREIGN KEY ("mmkUserRatesCvId") REFERENCES "MmkRate"("id") ON DELETE RESTRICT ON UPDATE CASCADE;
+ALTER TABLE "FwdRate" ADD CONSTRAINT "FwdRate_mmkUserRateCvId_fkey" FOREIGN KEY ("mmkUserRateCvId") REFERENCES "MmkRate"("id") ON DELETE RESTRICT ON UPDATE CASCADE;

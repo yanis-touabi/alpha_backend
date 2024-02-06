@@ -75,16 +75,16 @@ const DirectForwardMutation = extendType({
         const recipientId = getUserSessionId(context)
 
         // Fetch currencyId based on ForwardRateId
-        const fwdRate = await context.prisma.fwdRatesView.findUnique({
+        const fwdRate = await context.prisma.fwdRateView.findUnique({
           where: { id: args.ForwardRateId },
         })
 
         if (!fwdRate) {
           // Return a new GraphQLError to create a GraphQL error
           return new GraphQLError(
-            'FwdRatesView element with the id ' +
-              args.ForwardRateId +
-              ' not found',
+            'FwdRateView element with the id ' +
+            args.ForwardRateId +
+            ' not found',
           )
         }
 
@@ -99,7 +99,7 @@ const DirectForwardMutation = extendType({
         const createdDirectForward = await context.prisma.directForward.create({
           data: {
             type: args.type,
-            FwdRatesId: args.ForwardRateId,
+            FwdRateId: args.ForwardRateId,
             recipientId: recipientId,
             transactionId: transaction.id,
           },

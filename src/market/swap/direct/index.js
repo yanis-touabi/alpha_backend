@@ -88,7 +88,7 @@ const DirectSwapMutation = extendType({
         const session = getSession(context);
 
         // Fetch currencyId based on ForwardRateId
-        const fwdRate = await prisma.FwdRatesView.findUnique({
+        const fwdRate = await prisma.FwdRateView.findUnique({
           where: {
             id: args.forwardRateSenderId,
           },
@@ -100,7 +100,7 @@ const DirectSwapMutation = extendType({
         if (!fwdRate) {
           // Return a new GraphQLError to create a GraphQL error
           return new GraphQLError(
-            "FwdRates element with the id " + args.ForwardRateId + " not found"
+            "FwdRate element with the id " + args.ForwardRateId + " not found"
           );
         }
 
@@ -127,7 +127,7 @@ const DirectSwapMutation = extendType({
         });
 
         // // get the fwdrate with the id of fwdRateSenderId
-        // const senderFwdRate = await prisma.FwdRatesView.findUnique({
+        // const senderFwdRate = await prisma.FwdRateView.findUnique({
         //   where: {
         //     id: args.forwardRateSenderId,
         //   },
@@ -136,12 +136,12 @@ const DirectSwapMutation = extendType({
         // // throw an error if senderFwdRate is not found
         // if (!senderFwdRate) {
         //   return new GraphQLError(
-        //     "FwdRates element with the id " + fwdRateSenderId + " not found"
+        //     "FwdRate element with the id " + fwdRateSenderId + " not found"
         //   );
         // }
 
-        // Find the FwdRates for the recipient
-        const recipientFwdRate = await prisma.FwdRatesView.findFirst({
+        // Find the FwdRate for the recipient
+        const recipientFwdRate = await prisma.FwdRateView.findFirst({
           where: {
             userSessionId: recipientId,
             tenorId: fwdRate.tenorId,

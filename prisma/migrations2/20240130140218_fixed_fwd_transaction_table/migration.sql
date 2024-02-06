@@ -1,19 +1,19 @@
 /*
   Warnings:
 
-  - You are about to drop the column `bestFwdRatesId` on the `FwdTransaction` table. All the data in the column will be lost.
+  - You are about to drop the column `bestFwdRateId` on the `FwdTransaction` table. All the data in the column will be lost.
 
 */
 -- DropForeignKey
-ALTER TABLE "FwdTransaction" DROP CONSTRAINT "FwdTransaction_bestFwdRatesId_fkey";
+ALTER TABLE "FwdTransaction" DROP CONSTRAINT "FwdTransaction_bestFwdRateId_fkey";
 
 -- AlterTable
-ALTER TABLE "FwdTransaction" DROP COLUMN "bestFwdRatesId",
-ADD COLUMN     "bestFwdRatesAskId" INTEGER,
-ADD COLUMN     "bestFwdRatesBidId" INTEGER;
+ALTER TABLE "FwdTransaction" DROP COLUMN "bestFwdRateId",
+ADD COLUMN     "bestFwdRateAskId" INTEGER,
+ADD COLUMN     "bestFwdRateBidId" INTEGER;
 
 -- AddForeignKey
-ALTER TABLE "FwdTransaction" ADD CONSTRAINT "FwdTransaction_bestFwdRatesAskId_fkey" FOREIGN KEY ("bestFwdRatesAskId") REFERENCES "BestFwdRates"("id") ON DELETE SET NULL ON UPDATE CASCADE;
+ALTER TABLE "FwdTransaction" ADD CONSTRAINT "FwdTransaction_bestFwdRateAskId_fkey" FOREIGN KEY ("bestFwdRateAskId") REFERENCES "BestFwdRate"("id") ON DELETE SET NULL ON UPDATE CASCADE;
 
 -- AddForeignKey
-ALTER TABLE "FwdTransaction" ADD CONSTRAINT "FwdTransaction_bestFwdRatesBidId_fkey" FOREIGN KEY ("bestFwdRatesBidId") REFERENCES "BestFwdRates"("id") ON DELETE SET NULL ON UPDATE CASCADE;
+ALTER TABLE "FwdTransaction" ADD CONSTRAINT "FwdTransaction_bestFwdRateBidId_fkey" FOREIGN KEY ("bestFwdRateBidId") REFERENCES "BestFwdRate"("id") ON DELETE SET NULL ON UPDATE CASCADE;

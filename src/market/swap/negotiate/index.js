@@ -107,7 +107,7 @@ const NegociateSwapMutation = extendType({
         });
 
         // get the fwdrate with the id of fwdRateSenderId
-        const senderFwdRate = await prisma.FwdRatesView.findUnique({
+        const senderFwdRate = await prisma.FwdRateView.findUnique({
           where: {
             id: args.fwdSenderId,
           },
@@ -116,12 +116,12 @@ const NegociateSwapMutation = extendType({
         // throw an error if senderFwdRate is not found
         if (!senderFwdRate) {
           return new GraphQLError(
-            "FwdRates element with the id " + args.fwdSenderId + " not found"
+            "FwdRate element with the id " + args.fwdSenderId + " not found"
           );
         }
 
-        // Find the FwdRates for the recipient
-        const recipientFwdRate = await prisma.FwdRatesView.findFirst({
+        // Find the FwdRate for the recipient
+        const recipientFwdRate = await prisma.FwdRateView.findFirst({
           where: {
             userSessionId: recipientId,
             tenorId: senderFwdRate.tenorId,

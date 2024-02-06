@@ -720,7 +720,7 @@ const Mutation = extendType({
               userSessionId: userSession.id,
             }
           })
-          await context.prisma.mmkUserRates.createMany({
+          await context.prisma.mmkUserRate.createMany({
             data: mmkValues,
           })
 
@@ -736,8 +736,8 @@ const Mutation = extendType({
               userSessionId: userSession.id
             },
             select: {
-              mmkUserRatesValueId: true,
-              mmkUserRatesCvId: true,
+              mmkUserRateValueId: true,
+              mmkUserRateCvId: true,
               rateId: true
             }
           })

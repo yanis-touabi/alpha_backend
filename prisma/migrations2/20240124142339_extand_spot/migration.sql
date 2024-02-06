@@ -17,11 +17,11 @@ CREATE OR REPLACE VIEW public."SpotBestMarketRate"
     us."sessionId",
     c.name AS "currencyName",
     u.fullname
-   FROM "SpotBestRatesHistory" bfr
+   FROM "SpotBestRateHistory" bfr
      JOIN "Currency" c ON bfr."currencyId" = c.id
      JOIN "UserSession" us ON bfr."userSessionId" = us.id
      JOIN "User" u ON us."userId" = u.id
-  WHERE (bfr.id IN ( SELECT max("SpotBestRatesHistory".id) AS max
-           FROM "SpotBestRatesHistory"
-             JOIN "SocketToken" st ON "SpotBestRatesHistory"."userSessionId" = st."userId"
-          GROUP BY "SpotBestRatesHistory".type, "SpotBestRatesHistory"."sessionId", "SpotBestRatesHistory"."currencyId"))
+  WHERE (bfr.id IN ( SELECT max("SpotBestRateHistory".id) AS max
+           FROM "SpotBestRateHistory"
+             JOIN "SocketToken" st ON "SpotBestRateHistory"."userSessionId" = st."userId"
+          GROUP BY "SpotBestRateHistory".type, "SpotBestRateHistory"."sessionId", "SpotBestRateHistory"."currencyId"))

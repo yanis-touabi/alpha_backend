@@ -8,10 +8,10 @@
 
 --
 -- TOC entry 331 (class 1259 OID 1552905)
--- Name: MmkBestRatesHistory; Type: VIEW; Schema: public; Owner: -
+-- Name: MmkBestRateHistory; Type: VIEW; Schema: public; Owner: -
 --
 
-CREATE VIEW public."MmkBestRatesHistory" AS
+CREATE VIEW public."MmkBestRateHistory" AS
  SELECT 
    (bmur.id)::bigint AS id,
     mur.id AS "mmkRateId",
@@ -23,7 +23,7 @@ CREATE VIEW public."MmkBestRatesHistory" AS
     bmur.type,
     us."sessionId"
    FROM ((public."MmkRate" mur
-     RIGHT JOIN public."BestMmkRates" bmur ON ((mur.id = bmur."mmkRateId")))
+     RIGHT JOIN public."BestMmkRate" bmur ON ((mur.id = bmur."mmkRateId")))
      JOIN public."UserSession" us ON ((us.id = mur."userSessionId")));
 
 
@@ -35,7 +35,7 @@ CREATE VIEW public."MmkBestRatesHistory" AS
 CREATE VIEW public."MmkBestMarketRate" AS
  SELECT 
     row_number() OVER (ORDER BY bmr.id) AS id,
-    bmr.id AS "MmkBestRatesHistoryId",
+    bmr.id AS "MmkBestRateHistoryId",
     bmr."mmkRateId",
     bmr.deposit,
     bmr.loan,
@@ -47,14 +47,14 @@ CREATE VIEW public."MmkBestMarketRate" AS
     c.name AS currency,
     t.tenor,
     u.fullname
-   FROM ((((public."MmkBestRatesHistory" bmr
+   FROM ((((public."MmkBestRateHistory" bmr
      LEFT JOIN public."Currency" c ON ((bmr."currencyId" = c.id)))
      LEFT JOIN public."Tenor" t ON ((bmr."tenorId" = t.id)))
      LEFT JOIN public."UserSession" us ON ((bmr."userSessionId" = us.id)))
      JOIN public."User" u ON ((us."userId" = u.id)))
-  WHERE (bmr.id IN ( SELECT max("MmkBestRatesHistory".id) AS max
-           FROM public."MmkBestRatesHistory"
-          GROUP BY "MmkBestRatesHistory".type, us."sessionId", "MmkBestRatesHistory"."currencyId", "MmkBestRatesHistory"."tenorId"));
+  WHERE (bmr.id IN ( SELECT max("MmkBestRateHistory".id) AS max
+           FROM public."MmkBestRateHistory"
+          GROUP BY "MmkBestRateHistory".type, us."sessionId", "MmkBestRateHistory"."currencyId", "MmkBestRateHistory"."tenorId"));
 
 
 
@@ -98,11 +98,11 @@ CREATE VIEW public."MmkFirstQuotation" AS
 CREATE VIEW public."MmkTransactionRate" AS
  SELECT t.id,
         CASE
-            WHEN (t."bestMmkRatesLoanId" IS NULL) THEN s.rate
+            WHEN (t."bestMmkRateLoanId" IS NULL) THEN s.rate
             ELSE ((ra.loan + rb.deposit) / (2)::double precision)
         END AS "dynamicRate",
         CASE
-            WHEN (t."bestMmkRatesDepositId" IS NULL) THEN s.rate
+            WHEN (t."bestMmkRateDepositId" IS NULL) THEN s.rate
             ELSE ra.loan
         END AS loan,
         CASE
@@ -111,14 +111,14 @@ CREATE VIEW public."MmkTransactionRate" AS
         END AS deposit,
     t.type,
     t."time",
-    t."bestMmkRatesLoanId",
-    t."bestMmkRatesDepositId",
+    t."bestMmkRateLoanId",
+    t."bestMmkRateDepositId",
     t."sessionMmkRateId",
     s."tenorId",
     tn.tenor
    FROM (((((public."MmkTransaction" t
-     LEFT JOIN public."BestMmkRates" ba ON ((t."bestMmkRatesDepositId" = ba.id)))
-     LEFT JOIN public."BestMmkRates" bb ON ((t."bestMmkRatesLoanId" = bb.id)))
+     LEFT JOIN public."BestMmkRate" ba ON ((t."bestMmkRateDepositId" = ba.id)))
+     LEFT JOIN public."BestMmkRate" bb ON ((t."bestMmkRateLoanId" = bb.id)))
      LEFT JOIN public."MmkRate" ra ON ((ba."mmkRateId" = ra.id)))
      LEFT JOIN public."MmkRate" rb ON ((bb."mmkRateId" = rb.id)))
 	 LEFT JOIN public."SessionMmkRate" s ON ((t."sessionMmkRateId" = s.id))		
@@ -402,10 +402,10 @@ CREATE VIEW public."MmkLastSessionRate" AS
 
 --
 -- TOC entry 341 (class 1259 OID 1566084)
--- Name: MmkCentralRates; Type: VIEW; Schema: public; Owner: -
+-- Name: MmkCentralRate; Type: VIEW; Schema: public; Owner: -
 --
 
-CREATE VIEW public."MmkCentralRates" AS
+CREATE VIEW public."MmkCentralRate" AS
  SELECT
         CASE
             WHEN (sr.state = 2) THEN sr.rate
@@ -466,7 +466,7 @@ CREATE VIEW public."MmkDynamicRate" AS
     sc."tenorId",
     fd.amount
    FROM (public."MmkFullUserDynamicView" fd
-     JOIN public."MmkCentralRates" sc ON (((fd."sessionId" = sc."sessionId") AND (fd."currencyId" = sc."currencyId") AND (fd."tenorId" = sc."tenorId"))));
+     JOIN public."MmkCentralRate" sc ON (((fd."sessionId" = sc."sessionId") AND (fd."currencyId" = sc."currencyId") AND (fd."tenorId" = sc."tenorId"))));
 
 --
 -- TOC entry 335 (class 1259 OID 1552925)

@@ -454,8 +454,8 @@ const Subscription = subscriptionType({
       },
     })
 
-    t.list.field('bestFwdRates', {
-      type: 'BestFwdRatesView',
+    t.list.field('bestFwdRate', {
+      type: 'BestFwdRateView',
       args: {
         currencyId: nonNull(intArg()),
       },
@@ -476,14 +476,14 @@ const Subscription = subscriptionType({
         )
       },
       resolve: (payload) => {
-        return payload.loadBestFwdRates
+        return payload.loadBestFwdRate
       },
     })
 
     /** MMK**/
 
-    t.field('bestMmkUserRates', {
-      type: 'BestMmkRatesView',
+    t.field('bestMmkUserRate', {
+      type: 'BestMmkRateView',
       args: {
         currencyId: nonNull(intArg()),
       },
@@ -503,12 +503,12 @@ const Subscription = subscriptionType({
         )
       },
       resolve: (payload) => {
-        return payload.loadBestMmkRates
+        return payload.loadBestMmkRate
       },
     })
 
-    t.field('lastMmkUsersRates', {
-      type: 'MmkUserRates',
+    t.field('lastMmkUsersRate', {
+      type: 'MmkUserRate',
       args: {
         currencyId: nonNull(intArg()),
       },
@@ -528,7 +528,7 @@ const Subscription = subscriptionType({
         )
       },
       resolve: (payload) => {
-        return payload.lastMmkUsersRates
+        return payload.lastMmkUsersRate
       },
     })
 
@@ -592,7 +592,7 @@ const Subscription = subscriptionType({
       },
     })
 
-    t.field('fwdRates', {
+    t.field('fwdRate', {
       type: "FwdRate",
       subscribe: (payload, args, ctx) => {
         const session = getSocketSession(ctx)

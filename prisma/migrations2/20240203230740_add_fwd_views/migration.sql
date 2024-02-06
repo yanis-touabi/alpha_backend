@@ -8,7 +8,7 @@ CREATE OR REPLACE FUNCTION forward_formula(spot float,quota float,base float,ten
 $$ LANGUAGE plpgsql;
 
 
-CREATE OR REPLACE VIEW public."FwdRatesView"
+CREATE OR REPLACE VIEW public."FwdRateView"
  AS
  SELECT 
     fr.id,
@@ -27,12 +27,12 @@ CREATE OR REPLACE VIEW public."FwdRatesView"
     r."currencyId",
     fr.date,
     us."sessionId",
-    fr."mmkUserRatesValueId",
-    fr."mmkUserRatesCvId",
+    fr."mmkUserRateValueId",
+    fr."mmkUserRateCvId",
     fr."rateId"
    FROM "FwdRate" fr
-     JOIN "MmkRate" murv ON fr."mmkUserRatesValueId" = murv.id
-     JOIN "MmkRate" murcv ON fr."mmkUserRatesCvId" = murcv.id
+     JOIN "MmkRate" murv ON fr."mmkUserRateValueId" = murv.id
+     JOIN "MmkRate" murcv ON fr."mmkUserRateCvId" = murcv.id
      JOIN "SpotRate" r ON fr."rateId" = r.id
      JOIN "UserSession" us ON us.id = murcv."userSessionId"
      JOIN "Tenor" t ON t.id = murv."tenorId"
@@ -42,14 +42,14 @@ CREATE OR REPLACE VIEW public."FwdRatesView"
 
 --
 -- TOC entry 331 (class 1259 OID 1552905)
--- Name: FwdBestRatesHistory; Type: VIEW; Schema: public; Owner: -
+-- Name: FwdBestRateHistory; Type: VIEW; Schema: public; Owner: -
 --
 
 CREATE
-OR REPLACE VIEW "FwdBestRatesHistory" AS (
+OR REPLACE VIEW "FwdBestRateHistory" AS (
     SELECT
         ROW_NUMBER() OVER (ORDER BY fr."id") AS "id",
-        fr.id AS "fwdRatesId",
+        fr.id AS "fwdRateId",
         fr.bid,
         fr.ask,
         fr."tenorId",
@@ -58,8 +58,8 @@ OR REPLACE VIEW "FwdBestRatesHistory" AS (
         bf.type,
         us."sessionId"
     FROM
-        "FwdRatesView" fr
-        RIGHT JOIN "BestFwdRates" bf ON fr.id = bf."fwdRatesId"
+        "FwdRateView" fr
+        RIGHT JOIN "BestFwdRate" bf ON fr.id = bf."fwdRateId"
         JOIN "UserSession" us on fr."userSessionId" = us.id
 );
 
@@ -73,7 +73,7 @@ CREATE OR REPLACE VIEW "FwdBestMarketRate" AS
 (
   SELECT
     ROW_NUMBER() OVER (ORDER BY bfr."id") AS "id",
-    bfr."fwdRatesId",
+    bfr."fwdRateId",
     bfr.bid,
     bfr.ask,
     bfr.type,
@@ -85,14 +85,14 @@ CREATE OR REPLACE VIEW "FwdBestMarketRate" AS
     t.tenor,
     u.fullname
 
-   FROM "FwdBestRatesHistory" bfr
+   FROM "FwdBestRateHistory" bfr
      JOIN "Currency" c ON bfr."currencyId" = c.id
      JOIN "Tenor" t ON bfr."tenorId" = t.id
      JOIN "UserSession" us ON bfr."userSessionId" = us.id 
      JOIN "User" u on (us."userId" = u.id)
-  WHERE (bfr."fwdRatesId" IN ( SELECT max("FwdBestRatesHistory"."fwdRatesId") AS max
-           FROM "FwdBestRatesHistory"
-          GROUP BY "FwdBestRatesHistory".type, us."sessionId", "FwdBestRatesHistory"."currencyId", "FwdBestRatesHistory"."tenorId"))
+  WHERE (bfr."fwdRateId" IN ( SELECT max("FwdBestRateHistory"."fwdRateId") AS max
+           FROM "FwdBestRateHistory"
+          GROUP BY "FwdBestRateHistory".type, us."sessionId", "FwdBestRateHistory"."currencyId", "FwdBestRateHistory"."tenorId"))
 );
 
 
@@ -106,8 +106,8 @@ CREATE VIEW public."FwdFirstQuotation" AS
  	fr.id,
     fr."bid",
     fr."ask",
-    fr."mmkUserRatesValueId",
-    fr."mmkUserRatesCvId",
+    fr."mmkUserRateValueId",
+    fr."mmkUserRateCvId",
     fr."currencyId",
     fr."userSessionId",
     us."userId",
@@ -120,13 +120,13 @@ CREATE VIEW public."FwdFirstQuotation" AS
     us."sessionId",
     fr."tenorId",
     t.tenor
-   FROM (((public."FwdRatesView" fr
+   FROM (((public."FwdRateView" fr
      JOIN public."UserSession" us ON ((fr."userSessionId" = us.id)))
      JOIN public."User" u ON ((us."userId" = u.id)))
      JOIN public."Currency" c ON ((fr."currencyId" = c.id)))
      JOIN public."Tenor" t ON ((fr."tenorId" = t.id))
   WHERE (fr.id IN ( SELECT min(fr_1.id) AS min
-           FROM public."FwdRatesView" fr_1
+           FROM public."FwdRateView" fr_1
           GROUP BY fr_1."userSessionId", fr_1."currencyId", fr_1."tenorId"));
 
 
@@ -234,7 +234,7 @@ CREATE OR REPLACE VIEW public."FwdBlotter"
     h.id as "hedgedId"
    FROM "DirectForward" df
      JOIN "FwdTransaction" t ON df."transactionId" = t.id
-     JOIN "FwdRatesView" fr ON df."FwdRatesId" = fr.id
+     JOIN "FwdRateView" fr ON df."FwdRateId" = fr.id
      JOIN "Tenor" tn ON fr."tenorId" = tn.id
      JOIN "Currency" c ON fr."currencyId" = c.id
      JOIN "UserSession" us ON df."recipientId" = us.id
@@ -419,31 +419,31 @@ CREATE VIEW public."FwdLastQuotation" AS
     us."sessionId",
     m."tenorId",
     t.tenor
-   FROM (((public."FwdRatesView" m
+   FROM (((public."FwdRateView" m
      JOIN public."UserSession" us ON ((m."userSessionId" = us.id)))
      JOIN public."User" u ON ((us."userId" = u.id)))
      JOIN public."Currency" c ON ((m."currencyId" = c.id)))
      JOIN public."Tenor" t ON ((m."tenorId" = t.id))
   WHERE (m.id IN ( SELECT max(m_1.id) AS max
-           FROM public."FwdRatesView" m_1
+           FROM public."FwdRateView" m_1
           GROUP BY m_1."userSessionId", m_1."currencyId", m_1."tenorId"));
 
 
 
-CREATE VIEW public."FwdCentralRates" AS
+CREATE VIEW public."FwdCentralRate" AS
 SELECT 
     forward_formula(sc.buy, mcr.loan, mcr.deposit, t.tenor) AS "bid",
     forward_formula(sc.sell, mcr.deposit, mcr.loan, t.tenor) AS "ask",
     mcr."sessionId",
     mcr."currencyId",
     mcr."tenorId"
-FROM "MmkCentralRates" mcr 
-JOIN "MmkCentralRates" mcr_1 ON mcr_1."currencyId" IN (
+FROM "MmkCentralRate" mcr 
+JOIN "MmkCentralRate" mcr_1 ON mcr_1."currencyId" IN (
     SELECT s."defaultCurrencyId" 
     FROM "Session" s
-    JOIN "MmkCentralRates" ON s."id" = mcr."sessionId"
+    JOIN "MmkCentralRate" ON s."id" = mcr."sessionId"
 )
-JOIN "SpotCentralRates" sc ON (
+JOIN "SpotCentralRate" sc ON (
     mcr."currencyId" = sc."currencyId"
     AND mcr."sessionId" = sc."sessionId"
 )
@@ -468,7 +468,7 @@ CREATE VIEW public."FwdDynamicRate" AS
     sc."tenorId",
     fd.amount
    FROM (public."FwdFullUserDynamicView" fd
-     JOIN public."FwdCentralRates" sc ON (((fd."sessionId" = sc."sessionId") AND (fd."currencyId" = sc."currencyId") AND (fd."tenorId" = sc."tenorId"))));
+     JOIN public."FwdCentralRate" sc ON (((fd."sessionId" = sc."sessionId") AND (fd."currencyId" = sc."currencyId") AND (fd."tenorId" = sc."tenorId"))));
 
 
 --

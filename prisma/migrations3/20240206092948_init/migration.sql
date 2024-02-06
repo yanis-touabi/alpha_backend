@@ -220,8 +220,8 @@ CREATE TABLE "SpotTransaction" (
     "type" BOOLEAN,
     "time" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
     "sessionRateId" INTEGER,
-    "bestSpotRatesAskId" INTEGER,
-    "bestSpotRatesBidId" INTEGER,
+    "bestSpotRateAskId" INTEGER,
+    "bestSpotRateBidId" INTEGER,
 
     CONSTRAINT "Transaction_pkey" PRIMARY KEY ("id")
 );
@@ -316,12 +316,12 @@ CREATE TABLE "tokens" (
 );
 
 -- CreateTable
-CREATE TABLE "BestSpotRates" (
+CREATE TABLE "BestSpotRate" (
     "id" SERIAL NOT NULL,
     "type" BOOLEAN NOT NULL,
     "spotRateId" INTEGER NOT NULL,
 
-    CONSTRAINT "BestSpotRates_pkey" PRIMARY KEY ("id")
+    CONSTRAINT "BestSpotRate_pkey" PRIMARY KEY ("id")
 );
 
 -- CreateTable
@@ -363,8 +363,8 @@ CREATE TABLE "MmkTransaction" (
     "time" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
     "dynamicRate" DOUBLE PRECISION NOT NULL DEFAULT 0,
     "sessionMmkRateId" INTEGER,
-    "bestMmkRatesLoanId" INTEGER,
-    "bestMmkRatesDepositId" INTEGER,
+    "bestMmkRateLoanId" INTEGER,
+    "bestMmkRateDepositId" INTEGER,
 
     CONSTRAINT "MmkTransaction_pkey" PRIMARY KEY ("id")
 );
@@ -383,12 +383,12 @@ CREATE TABLE "MmkRate" (
 );
 
 -- CreateTable
-CREATE TABLE "BestMmkRates" (
+CREATE TABLE "BestMmkRate" (
     "id" SERIAL NOT NULL,
     "type" BOOLEAN NOT NULL,
     "mmkRateId" INTEGER NOT NULL,
 
-    CONSTRAINT "BestMmkRates_pkey" PRIMARY KEY ("id")
+    CONSTRAINT "BestMmkRate_pkey" PRIMARY KEY ("id")
 );
 
 -- CreateTable
@@ -441,12 +441,12 @@ CREATE TABLE "NegotiateMmk" (
 -- CreateTable
 CREATE TABLE "FwdRate" (
     "id" SERIAL NOT NULL,
-    "mmkUserRatesValueId" INTEGER NOT NULL,
-    "mmkUserRatesCvId" INTEGER NOT NULL,
+    "mmkUserRateValueId" INTEGER NOT NULL,
+    "mmkUserRateCvId" INTEGER NOT NULL,
     "rateId" INTEGER NOT NULL,
     "date" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
 
-    CONSTRAINT "FwdRates_pkey" PRIMARY KEY ("id")
+    CONSTRAINT "FwdRate_pkey" PRIMARY KEY ("id")
 );
 
 -- CreateTable
@@ -454,8 +454,8 @@ CREATE TABLE "FwdTransaction" (
     "id" SERIAL NOT NULL,
     "type" BOOLEAN,
     "time" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
-    "bestFwdRatesAskId" INTEGER,
-    "bestFwdRatesBidId" INTEGER,
+    "bestFwdRateAskId" INTEGER,
+    "bestFwdRateBidId" INTEGER,
 
     CONSTRAINT "FwdTransaction_pkey" PRIMARY KEY ("id")
 );
@@ -465,7 +465,7 @@ CREATE TABLE "DirectForward" (
     "id" SERIAL NOT NULL,
     "type" BOOLEAN NOT NULL,
     "transactionId" INTEGER NOT NULL,
-    "FwdRatesId" INTEGER NOT NULL,
+    "FwdRateId" INTEGER NOT NULL,
     "recipientId" INTEGER NOT NULL,
 
     CONSTRAINT "DirectForward_pkey" PRIMARY KEY ("id")
@@ -524,12 +524,12 @@ CREATE TABLE "Hedged" (
 );
 
 -- CreateTable
-CREATE TABLE "BestFwdRates" (
+CREATE TABLE "BestFwdRate" (
     "id" SERIAL NOT NULL,
     "type" BOOLEAN NOT NULL,
-    "fwdRatesId" INTEGER NOT NULL,
+    "fwdRateId" INTEGER NOT NULL,
 
-    CONSTRAINT "BestFwdRates_pkey" PRIMARY KEY ("id")
+    CONSTRAINT "BestFwdRate_pkey" PRIMARY KEY ("id")
 );
 
 -- CreateTable
@@ -639,7 +639,7 @@ CREATE UNIQUE INDEX "SocketToken_token_key" ON "SocketToken"("token");
 CREATE UNIQUE INDEX "SocketToken_userId_key" ON "SocketToken"("userId");
 
 -- CreateIndex
-CREATE UNIQUE INDEX "FwdRates_mmkUserRatesCvId_mmkUserRatesValueId_rateId_key" ON "FwdRate"("mmkUserRatesCvId", "mmkUserRatesValueId", "rateId");
+CREATE UNIQUE INDEX "FwdRate_mmkUserRateCvId_mmkUserRateValueId_rateId_key" ON "FwdRate"("mmkUserRateCvId", "mmkUserRateValueId", "rateId");
 
 -- CreateIndex
 CREATE UNIQUE INDEX "DirectForward_transactionId_key" ON "DirectForward"("transactionId");
@@ -723,10 +723,10 @@ ALTER TABLE "SpotRate" ADD CONSTRAINT "Rate_userSessionId_fkey" FOREIGN KEY ("us
 ALTER TABLE "SpotTransaction" ADD CONSTRAINT "Transaction_sessionRateId_fkey" FOREIGN KEY ("sessionRateId") REFERENCES "SessionRate"("id") ON DELETE SET NULL ON UPDATE CASCADE;
 
 -- AddForeignKey
-ALTER TABLE "SpotTransaction" ADD CONSTRAINT "Transaction_bestSpotRatesAskId_fkey" FOREIGN KEY ("bestSpotRatesAskId") REFERENCES "BestSpotRates"("id") ON DELETE SET NULL ON UPDATE CASCADE;
+ALTER TABLE "SpotTransaction" ADD CONSTRAINT "Transaction_bestSpotRateAskId_fkey" FOREIGN KEY ("bestSpotRateAskId") REFERENCES "BestSpotRate"("id") ON DELETE SET NULL ON UPDATE CASCADE;
 
 -- AddForeignKey
-ALTER TABLE "SpotTransaction" ADD CONSTRAINT "Transaction_bestSpotRatesBidId_fkey" FOREIGN KEY ("bestSpotRatesBidId") REFERENCES "BestSpotRates"("id") ON DELETE SET NULL ON UPDATE CASCADE;
+ALTER TABLE "SpotTransaction" ADD CONSTRAINT "Transaction_bestSpotRateBidId_fkey" FOREIGN KEY ("bestSpotRateBidId") REFERENCES "BestSpotRate"("id") ON DELETE SET NULL ON UPDATE CASCADE;
 
 -- AddForeignKey
 ALTER TABLE "DirectSpot" ADD CONSTRAINT "DirectSpot_rateId_fkey" FOREIGN KEY ("rateId") REFERENCES "SpotRate"("id") ON DELETE SET NULL ON UPDATE CASCADE;
@@ -774,7 +774,7 @@ ALTER TABLE "SpotCorporateDeal" ADD CONSTRAINT "CorporateDeal_dealerId_fkey" FOR
 ALTER TABLE "tokens" ADD CONSTRAINT "tokens_userId_fkey" FOREIGN KEY ("userId") REFERENCES "User"("id") ON DELETE CASCADE ON UPDATE CASCADE;
 
 -- AddForeignKey
-ALTER TABLE "BestSpotRates" ADD CONSTRAINT "BestSpotRates_spotRateId_fkey" FOREIGN KEY ("spotRateId") REFERENCES "SpotRate"("id") ON DELETE RESTRICT ON UPDATE CASCADE;
+ALTER TABLE "BestSpotRate" ADD CONSTRAINT "BestSpotRate_spotRateId_fkey" FOREIGN KEY ("spotRateId") REFERENCES "SpotRate"("id") ON DELETE RESTRICT ON UPDATE CASCADE;
 
 -- AddForeignKey
 ALTER TABLE "SessionMmkRate" ADD CONSTRAINT "SessionMmkRate_sessionId_fkey" FOREIGN KEY ("sessionId") REFERENCES "Session"("id") ON DELETE SET NULL ON UPDATE CASCADE;
@@ -789,10 +789,10 @@ ALTER TABLE "SessionMmkRate" ADD CONSTRAINT "SessionMmkRate_tenorId_fkey" FOREIG
 ALTER TABLE "MmkTransaction" ADD CONSTRAINT "MmkTransaction_sessionMmkRateId_fkey" FOREIGN KEY ("sessionMmkRateId") REFERENCES "SessionMmkRate"("id") ON DELETE SET NULL ON UPDATE CASCADE;
 
 -- AddForeignKey
-ALTER TABLE "MmkTransaction" ADD CONSTRAINT "MmkTransaction_bestMmkRatesDepositId_fkey" FOREIGN KEY ("bestMmkRatesDepositId") REFERENCES "BestMmkRates"("id") ON DELETE SET NULL ON UPDATE CASCADE;
+ALTER TABLE "MmkTransaction" ADD CONSTRAINT "MmkTransaction_bestMmkRateDepositId_fkey" FOREIGN KEY ("bestMmkRateDepositId") REFERENCES "BestMmkRate"("id") ON DELETE SET NULL ON UPDATE CASCADE;
 
 -- AddForeignKey
-ALTER TABLE "MmkTransaction" ADD CONSTRAINT "MmkTransaction_bestMmkRatesLoanId_fkey" FOREIGN KEY ("bestMmkRatesLoanId") REFERENCES "BestMmkRates"("id") ON DELETE SET NULL ON UPDATE CASCADE;
+ALTER TABLE "MmkTransaction" ADD CONSTRAINT "MmkTransaction_bestMmkRateLoanId_fkey" FOREIGN KEY ("bestMmkRateLoanId") REFERENCES "BestMmkRate"("id") ON DELETE SET NULL ON UPDATE CASCADE;
 
 -- AddForeignKey
 ALTER TABLE "MmkRate" ADD CONSTRAINT "MmkRate_tenorId_fkey" FOREIGN KEY ("tenorId") REFERENCES "Tenor"("id") ON DELETE RESTRICT ON UPDATE CASCADE;
@@ -804,7 +804,7 @@ ALTER TABLE "MmkRate" ADD CONSTRAINT "MmkRate_currencyId_fkey" FOREIGN KEY ("cur
 ALTER TABLE "MmkRate" ADD CONSTRAINT "MmkRate_userSessionId_fkey" FOREIGN KEY ("userSessionId") REFERENCES "UserSession"("id") ON DELETE RESTRICT ON UPDATE CASCADE;
 
 -- AddForeignKey
-ALTER TABLE "BestMmkRates" ADD CONSTRAINT "BestMmkRates_mmkRateId_fkey" FOREIGN KEY ("mmkRateId") REFERENCES "MmkRate"("id") ON DELETE RESTRICT ON UPDATE CASCADE;
+ALTER TABLE "BestMmkRate" ADD CONSTRAINT "BestMmkRate_mmkRateId_fkey" FOREIGN KEY ("mmkRateId") REFERENCES "MmkRate"("id") ON DELETE RESTRICT ON UPDATE CASCADE;
 
 -- AddForeignKey
 ALTER TABLE "MmkCorporate" ADD CONSTRAINT "MmkCorporate_tenorId_fkey" FOREIGN KEY ("tenorId") REFERENCES "Tenor"("id") ON DELETE RESTRICT ON UPDATE CASCADE;
@@ -840,22 +840,22 @@ ALTER TABLE "NegotiateMmk" ADD CONSTRAINT "NegotiateMmk_transactionId_fkey" FORE
 ALTER TABLE "NegotiateMmk" ADD CONSTRAINT "NegotiateMmk_tenorId_fkey" FOREIGN KEY ("tenorId") REFERENCES "Tenor"("id") ON DELETE RESTRICT ON UPDATE CASCADE;
 
 -- AddForeignKey
-ALTER TABLE "FwdRate" ADD CONSTRAINT "FwdRates_mmkUserRatesValueId_fkey" FOREIGN KEY ("mmkUserRatesValueId") REFERENCES "MmkRate"("id") ON DELETE RESTRICT ON UPDATE CASCADE;
+ALTER TABLE "FwdRate" ADD CONSTRAINT "FwdRate_mmkUserRateValueId_fkey" FOREIGN KEY ("mmkUserRateValueId") REFERENCES "MmkRate"("id") ON DELETE RESTRICT ON UPDATE CASCADE;
 
 -- AddForeignKey
-ALTER TABLE "FwdRate" ADD CONSTRAINT "FwdRates_mmkUserRatesCvId_fkey" FOREIGN KEY ("mmkUserRatesCvId") REFERENCES "MmkRate"("id") ON DELETE RESTRICT ON UPDATE CASCADE;
+ALTER TABLE "FwdRate" ADD CONSTRAINT "FwdRate_mmkUserRateCvId_fkey" FOREIGN KEY ("mmkUserRateCvId") REFERENCES "MmkRate"("id") ON DELETE RESTRICT ON UPDATE CASCADE;
 
 -- AddForeignKey
-ALTER TABLE "FwdRate" ADD CONSTRAINT "FwdRates_rateId_fkey" FOREIGN KEY ("rateId") REFERENCES "SpotRate"("id") ON DELETE RESTRICT ON UPDATE CASCADE;
+ALTER TABLE "FwdRate" ADD CONSTRAINT "FwdRate_rateId_fkey" FOREIGN KEY ("rateId") REFERENCES "SpotRate"("id") ON DELETE RESTRICT ON UPDATE CASCADE;
 
 -- AddForeignKey
-ALTER TABLE "FwdTransaction" ADD CONSTRAINT "FwdTransaction_bestFwdRatesAskId_fkey" FOREIGN KEY ("bestFwdRatesAskId") REFERENCES "BestFwdRates"("id") ON DELETE SET NULL ON UPDATE CASCADE;
+ALTER TABLE "FwdTransaction" ADD CONSTRAINT "FwdTransaction_bestFwdRateAskId_fkey" FOREIGN KEY ("bestFwdRateAskId") REFERENCES "BestFwdRate"("id") ON DELETE SET NULL ON UPDATE CASCADE;
 
 -- AddForeignKey
-ALTER TABLE "FwdTransaction" ADD CONSTRAINT "FwdTransaction_bestFwdRatesBidId_fkey" FOREIGN KEY ("bestFwdRatesBidId") REFERENCES "BestFwdRates"("id") ON DELETE SET NULL ON UPDATE CASCADE;
+ALTER TABLE "FwdTransaction" ADD CONSTRAINT "FwdTransaction_bestFwdRateBidId_fkey" FOREIGN KEY ("bestFwdRateBidId") REFERENCES "BestFwdRate"("id") ON DELETE SET NULL ON UPDATE CASCADE;
 
 -- AddForeignKey
-ALTER TABLE "DirectForward" ADD CONSTRAINT "DirectForward_FwdRatesId_fkey" FOREIGN KEY ("FwdRatesId") REFERENCES "FwdRate"("id") ON DELETE RESTRICT ON UPDATE CASCADE;
+ALTER TABLE "DirectForward" ADD CONSTRAINT "DirectForward_FwdRateId_fkey" FOREIGN KEY ("FwdRateId") REFERENCES "FwdRate"("id") ON DELETE RESTRICT ON UPDATE CASCADE;
 
 -- AddForeignKey
 ALTER TABLE "DirectForward" ADD CONSTRAINT "DirectForward_recipientId_fkey" FOREIGN KEY ("recipientId") REFERENCES "UserSession"("id") ON DELETE RESTRICT ON UPDATE CASCADE;
@@ -897,7 +897,7 @@ ALTER TABLE "ForwardCorporateDeal" ADD CONSTRAINT "ForwardCorporateDeal_corporat
 ALTER TABLE "ForwardCorporateDeal" ADD CONSTRAINT "ForwardCorporateDeal_dealerId_fkey" FOREIGN KEY ("dealerId") REFERENCES "UserSession"("id") ON DELETE RESTRICT ON UPDATE CASCADE;
 
 -- AddForeignKey
-ALTER TABLE "BestFwdRates" ADD CONSTRAINT "BestFwdRates_fwdRatesId_fkey" FOREIGN KEY ("fwdRatesId") REFERENCES "FwdRate"("id") ON DELETE RESTRICT ON UPDATE CASCADE;
+ALTER TABLE "BestFwdRate" ADD CONSTRAINT "BestFwdRate_fwdRateId_fkey" FOREIGN KEY ("fwdRateId") REFERENCES "FwdRate"("id") ON DELETE RESTRICT ON UPDATE CASCADE;
 
 -- AddForeignKey
 ALTER TABLE "DirectSwap" ADD CONSTRAINT "DirectSwap_fwdRateRecipientId_fkey" FOREIGN KEY ("fwdRateRecipientId") REFERENCES "FwdRate"("id") ON DELETE RESTRICT ON UPDATE CASCADE;

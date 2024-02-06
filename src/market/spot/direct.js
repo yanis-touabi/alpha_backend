@@ -54,8 +54,8 @@ const Mutation = extendType({
           data: {
             type: args.type,
             sessionRateId: rate.id,
-            bestSpotRatesAskId: !v1?.type ? v1?.bestSpotId : v2?.bestSpotId,
-            bestSpotRatesBidId: v1?.type ? v1?.bestSpotId : v2?.bestSpotId,
+            bestSpotRateAskId: !v1?.type ? v1?.bestSpotId : v2?.bestSpotId,
+            bestSpotRateBidId: v1?.type ? v1?.bestSpotId : v2?.bestSpotId,
             directSpot: {
               create: {
                 recipientId: recipientId,

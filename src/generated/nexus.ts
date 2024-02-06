@@ -841,11 +841,11 @@ export interface NexusGenFieldTypes {
     isLoggedIn: boolean | null; // Boolean
     position: NexusGenRootTypes['Position']; // Position!
     rank: number; // Int!
-    rates: NexusGenRootTypes["SpotMarketRate"][]; // [MarketRate!]!
+    rate: NexusGenRootTypes["SpotMarketRate"][]; // [MarketRate!]!
     session: NexusGenRootTypes['Session']; // Session!
     user: NexusGenRootTypes['User']; // User!
     userId: number | null; // Int
-    userRates: NexusGenRootTypes["SpotMarketRate"][]; // [MarketRate!]!
+    userRate: NexusGenRootTypes["SpotMarketRate"][]; // [MarketRate!]!
   }
   UserSessionLogin: { // field return type
     id: string; // String!
@@ -1269,11 +1269,11 @@ export interface NexusGenFieldTypeNames {
     isLoggedIn: 'Boolean'
     position: 'Position'
     rank: 'Int'
-    rates: "SpotMarketRate"
+    rate: "SpotMarketRate"
     session: 'Session'
     user: 'User'
     userId: 'Int'
-    userRates: "SpotMarketRate"
+    userRate: "SpotMarketRate"
   }
   UserSessionLogin: { // field return type name
     id: 'String'

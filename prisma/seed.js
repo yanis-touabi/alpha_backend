@@ -278,7 +278,7 @@ async function createFakeUsers(numUsers, sid) {
 
     const fakeUserSession = {
       sessionId: sid,
-      userId: uid.id, // Generates a random number between 1 and 4
+      userId: uid.id, // Generate a random number between 1 and 4
     };
     const userSession = await prisma.userSession.create({
       data: fakeUserSession,
@@ -298,39 +298,39 @@ async function createTenors() {
   }
 }
 
-async function createFwdRates(rows) {
+async function createFwdRate(rows) {
   const userSessionIds = await prisma.userSession.findMany();
   const tenors = await prisma.Tenor.findMany();
   const currencies = await prisma.currency.findMany();
-  const rates = await prisma.Rate.findMany();
-  const mmkUserRatesValues = await prisma.mmkUserRates.findMany();
-  const mmkUserRatesCvs = await prisma.mmkUserRates.findMany();
+  const rate = await prisma.Rate.findMany();
+  const mmkUserRateValues = await prisma.mmkUserRate.findMany();
+  const mmkUserRateCvs = await prisma.mmkUserRate.findMany();
 
   while (rows) {
     cpt1 = Math.floor(Math.random() * tenors.length);
-    cpt2 = Math.floor(Math.random() * rates.length);
-    cpt3 = Math.floor(Math.random() * mmkUserRatesValues.length);
-    cpt4 = Math.floor(Math.random() * mmkUserRatesCvs.length);
+    cpt2 = Math.floor(Math.random() * rate.length);
+    cpt3 = Math.floor(Math.random() * mmkUserRateValues.length);
+    cpt4 = Math.floor(Math.random() * mmkUserRateCvs.length);
     cpt5 = Math.floor(Math.random() * userSessionIds.length);
     cpt6 = Math.floor(Math.random() * currencies.length);
 
     tenor = tenors[cpt1];
-    rate = rates[cpt2];
-    mmkUserRatesValue = rates[cpt3];
-    mmkUserRatesCv = rates[cpt4];
+    rate = rate[cpt2];
+    mmkUserRateValue = rate[cpt3];
+    mmkUserRateCv = rate[cpt4];
     userSession = userSessionIds[cpt5];
     currency = currencies[cpt6];
 
     const fwdrateToInsert = await prisma.fwdRate.create({
       data: {
         rateId: rate.id,
-        mmkUserRatesValueId: mmkUserRatesValue.id,
-        mmkUserRatesCvId: mmkUserRatesCv.id,
+        mmkUserRateValueId: mmkUserRateValue.id,
+        mmkUserRateCvId: mmkUserRateCv.id,
         tenorId: tenor.id,
       },
     });
 
-    const fwdrate = await prisma.fwdRatesView.findUnique({
+    const fwdrate = await prisma.fwdRateView.findUnique({
       where: {
         id: fwdrateToInsert.id,
       },
@@ -350,14 +350,14 @@ async function createFwdRates(rows) {
       },
     });
 
-    const lastMaxBidId = await prisma.bestFwdRatesHistory.findFirst({
+    const lastMaxBidId = await prisma.bestFwdRateHistory.findFirst({
       where: {
         type: true,
         currencyId: currency.id,
         tenorId: tenor.id,
       },
       select: {
-        fwdRatesId: true,
+        fwdRateId: true,
         id: true,
       },
       orderBy: {
@@ -366,18 +366,18 @@ async function createFwdRates(rows) {
     });
 
     if (!lastMaxBidId) {
-      // Insert a new row into BestFwdRates for max bid
-      bestFwdRatesBid = await prisma.bestFwdRates.create({
+      // Insert a new row into BestFwdRate for max bid
+      bestFwdRateBid = await prisma.bestFwdRate.create({
         data: {
           type: true,
-          fwdRatesId: fwdrate.id,
+          fwdRateId: fwdrate.id,
         },
       });
-    } else if (lastMaxQotationBid.id != lastMaxBidId.fwdRatesId) {
-      bestFwdRatesBid = await prisma.bestFwdRates.create({
+    } else if (lastMaxQotationBid.id != lastMaxBidId.fwdRateId) {
+      bestFwdRateBid = await prisma.bestFwdRate.create({
         data: {
           type: true,
-          fwdRatesId: lastMaxQotationBid.id,
+          fwdRateId: lastMaxQotationBid.id,
         },
       });
     }
@@ -396,14 +396,14 @@ async function createFwdRates(rows) {
       },
     });
 
-    const lastMinAskId = await prisma.bestFwdRatesHistory.findFirst({
+    const lastMinAskId = await prisma.bestFwdRateHistory.findFirst({
       where: {
         currencyId: currency.id,
         tenorId: tenor.id,
         type: false,
       },
       select: {
-        fwdRatesId: true,
+        fwdRateId: true,
         id: true,
       },
       orderBy: {
@@ -412,18 +412,18 @@ async function createFwdRates(rows) {
     });
 
     if (!lastMinAskId) {
-      // Insert a new row into BestFwdRates for max bid
-      bestFwdRatesAsk = await prisma.bestFwdRates.create({
+      // Insert a new row into BestFwdRate for max bid
+      bestFwdRateAsk = await prisma.bestFwdRate.create({
         data: {
           type: false,
-          fwdRatesId: fwdrate.id,
+          fwdRateId: fwdrate.id,
         },
       });
-    } else if (lastMinQotationAsk.id != lastMinAskId.fwdRatesId) {
-      bestFwdRatesAsk = await prisma.bestFwdRates.create({
+    } else if (lastMinQotationAsk.id != lastMinAskId.fwdRateId) {
+      bestFwdRateAsk = await prisma.bestFwdRate.create({
         data: {
           type: false,
-          fwdRatesId: lastMinQotationAsk.id,
+          fwdRateId: lastMinQotationAsk.id,
         },
       });
     }
@@ -431,7 +431,7 @@ async function createFwdRates(rows) {
     rows = rows - 1;
   }
 
-  console.log("FwdRates records created successfully.");
+  console.log("FwdRate records created successfully.");
 }
 
 async function createSocketToken() {
@@ -507,7 +507,7 @@ async function createRandoMmkUserRate(rows) {
       const userSession = userSessions[cpt2];
       const tenor = tenors[cpt3];
 
-      await prisma.mmkUserRates.create({
+      await prisma.mmkUserRate.create({
         data: {
           deposit,
           loan,
@@ -598,21 +598,21 @@ async function createSessionRate(rows) {
 
 async function createDirectForward(rows) {
   try {
-    const sessionRates = await prisma.sessionRate.findMany();
-    const fwdRates = await prisma.fwdRate.findMany();
+    const sessionRate = await prisma.sessionRate.findMany();
+    const fwdRate = await prisma.fwdRate.findMany();
     const userSessionIds = await prisma.userSession.findMany();
     // Generate a random Boolean (true or false)
     const randomBoolean = Math.random() < 0.5;
 
     while (rows > 0) {
-      cpt1 = Math.floor(Math.random() * sessionRates.length);
-      cpt2 = Math.floor(Math.random() * fwdRates.length);
+      cpt1 = Math.floor(Math.random() * sessionRate.length);
+      cpt2 = Math.floor(Math.random() * fwdRate.length);
       cpt3 = Math.floor(Math.random() * userSessionIds.length);
 
       const amount = parseFloat(faker.finance.amount(1000.0, 1500.0, 3));
 
-      const sessionRate = sessionRates[cpt1];
-      const fwdRate = fwdRates[cpt2];
+      const sessionRate = sessionRate[cpt1];
+      const fwdRate = fwdRate[cpt2];
       const userSessionId = userSessionIds[cpt3];
 
       // 3. Create a new Transaction
@@ -628,7 +628,7 @@ async function createDirectForward(rows) {
         data: {
           amount: amount,
           type: randomBoolean,
-          FwdRatesId: fwdRate.id,
+          FwdRateId: fwdRate.id,
           recipientId: userSessionId.id,
           transactionId: transaction.id,
         },
@@ -647,7 +647,7 @@ async function createDirectForward(rows) {
 
 async function createNegotiateForward(rows) {
   try {
-    const sessionRates = await prisma.sessionRate.findMany();
+    const sessionRate = await prisma.sessionRate.findMany();
     const recipients = await prisma.userSession.findMany();
     const senders = await prisma.userSession.findMany();
     const tenors = await prisma.Tenor.findMany();
@@ -656,13 +656,13 @@ async function createNegotiateForward(rows) {
     const randomBoolean = Math.random() < 0.5;
 
     while (rows > 0) {
-      cpt1 = Math.floor(Math.random() * sessionRates.length);
+      cpt1 = Math.floor(Math.random() * sessionRate.length);
       cpt2 = Math.floor(Math.random() * recipients.length);
       cpt3 = Math.floor(Math.random() * senders.length);
       cpt4 = Math.floor(Math.random() * tenors.length);
 
       const amount = parseFloat(faker.finance.amount(1000.0, 1500.0, 3));
-      const sessionRate = sessionRates[cpt1];
+      const sessionRate = sessionRate[cpt1];
       const recipient = recipients[cpt2];
       const sender = senders[cpt3];
       const tenor = tenors[cpt4];
@@ -699,16 +699,16 @@ async function createNegotiateForward(rows) {
 
 async function createForwardCorporate(rows) {
   try {
-    const sessionRates = await prisma.sessionRate.findMany();
+    const sessionRate = await prisma.sessionRate.findMany();
     const tenors = await prisma.Tenor.findMany();
     // Generate a random Boolean (true or false)
     const randomBoolean = Math.random() < 0.5;
 
     while (rows > 0) {
-      cpt1 = Math.floor(Math.random() * sessionRates.length);
+      cpt1 = Math.floor(Math.random() * sessionRate.length);
       cpt2 = Math.floor(Math.random() * tenors.length);
 
-      const sessionRate = sessionRates[cpt1];
+      const sessionRate = sessionRate[cpt1];
       const tenor = tenors[cpt2];
 
       const amount = parseFloat(faker.finance.amount(1000.0, 1500.0, 3));
@@ -745,14 +745,14 @@ async function createForwardCorporate(rows) {
 async function createForwardCorporateDeal(rows) {
   try {
     const userSessionIds = await prisma.userSession.findMany();
-    const fwdcorporates = await prisma.forwardCorporate.findMany();
+    const fwdcorporate = await prisma.forwardCorporate.findMany();
 
     while (rows > 0) {
       cpt1 = Math.floor(Math.random() * userSessionIds.length);
-      cpt2 = Math.floor(Math.random() * fwdcorporates.length);
+      cpt2 = Math.floor(Math.random() * fwdcorporate.length);
 
       const userSessionId = userSessionIds[cpt1];
-      const fwdcorporate = fwdcorporates[cpt2];
+      const fwdcorporate = fwdcorporate[cpt2];
       const price = parseFloat(faker.finance.amount(1.0, 1.5, 3));
 
       // 4. Create a new DirectForward associated with the Transaction
@@ -846,9 +846,9 @@ async function main4() {
 
 
 
-    console.log("UserSession and FwdRates data seeding complete.");
+    console.log("UserSession and FwdRate data seeding complete.");
   } catch (error) {
-    console.error("Error seeding UserSession and FwdRates data:", error);
+    console.error("Error seeding UserSession and FwdRate data:", error);
   } finally {
     await prisma.$disconnect();
   }

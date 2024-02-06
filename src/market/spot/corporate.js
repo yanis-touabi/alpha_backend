@@ -53,8 +53,8 @@ const Mutation = extendType({
             data: {
               type: args.type,
               sessionRateId: value.id,
-              bestSpotRatesAskId: !v1?.type ? v1?.bestSpotId : v2?.bestSpotId,
-              bestSpotRatesBidId: v1?.type ? v1?.bestSpotId : v2?.bestSpotId,
+              bestSpotRateAskId: !v1?.type ? v1?.bestSpotId : v2?.bestSpotId,
+              bestSpotRateBidId: v1?.type ? v1?.bestSpotId : v2?.bestSpotId,
               corporate: {
                 create: {
                   // data: {
@@ -217,23 +217,23 @@ const Query = extendType({
         // console.log(value)
       },
     })
-    t.nonNull.list.nonNull.field('AllCalls', {
-      type: 'SpotBlotter',
-      args: {
-        id: nonNull(intArg()),
-      },
-      resolve: (_, args, context) => {
-        return context.prisma.spotBlotter.findMany({
-          where: {
-            market: "CORPORATE",
-            sessionId: args.id || undefined
-          },
-          orderBy: {
-            id: "asc"
-          }
-        })
-      },
-    })
+    // t.nonNull.list.nonNull.field('AllCalls', {
+    //   type: 'SpotBlotter',
+    //   args: {
+    //     id: nonNull(intArg()),
+    //   },
+    //   resolve: (_, args, context) => {
+    //     return context.prisma.spotBlotter.findMany({
+    //       where: {
+    //         market: "CORPORATE",
+    //         sessionId: args.id || undefined
+    //       },
+    //       orderBy: {
+    //         id: "asc"
+    //       }
+    //     })
+    //   },
+    // })
     t.nonNull.list.nonNull.field('AllGameCalls', {
       type: "SpotCorporate",
       resolve: async (_, args, context) => {

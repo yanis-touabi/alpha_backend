@@ -70,14 +70,14 @@ const SessionMmkRate = objectType({
  * @property {DateTime} time - The timestamp of the Mmk Transaction.
  * @property {float} dynamicRate - The dynamic rate associated with the Mmk Transaction.
  * @property {int} sessionMmkRateId - The ID of the associated Session Mmk Rate.
- * @property {int} bestMmkRatesLoanId - The ID of the associated Best Mmk Rates for loan.
- * @property {int} bestMmkRatesDepositId - The ID of the associated Best Mmk Rates for deposit.
- * @property {MmkCorporate[]} MmkCorporate - The Mmk Corporates associated with the Mmk Transaction.
+ * @property {int} bestMmkRateLoanId - The ID of the associated Best Mmk Rate for loan.
+ * @property {int} bestMmkRateDepositId - The ID of the associated Best Mmk Rate for deposit.
+ * @property {MmkCorporate[]} MmkCorporate - The Mmk Corporate associated with the Mmk Transaction.
  * @property {DirectMmk[]} MmkDirectTransaction - The Direct Mmks associated with the Mmk Transaction.
  * @property {NegotiateMmk[]} NegotiateMmk - The Negotiate Mmks associated with the Mmk Transaction.
  * @property {SessionMmkRate} SessionMmkRate - The Session Mmk Rate associated with the Mmk Transaction.
- * @property {BestMmkRates} bestMmkDepositRates - The Best Mmk Rates associated with the Mmk Transaction for deposit.
- * @property {BestMmkRates} bestMmkLoanRates - The Best Mmk Rates associated with the Mmk Transaction for loan.
+ * @property {BestMmkRate} bestMmkDepositRate - The Best Mmk Rate associated with the Mmk Transaction for deposit.
+ * @property {BestMmkRate} bestMmkLoanRate - The Best Mmk Rate associated with the Mmk Transaction for loan.
  */
 const MmkTransaction = objectType({
   name: 'MmkTransaction',
@@ -87,8 +87,8 @@ const MmkTransaction = objectType({
     t.field('time', { type: 'DateTime' })
     t.float('dynamicRate')
     t.int('sessionMmkRateId')
-    t.int('bestMmkRatesLoanId')
-    t.int('bestMmkRatesDepositId')
+    t.int('bestMmkRateLoanId')
+    t.int('bestMmkRateDepositId')
 
     t.field('mmkCorporate', {
       type: 'MmkCorporate',
@@ -126,20 +126,20 @@ const MmkTransaction = objectType({
       },
     })
 
-    t.field('bestMmkDepositRates', {
-      type: 'BestMmkRates',
+    t.field('bestMmkDepositRate', {
+      type: 'BestMmkRate',
       resolve: (parent, _, context) => {
-        return context.prisma.bestMmkRates.findUnique({
-          where: { id: parent.bestMmkRatesDepositId },
+        return context.prisma.bestMmkRate.findUnique({
+          where: { id: parent.bestMmkRateDepositId },
         })
       },
     })
 
-    t.field('bestMmkLoanRates', {
-      type: 'BestMmkRates',
+    t.field('bestMmkLoanRate', {
+      type: 'BestMmkRate',
       resolve: (parent, _, context) => {
-        return context.prisma.bestMmkRates.findUnique({
-          where: { id: parent.bestMmkRatesLoanId },
+        return context.prisma.bestMmkRate.findUnique({
+          where: { id: parent.bestMmkRateLoanId },
         })
       },
     })
@@ -159,9 +159,9 @@ const MmkTransaction = objectType({
  * @property {Tenor} tenor - The Tenor associated with the Mmk Rate.
  * @property {Currency} currency - The Currency associated with the Mmk Rate.
  * @property {UserSession} userSession - The User Session associated with the Mmk Rate.
- * @property {FwdRates[]} FwdRates - The Fwd Rates associated with the Mmk Rate (Value).
- * @property {FwdRates[]} FwdRatesCv - The Fwd Rates associated with the Mmk Rate (Counter value).
- * @property {BestMmkRates[]} BestMmkRates - The Best Mmk Rates associated with the Mmk Rate.
+ * @property {FwdRate[]} FwdRate - The Fwd Rate associated with the Mmk Rate (Value).
+ * @property {FwdRate[]} FwdRateCv - The Fwd Rate associated with the Mmk Rate (Counter value).
+ * @property {BestMmkRate[]} BestMmkRate - The Best Mmk Rate associated with the Mmk Rate.
  * @property {DirectMmk[]} MmkDirectTransaction - The Direct Mmk Transactions associated with the Mmk Rate.
  */
 const MmkRate = objectType({
@@ -205,26 +205,26 @@ const MmkRate = objectType({
     t.list.field("FwdRate", {
       type: "FwdRate",
       resolve: (parent, _, context) => {
-        return context.prisma.FwdRates.findMany({
+        return context.prisma.FwdRate.findMany({
           where: { currencyIdValue: parent.currencyId },
         })
       },
     })
 
-    t.list.field('FwdRatesCv', {
+    t.list.field('FwdRateCv', {
       type: "FwdRate",
       resolve: (parent, _, context) => {
-        return context.prisma.FwdRates.findMany({
+        return context.prisma.FwdRate.findMany({
           where: { currencyIdCv: parent.currencyId },
         })
       },
     })
 
-    t.list.field('BestMmkRates', {
-      type: 'BestMmkRates',
+    t.list.field('BestMmkRate', {
+      type: 'BestMmkRate',
       resolve: (parent, _, context) => {
-        return context.prisma.bestMmkRates.findMany({
-          where: { mmkRatesId: parent.id },
+        return context.prisma.bestMmkRate.findMany({
+          where: { mmkRateId: parent.id },
         })
       },
     })
@@ -233,7 +233,7 @@ const MmkRate = objectType({
       type: 'DirectMmk',
       resolve: (parent, _, context) => {
         return context.prisma.directMmk.findMany({
-          where: { mmkRatesId: parent.id },
+          where: { mmkRateId: parent.id },
         })
       },
     })
@@ -437,23 +437,23 @@ const MmkCorporateDeal = objectType({
 })
 
 /**
- * Represents Best Mmk Rates in GraphQL.
- * @typedef {object} BestMmkRates
- * @property {int} id - The ID of the Best Mmk Rates.
- * @property {boolean} type - The type of the Best Mmk Rates (true for deposit, false for loan).
+ * Represents Best Mmk Rate in GraphQL.
+ * @typedef {object} BestMmkRate
+ * @property {int} id - The ID of the Best Mmk Rate.
+ * @property {boolean} type - The type of the Best Mmk Rate (true for deposit, false for loan).
  * @property {int} mmkRateId - The ID of the associated Mmk Rate.
- * @property {MmkRate} MmkUserRates - The Mmk Rate associated with the Best Mmk Rates.
- * @property {MmkTransaction[]} MmkTransactionD - The Mmk Transactions associated with the Best Mmk Rates for deposit.
- * @property {MmkTransaction[]} MmkTransactionL - The Mmk Transactions associated with the Best Mmk Rates for loan.
+ * @property {MmkRate} MmkUserRate - The Mmk Rate associated with the Best Mmk Rate.
+ * @property {MmkTransaction[]} MmkTransactionD - The Mmk Transactions associated with the Best Mmk Rate for deposit.
+ * @property {MmkTransaction[]} MmkTransactionL - The Mmk Transactions associated with the Best Mmk Rate for loan.
  */
-const BestMmkRates = objectType({
-  name: 'BestMmkRates',
+const BestMmkRate = objectType({
+  name: 'BestMmkRate',
   definition(t) {
     t.int('id')
     t.boolean('type')
     t.int('mmkRateId')
 
-    t.field('mmkUserRates', {
+    t.field('mmkUserRate', {
       type: 'MmkRate',
       resolve: (parent, _, context) => {
         return context.prisma.mmkRate.findUnique({
@@ -466,7 +466,7 @@ const BestMmkRates = objectType({
       type: 'MmkTransaction',
       resolve: (parent, _, context) => {
         return context.prisma.mmkTransaction.findMany({
-          where: { bestMmkRatesDepositId: parent.id },
+          where: { bestMmkRateDepositId: parent.id },
         })
       },
     })
@@ -475,7 +475,7 @@ const BestMmkRates = objectType({
       type: 'MmkTransaction',
       resolve: (parent, _, context) => {
         return context.prisma.mmkTransaction.findMany({
-          where: { bestMmkRatesLoanId: parent.id },
+          where: { bestMmkRateLoanId: parent.id },
         })
       },
     })
@@ -489,7 +489,7 @@ const BestMmkRates = objectType({
  * Represents Mmk Best Market Rate in GraphQL.
  * @typedef {object} MmkBestMarketRate
  * @property {int} id - The ID of the Mmk Best Market Rate.
- * @property {int} bestMmkRatesHistoryId - The ID of the associated Best Mmk Rates History.
+ * @property {int} bestMmkRateHistoryId - The ID of the associated Best Mmk Rate History.
  * @property {int} mmkRateId - The ID of the associated Mmk Rate.
  * @property {int} sessionId - The ID of the associated Session.
  * @property {float} deposit - The deposit associated with the Mmk Best Market Rate.
@@ -506,8 +506,7 @@ const MmkBestMarketRate = objectType({
   name: 'MmkBestMarketRate',
   definition(t) {
     t.nonNull.int('id')
-    t.int('bestMmkRatesHistoryId')
-    t.int('mmkRateId')
+    t.int('bestMmkId')
     t.int('sessionId')
     t.float('deposit')
     t.float('loan')
@@ -518,7 +517,6 @@ const MmkBestMarketRate = objectType({
     t.string('currency')
     t.string('fullname')
     t.int('tenor')
-    t.int("market")
 
     t.field('currency', {
       type: 'Currency',
@@ -719,8 +717,8 @@ const MmkQuotation = objectType({
  * @property {float} loan - The loan associated with the Mmk Transaction Rate.
  * @property {float} deposit - The deposit associated with the Mmk Transaction Rate.
  * @property {DateTime} time - The timestamp associated with the Mmk Transaction Rate.
- * @property {int} bestMmkRatesLoanId - The ID of the associated Best Mmk Rates for loan.
- * @property {int} bestMmkRatesDepositId - The ID of the associated Best Mmk Rates for deposit.
+ * @property {int} bestMmkRateLoanId - The ID of the associated Best Mmk Rate for loan.
+ * @property {int} bestMmkRateDepositId - The ID of the associated Best Mmk Rate for deposit.
  * @property {int} sessionMmkRateId - The ID of the associated Session Mmk Rate.
  * @property {int} tenorId - The ID of the associated Tenor.
  * @property {int} tenor - The tenor associated with the Mmk Transaction Rate.
@@ -733,26 +731,26 @@ const MmkTransactionRate = objectType({
     t.float('loan')
     t.float('deposit')
     t.field('time', { type: 'DateTime' })
-    t.int('bestMmkRatesLoanId')
-    t.int('bestMmkRatesDepositId')
+    t.int('bestMmkRateLoanId')
+    t.int('bestMmkRateDepositId')
     t.int('sessionMmkRateId')
     t.int('tenorId')
     t.int('tenor')
 
-    t.field('bestMmkRatesLoan', {
-      type: 'BestMmkRates',
+    t.field('bestMmkRateLoan', {
+      type: 'BestMmkRate',
       resolve: (parent, _, context) => {
-        return context.prisma.bestMmkRates.findUnique({
-          where: { id: parent.bestMmkRatesLoanId },
+        return context.prisma.bestMmkRate.findUnique({
+          where: { id: parent.bestMmkRateLoanId },
         })
       },
     })
 
-    t.field('bestMmkRatesDeposit', {
-      type: 'BestMmkRates',
+    t.field('bestMmkRateDeposit', {
+      type: 'BestMmkRate',
       resolve: (parent, _, context) => {
-        return context.prisma.bestMmkRates.findUnique({
-          where: { id: parent.bestMmkRatesDepositId },
+        return context.prisma.bestMmkRate.findUnique({
+          where: { id: parent.bestMmkRateDepositId },
         })
       },
     })
@@ -884,7 +882,7 @@ const MmkBestDealers = objectType({
 const MmkBlotter = objectType({
   name: 'MmkBlotter',
   definition(t) {
-    t.int('id')
+    t.nonNull.int('id')
     t.string('market')
     t.boolean('action')
     t.int('senderId')
@@ -1079,17 +1077,17 @@ const MmkLastSessionRate = objectType({
 })
 
 /**
- * Represents Mmk Central Rates in GraphQL.
- * @typedef {object} MmkCentralRates
- * @property {float} loan - The loan associated with the Mmk Central Rates.
- * @property {float} deposit - The deposit associated with the Mmk Central Rates.
+ * Represents Mmk Central Rate in GraphQL.
+ * @typedef {object} MmkCentralRate
+ * @property {float} loan - The loan associated with the Mmk Central Rate.
+ * @property {float} deposit - The deposit associated with the Mmk Central Rate.
  * @property {int} sessionId - The ID of the associated Session.
  * @property {int} currencyId - The ID of the associated Currency.
  * @property {int} tenorId - The ID of the associated Tenor.
- * @property {int} state - The state associated with the Mmk Central Rates.
+ * @property {int} state - The state associated with the Mmk Central Rate.
  */
-const MmkCentralRates = objectType({
-  name: 'MmkCentralRates',
+const MmkCentralRate = objectType({
+  name: 'MmkCentralRate',
   definition(t) {
     t.float('loan')
     t.float('deposit')
@@ -1225,7 +1223,7 @@ module.exports = {
   NegotiateMmk,
   MmkCorporate,
   MmkCorporateDeal,
-  BestMmkRates,
+  BestMmkRate,
   // views
   MmkBestMarketRate,
   MmkQuotation,
@@ -1236,7 +1234,7 @@ module.exports = {
   MmkUserBlotter,
   MmkFullUserDynamicView,
   MmkLastSessionRate,
-  MmkCentralRates,
+  MmkCentralRate,
   MmkDynamicRate,
   MmkRank,
   MmkMarketRate

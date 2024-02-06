@@ -35,8 +35,8 @@ const Mutation = extendType({
               rateId: value.id,
             },
             select: {
-              mmkUserRatesCvId: true,
-              mmkUserRatesValueId: true,
+              mmkUserRateCvId: true,
+              mmkUserRateValueId: true,
               rateId: true,
             },
           })

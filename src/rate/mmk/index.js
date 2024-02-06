@@ -10,15 +10,15 @@ const mmkRateQuery = extendType({
   type: 'Query',
   definition(t) {
     /**
-     * Load MMK rates.
+     * Load MMK rate.
      * @param {int} args.currencyId - The ID of the session currency.
      * @param {int} tenorId - The ID of the tenor.
-     * @returns {Array} - A list of MMK rates.
+     * @returns {Array} - A list of MMK rate.
      * @memberOf mmkRateQuery
-     * @name loadLastMmkUsersRates
+     * @name loadLastMmkUsersRate
      * @function
      */
-    t.list.field('loadLastMmkUsersRates', {
+    t.list.field('loadLastMmkUsersRate', {
       type: 'MmkRate',
       args: {
         currencyId: nonNull(intArg()),
@@ -75,7 +75,7 @@ const mmkRateQuery = extendType({
      * @typedef {object} LoadLastMmkUserQuotationField
      * @property {int} args.currencyId - The currency ID for filtering LastFwdUserQuotation records.
      * @returns {Array.<LastMmkUserQotation>} - List of LastFwdUserQotation records.
-     * @memberOf Rates
+     * @memberOf Rate
      * @name loadLastMmkUserQuotation
      * @function
      */
@@ -131,14 +131,14 @@ const mmkRateQuery = extendType({
     })
 
     /**
-     * Load the best MMK rates.
-     * @param {boolean} args.type - The type of rates (true for deposit, false for loan).
-     * @returns {Array} - A list of the best MMK rates.
+     * Load the best MMK rate.
+     * @param {boolean} args.type - The type of rate (true for deposit, false for loan).
+     * @returns {Array} - A list of the best MMK rate.
      * @memberOf mmkRateQuery
-     * @name loadBestMmkRates
+     * @name loadBestMmkRate
      * @function
      */
-    t.list.field('loadBestMmkRates', {
+    t.list.field('loadBestMmkRate', {
       type: 'MmkBestMarketRate',
       args: {
         currencyId: nonNull(intArg()),
@@ -163,7 +163,7 @@ const mmkRateQuery = extendType({
      * @typedef {object} LoadBlotterMmkField
      * @property {boolean} args.transactionType - The transaction type for filtering BlotterForward records (optional).
      * @returns {Array.<BlotterMmk>} - List of BlotterMmk records.
-     * @memberOf Rates
+     * @memberOf Rate
      * @name loadBlotterMmk
      * @function
      */
@@ -199,17 +199,17 @@ const MmkRateMutation = extendType({
   type: 'Mutation',
   definition(t) {
     /**
-     * Add MMK user rates.
+     * Add MMK user rate.
      * @param {float} args.deposit - The deposit rate value.
      * @param {float} args.loan - The loan rate value.
      * @param {int} args.tenorId - The ID of the tenor.
      * @param {int} args.currencyId - The ID of the session currency.
-     * @returns {object} - The created MMK user rates.
+     * @returns {object} - The created MMK user rate.
      * @memberOf MmkRateMutation
-     * @name addMmkUserRates
+     * @name addMmkUserRate
      * @function
      */
-    t.field('addMmkUserRates', {
+    t.field('addMmkUserRate', {
       type: 'MmkRate',
       args: {
         deposit: nonNull(floatArg()),
@@ -223,7 +223,7 @@ const MmkRateMutation = extendType({
         const session = await getSession(context)
 
         // create the new mmkUserPosition
-        const mmkUserRates = await context.prisma.mmkRate.create({
+        const mmkUserRate = await context.prisma.mmkRate.create({
           data: {
             deposit: args.deposit,
             loan: args.loan,
@@ -238,16 +238,16 @@ const MmkRateMutation = extendType({
             where: {
               OR: [
                 {
-                  mmkUserRatesCvId: mmkUserRates.id,
+                  mmkUserRateCvId: mmkUserRate.id,
                 },
                 {
-                  mmkUserRatesValueId: mmkUserRates.id,
+                  mmkUserRateValueId: mmkUserRate.id,
                 },
               ],
             },
             select: {
-              mmkUserRatesCvId: true,
-              mmkUserRatesValueId: true,
+              mmkUserRateCvId: true,
+              mmkUserRateValueId: true,
               rateId: true,
             },
           })
@@ -257,12 +257,12 @@ const MmkRateMutation = extendType({
             }),
           )
         context.pubsub.publish('LAST_MMK_USER_RATES', {
-          lastMmkUsersRates: mmkUserRates,
+          lastMmkUsersRate: mmkUserRate,
           sessionId: session.id,
           currencyId: args.currencyId,
           id: userSessionId,
         })
-        return mmkUserRates
+        return mmkUserRate
       },
     })
   },

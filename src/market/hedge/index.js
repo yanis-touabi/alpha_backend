@@ -92,7 +92,7 @@ HedgedQuery = extendType({
     });
 
     t.list.field("loadBestMmkTransactions", {
-      type: "BestMmkRatesView",
+      type: "BestMmkRateView",
       args: {
         currencyId: nonNull(intArg()),
       },
@@ -101,7 +101,7 @@ HedgedQuery = extendType({
         if (!session) {
           return new GraphQLError("invalid Token");
         }
-        return context.prisma.BestMmkRatesView.findMany({
+        return context.prisma.BestMmkRateView.findMany({
           where: {
             sessionId: session.id,
             currencyId: args.currencyId,
@@ -120,7 +120,7 @@ const HedgedMutation = extendType({
   type: "Mutation",
   definition(t) {
     /**
-     * Hedge the value of a transaction based on market rates.
+     * Hedge the value of a transaction based on market rate.
      * @param {int} args.transactionId - The ID of the transaction to hedge.
      * @returns {Hedged} The newly created hedged transaction.
      * @memberOf HedgedMutation
@@ -296,7 +296,7 @@ const HedgedMutation = extendType({
 
           // check if the deposit is provided
           if (inputData.deposit) {
-            bestFwdRateDeposit = await context.prisma.BestMmkRatesView.findFirst(
+            bestFwdRateDeposit = await context.prisma.BestMmkRateView.findFirst(
               {
                 where: {
                   type: type,
@@ -312,7 +312,7 @@ const HedgedMutation = extendType({
 
           // check if the loan is provided
           if (inputData.loan) {
-            bestFwdRateLoan = await context.prisma.BestMmkRatesView.findFirst({
+            bestFwdRateLoan = await context.prisma.BestMmkRateView.findFirst({
               where: {
                 type: type,
                 currencyId: currencyId,

@@ -1,6 +1,6 @@
 const dayjs = require('dayjs')
 const { objectType, enumType, nonNull, intArg, unionType } = require('nexus')
-// const Corporates = require('./corporate')
+// const Corporate = require('./corporate')
 const Forwards = require('./fwd')
 const Hedgeds = require('./hedged')
 const Swaps = require('./swap')
@@ -127,7 +127,7 @@ const UserSession = objectType({
         })
       },
     })
-    t.nonNull.list.nonNull.field('rates', {
+    t.nonNull.list.nonNull.field('rate', {
       type: "SpotMarketRate",
       resolve: (parent, _, context) => {
         return context.prisma.spotMarketRate.findMany({
@@ -137,7 +137,7 @@ const UserSession = objectType({
         })
       },
     }),
-      t.nonNull.list.nonNull.field('userRates', {
+      t.nonNull.list.nonNull.field('userRate', {
         type: "SpotMarketRate",
         resolve: (parent, _, context) => {
           return context.prisma.spotLastQuotation.findMany({
@@ -877,7 +877,6 @@ const BestMarketRate = objectType({
     t.int('sessionId')
     t.int('market')
     t.string('fullname')
-    t.int("market")
     // t.int("email")
     // t.int("baned")
     // t.int("created")
@@ -895,12 +894,12 @@ const SpotBlotter = objectType({
     t.float('sell')
     t.string('market')
     t.boolean('action')
-    t.int('amount')
+    t.float('amount')
     t.float('price')
     t.float('dynamicRate')
     t.int('senderId')
     t.int('recipientId')
-    t.string('sessionId')
+    t.int('sessionId')
     t.string('fullnameSender')
     t.string('fullnameRecipient')
     t.field('time', { type: 'DateTime' })
@@ -1121,7 +1120,7 @@ module.exports = {
   MarketRate,
   Admin,
   AuthAdminPayload,
-  // Corporates,
+  // Corporate,
   Forwards,
   Hedgeds,
   Swaps,

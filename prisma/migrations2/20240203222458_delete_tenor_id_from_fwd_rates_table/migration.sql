@@ -1,11 +1,11 @@
 /*
   Warnings:
 
-  - You are about to drop the column `tenorId` on the `FwdRates` table. All the data in the column will be lost.
+  - You are about to drop the column `tenorId` on the `FwdRate` table. All the data in the column will be lost.
 
 */
 -- DropForeignKey
-ALTER TABLE "FwdRate" DROP CONSTRAINT "FwdRates_tenorId_fkey";
+ALTER TABLE "FwdRate" DROP CONSTRAINT "FwdRate_tenorId_fkey";
 
 -- AlterTable
 ALTER TABLE "FwdRate" DROP COLUMN "tenorId";

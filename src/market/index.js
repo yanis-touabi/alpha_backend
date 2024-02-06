@@ -21,7 +21,7 @@ const Query = extendType({
                     return context.prisma.tenor.findMany()
                 },
             }),
-            t.nonNull.list.nonNull.field('ratesBySession', {
+            t.nonNull.list.nonNull.field('rateBySession', {
                 type: 'MarketRateType',
                 args: {
                     id: intArg(),
@@ -134,21 +134,57 @@ const Query = extendType({
                 },
             }),
             t.nonNull.list.nonNull.field('AllCalls', {
-                type: 'SpotBlotter',
+                type: 'BlotterType',
                 args: {
                     id: nonNull(intArg()),
                 },
-                resolve: (_, args, context) => {
-                    return context.prisma.spotBlotter.findMany({
+                resolve: async (_, args, context) => {
+                    switch (args.marketId) {
+                        case 1: {
+                            const value = await context.prisma.spotBlotter.findMany({
+                                where: {
+                                    market: "CORPORATE",
+                                    sessionId: args.id,
+                                },
+                                orderBy: {
+                                    id: 'desc',
+                                },
+                            })
+                            return value.map((v) => ({
+                                ...v,
+                                marketType: 1
+                            }))
+                        }
+                        case 2: {
+                            const value = await context.prisma.fwdBlotter.findMany({
+                                where: {
+                                    market: "CORPORATE",
+                                    sessionId: args.id,
+                                },
+                                orderBy: {
+                                    id: 'desc',
+                                },
+                            })
+                            return value.map((v) => ({
+                                ...v,
+                                marketType: 2
+                            }))
+                        }
+                    }
+                    const value = await context.prisma.mmkBlotter.findMany({
                         where: {
                             market: "CORPORATE",
-                            sessionId: args.id || undefined
+                            sessionId: args.id,
                         },
                         orderBy: {
-                            id: "asc"
-                        }
+                            id: 'desc',
+                        },
                     })
-                },
+                    return value.map((v) => ({
+                        ...v,
+                        marketType: 3
+                    }))
+                }
             })
     },
 })
@@ -207,11 +243,117 @@ const MarketRateType = unionType({
     },
 })
 
+const BlotterType = unionType({
+    name: 'BlotterType',
+    definition(t) {
+        t.members("SpotBlotter", 'FwdBlotter', 'MmkBlotter')
+    },
+    resolveType: (v) => {
+        switch (v.marketType) {
+            case 1: return "SpotBlotter";
+            case 2: return "FwdBlotter";
+        }
+        return "MmkBlotter";
+    },
+})
+
+
+const SpotBestMarketRate = extendType({
+    type: 'SpotBestMarketRate',
+    definition(t) {
+        t.int("market", { resolve: () => 1 })
+    }
+})
+const FwdBestMarketRate = extendType({
+    type: 'SpotBestMarketRate',
+    definition(t) {
+        t.int("market", { resolve: () => 2 })
+    }
+})
+
+const MmkBestMarketRate = extendType({
+    type: 'MmkBestMarketRate',
+    definition(t) {
+        t.int("market", { resolve: () => 3 })
+    }
+})
+
+const SpotMarketRate = extendType({
+    type: 'SpotMarketRate',
+    definition(t) {
+        t.int("market", { resolve: () => 1 })
+    }
+})
+const FwdMarketRate = extendType({
+    type: 'SpotMarketRate',
+    definition(t) {
+        t.int("market", { resolve: () => 2 })
+    }
+})
+
+const MmkMarketRate = extendType({
+    type: 'MmkMarketRate',
+    definition(t) {
+        t.int("market", { resolve: () => 3 })
+    }
+})
+const SpotBlotter = extendType({
+    type: 'SpotBlotter',
+    definition(t) {
+        t.int("marketType", { resolve: () => 1 })
+    }
+})
+const FwdBlotter = extendType({
+    type: 'FwdBlotter',
+    definition(t) {
+        t.int("marketType", { resolve: () => 2 })
+    }
+})
+
+const MmkBlotter = extendType({
+    type: 'MmkBlotter',
+    definition(t) {
+        t.int("marketType", { resolve: () => 3 })
+    }
+})
+// const SpotCorporate = extendType({
+//     type: 'SpotCorporate',
+//     definition(t) {
+//         t.int("market", { resolve: () => 1 })
+//     }
+// })
+// const ForwardCorporate = extendType({
+//     type: 'ForwardCorporate',
+//     definition(t) {
+//         t.int("market", { resolve: () => 2 })
+//     }
+// })
+
+// const MmkCorporate = extendType({
+//     type: 'MmkCorporate',
+//     definition(t) {
+//         t.int("market", { resolve: () => 3 })
+//     }
+// })
+
 module.exports = {
     SessionMarket,
     Spot,
     Forward,
+    BlotterType,
+    // SpotCorporate,
+    // ForwardCorporate,
+    // MmkCorporate,
+    SpotMarketRate,
+    FwdMarketRate,
+    MmkMarketRate,
+    SpotBestMarketRate,
+    FwdBestMarketRate,
+    MmkBestMarketRate,
     // Hedged,
+    MmkBlotter,
+    FwdBlotter,
+    SpotBlotter,
     // Swap,
     MarketRateType,
     Mmk,
