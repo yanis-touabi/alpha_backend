@@ -211,22 +211,22 @@ const Query = extendType({
         return value
       },
     })
-    t.nonNull.list.nonNull.field('BestmarketBySession', {
-      type: 'BestMarketRate',
-      args: {
-        id: intArg(),
-      },
-      resolve: async (_, args, context) => {
-        return context.prisma.bestMarketRate.findMany({
-          where: {
-            sessionId: args.id,
-          },
-          orderBy: {
-            id: 'desc',
-          },
-        })
-      },
-    })
+    // t.nonNull.list.nonNull.field('BestmarketBySession', {
+    //   type: 'BestMarketRate',
+    //   args: {
+    //     id: intArg(),
+    //   },
+    //   resolve: async (_, args, context) => {
+    //     return context.prisma.bestMarketRate.findMany({
+    //       where: {
+    //         sessionId: args.id,
+    //       },
+    //       orderBy: {
+    //         id: 'desc',
+    //       },
+    //     })
+    //   },
+    // })
   },
 })
 

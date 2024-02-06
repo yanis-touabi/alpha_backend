@@ -103,7 +103,18 @@ const Mutation = objectType({
                 ),
             },
             resolve: async (_, args, context) => {
-
+                try {
+                    return await context.prisma.session.create({
+                        data: args.data
+                    })
+                }
+                catch (e) {
+                    console.log(e)
+                    return new GraphQLError(e)
+                }
+                return new GraphQLError(
+                    "Please Use different Name"
+                )
                 const { maxSession } = await context.prisma.superUser.findFirst()
                 const { _count } = await context.prisma.session.aggregate({
                     _count: {
@@ -291,62 +302,159 @@ const SessionCreateInput = inputObjectType({
         t.float('startedPos')
         t.float('limit')
         t.float('direct')
-        t.int('defaultCurrencyId')
         t.field('starting', { type: "DateTime", default: DateTime.value })
         t.int('interval')
-        t.int('sessionLimit')
+        t.int('defaultCurrencyId')
         t.field('config', {
-            type: "SessionCreatConfigInput"
+            type: "ConfigCreateInput"
         })
         t.field('spread', {
             type: "SpreadCreateInput"
         })
-        t.nonNull.list.nonNull.field("sessionRate", { type: "SessionCurrencyRateInput" })
-        t.int('graph')
-        t.nonNull.list.nonNull.field("sessionCurrency", {
-            type: "SessionCurrenciesInput"
+        t.field("sessionRate", {
+            type: "SessionRateCreateInput"
+        })
+        t.field("sessionCurrency", {
+            type: "SessionCurrencyCreateInput"
+        })
+        t.field("sessionMmkRate", {
+            type: "SessionMmkRateCreateInput"
+        })
+        t.field("markets", {
+            type: "MarketCreateInput"
         })
     },
 })
 
-
-
-
-const SessionCurrencyInput = inputObjectType({
-    name: 'SessionCurrencyInput',
-    definition(t) {
-        t.int("currencyId")
-    },
-})
-
-const Create = inputObjectType({
-    name: 'Create',
-    definition(t) {
-        t.field("create", { type: "SessionCurrencyRateInput" })
-    },
-})
-const SessionCurrenciesInput = inputObjectType({
-    name: 'SessionCurrenciesInput',
-    definition(t) {
-        t.int("currencyId")
-    },
-})
-
-const SessionCurrencyRateInput = inputObjectType({
-    name: 'SessionCurrencyRateInput',
-    definition(t) {
-        t.int("currencyId")
-        t.float("rate")
-    },
-})
-
-const SessionCreatConfigInput = inputObjectType({
-    name: 'SessionCreatConfigInput',
+const ConfigInput = inputObjectType({
+    name: 'ConfigInput',
     definition(t) {
         t.boolean('pause')
         t.boolean('closed')
     },
 })
+const ConfigCreateInput = inputObjectType({
+    name: 'ConfigCreateInput',
+    definition(t) {
+        t.field('create', { type: "ConfigInput" })
+    },
+})
+const SpreadInput = inputObjectType({
+    name: 'SpreadInput',
+    definition(t) {
+        t.int('value')
+    },
+})
+
+const SpreadCreateInput = inputObjectType({
+    name: 'SpreadCreateInput',
+    definition(t) {
+        t.field('create', { type: "SpreadInput" })
+    },
+})
+
+
+const SessionRateInput = inputObjectType({
+    name: 'SessionRateInput',
+    definition(t) {
+        t.int('currencyId')
+        t.float('rate')
+    },
+})
+
+const SessionRateCreateInput = inputObjectType({
+    name: 'SessionRateCreateInput',
+    definition(t) {
+        t.list.field('create', { type: "SessionRateInput" })
+    },
+})
+
+
+const SessionCurrencyInput = inputObjectType({
+    name: 'SessionCurrencyInput',
+    definition(t) {
+        t.int('currencyId')
+    },
+})
+const SessionCurrencyCreateInput = inputObjectType({
+    name: 'SessionCurrencyCreateInput',
+    definition(t) {
+        t.list.field('create', { type: "SessionCurrencyInput" })
+    },
+})
+
+const SessionMmkRateInput = inputObjectType({
+    name: 'SessionMmkRateInput',
+    definition(t) {
+        t.int('tenorId')
+        t.int('currencyId')
+        t.float('rate')
+    },
+})
+
+const SessionMmkRateCreateInput = inputObjectType({
+    name: 'SessionMmkRateCreateInput',
+    definition(t) {
+        t.list.field('create', { type: "SessionMmkRateInput" })
+    },
+})
+
+const MarketInput = inputObjectType({
+    name: 'MarketInput',
+    definition(t) {
+        t.int('marketId')
+    },
+})
+
+const MarketCreateInput = inputObjectType({
+    name: 'MarketCreateInput',
+    definition(t) {
+        t.list.field('create', { type: "MarketInput" })
+    },
+})
+// const SessionCurrencyInput = inputObjectType({
+//     name: 'SessionCurrencyInput',
+//     definition(t) {
+//         t.int("currencyId")
+//     },
+// })
+
+
+// const CurrencyInput = inputObjectType({
+//     name: 'CurrencyInput',
+//     definition(t) {
+//         t.int("currencyId")
+//     },
+// })
+
+// const Create = inputObjectType({
+//     name: 'Create',
+//     definition(t) {
+//         t.field("create", { type: "SessionCurrencyRateInput" })
+//     },
+// })
+// const SessionCurrenciesInput = inputObjectType({
+//     name: 'SessionCurrenciesInput',
+//     definition(t) {
+//         t.int("currencyId")
+//     },
+// })
+
+// const SessionCurrencyRateInput = inputObjectType({
+//     name: 'SessionCurrencyRateInput',
+//     definition(t) {
+//         t.int("currencyId")
+//         t.float("rate")
+//     },
+// })
+
+// const SessionCreatConfigInput = inputObjectType({
+//     name: 'SessionCreatConfigInput',
+//     definition(t) {
+//         t.boolean('pause')
+//         t.boolean('closed')
+//     },
+// })
 const SessionItems = inputObjectType({
     name: 'SessionItems',
     definition(t) {
@@ -354,4 +462,22 @@ const SessionItems = inputObjectType({
         t.float('value')
     },
 })
-module.exports = { SessionCreateInput, SessionItems, Create, SessionCurrenciesInput, SessionCurrencyRateInput, SessionCurrencyInput, SessionCreatConfigInput, Mutation, Query }
+
+// const SpreadCreateInput = inputObjectType({
+//     name: 'SpreadCreateInput',
+//     definition(t) {
+//         t.int('value')
+//     },
+// })
+
+module.exports = {
+    SessionCreateInput, SpreadCreateInput,
+    SessionRateCreateInput, SessionCurrencyCreateInput,
+    SessionMmkRateInput, SessionMmkRateCreateInput,
+    ConfigInput, ConfigCreateInput,
+    SpreadInput, SessionRateInput,
+    MarketCreateInput,
+    MarketInput,
+    SessionCurrencyInput, Mutation, Query,
+    SessionItems
+}

@@ -117,6 +117,19 @@ async function main() {
     },
     ]
   })
+  await prisma.market.createMany({
+    data: [
+      {
+        name: "Spot"
+      },
+      {
+        name: "Forward"
+      },
+      {
+        name: "Money Market"
+      },
+    ]
+  })
   await prisma.superUser.create({
     data: {
       adminId: value.id,

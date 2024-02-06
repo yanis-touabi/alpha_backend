@@ -31,11 +31,5 @@ const Mutation = extendType({
 
 
 
-const SpreadCreateInput = inputObjectType({
-    name: 'SpreadCreateInput',
-    definition(t) {
-        t.int('value')
-    },
-})
 
-module.exports = { SpreadCreateInput, Mutation }
+module.exports = { Mutation }

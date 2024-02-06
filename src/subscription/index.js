@@ -274,7 +274,7 @@ const Subscription = subscriptionType({
     })
 
     t.field('userRate', {
-      type: 'MarketRate',
+      type: "SpotMarketRate",
       subscribe: withFilter(
         (_, _args, ctx) => {
           return ctx.pubsub.asyncIterator('userRate')
@@ -365,7 +365,7 @@ const Subscription = subscriptionType({
           filter((forwardCorporateFinished) => {
             return (
               forwardCorporateFinished.ForwardCorporateBestDealer.dealerId ===
-                id && forwardCorporateFinished.sessionId === session.id
+              id && forwardCorporateFinished.sessionId === session.id
             )
           }),
         )

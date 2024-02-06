@@ -34,7 +34,7 @@ const schemaWithoutPermissions = makeSchema({
     Rate,
     Transaction,
     Market,
-    Subscription,
+    // Subscription,
     Chat,
   ],
   outputs: {
@@ -50,7 +50,7 @@ const schemaWithoutPermissions = makeSchema({
     ],
   },
 })
-const schema = applyMiddleware(schemaWithoutPermissions, permissions)
+// const schema = applyMiddleware(schemaWithoutPermissions, permissions)
 module.exports = {
-  schema: schema,
+  schema: schemaWithoutPermissions,
 }

@@ -1,5 +1,6 @@
 const dayjs = require('dayjs')
 const { objectType, enumType, nonNull, intArg, unionType } = require('nexus')
+// const Corporates = require('./corporate')
 const Forwards = require('./fwd')
 const Hedgeds = require('./hedged')
 const Swaps = require('./swap')
@@ -127,7 +128,7 @@ const UserSession = objectType({
       },
     })
     t.nonNull.list.nonNull.field('rates', {
-      type: 'MarketRate',
+      type: "SpotMarketRate",
       resolve: (parent, _, context) => {
         return context.prisma.marketRate.findMany({
           where: {
@@ -137,9 +138,9 @@ const UserSession = objectType({
       },
     }),
       t.nonNull.list.nonNull.field('userRates', {
-        type: 'MarketRate',
+        type: "SpotMarketRate",
         resolve: (parent, _, context) => {
-          return context.prisma.lastSpotQuotation.findMany({
+          return context.prisma.spotLastQuotation.findMany({
             where: {
               userSessionId: parent.id,
             },
@@ -241,8 +242,8 @@ const UserSession = objectType({
                   ? v.sell - v.price
                   : v.price - v.buy
                 : v.action
-                ? v.price - v.sell
-                : v.price - v.buy
+                  ? v.price - v.sell
+                  : v.price - v.buy
           } else {
             result +=
               parent.id == v.senderId
@@ -250,8 +251,8 @@ const UserSession = objectType({
                   ? v.sell - avgsell
                   : v.buy - avgbuy
                 : v.action
-                ? avgsell - v.sell
-                : avgbuy - v.buy
+                  ? avgsell - v.sell
+                  : avgbuy - v.buy
           }
           if (v.action) {
             avgbuy += parent.id == v.senderId ? v.buy : v.sell
@@ -345,6 +346,35 @@ const Session = objectType({
           where: { sessionId: parent.id || undefined },
         })
 
+        return value
+      },
+    })
+    t.nonNull.list.nonNull.field('sessionRate', {
+      type: 'SessionRate',
+      resolve: async (parent, _, context) => {
+        const value = await context.prisma.sessionRate.findMany({
+          where: { sessionId: parent.id || undefined },
+        })
+
+        return value
+      },
+    })
+    t.nonNull.list.nonNull.field('sessionMmkRate', {
+      type: 'SessionMmkRate',
+      resolve: async (parent, _, context) => {
+        const value = await context.prisma.sessionMmkRate.findMany({
+          where: { sessionId: parent.id || undefined },
+        })
+
+        return value
+      },
+    })
+    t.nonNull.list.nonNull.field('sessionMarket', {
+      type: 'SessionMarket',
+      resolve: async (parent, _, context) => {
+        const value = await context.prisma.marketSession.findMany({
+          where: { sessionId: parent.id || undefined },
+        })
         return value
       },
     })
@@ -805,7 +835,7 @@ const OffreChat = objectType({
 })
 
 const MarketRate = objectType({
-  name: 'MarketRate',
+  name: "SpotMarketRate",
   definition(t) {
     t.nonNull.int('id')
     t.float('buy')
@@ -845,11 +875,13 @@ const BestMarketRate = objectType({
     t.int('userSessionId')
     t.int('userId')
     t.int('sessionId')
+    t.int('market')
     t.string('fullname')
+    t.int("market")
     // t.int("email")
     // t.int("baned")
     // t.int("created")
-    t.int('type')
+    t.boolean('type')
     t.field('lastLogin', { type: 'DateTime' })
     t.string('currencyName')
   },
@@ -937,7 +969,7 @@ const Type = enumType({
   },
 })
 
-const Days = objectType({
+const Tenor = objectType({
   name: 'Tenor',
   definition(t) {
     t.int('id')
@@ -1089,11 +1121,12 @@ module.exports = {
   MarketRate,
   Admin,
   AuthAdminPayload,
+  // Corporates,
   Forwards,
   Hedgeds,
   Swaps,
   Mmks,
-  Days,
+  Tenor,
   AuthPayloadV2,
   SpotRank,
 }

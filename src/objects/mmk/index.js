@@ -505,7 +505,7 @@ const BestMmkRates = objectType({
 const MmkBestMarketRate = objectType({
   name: 'MmkBestMarketRate',
   definition(t) {
-    t.int('id')
+    t.nonNull.int('id')
     t.int('bestMmkRatesHistoryId')
     t.int('mmkRateId')
     t.int('sessionId')
@@ -518,6 +518,7 @@ const MmkBestMarketRate = objectType({
     t.string('currency')
     t.string('fullname')
     t.int('tenor')
+    t.int("market")
 
     t.field('currency', {
       type: 'Currency',
@@ -572,6 +573,47 @@ const MmkLastQuotation = objectType({
   name: 'MmkLastQuotation',
   definition(t) {
     t.int('id')
+    t.float('deposit')
+    t.float('loan')
+    t.int('currencyId')
+    t.int('userSessionId')
+    t.int('userId')
+    t.string('email')
+    t.boolean('baned')
+    t.field('created', { type: 'DateTime' })
+    t.field('lastLogin', { type: 'DateTime' })
+    t.string('currencyName')
+    t.string('fullname')
+    t.int('sessionId')
+    t.int('tenorId')
+    t.int('tenor')
+  },
+})
+
+
+/**
+ * Represents Mmk Market Rate in GraphQL.
+ * @typedef {object} MmkMarketRate
+ * @property {int} id - The ID of the Mmk Market Rate.
+ * @property {float} deposit - The deposit rate associated with the Mmk Market Rate.
+ * @property {float} loan - The loan rate associated with the Mmk Market Rate.
+ * @property {int} currencyId - The ID of the associated Currency.
+ * @property {int} userSessionId - The ID of the associated User Session.
+ * @property {int} userId - The ID of the associated User.
+ * @property {string} email - The email associated with the User.
+ * @property {boolean} baned - The baned status associated with the User.
+ * @property {DateTime} created - The creation timestamp associated with the Mmk Market Rate.
+ * @property {DateTime} lastLogin - The last login timestamp associated with the User.
+ * @property {string} currencyName - The name of the associated Currency.
+ * @property {string} fullname - The full name associated with the User.
+ * @property {int} sessionId - The ID of the associated Session.
+ * @property {int} tenorId - The ID of the associated Tenor.
+ * @property {int} tenor - The Tenor associated with the Mmk Market Rate.
+ */
+const MmkMarketRate = objectType({
+  name: 'MmkMarketRate',
+  definition(t) {
+    t.nonNull.int('id')
     t.float('deposit')
     t.float('loan')
     t.int('currencyId')
@@ -1197,4 +1239,5 @@ module.exports = {
   MmkCentralRates,
   MmkDynamicRate,
   MmkRank,
+  MmkMarketRate
 }

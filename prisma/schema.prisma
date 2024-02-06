@@ -81,6 +81,24 @@ model Session {
   sessionRate       SessionRate[]
   sessionMmkRate    SessionMmkRate[]
   ForwardCorporate  ForwardCorporate[]
+  markets           MarketSession[]
+}
+
+model Market {
+  id       Int             @id @default(autoincrement())
+  name     String
+  sessions MarketSession[]
+}
+
+model MarketSession {
+  id        Int @id @default(autoincrement())
+  sessionId Int
+  marketId  Int
+
+  session Session @relation(fields: [sessionId], references: [id])
+  market  Market  @relation(fields: [marketId], references: [id])
+
+  @@unique([sessionId, marketId])
 }
 
 model UserSession {
@@ -693,7 +711,7 @@ view MarketRate {
   sessionId     Int
 }
 
-view LastSpotQuotation {
+view SpotLastQuotation {
   id            Int      @unique
   buy           Float
   sell          Float
@@ -709,7 +727,7 @@ view LastSpotQuotation {
   sessionId     Int
 }
 
-view FirstSpotQuotation {
+view SpotFirstQuotation {
   id            Int      @unique
   buy           Float
   sell          Float

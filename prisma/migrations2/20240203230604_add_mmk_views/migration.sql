@@ -3,7 +3,7 @@
 
 --
 -- TOC entry 323 (class 1259 OID 1544502)
--- Name: FirstSpotQuotation; Type: VIEW; Schema: public; Owner: -
+-- Name: SpotFirstQuotation; Type: VIEW; Schema: public; Owner: -
 --
 
 --

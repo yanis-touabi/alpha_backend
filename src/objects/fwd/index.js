@@ -480,6 +480,48 @@ const FwdBestRatesHistory = objectType({
 })
 
 /**
+ * Represents Forward Forward Market Rate in GraphQL.
+ * @typedef {object} FwdMarketRate
+ * @property {int} id - The ID of the Forward Market Rate Quotation.
+ * @property {float} bid - The bid rate associated with the Forward Market Rate.
+ * @property {float} ask - The ask rate associated with the Forward Market Rate.
+ * @property {int} currencyId - The ID of the associated Currency.
+ * @property {int} userSessionId - The ID of the associated User Session.
+ * @property {int} userId - The ID of the associated User.
+ * @property {string} email - The email associated with the User.
+ * @property {boolean} baned - The baned status associated with the User.
+ * @property {DateTime} created - The creation timestamp associated with the Forward Market Rate.
+ * @property {DateTime} lastLogin - The last login timestamp associated with the User.
+ * @property {string} currencyName - The name of the associated Currency.
+ * @property {string} fullname - The full name associated with the User.
+ * @property {int} sessionId - The ID of the associated Session.
+ * @property {int} tenorId - The ID of the associated Tenor.
+ * @property {string} tenor - The Tenor associated with the Forward Market Rate.
+ */
+
+const FwdMarketRate = objectType({
+  name: 'FwdMarketRate',
+  definition(t) {
+    t.nonNull.int('id')
+    t.float('bid')
+    t.float('ask')
+    t.int('currencyId')
+    t.int('userSessionId')
+    t.int('userId')
+    t.string('email')
+    t.boolean('baned')
+    t.field('created', { type: 'DateTime' })
+    t.field('lastLogin', { type: 'DateTime' })
+    t.string('currencyName')
+    t.string('fullname')
+    t.int('sessionId')
+    t.int('tenorId')
+    t.int('tenor')
+  },
+})
+
+
+/**
  * Represents Forward Last Quotation in GraphQL.
  * @typedef {object} FwdLastQuotation
  * @property {int} id - The ID of the Forward Last Quotation.
@@ -519,6 +561,7 @@ const FwdLastQuotation = objectType({
   },
 })
 
+
 /**
  * Represents Forward Best Market Rate in GraphQL.
  * @typedef {object} FwdBestMarketRate
@@ -538,11 +581,11 @@ const FwdLastQuotation = objectType({
 const FwdBestMarketRate = objectType({
   name: 'FwdBestMarketRate',
   definition(t) {
-    t.int('id')
+    t.nonNull.int('id')
     t.int('fwdRatesId')
     t.float('bid')
     t.float('ask')
-    t.string('type')
+    t.boolean('type')
     t.int('userSessionId')
     t.int('currencyId')
     t.int('tenorId')
@@ -550,7 +593,7 @@ const FwdBestMarketRate = objectType({
     t.string('currency')
     t.string('tenor')
     t.string('fullname')
-
+    t.int("market")
     t.field('fwdRates', {
       type: 'FwdRates',
       resolve: (parent, _, context) => {
@@ -1067,4 +1110,5 @@ module.exports = {
   FwdUserBlotter,
   FwdDynamicRate,
   FwdRank,
+  FwdMarketRate
 }

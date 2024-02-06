@@ -146,10 +146,13 @@ const Mutation = extendType({
       resolve: async (_parent, args, context) => {
         try {
           const id = getUserIdRefresh(context)
-          let admin = context.prisma.admin.findUnique({
-            data: {
+          let admin = await context.prisma.admin.findUnique({
+            where: {
               id: id,
             },
+            include: {
+              user: true
+            }
           })
           const type = await context.prisma.superUser.findUnique({
             where: {
@@ -157,9 +160,7 @@ const Mutation = extendType({
             },
           })
 
-          if (!user) {
-            return new GraphQLError('Somthing wrong please login')
-          }
+
           const value = await handeleAdminSigin(
             admin,
             context.prisma,

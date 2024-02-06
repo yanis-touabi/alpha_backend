@@ -24,7 +24,7 @@ declare global {
 
 
 declare global {
-  interface NexusGen extends NexusGenTypes {}
+  interface NexusGen extends NexusGenTypes { }
 }
 
 export interface NexusGenInputs {
@@ -784,7 +784,7 @@ export interface NexusGenFieldTypes {
     loadNews: NexusGenRootTypes['News'] | null; // News
     me: NexusGenRootTypes['UserSession'] | null; // UserSession
     sessionTraders: NexusGenRootTypes['UserSession'][]; // [UserSession!]!
-    userRate: NexusGenRootTypes['MarketRate'] | null; // MarketRate
+    userRate: NexusGenRootTypes["SpotMarketRate"] | null; // MarketRate
   }
   Tenor: { // field return type
     id: number | null; // Int
@@ -841,11 +841,11 @@ export interface NexusGenFieldTypes {
     isLoggedIn: boolean | null; // Boolean
     position: NexusGenRootTypes['Position']; // Position!
     rank: number; // Int!
-    rates: NexusGenRootTypes['MarketRate'][]; // [MarketRate!]!
+    rates: NexusGenRootTypes["SpotMarketRate"][]; // [MarketRate!]!
     session: NexusGenRootTypes['Session']; // Session!
     user: NexusGenRootTypes['User']; // User!
     userId: number | null; // Int
-    userRates: NexusGenRootTypes['MarketRate'][]; // [MarketRate!]!
+    userRates: NexusGenRootTypes["SpotMarketRate"][]; // [MarketRate!]!
   }
   UserSessionLogin: { // field return type
     id: string; // String!
@@ -1212,7 +1212,7 @@ export interface NexusGenFieldTypeNames {
     loadNews: 'News'
     me: 'UserSession'
     sessionTraders: 'UserSession'
-    userRate: 'MarketRate'
+    userRate: "SpotMarketRate"
   }
   Tenor: { // field return type name
     id: 'Int'
@@ -1269,11 +1269,11 @@ export interface NexusGenFieldTypeNames {
     isLoggedIn: 'Boolean'
     position: 'Position'
     rank: 'Int'
-    rates: 'MarketRate'
+    rates: "SpotMarketRate"
     session: 'Session'
     user: 'User'
     userId: 'Int'
-    userRates: 'MarketRate'
+    userRates: "SpotMarketRate"
   }
   UserSessionLogin: { // field return type name
     id: 'String'

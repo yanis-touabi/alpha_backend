@@ -517,7 +517,7 @@ const xprisma = prisma.$extends({
             tenorId: args.tenorId,
           },
           select: {
-            mmkUserRateId: true,
+            mmkRateId: true,
             id: true,
           },
           orderBy: {
@@ -530,14 +530,14 @@ const xprisma = prisma.$extends({
           bestFwdRatesBid = await prisma.bestMmkRates.create({
             data: {
               type: true,
-              mmkUserRateId: result.id,
+              mmkRateId: result.id,
             },
           })
         } else if (lastMaxQotationBid.id != lastMaxBidId.fwdRatesId) {
           bestFwdRatesBid = await prisma.bestMmkRates.create({
             data: {
               type: true,
-              mmkUserRateId: lastMaxQotationBid.id,
+              mmkRateId: lastMaxQotationBid.id,
             },
           })
         }
@@ -565,7 +565,7 @@ const xprisma = prisma.$extends({
             type: false,
           },
           select: {
-            mmkUserRateId: true,
+            mmkRateId: true,
             id: true,
           },
           orderBy: {
@@ -578,14 +578,14 @@ const xprisma = prisma.$extends({
           bestFwdRatesAsk = await prisma.bestMmkRates.create({
             data: {
               type: false,
-              mmkUserRateId: result.id,
+              mmkRateId: result.id,
             },
           })
         } else if (lastMinQotationAsk.id != lastMinAskId.fwdRatesId) {
           bestFwdRatesAsk = await prisma.bestMmkRates.create({
             data: {
               type: false,
-              mmkUserRateId: lastMinQotationAsk.id,
+              mmkRateId: lastMinQotationAsk.id,
             },
           })
         }
@@ -609,7 +609,7 @@ const xprisma = prisma.$extends({
         if (bestFwdRatesBid) {
           prisma.MmkBestMarketRate.findFirst({
             where: {
-              mmkUserRateId: bestFwdRatesBid.mmkUserRateId,
+              mmkRateId: bestFwdRatesBid.mmkRateId,
             },
           }).then((e) =>
             pubsub.publish('BEST_MMK_RATES', {
@@ -624,7 +624,7 @@ const xprisma = prisma.$extends({
         if (bestFwdRatesAsk) {
           prisma.MmkBestMarketRate.findFirst({
             where: {
-              mmkUserRateId: bestFwdRatesBid.mmkUserRateId,
+              mmkRateId: bestFwdRatesBid.mmkRateId,
             },
           }).then((e) =>
             pubsub.publish('BEST_MMK_RATES', {
@@ -639,6 +639,26 @@ const xprisma = prisma.$extends({
       },
     },
   },
+  result: {
+    bestMarketRate: {
+      market: {
+        needs: {},
+        compute: () => 1
+      },
+    },
+    bestFwdRatesView: {
+      market: {
+        needs: {},
+        compute: () => 2
+      },
+    },
+    bestMmkRatesView: {
+      market: {
+        needs: {},
+        compute: () => 3
+      },
+    }
+  }
 })
 async function createContext(req) {
   return {

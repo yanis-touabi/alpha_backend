@@ -172,7 +172,7 @@ UNION
 ALTER TABLE public."FxBlotterDirectSpot"
     OWNER TO postgres;
     
-CREATE OR REPLACE VIEW public."MarketRate"
+CREATE OR REPLACE VIEW public."SpotMarketRate"
  AS
  SELECT m.id,
     m.buy,
@@ -206,7 +206,7 @@ CREATE OR REPLACE VIEW public."BestSpotRatesHistory"
     fr."userSessionId",
     bf.type,
     fr."sessionId"
-   FROM "MarketRate" fr
+   FROM "SpotMarketRate" fr
      RIGHT JOIN "BestSpotRates" bf ON fr.id = bf."spotRateId";
 
 ALTER TABLE public."BestSpotRatesHistory"
@@ -268,15 +268,15 @@ UNION
             m."sessionId",
             m."currencyName",
             m.fullname
-           FROM "MarketRate" m
+           FROM "SpotMarketRate" m
              JOIN ( SELECT max(m_1.id) AS id
                    FROM ( SELECT mr."currencyId",
                             mr."sessionId",
                             max(mr.sell) AS sell
-                           FROM "MarketRate" mr
+                           FROM "SpotMarketRate" mr
                              JOIN "SocketToken" st_1 ON st_1."userId" = mr."userSessionId"
                           GROUP BY mr."currencyId", mr."sessionId") p_1
-                     JOIN "MarketRate" m_1 ON m_1.sell = p_1.sell AND m_1."currencyId" = p_1."currencyId" AND m_1."sessionId" = p_1."sessionId"
+                     JOIN "SpotMarketRate" m_1 ON m_1.sell = p_1.sell AND m_1."currencyId" = p_1."currencyId" AND m_1."sessionId" = p_1."sessionId"
                   GROUP BY m_1."currencyId", m_1."sessionId") p ON p.id = m.id
              JOIN "SocketToken" st ON st."userId" = m."userSessionId"
         UNION
@@ -294,15 +294,15 @@ UNION
             m."sessionId",
             m."currencyName",
             m.fullname
-           FROM "MarketRate" m
+           FROM "SpotMarketRate" m
              JOIN ( SELECT max(m_1.id) AS id
                    FROM ( SELECT mr."currencyId",
                             mr."sessionId",
                             min(mr.buy) AS buy
-                           FROM "MarketRate" mr
+                           FROM "SpotMarketRate" mr
                              JOIN "SocketToken" st_1 ON st_1."userId" = mr."userSessionId"
                           GROUP BY mr."currencyId", mr."sessionId") p_1
-                     JOIN "MarketRate" m_1 ON m_1.buy = p_1.buy AND m_1."currencyId" = p_1."currencyId" AND m_1."sessionId" = p_1."sessionId"
+                     JOIN "SpotMarketRate" m_1 ON m_1.buy = p_1.buy AND m_1."currencyId" = p_1."currencyId" AND m_1."sessionId" = p_1."sessionId"
                   GROUP BY m_1."currencyId", m_1."sessionId") p ON p.id = m.id
              JOIN "SocketToken" st ON st."userId" = m."userSessionId") q
   WHERE NOT (EXISTS ( SELECT bfr.id,

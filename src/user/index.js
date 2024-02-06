@@ -20,7 +20,6 @@ const {
   REFRECH_SECRET,
   getUserType,
   getUserIdRefresh,
-  getTokenData,
 } = require('../auth/jwt')
 const { GraphQLError } = require('graphql')
 const { getSession } = require('../utils')

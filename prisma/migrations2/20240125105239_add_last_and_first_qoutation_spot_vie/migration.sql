@@ -1,6 +1,6 @@
 -- This is an empty migration.
 
-CREATE OR REPLACE VIEW public."LastSpotQuotation"
+CREATE OR REPLACE VIEW public."SpotLastQuotation"
  AS
  SELECT m.id,
     m.buy,
@@ -23,7 +23,7 @@ CREATE OR REPLACE VIEW public."LastSpotQuotation"
            FROM "Rate" m_1
           GROUP BY m_1."userSessionId", m_1."currencyId"));
 
-CREATE OR REPLACE VIEW public."FirstSpotQuotation"
+CREATE OR REPLACE VIEW public."SpotFirstQuotation"
  AS
  SELECT m.id,
     m.buy,
