@@ -4,7 +4,7 @@ const Mutation = extendType({
   type: 'Mutation',
   definition(t) {
     t.nonNull.field('AddSessionCurrency', {
-      type: 'SessionCurrency',
+      type: 'SessionRate',
       args: {
         cid: nonNull(intArg()),
         sid: nonNull(intArg()),

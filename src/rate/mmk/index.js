@@ -1,4 +1,4 @@
-const { extendType, intArg, floatArg, nonNull } = require('nexus')
+const { extendType, intArg, floatArg, nonNull, list, inputObjectType, arg } = require('nexus')
 const { getSession, getUserSessionId } = require('../../utils/index.js')
 const { GraphQLError } = require('graphql')
 
@@ -264,11 +264,39 @@ const MmkRateMutation = extendType({
         })
         return mmkUserRate
       },
-    })
+    }),
+      t.nonNull.list.nonNull.field('CreateSessionMmkRate', {
+        type: 'SessionMmkRate',
+        args: {
+          data: list(arg({ type: "InputMmkRate" }))
+        },
+        resolve: async (_, args, context) => {
+          await context.prisma.sessionMmkRate.createMany({
+            data: args.data
+          })
+          return context.prisma.mmkLastSessionRate.findMany({
+            where: {
+              rate: args.rate,
+              currencyId: args.currencyId,
+              sessionId: args.sessionId,
+              tenorId: args.tenorId
+            },
+          })
+        },
+      })
   },
 })
-
+const InputMmkRate = inputObjectType({
+  name: 'InputMmkRate',
+  definition(t) {
+    t.float('rate')
+    t.int('sessionId')
+    t.int('currencyId')
+    t.int('tenorId')
+  },
+})
 module.exports = {
   mmkRateQuery,
   MmkRateMutation,
+  InputMmkRate
 }

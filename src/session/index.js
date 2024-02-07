@@ -77,12 +77,14 @@ const Query = objectType({
             args: {
                 id: intArg(),
             },
-            resolve: (_, args, context) => {
-                return context.prisma.session.findFirst({
+            resolve: async (_, args, context) => {
+                const value = await context.prisma.session.findFirst({
                     where: {
                         id: args.id
                     }
                 })
+                console.log(value)
+                return value
             }
         })
     }

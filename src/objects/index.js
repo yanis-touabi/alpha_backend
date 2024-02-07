@@ -352,7 +352,7 @@ const Session = objectType({
     t.nonNull.list.nonNull.field('sessionRate', {
       type: 'SessionRate',
       resolve: async (parent, _, context) => {
-        const value = await context.prisma.sessionRate.findMany({
+        const value = await context.prisma.spotLastSessionRate.findMany({
           where: { sessionId: parent.id || undefined },
         })
 
@@ -362,7 +362,7 @@ const Session = objectType({
     t.nonNull.list.nonNull.field('sessionMmkRate', {
       type: 'SessionMmkRate',
       resolve: async (parent, _, context) => {
-        const value = await context.prisma.sessionMmkRate.findMany({
+        const value = await context.prisma.mmkLastSessionRate.findMany({
           where: { sessionId: parent.id || undefined },
         })
 

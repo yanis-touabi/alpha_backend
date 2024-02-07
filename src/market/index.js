@@ -137,6 +137,7 @@ const Query = extendType({
                 type: 'BlotterType',
                 args: {
                     id: nonNull(intArg()),
+                    marketId: nonNull(intArg())
                 },
                 resolve: async (_, args, context) => {
                     switch (args.marketId) {
@@ -186,6 +187,57 @@ const Query = extendType({
                     }))
                 }
             })
+        t.nonNull.list.nonNull.field('AllTransactions', {
+            type: 'BlotterType',
+            args: {
+                id: nonNull(intArg()),
+                marketId: nonNull(intArg())
+            },
+            resolve: async (_, args, context) => {
+                switch (args.marketId) {
+                    case 1: {
+                        const value = await context.prisma.spotBlotter.findMany({
+                            where: {
+                                sessionId: args.id,
+                            },
+                            orderBy: {
+                                id: 'desc',
+                            },
+                        })
+                        return value.map((v) => ({
+                            ...v,
+                            marketType: 1
+                        }))
+                    }
+                    case 2: {
+                        const value = await context.prisma.fwdBlotter.findMany({
+                            where: {
+                                sessionId: args.id,
+                            },
+                            orderBy: {
+                                id: 'desc',
+                            },
+                        })
+                        return value.map((v) => ({
+                            ...v,
+                            marketType: 2
+                        }))
+                    }
+                }
+                const value = await context.prisma.mmkBlotter.findMany({
+                    where: {
+                        sessionId: args.id,
+                    },
+                    orderBy: {
+                        id: 'desc',
+                    },
+                })
+                return value.map((v) => ({
+                    ...v,
+                    marketType: 3
+                }))
+            }
+        })
     },
 })
 
