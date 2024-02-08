@@ -934,6 +934,7 @@ export interface NexusGenObjects {
     fullname?: string | null; // String
     id: number; // Int!
     lastLogin?: NexusGenScalars['DateTime'] | null; // DateTime
+    pass?: string | null; // String
     phone?: number | null; // Int
     role?: NexusGenEnums['Role'] | null; // Role
   }
@@ -1652,7 +1653,7 @@ export interface NexusGenFieldTypes {
     AddDeal: NexusGenRootTypes['SpotCorporateDeal']; // SpotCorporateDeal!
     AddSessionCurrency: NexusGenRootTypes['SessionRate']; // SessionRate!
     CloseMarket: NexusGenRootTypes['SessionConfig']; // SessionConfig!
-    CreateAdmin: NexusGenRootTypes['User']; // User!
+    CreateAdmin: NexusGenRootTypes['UserAdmin']; // UserAdmin!
     CreateChat: NexusGenRootTypes['Chat']; // Chat!
     CreateCorporate: NexusGenRootTypes['SpotTransaction']; // SpotTransaction!
     CreateCurrency: NexusGenRootTypes['Currency']; // Currency!
@@ -2053,6 +2054,7 @@ export interface NexusGenFieldTypes {
     fullname: string | null; // String
     id: number; // Int!
     lastLogin: NexusGenScalars['DateTime'] | null; // DateTime
+    pass: string | null; // String
     phone: number | null; // Int
     role: NexusGenEnums['Role'] | null; // Role
     userSession: NexusGenRootTypes['UserSession'][]; // [UserSession!]!
@@ -2767,7 +2769,7 @@ export interface NexusGenFieldTypeNames {
     AddDeal: 'SpotCorporateDeal'
     AddSessionCurrency: 'SessionRate'
     CloseMarket: 'SessionConfig'
-    CreateAdmin: 'User'
+    CreateAdmin: 'UserAdmin'
     CreateChat: 'Chat'
     CreateCorporate: 'SpotTransaction'
     CreateCurrency: 'Currency'
@@ -3168,6 +3170,7 @@ export interface NexusGenFieldTypeNames {
     fullname: 'String'
     id: 'Int'
     lastLogin: 'DateTime'
+    pass: 'String'
     phone: 'Int'
     role: 'Role'
     userSession: 'UserSession'

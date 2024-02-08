@@ -83,7 +83,6 @@ const Query = objectType({
                         id: args.id
                     }
                 })
-                console.log(value)
                 return value
             }
         })
@@ -111,7 +110,6 @@ const Mutation = objectType({
                     })
                 }
                 catch (e) {
-                    console.log(e)
                     return new GraphQLError(e)
                 }
                 return new GraphQLError(

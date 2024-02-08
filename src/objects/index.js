@@ -16,6 +16,7 @@ const User = objectType({
     t.string('fullname')
     t.string('email')
     t.int('phone')
+    t.string('pass')
     t.field('role', { type: 'Role' })
     t.field('created', { type: 'DateTime' })
     t.field('lastLogin', { type: 'DateTime' })

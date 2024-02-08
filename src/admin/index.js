@@ -174,7 +174,7 @@ const Mutation = extendType({
     })
 
     t.nonNull.field('CreateAdmin', {
-      type: 'User',
+      type: 'UserAdmin',
       args: {
         data: nonNull(
           arg({
