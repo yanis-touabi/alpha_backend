@@ -230,13 +230,17 @@ const Query = extendType({
         return value
       },
     })
-    t.int('UsersById', {
+    t.field('UsersById', {
       type: 'User',
       args: {
         id: intArg(),
       },
       resolve: async (_, args, context) => {
-        const value = await context.prisma.user
+        const value = await context.prisma.user.findFirst({
+          where: {
+            id: args.id,
+          },
+        })
         return value
       },
     })
