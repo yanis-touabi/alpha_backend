@@ -3,7 +3,7 @@ const { stringArg, extendType, nonNull, intArg, floatArg } = require('nexus')
 const Mutation = extendType({
   type: 'Mutation',
   definition(t) {
-    t.nonNull.field('AddSessionCurrency', {
+    t.nonNull.field('addSessionCurrency', {
       type: 'SessionRate',
       args: {
         cid: nonNull(intArg()),
@@ -16,12 +16,6 @@ const Mutation = extendType({
             sessionId: args.sid,
             currencyId: args.cid,
             rate: args.value
-          },
-        })
-        await context.prisma.sessionCurrency.create({
-          data: {
-            sessionId: args.sid,
-            currencyId: args.cid,
           },
         })
         context.prisma.userSession.findMany({
@@ -59,7 +53,7 @@ const Mutation = extendType({
         return value
       },
     })
-    t.nonNull.field('CreateCurrency', {
+    t.nonNull.field('createCurrency', {
       type: 'Currency',
       args: {
         name: nonNull(stringArg()),
@@ -78,51 +72,51 @@ const Mutation = extendType({
 const Query = extendType({
   type: 'Query',
   definition(t) {
-    t.nonNull.list.nonNull.field('GetCurrency', {
+    t.nonNull.list.nonNull.field('getCurrency', {
       type: 'Currency',
       resolve: (_, args, context) => {
         return context.prisma.currency.findMany()
       },
     })
-    t.nonNull.list.nonNull.field('GetSessionCurrencies', {
+    t.nonNull.list.nonNull.field('getFxSessionCurrencies', {
       type: 'SessionCurrency',
       args: {
         id: intArg(),
       },
       resolve: (_, args, context) => {
-        return context.prisma.sessionCurrency.findMany({
+        return context.prisma.fxSessionCurrency.findMany({
           where: {
             sessionId: args.id,
           },
         })
       },
     })
-    t.nonNull.list.nonNull.field('GetCurrencyBySession', {
+    t.nonNull.list.nonNull.field('getMmkSessionCurrencies', {
+      type: 'SessionCurrency',
+      args: {
+        id: intArg(),
+      },
+      resolve: (_, args, context) => {
+        return context.prisma.mmkSessionCurrency.findMany({
+          where: {
+            sessionId: args.id,
+          },
+        })
+      },
+    })
+    t.nonNull.list.nonNull.field('getCurrencyBySession', {
       type: 'Currency',
       args: {
         id: intArg(),
       },
       resolve: async (_, args, context) => {
         // console.log("ok")
-        const data = await context.prisma.session.findUnique({
+        const data = await context.prisma.fxSessionCurrency.findMany({
           where: {
-            id: args.id,
-          },
-          select: {
-            sessionCurrency: {
-              select: {
-                currencyId: true
-              }
-            },
-            currency: {
-              select: {
-                id: true
-              }
-            }
+            sessionId: args.id,
           }
         })
-        const items = data.sessionCurrency.map((v) => v.currencyId)
-        items.push(data.currency.id)
+        const items = data.map((v) => v.currencyId)
         return context.prisma.currency.findMany({
           where: {
             NOT: {

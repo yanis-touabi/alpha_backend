@@ -234,7 +234,7 @@ const Mutation = extendType({
       },
     })
 
-    t.nonNull.field('CreateGraph', {
+    t.nonNull.field('createGraph', {
       type: 'Graph',
       args: {
         sid: nonNull(intArg()),
@@ -249,7 +249,7 @@ const Mutation = extendType({
         })
       },
     })
-    t.nonNull.field('RemoveGraph', {
+    t.nonNull.field('removeGraph', {
       type: 'Graph',
       args: {
         id: nonNull(intArg()),
@@ -268,7 +268,7 @@ const Mutation = extendType({
 const Query = extendType({
   type: 'Query',
   definition(t) {
-    t.nonNull.list.nonNull.field('GraphBySessionId', {
+    t.nonNull.list.nonNull.field('graphBySessionId', {
       type: 'Graph',
       args: {
         id: nonNull(intArg()),
@@ -374,8 +374,7 @@ const Query = extendType({
       },
     })
 
-
-    t.nonNull.list.nonNull.field('GraphById', {
+    t.nonNull.list.nonNull.field('graphById', {
       type: 'GraphData',
       args: {
         id: nonNull(intArg()),
@@ -493,7 +492,7 @@ const Query = extendType({
     })
 
     // USED_GRAPHS
-    t.nonNull.list.nonNull.field('GraphByIdUpdate', {
+    t.nonNull.list.nonNull.field('graphByIdUpdate', {
       type: 'GraphData',
       args: {
         id: nonNull(intArg()),
@@ -744,10 +743,8 @@ const Query = extendType({
       },
     })
 
-
     //END_USED_GRAPHS
-
-    t.nonNull.list.nonNull.field('GraphByIdFinal', {
+    t.nonNull.list.nonNull.field('graphByIdFinal', {
       type: 'GraphData',
       args: {
         id: nonNull(intArg()),

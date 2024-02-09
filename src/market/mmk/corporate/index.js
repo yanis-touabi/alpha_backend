@@ -1,252 +1,229 @@
-const { intArg, booleanArg, floatArg, extendType, nonNull } = require('nexus')
+const {
+    extendType,
+    mutationType,
+    intArg,
+    booleanArg,
+    floatArg,
+    nonNull,
+} = require('nexus')
 const { prisma } = require('../../../context.js')
 const { GraphQLError } = require('graphql')
 const { getUserSessionId, getSession } = require('../../../utils/index.js')
 
 /**
- * @namespace CorporateMmkQuery
+ * @namespace CorporateMmk
  */
 
-const CorporateMmkQuery = extendType({
-  type: 'Query',
-  definition(t) {
-    /**
-     * Retrieves a list of completed Corporate Mmk transactions for a specific user.
-     * @param {object} args - The input arguments for the query.
-     * @param {boolean} args.transactionType - The type of transaction to filter (optional).
-     * @returns {BlotterMmk[]} List of completed Corporate Mmk transactions.
-     * @throws {GraphQLError} Throws an error if the user session is invalid.
-     * @memberOf CorporateMmkQuery
-     * @name loadUserCorporateMmk
-     * @function
-     */
-    t.list.field('loadUserCorporateMmk', {
-      type: 'MmkUserBlotter',
-      args: {
-        action: booleanArg(),
-      },
-      resolve: async (_, args, context) => {
-        // get the userSeesionId of the user
-        const userSessionId = getUserSessionId(context)
-        if (!userSessionId) {
-          return new GraphQLError('invalid Token')
-        }
-        const loadUserCorporateBlotterMmk =
-          await context.prisma.MmkUserBlotter.findMany({
-            where: {
-              userId: userSessionId,
-              market: 'CORPORATE',
-              action: args.action,
+const corporateQuery = extendType({
+    type: 'Query',
+    definition(t) {
+        /**
+         * Retrieves a list of all completed phone call transactions in the corporate context.
+         * @returns {MmkCorporate[]} List of completed phone call transactions.
+         * @memberOf CorporateMmk
+         * @name BlotterMmk
+         * @function
+         */
+        t.list.field('loadMmkSessionCorporate', {
+            type: 'MmkBlotter',
+            args: {
+                sessionId: intArg(),
             },
-          })
-        return loadUserCorporateBlotterMmk
-      },
-    })
-
-    t.list.field('allGamesCalls', {
-      type: 'MmkBlotter',
-      resolve: async (_, args, context) => {
-        const session = getSession(context)
-
-        const loadGamesCall = await context.prisma.MmkBlotter.findMany({
-          where: {
-            method: 'CORPORATE',
-            sessionId: session.id,
-            finished: true,
-          },
+            resolve: async (_, args, context) => {
+                const phoneCalls = await context.prisma.mmkBlotter.findMany({
+                    where: {
+                        market: 'CORPORATE',
+                        sessionId: args.sessionId,
+                    },
+                })
+                return phoneCalls
+            },
         })
-        return loadGamesCall
-      },
-    })
-  },
+        /**
+         * Retrieves a list of completed Corporate Mmk transactions.
+         * @param {boolean} [transactionType] - Filter by transaction type.
+         * @returns {BlotterMmk[]} List of completed Corporate Mmk transactions.
+         * @throws {GraphQLError} Throws an error if the user session is invalid.
+         * @memberOf CorporateMmk
+         * @name loadUserMmkCorporateDeal
+         * @function
+         */
+        t.list.field('loadMmkUserCorporate', {
+            type: 'MmkBlotter',
+            args: {
+                action: booleanArg(),
+            },
+            resolve: async (_, args, context) => {
+                // get the userSeesionId of the user
+                const userSessionId = getUserSessionId(context)
+                if (!userSessionId) {
+                    return new GraphQLError('invalid Token')
+                }
+
+                const loadMmkCorporateDeal =
+                    await context.prisma.mmkBlotter.findMany({
+                        where: {
+                            recipientId: userSessionId,
+                            market: 'CORPORATE',
+                        },
+                    })
+
+                return loadMmkCorporateDeal
+            },
+        })
+    },
 })
 
-/**
- * @namespace CorporateMutation
- */
-
 const CorporateMutation = extendType({
-  type: 'Mutation',
-  definition(t) {
-    /**
-     * Create a new MMK Corporate.
-     * @param {int} args.amount - The amount for the mmk.
-     * @param {int} args.tenorId - The ID of the tenor.
-     * @param {int} args.sessionCurrencyId - The ID of the session currency.
-     * @param {boolean} args.type - The type of the transaction (true for sell, false for buy).
-     * @param {boolean} args.finished - Whether the mmk is finished (optional, defaults to false).
-     * @returns {object} - The created MMK Corporate.
-     * @memberOf CorporateMutation
-     * @name createMmkCorporate
-     * @function
-     */
-    t.field('createMmkCorporate', {
-      type: 'MmkCorporate',
-      args: {
-        amount: nonNull(intArg()),
-        tenorId: nonNull(intArg()),
-        currencyId: nonNull(intArg()),
-        type: nonNull(booleanArg()),
-      },
-      resolve: async (_, args, context) => {
-        // get the session id from headers in the context
-        const session = getSession(context)
-
-        const sessionRate = await prisma.sessionMmkRate.findFirst({
-          where: {
-            currencyId: args.currencyId,
-            tenorId: args.tenorId,
-          },
-        })
-
-        if (!sessionRate) {
-          // Return a new GraphQLError to create a GraphQL error
-          return new GraphQLError('SessionRate element not found')
-        }
-
-        // Create a new Transaction
-        const transaction = await prisma.MTransaction.create({
-          data: {
-            sessionMmkRateId: sessionRate.id, // Use the sessionRateId obtained from the previous step
-          },
-        })
-        // Use Prisma to create a new MmkCorporate record
-        const createdMmkCorporate = await context.prisma.mmkCorporate.create({
-          data: {
-            amount: args.amount,
-            finished: args.finished || false,
-            tenorId: args.tenorId,
-            transactionId: transaction.id,
-          },
-        })
-
-        // Publish a message to the "MMK_CORPORATE_ADDED" channel
-        context.pubsub.publish('MMK_CORPORATE_ADDED', {
-          mmkCorporateAdded: {
-            createdMmkCorporate,
-            sessionId: session.id,
-          },
-        })
-
-        // Set a delay and then update the "finished" field
-        const delayInMilliseconds = 10000 // 60 seconds
-
-        setTimeout(async () => {
-          // Update the "finished" field to true after the delay
-          await context.prisma.mmkCorporate.update({
-            where: {
-              id: createdMmkCorporate.id,
+    type: 'Mutation',
+    definition(t) {
+        /**
+         * Creates a new corporate mmk transaction.
+         *
+         * @param {int} args.amount - The amount of the mmk transaction.
+         * @param {int} args.tenorId - The ID of the tenor.
+         * @param {int} args.currencyId - The ID of the currency.
+         * @param {boolean} args.type - The type of the transaction (true = SELL, false = BUY).
+         * @returns {MmkCorporate} The newly created corporate mmk transaction.
+         * @memberOf CorporateMmk
+         * @name addCorporateMmk
+         * @function
+         */
+        t.field('createMmkCorporate', {
+            type: 'MmkCorporate', // Assuming you have a MmkCorporate object type defined
+            args: {
+                amount: nonNull(intArg()),
+                tenorId: nonNull(intArg()),
+                currencyId: nonNull(intArg()),
+                type: nonNull(booleanArg()),
+                sessionId: nonNull(intArg()),
             },
-            data: { finished: true },
-          })
+            resolve: async (_, args, context) => {
+                // Create a new Transaction
+                const sessionRate = await prisma.sessionMmkRate.findFirst({
+                    where: {
+                        currencyId: args.currencyId,
+                        tenorId: args.tenorId,
+                        sessionId: args.sessionId
+                    },
+                })
 
-          const MmkCorporateBestDealer = await prisma.mmkBestDealers.findUnique(
-            {
-              where: {
-                id: createdMmkCorporate.id,
-                transactionId: createdMmkCorporate.transactionId,
-                finished: true,
-              },
+                // Create a new Transaction
+
+                const transaction = await prisma.MTransaction.create({
+                    data: {
+                        sessionMmkRateId: sessionRate.id, // Use the sessionRateId obtained from the previous step
+                    },
+                })
+                // Use Prisma to create a new MmkCorporate record
+                const createdMmkCorporate = await context.prisma.mmkCorporate.create({
+                    data: {
+                        amount: args.amount,
+                        finished: args.finished || false,
+                        tenorId: args.tenorId,
+                        transactionId: transaction.id,
+                    },
+                })
+
+                const createdMmk = await context.prisma.mmkCorporate.create({
+                    where: {
+                        id: createdMmkCorporate.id
+                    },
+                })
+                context.pubsub.publish('MMK_CORPORATE', {
+                    data: createdMmk,
+                })
+
+                const delayInMilliseconds = 180000 // 60 seconds
+
+                setTimeout(async () => {
+                    // Update the "finished" field to true after the delay
+                    await context.prisma.mmkCorporate.update({
+                        where: {
+                            id: createdMmkCorporate.id,
+                        },
+                        data: { finished: true },
+                    })
+
+                    const blotter = await prisma.mmkBlotter.findUnique({
+                        where: {
+                            id: createdMmkCorporate.transactionId,
+                        },
+                    })
+
+                    if (blotter) {
+                        context.pubsub.publish('MMK_BLOTTER', {
+                            data: blotter,
+                            senderId: blotter.recipientId,
+                        })
+                    }
+                }, delayInMilliseconds)
+
+
+                return createdMmkCorporate
             },
-          )
-
-          if (MmkCorporateBestDealer) {
-            context.pubsub.publish('MMK_CORPORATE_FINISHED', {
-              mmkCorporateFinished: {
-                MmkCorporateBestDealer,
-                sessionId: session.id,
-              },
-            })
-          }
-        }, delayInMilliseconds)
-
-        return createdMmkCorporate
-      },
-    })
-    /**
-     * Create a new MMK Corporate deal.
-     * @param {float} args.price - The price for the mmk corporate deal.
-     * @param {int} args.corporateId - The ID of the corporate.
-     * @returns {object} - The created MMK Corporate deal.
-     * @memberOf CorporateMutation
-     * @name createMmkCorporateDeal
-     * @function
-     */
-    t.field('createMmkCorporateDeal', {
-      type: 'MmkCorporateDeal',
-      args: {
-        price: nonNull(floatArg()),
-        corporateId: nonNull(intArg()),
-      },
-      resolve: async (_, args, context) => {
-        // fetch the dealerId
-        const dealerId = getUserSessionId(context)
-
-        // Use Prisma to query the ForwardCorporate record with the provided corporateId
-        const mmkCorporate = await context.prisma.mmkCorporate.findUnique({
-          where: {
-            id: args.corporateId,
-          },
         })
-
-        if (!mmkCorporate) {
-          // Return a new GraphQLError to create a GraphQL error
-          return new GraphQLError(
-            'MmkCorporate with id ' + args.corporateId + ' not found',
-          )
-        }
-
-        if (mmkCorporate.finished) {
-          // Return a new GraphQLError to create a GraphQL error
-          return new GraphQLError('This MmkCorporate is finished')
-        }
-
-        // Use Prisma to create a new MmkCorporateDeal record
-        const createdMmkCorporateDeal =
-          await context.prisma.mmkCorporateDeal.create({
-            data: {
-              price: args.price,
-              dealerId: dealerId,
-              corporateId: args.corporateId,
+        /**
+         * Creates a new deal for a corporate mmk transaction.
+         *
+         * @param {float} args.price - The price of the deal.
+         * @param {int} args.corporateId - The ID of the corporate mmk transaction.
+         *
+         * @returns {MmkCorporateDeal} The newly created corporate mmk deal.
+         * @memberOf CorporateMmk
+         * @name addCorporateDealMmk
+         * @function
+         */
+        t.field('addMmkCorporateDeal', {
+            type: 'MmkCorporateDeal', // Assuming you have a MmkCorporateDeal object type defined
+            args: {
+                price: nonNull(floatArg()),
+                corporateId: nonNull(intArg()),
             },
-          })
+            resolve: async (_, args, context) => {
+                // fetch the dealerId
+                const dealerId = getUserSessionId(context)
 
-        const MmkCorporateCurrentBestDealer =
-          await context.prisma.MmkBestDealers.findFirst({
-            where: {
-              corporateId: args.corporateId,
-              finished: false,
-            },
-            orderBy: {
-              id: 'desc',
-            },
-          })
+                // Use Prisma to query the MmkCorporate record with the provided corporateId
+                const mmkCorporate =
+                    await context.prisma.mmkCorporate.findUnique({
+                        where: {
+                            id: args.corporateId,
+                        },
+                    })
+                if (mmkCorporate.finished) {
+                    // Return a new GraphQLError to create a GraphQL error
+                    return new GraphQLError('This Corporate is finished')
+                }
 
-        const userSession = await context.prisma.userSession.findUnique({
-          where: {
-            id: createdMmkCorporateDeal.dealerId,
-          },
+                // Use Prisma to create a new MmkCorporateDeal record
+                await context.prisma.mmkCorporateDeal.create({
+                    data: {
+                        price: args.price,
+                        dealerId: dealerId,
+                        corporateId: args.corporateId,
+                    },
+                })
+
+                const createdMmk =
+                    await context.prisma.mmkBestDealers.findFirst({
+                        where: {
+                            id: args.corporateId,
+                        }
+                    })
+                if (createdMmk.dealerId == dealerId) {
+                    context.pubsub.publish('MMK_CORPORATE', {
+                        data: createdMmk,
+                    })
+                }
+
+                return createdMmk
+            },
         })
-
-        if (
-          userSession &&
-          createdMmkCorporateDeal.price === MmkCorporateCurrentBestDealer.price
-        ) {
-          context.pubsub.publish('MMK_CORPORATE_DEAL_ADDED', {
-            mmkCorporateDealAdded: {
-              createdMmkCorporateDeal,
-              sessionId: userSession.sessionId,
-            },
-          })
-        }
-
-        return createdMmkCorporateDeal
-      },
-    })
-  },
+    },
 })
 
 module.exports = {
-  CorporateMutation,
-  CorporateMmkQuery,
+    CorporateMutation,
+    corporateQuery,
 }

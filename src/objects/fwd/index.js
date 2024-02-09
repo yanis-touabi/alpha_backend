@@ -4,28 +4,120 @@ const { objectType } = require('nexus')
 // ******************************   START    ******************************
 
 /**
+ * Represents Fwd User Score in GraphQL.
+ * @typedef {object} FwdUserScore
+ * @property {int} id - The unique identifier for the Fwd User Score.
+ * @property {float} avgAsk - The average ask value associated with the user score.
+ * @property {float} avgBid - The average bid value associated with the user score.
+ * @property {float} staticPnl - The static profit and loss associated with the user score.
+ * @property {float} askCount - The count of ask transactions associated with the user score.
+ * @property {float} bidCount - The count of bid transactions associated with the user score.
+ * @property {UserSession} userSession - The associated User Session.
+ * @property {Currency} currency - The associated Currency.
+ * @property {Tenor} Tenor - The associated Tenor.
+ */
+const FwdUserScore = objectType({
+  name: 'FwdUserScore',
+  definition(t) {
+    t.nonNull.int('id')
+    t.float('avgAsk')
+    t.float('avgBid')
+    t.float('staticPnl')
+    t.float('askCount')
+    t.float('bidCount')
+    t.field('userSession', {
+      type: 'UserSession',
+      resolve: (parent, _, context) => {
+        return context.prisma.userSession.findUnique({
+          where: { id: parent.userSessionId || undefined },
+        })
+      },
+    })
+    t.field('currency', {
+      type: 'Currency',
+      resolve: (parent, _, context) => {
+        return context.prisma.currency.findUnique({
+          where: { id: parent.currencyId || undefined },
+        })
+      },
+    })
+    t.field('tenor', {
+      type: 'Tenor',
+      resolve: (parent, _, context) => {
+        return context.prisma.tenor.findUnique({
+          where: { id: parent.tenorId || undefined },
+        })
+      },
+    })
+  },
+})
+
+/**
  * Represents Forward Rate in GraphQL.
  * @typedef {object} FwdRate
- * @property {int} id - The ID of the Forward Rate.
- * @property {int} mmkTransactionId - The related mmkTransaction.
- * @property {int} rateId - The related rate.
- * @property {int} mmkUserRateId - The related mmkUserRate.
- * @property {int} currencyId - The ID of the associated Session Currency.
- * @property {int} userSessionId - The ID of the associated User Session.
- * @property {int} tenorId - The ID of the associated Tenor.
- * @property {Date} date - The date associated with the Forward Rate.
- * @property {currency} Currency - The Session Currency associated with these rate.
- * @property {userSession} UserSession - The User Session associated with these rate.
- * @property {tenor} Tenor - The Tenor associated with these rate.
+ * @property {int} id - The unique identifier for the Forward Rate.
+ * @property {int} mmkUserRateValueId - The ID of the associated MMK User Rate Value.
+ * @property {int} mmkUserRateCvId - The ID of the associated MMK User Rate CV.
+ * @property {int} rateId - The ID of the associated Spot Rate.
+ * @property {DateTime} date - The date associated with the Forward Rate.
+ * @property {MmkRate} mmkUserRateValue - The associated MMK User Rate Value.
+ * @property {MmkRate} mmkUserRateCv - The associated MMK User Rate CV.
+ * @property {SpotRate} rate - The associated Spot Rate.
+ * @property {DirectForward[]} directForward - The associated Direct Forwards.
+ * @property {BestFwdRate[]} bestFwdRate - The associated Best Forward Rates.
+ * @property {DirectSwap[]} directSwap - The associated Direct Swaps where the Forward Rate is the recipient.
+ * @property {DirectSwap[]} directSwapSender - The associated Direct Swaps where the Forward Rate is the sender.
+ * @property {NegotiateSwap[]} negotiateSwap - The associated Negotiate Swaps where the Forward Rate is the recipient.
+ * @property {NegotiateSwap[]} negotiateSwapSender - The associated Negotiate Swaps where the Forward Rate is the sender.
  */
 const FwdRate = objectType({
-  name: "FwdRate",
+  name: 'FwdRate',
   definition(t) {
-    t.int('id')
-    t.int('rateId')
+    t.nonNull.int('id')
     t.int('mmkUserRateValueId')
     t.int('mmkUserRateCvId')
-    t.field('date', { type: 'DateTime' })
+    t.int('rateId')
+    t.field('date', { type: 'DateTime', defaultValue: 'now()' })
+    t.field('mmkUserRateValue', {
+      type: 'MmkRate',
+      resolve: (parent, _, context) => {
+        return context.prisma.mmkRate.findUnique({
+          where: { id: parent.mmkUserRateValueId || undefined },
+        })
+      },
+    })
+    t.field('mmkUserRateCv', {
+      type: 'MmkRate',
+      resolve: (parent, _, context) => {
+        return context.prisma.mmkRate.findUnique({
+          where: { id: parent.mmkUserRateCvId || undefined },
+        })
+      },
+    })
+    t.field('rate', {
+      type: 'SpotRate',
+      resolve: (parent, _, context) => {
+        return context.prisma.spotRate.findUnique({
+          where: { id: parent.rateId || undefined },
+        })
+      },
+    })
+    t.list.field('directForward', {
+      type: 'DirectForward',
+      resolve: (parent, _, context) => {
+        return context.prisma.directForward.findMany({
+          where: { fwdRateId: parent.id || undefined },
+        })
+      },
+    })
+    t.list.field('bestFwdRate', {
+      type: 'BestFwdRate',
+      resolve: (parent, _, context) => {
+        return context.prisma.bestFwdRate.findMany({
+          where: { fwdRateId: parent.id || undefined },
+        })
+      },
+    })
   },
 })
 
@@ -35,8 +127,8 @@ const FwdRate = objectType({
  * @property {int} id - The ID of the Forward Transaction.
  * @property {boolean} type - The type of the Forward Transaction.
  * @property {DateTime} time - The time associated with the Forward Transaction.
- * @property {int} bestFwdRateAskId - The ID of the best ask Forward Rate associated with the transaction.
- * @property {int} bestFwdRateBidId - The ID of the best bid Forward Rate associated with the transaction.
+ * @property {int} bestFwdRatesAskId - The ID of the best ask Forward Rates associated with the transaction.
+ * @property {int} bestFwdRatesBidId - The ID of the best bid Forward Rates associated with the transaction.
  */
 const FwdTransaction = objectType({
   name: 'FwdTransaction',
@@ -44,21 +136,21 @@ const FwdTransaction = objectType({
     t.int('id')
     t.boolean('type')
     t.field('time', { type: 'DateTime' })
-    t.int('bestFwdRateAskId')
-    t.int('bestFwdRateBidId')
-    t.field('bestFwdRateAsk', {
-      type: "FwdRate",
+    t.int('bestFwdRatesAskId')
+    t.int('bestFwdRatesBidId')
+    t.field('bestFwdRatesAsk', {
+      type: 'FwdRate',
       resolve: (parent, _, context) => {
         return context.prisma.fwdRate.findUnique({
-          where: { id: parent.bestFwdRateAskId || undefined },
+          where: { id: parent.bestFwdRatesAskId || undefined },
         })
       },
     })
-    t.field('bestFwdRateBid', {
-      type: "FwdRate",
+    t.field('bestFwdRatesBid', {
+      type: 'FwdRate',
       resolve: (parent, _, context) => {
         return context.prisma.fwdRate.findUnique({
-          where: { id: parent.bestFwdRateBidId || undefined },
+          where: { id: parent.bestFwdRatesBidId || undefined },
         })
       },
     })
@@ -96,21 +188,20 @@ const FwdTransaction = objectType({
  * @property {boolean} type - The type of the transaction.
  * @property {int} transactionId - The ID of the associated transaction.
  * @property {int} currency - The ID of the Session Currency.
- * @property {int} FwdRateId - The ID of the associated Forward Rate.
+ * @property {int} FwdRatesId - The ID of the associated Forward Rates.
  * @property {int} recipientId - The ID of the recipient.
  * @property {currency} Currency - The Session Currency associated with this direct forward.
  * @property {transaction} Transaction - The Transaction associated with this direct forward.
- * @property {fwdRate} FwdRate - The Forward Rate associated with this direct forward.
+ * @property {fwdRates} FwdRates - The Forward Rates associated with this direct forward.
  * @property {userSession} UserSession - The User Session associated with this direct forward.
  */
-
 const DirectForward = objectType({
   name: 'DirectForward',
   definition(t) {
     t.int('id')
     t.boolean('type')
     t.int('transactionId')
-    t.int('FwdRateId')
+    t.int('fwdRatesId')
     t.int('recipientId')
 
     t.field('transaction', {
@@ -122,11 +213,11 @@ const DirectForward = objectType({
       },
     })
 
-    t.field('fwdRate', {
+    t.field('fwdRates', {
       type: 'FwdRateView',
       resolve: (parent, _, context) => {
-        return context.prisma.FwdRateView.findUnique({
-          where: { id: parent.FwdRateId },
+        return context.prisma.fwdRateView.findUnique({
+          where: { id: parent.FwdRatesId },
         })
       },
     })
@@ -134,7 +225,7 @@ const DirectForward = objectType({
     t.field('recipient', {
       type: 'UserSession',
       resolve: (parent, _, context) => {
-        return context.prisma.UserSession.findUnique({
+        return context.prisma.userSession.findUnique({
           where: { id: parent.recipientId },
         })
       },
@@ -179,7 +270,7 @@ const NegotiateForward = objectType({
     t.field('recipient', {
       type: 'UserSession',
       resolve: (parent, _, context) => {
-        return context.prisma.UserSession.findUnique({
+        return context.prisma.userSession.findUnique({
           where: { id: parent.recipientId },
         })
       },
@@ -226,26 +317,51 @@ const NegotiateForward = objectType({
 const ForwardCorporate = objectType({
   name: 'ForwardCorporate',
   definition(t) {
-    t.int('id')
+    t.nonNull.int('id')
     t.float('amount')
-    t.boolean('finished')
+    t.boolean('finished', { defaultValue: false })
     t.int('tenorId')
-    t.int('transactionId')
+    t.int('sessionId')
+    t.int('currencyId')
+    t.int('transactionId', { unique: true })
 
     t.field('tenor', {
-      type: 'Tenor', // Assuming you have a Tenor object type defined
+      type: 'Tenor',
       resolve: (parent, _, context) => {
         return context.prisma.tenor.findUnique({
-          where: { id: parent.tenorId },
+          where: { id: parent.tenorId || undefined },
         })
       },
     })
-
+    t.field('session', {
+      type: 'Session',
+      resolve: (parent, _, context) => {
+        return context.prisma.session.findUnique({
+          where: { id: parent.sessionId || undefined },
+        })
+      },
+    })
+    t.field('currency', {
+      type: 'Currency',
+      resolve: (parent, _, context) => {
+        return context.prisma.currency.findUnique({
+          where: { id: parent.currencyId || undefined },
+        })
+      },
+    })
     t.field('transaction', {
-      type: "SpotTransaction", // Assuming you have a Transaction object type defined
+      type: 'FwdTransaction',
       resolve: (parent, _, context) => {
         return context.prisma.fwdTransaction.findUnique({
-          where: { id: parent.transactionId },
+          where: { id: parent.transactionId || undefined },
+        })
+      },
+    })
+    t.list.field('forwardCorporateDeal', {
+      type: 'ForwardCorporateDeal',
+      resolve: (parent, _, context) => {
+        return context.prisma.forwardCorporateDeal.findMany({
+          where: { corporateId: parent.id },
         })
       },
     })
@@ -268,10 +384,10 @@ const ForwardCorporateDeal = objectType({
     t.int('dealerId')
     t.int('corporateId')
 
-    t.field('corporate', {
+    t.field('forwardCorporate', {
       type: 'ForwardCorporate', // Assuming you have a Corporate object type defined
       resolve: (parent, _, context) => {
-        return context.prisma.ForwardCorporate.findUnique({
+        return context.prisma.forwardCorporate.findUnique({
           where: { id: parent.corporateId },
         })
       },
@@ -280,7 +396,7 @@ const ForwardCorporateDeal = objectType({
     t.field('dealer', {
       type: 'UserSession', // Assuming you have a UserSession object type defined
       resolve: (parent, _, context) => {
-        return context.prisma.UserSession.findUnique({
+        return context.prisma.userSession.findUnique({
           where: { id: parent.dealerId },
         })
       },
@@ -289,24 +405,48 @@ const ForwardCorporateDeal = objectType({
 })
 
 /**
- * Represents the Best Forward Rate in GraphQL.
+ * Represents a Best Forward Rate in the system.
  * @typedef {object} BestFwdRate
- * @property {int} id - The ID of the Best Forward Rate.
- * @property {boolean} type - The type of (1 sell, 0 buy).
- * @property {int} fwdRateId - The ID of the associated Forward Rate.
- * @property {fwdRate} FwdRate - The Forward Rate associated with these best rate.
+ * @property {number} id - The unique identifier for the Best Forward Rate.
+ * @property {boolean} type - The type of the Forward Rate.
+ * @property {number} fwdRateId - The ID of the associated Forward Rate.
+ * @property {FwdRate} fwdRate - The Forward Rate associated with this Best Forward Rate.
+ * @property {FwdTransaction[]} fwdTransactionAsk - List of Forward Transactions for asking.
+ * @property {FwdTransaction[]} fwdTransactionBid - List of Forward Transactions for bidding.
  */
 const BestFwdRate = objectType({
   name: 'BestFwdRate',
   definition(t) {
-    t.int('id')
+    t.nonNull.int('id')
     t.boolean('type')
     t.int('fwdRateId')
     t.field('fwdRate', {
-      type: "FwdRate",
+      type: 'FwdRate',
       resolve: (parent, _, context) => {
-        return context.prisma.FwdRateView.findUnique({
-          where: { id: parent.fwdRateId },
+        return context.prisma.fwdRate.findUnique({
+          where: { id: parent.fwdRateId || undefined },
+        })
+      },
+    })
+    t.list.field('fwdTransactionAsk', {
+      type: 'FwdTransaction',
+      resolve: (parent, _, context) => {
+        return context.prisma.fwdTransaction.findMany({
+          where: {
+            fwdRateId: parent.fwdRateId || undefined,
+            type: true,
+          },
+        })
+      },
+    })
+    t.list.field('fwdTransactionBid', {
+      type: 'FwdTransaction',
+      resolve: (parent, _, context) => {
+        return context.prisma.fwdTransaction.findMany({
+          where: {
+            fwdRateId: parent.fwdRateId || undefined,
+            type: false,
+          },
         })
       },
     })
@@ -317,20 +457,20 @@ const BestFwdRate = objectType({
 // ******************************   START    ******************************
 
 /**
- * Represents Forward Rate View in GraphQL.
- * @typedef {object} FwdRateView
- * @property {int} id - The ID of the Forward Rate.
+ * Represents Forward Rates View in GraphQL.
+ * @typedef {object} FwdRatesView
+ * @property {int} id - The ID of the Forward Rates.
  * @property {float} bid - The bid rate.
  * @property {float} ask - The ask rate.
  * @property {int} currencyId - The ID of the associated Session Currency.
  * @property {int} userSessionId - The ID of the associated User Session.
  * @property {int} tenorId - The ID of the associated Tenor.
- * @property {Date} date - The date associated with the Forward Rate.
- * @property {currency} Currency - The Session Currency associated with these rate.
- * @property {userSession} UserSession - The User Session associated with these rate.
- * @property {tenor} Tenor - The Tenor associated with these rate.
+ * @property {Date} date - The date associated with the Forward Rates.
+ * @property {currency} Currency - The Session Currency associated with these rates.
+ * @property {userSession} UserSession - The User Session associated with these rates.
+ * @property {tenor} Tenor - The Tenor associated with these rates.
  */
-const FwdRateView = objectType({
+const FwdRatesView = objectType({
   name: 'FwdRateView',
   definition(t) {
     t.int('id')
@@ -349,8 +489,8 @@ const FwdRateView = objectType({
     t.field('date', { type: 'DateTime' })
     t.int('sessionId')
     t.int('tenorId')
-    t.int('mmkUserRateValueId')
-    t.int('mmkUserRateCvId')
+    t.int('mmkUserRatesValueId')
+    t.int('mmkUserRatesCvId')
     t.int('rateId')
 
     t.field('currencyValue', {
@@ -407,20 +547,20 @@ const FwdRateView = objectType({
 })
 
 /**
- * Represents Forward Best Rate History in GraphQL.
- * @typedef {object} FwdBestRateHistory
- * @property {int} id - The ID of the Forward Best Rate History.
- * @property {int} fwdRateId - The ID of the associated Forward Rate.
+ * Represents Forward Best Rates History in GraphQL.
+ * @typedef {object} FwdBestRatesHistory
+ * @property {int} id - The ID of the Forward Best Rates History.
+ * @property {int} fwdRatesId - The ID of the associated Forward Rates.
  * @property {float} bid - The bid rate.
  * @property {float} ask - The ask rate.
  * @property {int} tenorId - The ID of the associated Tenor.
  * @property {int} currencyId - The ID of the associated Currency.
  * @property {int} userSessionId - The ID of the associated User Session.
- * @property {string} type - The type of the Forward Best Rate History.
+ * @property {string} type - The type of the Forward Best Rates History.
  * @property {int} sessionId - The ID of the associated Session.
  */
-const FwdBestRateHistory = objectType({
-  name: 'FwdBestRateHistory',
+const FwdBestRatesHistory = objectType({
+  name: 'FwdBestRatesHistory',
   definition(t) {
     t.int('id')
     t.int('fwdRateId')
@@ -433,10 +573,10 @@ const FwdBestRateHistory = objectType({
     t.int('sessionId')
 
     t.field('fwdRate', {
-      type: "FwdRate",
+      type: 'FwdRate',
       resolve: (parent, _, context) => {
         return context.prisma.fwdRate.findUnique({
-          where: { id: parent.fwdRateId },
+          where: { id: parent.fwdRatesId },
         })
       },
     })
@@ -467,15 +607,6 @@ const FwdBestRateHistory = objectType({
         })
       },
     })
-
-    t.field('session', {
-      type: 'Session',
-      resolve: (parent, _, context) => {
-        return context.prisma.Session.findUnique({
-          where: { id: parent.sessionId },
-        })
-      },
-    })
   },
 })
 
@@ -498,7 +629,6 @@ const FwdBestRateHistory = objectType({
  * @property {int} tenorId - The ID of the associated Tenor.
  * @property {string} tenor - The Tenor associated with the Forward Market Rate.
  */
-
 const FwdMarketRate = objectType({
   name: 'FwdMarketRate',
   definition(t) {
@@ -519,7 +649,6 @@ const FwdMarketRate = objectType({
     t.int('tenor')
   },
 })
-
 
 /**
  * Represents Forward Last Quotation in GraphQL.
@@ -561,12 +690,11 @@ const FwdLastQuotation = objectType({
   },
 })
 
-
 /**
  * Represents Forward Best Market Rate in GraphQL.
  * @typedef {object} FwdBestMarketRate
  * @property {int} id - The ID of the Forward Best Market Rate.
- * @property {int} fwdRateId - The ID of the associated Forward Rate.
+ * @property {int} fwdRatesId - The ID of the associated Forward Rates.
  * @property {float} bid - The bid rate.
  * @property {float} ask - The ask rate.
  * @property {string} type - The type of the Forward Best Market Rate.
@@ -582,7 +710,7 @@ const FwdBestMarketRate = objectType({
   name: 'FwdBestMarketRate',
   definition(t) {
     t.nonNull.int('id')
-    t.int('fwdRateId')
+    t.int('fwdRatesId')
     t.float('bid')
     t.float('ask')
     t.boolean('type')
@@ -593,11 +721,12 @@ const FwdBestMarketRate = objectType({
     t.string('currency')
     t.string('tenor')
     t.string('fullname')
-    t.field('fwdRate', {
-      type: "FwdRate",
+    t.int('market')
+    t.field('fwdRates', {
+      type: 'FwdRate',
       resolve: (parent, _, context) => {
         return context.prisma.fwdRate.findUnique({
-          where: { id: parent.fwdRateId },
+          where: { id: parent.fwdRatesId },
         })
       },
     })
@@ -646,8 +775,8 @@ const FwdBestMarketRate = objectType({
  * @property {int} id - The ID of the Forward Quotation.
  * @property {float} bid - The bid rate.
  * @property {float} ask - The ask rate.
- * @property {int} mmkUserRateValueId - The ID associated with mmkUserRate for value.
- * @property {int} mmkUserRateCvId - The ID associated with mmkUserRate for CV.
+ * @property {int} mmkUserRatesValueId - The ID associated with mmkUserRates for value.
+ * @property {int} mmkUserRatesCvId - The ID associated with mmkUserRates for CV.
  * @property {int} currencyId - The ID of the associated Currency.
  * @property {int} userSessionId - The ID of the associated User Session.
  * @property {int} userId - The ID of the associated User.
@@ -667,8 +796,8 @@ const FwdQuotation = objectType({
     t.int('id')
     t.float('bid')
     t.float('ask')
-    t.int('mmkUserRateValueId')
-    t.int('mmkUserRateCvId')
+    t.int('mmkUserRatesValueId')
+    t.int('mmkUserRatesCvId')
     t.int('currencyId')
     t.int('userSessionId')
     t.int('userId')
@@ -815,7 +944,7 @@ const FwdBestDealers = objectType({
 const FwdBlotter = objectType({
   name: 'FwdBlotter',
   definition(t) {
-    t.nonNull.int('id')
+    t.int('id')
     t.boolean('action')
     t.float('bid')
     t.float('ask')
@@ -825,7 +954,7 @@ const FwdBlotter = objectType({
     t.int('senderId')
     t.string('fullNameSender')
     t.int('tenorId')
-    t.int('tenor')
+    t.string('tenor')
     t.boolean('finished')
     t.string('market')
     t.int('currencyId')
@@ -915,15 +1044,6 @@ const FwdUserBlotter = objectType({
       },
     })
 
-    t.field('session', {
-      type: 'Session',
-      resolve: (parent, _, context) => {
-        return context.prisma.Session.findUnique({
-          where: { id: parent.sessionId },
-        })
-      },
-    })
-
     t.field('currency', {
       type: 'Currency',
       resolve: (parent, _, context) => {
@@ -945,16 +1065,40 @@ const FwdUserBlotter = objectType({
 })
 
 /**
- * Represents Forward Central Rate in GraphQL.
- * @typedef {object} FwdCentralRate
+ * Represents a view containing full dynamic information for a Forward User in the system.
+ * @typedef {object} FwdFullUserDynamicView
+ * @property {int} usId - The unique identifier for the Forward User.
+ * @property {float} amount - The amount associated with the Forward User.
+ * @property {float} avgBid - The average bid value associated with the Forward User.
+ * @property {float} avgAsk - The average ask value associated with the Forward User.
+ * @property {int} sessionId - The ID of the associated session.
+ * @property {int} currencyId - The ID of the associated currency.
+ * @property {int} tenorId - The ID of the associated tenor.
+ */
+const FwdFullUserDynamicView = objectType({
+  name: 'FwdFullUserDynamicView',
+  definition(t) {
+    t.nonNull.int('usId')
+    t.float('amount')
+    t.float('avgBid')
+    t.float('avgAsk')
+    t.nonNull.int('sessionId')
+    t.nonNull.int('currencyId')
+    t.nonNull.int('tenorId')
+  },
+})
+
+/**
+ * Represents Forward Central Rates in GraphQL.
+ * @typedef {object} FwdCentralRates
  * @property {float} bid - The bid rate.
  * @property {float} ask - The ask rate.
  * @property {int} sessionId - The ID of the associated Session.
  * @property {int} currencyId - The ID of the associated Currency.
  * @property {int} tenorId - The ID of the associated Tenor.
  */
-const FwdCentralRate = objectType({
-  name: 'FwdCentralRate',
+const FwdCentralRates = objectType({
+  name: 'FwdCentralRates',
   definition(t) {
     t.float('bid')
     t.float('ask')
@@ -1089,6 +1233,112 @@ const FwdRank = objectType({
   },
 })
 
+/**
+ * Represents Fair Value in GraphQL.
+ * @typedef {object} FairValue
+ * @property {int} id - The ID of the Fair Value entry.
+ * @property {int} sessionId - The ID of the session associated with the Fair Value.
+ * @property {float} ask - The ask value associated with the Fair Value.
+ * @property {float} sell - The sell value associated with the Fair Value.
+ * @property {float} buy - The buy value associated with the Fair Value.
+ * @property {float} bid - The bid value associated with the Fair Value.
+ * @property {int} tenorId - The ID of the tenor associated with the Fair Value.
+ * @property {int} currencyId - The ID of the currency associated with the Fair Value.
+ * @property {float} defaultDeposit - The default deposit associated with the Fair Value.
+ * @property {float} counterLoan - The counter loan associated with the Fair Value.
+ * @property {float} counterDeposit - The counter deposit associated with the Fair Value.
+ * @property {float} defaultLoan - The default loan associated with the Fair Value.
+ * @property {int} defDepoId - The ID of the default deposit associated with the Fair Value.
+ * @property {int} cvLoanId - The ID of the counter loan associated with the Fair Value.
+ * @property {int} cvDepoId - The ID of the counter deposit associated with the Fair Value.
+ * @property {int} defLoanId - The ID of the default loan associated with the Fair Value.
+ * @property {int} spotAskId - The ID of the spot ask associated with the Fair Value.
+ * @property {int} spotBidId - The ID of the spot bid associated with the Fair Value.
+ */
+const FairValue = objectType({
+  name: 'FairValue',
+  definition(t) {
+    t.nonNull.int('id')
+    t.nonNull.int('sessionId')
+    t.float('ask')
+    t.float('sell')
+    t.float('buy')
+    t.float('bid')
+    t.nonNull.int('tenorId')
+    t.nonNull.int('currencyId')
+    t.float('defaultDeposit')
+    t.float('counterLoan')
+    t.float('counterDeposit')
+    t.float('defaultLoan')
+    t.int('defDepoId')
+    t.int('cvLoanId')
+    t.int('cvDepoId')
+    t.int('defLoanId')
+    t.int('spotAskId')
+    t.int('spotBidId')
+  },
+})
+
+/**
+ * Represents Real Forward Rate in GraphQL.
+ * @typedef {object} RealForwardRate
+ * @property {int} id - The ID of the Real Forward Rate.
+ * @property {int} mmkUserRatesValueId - The ID of the related mmkUserRatesValue.
+ * @property {int} mmkUserRatesCvId - The ID of the related mmkUserRatesCv.
+ * @property {int} rateId - The ID of the related rate.
+ * @property {int} userSessionId - The ID of the associated User Session.
+ */
+const RealForwardRate = objectType({
+  name: 'RealForwardRate',
+  definition(t) {
+    t.nonNull.int('id')
+    t.nonNull.int('mmkUserRatesValueId')
+    t.nonNull.int('mmkUserRatesCvId')
+    t.nonNull.int('rateId')
+    t.nonNull.int('userSessionId')
+  },
+})
+
+/**
+ * Represents a view of the best market rates for forward currency.
+ * @typedef {object} FwdRealBestMarket
+ * @property {int} id - The ID of the best market rate.
+ * @property {float} bid - The bid rate.
+ * @property {float} ask - The ask rate.
+ * @property {int} currencyId - The ID of the currency.
+ * @property {int} userSessionId - The ID of the user session.
+ * @property {int} userId - The ID of the user.
+ * @property {string} email - The email of the user.
+ * @property {boolean} baned - Indicates if the user is banned.
+ * @property {DateTime} created - The date and time when the record was created.
+ * @property {DateTime} lastLogin - The date and time of the last login.
+ * @property {string} currencyName - The name of the currency.
+ * @property {string} fullname - The full name of the user.
+ * @property {int} sessionId - The ID of the session.
+ * @property {int} tenorId - The ID of the tenor.
+ * @property {boolean} type - The type of the market.
+ */
+const FwdRealBestMarket = objectType({
+  name: 'FwdRealBestMarket',
+  definition(t) {
+    t.nonNull.int('id')
+    t.float('bid')
+    t.float('ask')
+    t.nonNull.int('currencyId')
+    t.nonNull.int('userSessionId')
+    t.nonNull.int('userId')
+    t.string('email')
+    t.boolean('baned')
+    t.field('created', { type: 'DateTime' })
+    t.field('lastLogin', { type: 'DateTime' })
+    t.string('currencyName')
+    t.string('fullname')
+    t.nonNull.int('sessionId')
+    t.nonNull.int('tenorId')
+    t.boolean('type')
+  },
+})
+
 module.exports = {
   // tables
   FwdRate,
@@ -1098,9 +1348,10 @@ module.exports = {
   ForwardCorporate,
   ForwardCorporateDeal,
   BestFwdRate,
+  FwdUserScore,
   // views
-  FwdRateView,
-  FwdBestRateHistory,
+  FwdRatesView,
+  FwdBestRatesHistory,
   FwdBestMarketRate,
   FwdQuotation,
   FwdLastQuotation,
@@ -1109,5 +1360,10 @@ module.exports = {
   FwdUserBlotter,
   FwdDynamicRate,
   FwdRank,
-  FwdMarketRate
+  FwdMarketRate,
+  FairValue,
+  RealForwardRate,
+  FwdFullUserDynamicView,
+  FwdCentralRates,
+  FwdRealBestMarket,
 }

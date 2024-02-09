@@ -19,22 +19,25 @@ const DirectForwardQuery = extendType({
      * @name loadUserDirectForward
      * @function
      */
-    t.list.field('loadUserDirectForward', {
-      type: 'FwdUserBlotter',
+    t.list.field('loadForwardUserDirect', {
+      type: 'FwdBlotter',
       args: {
         action: booleanArg(),
       },
       resolve: async (_, args, context) => {
         // get the userSession id of the user
         const userSessionId = getUserSessionId(context)
-        if (!userSessionId) {
-          return new GraphQLError('invalid Token')
-        }
-
         const loadUserDirectFwdBlotter =
-          await context.prisma.FwdUserBlotter.findMany({
+          await context.prisma.fwdBlotter.findMany({
             where: {
-              userId: userSessionId,
+              OR: [
+                {
+                  senderId: userSessionId
+                },
+                {
+                  recipientId: userSessionId
+                }
+              ],
               market: 'DIRECT',
               action: args.action,
             },
@@ -64,11 +67,11 @@ const DirectForwardMutation = extendType({
      * @name addDirectForward
      * @function
      */
-    t.field('addDirectForward', {
+    t.field('addForwardDirect', {
       type: 'FwdBlotter',
       args: {
         type: nonNull(booleanArg()),
-        ForwardRateId: nonNull(intArg()),
+        forwardRateId: nonNull(intArg()),
       },
       resolve: async (_, args, context) => {
         // fetch the recipient id
@@ -76,17 +79,8 @@ const DirectForwardMutation = extendType({
 
         // Fetch currencyId based on ForwardRateId
         const fwdRate = await context.prisma.fwdRateView.findUnique({
-          where: { id: args.ForwardRateId },
+          where: { id: args.forwardRateId },
         })
-
-        if (!fwdRate) {
-          // Return a new GraphQLError to create a GraphQL error
-          return new GraphQLError(
-            'FwdRateView element with the id ' +
-            args.ForwardRateId +
-            ' not found',
-          )
-        }
 
         // Create a new Transaction
         const transaction = await context.prisma.fwdTransaction.create({
@@ -99,7 +93,7 @@ const DirectForwardMutation = extendType({
         const createdDirectForward = await context.prisma.directForward.create({
           data: {
             type: args.type,
-            FwdRateId: args.ForwardRateId,
+            fwdRateId: args.forwardRateId,
             recipientId: recipientId,
             transactionId: transaction.id,
           },
@@ -113,8 +107,8 @@ const DirectForwardMutation = extendType({
         })
 
         // send subscription
-        context.pubsub.publish('DIRECT_FORWARD_ADDED', {
-          directForwardAdded: BlotterForward,
+        context.pubsub.publish('FORWARD_BLOTTER', {
+          data: BlotterForward,
           senderId: BlotterForward.senderId,
         })
 

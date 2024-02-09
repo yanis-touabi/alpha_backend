@@ -11,7 +11,7 @@ const { objectType } = require('nexus')
  * @property {boolean} type - The type of the transaction (true for sell, false for buy).
  * @property {Date} date - The date of the swap.
  * @property {userSession} fwdRateRecipient - The UserSession associated with the recipient.
- * @property {fwdRate} fwdRateSender - The FwdRate associated with the sender.
+ * @property {fwdRates} fwdRateSender - The FwdRates associated with the sender.
  * @property {transaction} transaction - The Transaction associated with this DirectSwap.
  */
 
@@ -38,7 +38,7 @@ const DirectSwap = objectType({
     t.field('fwdRateSender', {
       type: "FwdRate",
       resolve: (parent, _, context) => {
-        return context.prisma.FwdRateView.findUnique({
+        return context.prisma.FwdRatesView.findUnique({
           where: { id: parent.fwdRateSenderId },
         })
       },
@@ -71,7 +71,7 @@ const DirectSwap = objectType({
  * @property {boolean} type - The type of the transaction (true for sell, false for buy).
  * @property {currency} Currency - The Currency associated with this swap.
  * @property {userSession} fwdRecipient - The UserSession associated with the recipient.
- * @property {fwdRate} fwdSender - The FwdRate associated with the sender.
+ * @property {fwdRates} fwdSender - The FwdRates associated with the sender.
  * @property {transaction} transaction - The Transaction associated with this NegotiateSwap.
  * @property {tenor} tenor - The Tenor associated with this swap.
  */
@@ -114,7 +114,7 @@ const NegotiateSwap = objectType({
     t.field('fwdSender', {
       type: "FwdRate",
       resolve: (parent, _, context) => {
-        return context.prisma.FwdRateView.findUnique({
+        return context.prisma.FwdRatesView.findUnique({
           where: { id: parent.fwdSenderId },
         })
       },

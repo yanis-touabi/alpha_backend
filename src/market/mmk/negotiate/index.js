@@ -117,8 +117,8 @@ const NegociateMmkMutation = extendType({
           },
         })
 
-        context.pubsub.publish('NEGOTIATE_MMK_ADDED', {
-          negotiateMmkAdded: createdNegotiateMmk,
+        context.pubsub.publish('MMK_NEGOTIATE', {
+          data: createdNegotiateMmk,
           id: createdNegotiateMmk.senderId,
         })
 
@@ -151,8 +151,8 @@ const NegociateMmkMutation = extendType({
                 id: isdealaccepted.id,
               },
             })
-            context.pubsub.publish('NEGOTIATE_MMK_ADDED', {
-              negotiateMmkAdded: newNego,
+            context.pubsub.publish('MMK_NEGOTIATE', {
+              data: newNego,
               id: createdNegotiateMmk.recipientId,
             })
           }
@@ -182,8 +182,8 @@ const NegociateMmkMutation = extendType({
           // Return a new GraphQLError to create a GraphQL error
           return new GraphQLError(
             'Negotiation element with id: ' +
-              args.id +
-              ' not found or finished',
+            args.id +
+            ' not found or finished',
           )
         }
         if (existingNegotiation.deposit == 0 && existingNegotiation.loan == 0) {
@@ -198,8 +198,8 @@ const NegociateMmkMutation = extendType({
             },
           })
 
-          context.pubsub.publish('NEGOTIATE_MMK_ADDED', {
-            negotiateMmkAdded: newNego,
+          context.pubsub.publish('MMK_NEGOTIATE', {
+            data: newNego,
             id: newNego.recipientId,
           })
           return newNego
@@ -239,8 +239,8 @@ const NegociateMmkMutation = extendType({
           // Return a new GraphQLError to create a GraphQL error
           return new GraphQLError(
             'Negotiation element with id: ' +
-              args.id +
-              ' not found or finished',
+            args.id +
+            ' not found or finished',
           )
         }
 
@@ -273,8 +273,8 @@ const NegociateMmkMutation = extendType({
           return new GraphQLError('Blotter Mmk Forward does not exist')
         }
         // set a publish function here
-        context.pubsub.publish('DIRECT_MMK_ADDED', {
-          directMmkAdded: MmkBlotter,
+        context.pubsub.publish('MMK_BLOTTER', {
+          data: MmkBlotter,
           senderId: MmkBlotter.senderId,
         })
 

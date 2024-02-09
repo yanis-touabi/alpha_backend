@@ -4,7 +4,7 @@ const { getUserId } = require("../auth/jwt")
 const Query = extendType({
     type: "Query",
     definition(t) {
-        t.nonNull.list.nonNull.field('LoadAllChats', {
+        t.nonNull.list.nonNull.field('loadAllChats', {
             type: 'Chat',
             args: {
                 id: nonNull(intArg())
@@ -39,7 +39,7 @@ const Query = extendType({
 const Mutation = extendType({
     type: "Mutation",
     definition(t) {
-        t.nonNull.field('CreateChat', {
+        t.nonNull.field('createChat', {
             type: 'Chat',
             args: {
                 recipientId: nonNull(intArg()),

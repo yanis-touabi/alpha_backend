@@ -28,8 +28,8 @@ const DirectMmkQuery = extendType({
      * @name loadUserDirectMmk
      * @function
      */
-    t.list.field('loadUserDirectMmk', {
-      type: 'MmkUserBlotter',
+    t.list.field('loadMmkUserDirect', {
+      type: 'MmkBlotter',
       args: {
         action: booleanArg(),
       },
@@ -41,9 +41,16 @@ const DirectMmkQuery = extendType({
         }
 
         const loadDirectBlotterMmk =
-          await context.prisma.MmkUserBlotter.findMany({
+          await context.prisma.MmkBlotter.findMany({
             where: {
-              userId: userSessionId,
+              OR: [
+                {
+                  senderId: userSessionId
+                },
+                {
+                  recipientId: userSessionId
+                }
+              ],
               market: 'DIRECT',
               action: args.action,
             },
@@ -106,7 +113,7 @@ const MmkMutation = extendType({
         })
 
         // create the new mmkDirectTransaction
-        const mmkDirectTransaction = await context.prisma.DirectMmk.create({
+        const mmkDirectTransaction = await context.prisma.directMmk.create({
           data: {
             mmkRateId: args.mmkRateId,
             recipientId: recipientId,
@@ -114,14 +121,14 @@ const MmkMutation = extendType({
           },
         })
 
-        const MmkBlotter = await context.prisma.MmkBlotter.findUnique({
+        const MmkBlotter = await context.prisma.mmkBlotter.findUnique({
           where: {
             id: mmkDirectTransaction.transactionId,
           },
         })
 
-        context.pubsub.publish('DIRECT_MMK_ADDED', {
-          directMmkAdded: MmkBlotter,
+        context.pubsub.publish('MMK_BLOTTER', {
+          data: MmkBlotter,
           senderId: MmkBlotter.senderId,
         })
 

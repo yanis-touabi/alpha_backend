@@ -22,7 +22,7 @@ const NegotiateForwardQuery = extendType({
      * @name loadUserNegociateForward
      * @function
      */
-    t.list.field('loadUserNegociateForward', {
+    t.list.field('loadForwardUserNegociate', {
       type: 'NegotiateForward',
       resolve: async (_, args, context) => {
         // get the userSeesionId of the user
@@ -102,8 +102,8 @@ const NegociateForwardMutation = extendType({
             },
           })
 
-        context.pubsub.publish('NEGOTIATE_FORWARD_ADDED', {
-          negotiateForwardAdded: createdNegotiateForward,
+        context.pubsub.publish('FORWARD_NEGOTIATE', {
+          data: createdNegotiateForward,
           id: createdNegotiateForward.senderId,
         })
 
@@ -137,7 +137,7 @@ const NegociateForwardMutation = extendType({
                 id: isdealaccepted.id,
               },
             })
-            context.pubsub.publish('NEGOTIATE_FORWARD_ADDED', {
+            context.pubsub.publish('FORWARD_NEGOTIATE', {
               negotiateForwardAdded: newNego,
               id: createdNegotiateForward.recipientId,
             })
@@ -168,8 +168,8 @@ const NegociateForwardMutation = extendType({
           // Return a new GraphQLError to create a GraphQL error
           return new GraphQLError(
             'Negotiation element with id: ' +
-              args.id +
-              ' not found or finished',
+            args.id +
+            ' not found or finished',
           )
         }
         if (existingNegotiation.ask == 0 && existingNegotiation.bid == 0) {
@@ -184,7 +184,7 @@ const NegociateForwardMutation = extendType({
             },
           })
 
-          context.pubsub.publish('NEGOTIATE_FORWARD_ADDED', {
+          context.pubsub.publish('FORWARD_NEGOTIATE', {
             negotiateForwardAdded: newNego,
             id: newNego.recipientId,
           })
@@ -206,7 +206,7 @@ const NegociateForwardMutation = extendType({
      * @function
      * @returns {NegotiateForward} The updated negotiation with finished: true.
      */
-    t.field('accept', {
+    t.field('acceptNegotiateForward', {
       type: 'FwdBlotter',
       args: {
         id: nonNull(intArg()), // You should pass the ID of the negotiation to update
@@ -223,14 +223,6 @@ const NegociateForwardMutation = extendType({
             },
           })
 
-        if (!existingNegotiation) {
-          // Return a new GraphQLError to create a GraphQL error
-          return new GraphQLError(
-            'Negotiation element with id: ' +
-              args.id +
-              ' not found or finished',
-          )
-        }
 
         await context.prisma.fwdTransaction.update({
           where: {
@@ -257,8 +249,8 @@ const NegociateForwardMutation = extendType({
           },
         })
 
-        context.pubsub.publish('DIRECT_FORWARD_ADDED', {
-          directForwardAdded: BlotterForward,
+        context.pubsub.publish('FORWARD_BLOTTER', {
+          data: BlotterForward,
           senderId: BlotterForward.senderId,
         })
         // set a publish function here

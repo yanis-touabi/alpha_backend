@@ -24,7 +24,7 @@ const corporateQuery = extendType({
      * @name BlotterForward
      * @function
      */
-    t.list.field('loadAllPhoneCalls', {
+    t.list.field('loadFwdSessionCorporate', {
       type: 'FwdBlotter',
       args: {
         sessionId: intArg(),
@@ -32,7 +32,6 @@ const corporateQuery = extendType({
       resolve: async (_, args, context) => {
         const phoneCalls = await context.prisma.fwdBlotter.findMany({
           where: {
-            finished: true,
             market: 'CORPORATE',
             sessionId: args.sessionId,
           },
@@ -49,8 +48,8 @@ const corporateQuery = extendType({
      * @name loadUserFwdCorporateDeal
      * @function
      */
-    t.list.field('loadUserFwdCorporateDeal', {
-      type: 'FwdUserBlotter',
+    t.list.field('loadFwdUserCorporate', {
+      type: 'FwdBlotter',
       args: {
         action: booleanArg(),
       },
@@ -62,11 +61,10 @@ const corporateQuery = extendType({
         }
 
         const loadFwdCorporateDeal =
-          await context.prisma.FwdUserBlotter.findMany({
+          await context.prisma.fwdBlotter.findMany({
             where: {
-              userId: userSessionId,
+              recipientId: userSessionId,
               market: 'CORPORATE',
-              action: args.action,
             },
           })
 
@@ -102,7 +100,7 @@ const CorporateMutation = extendType({
       },
       resolve: async (_, args, context) => {
         // Create a new Transaction
-        const transaction = await context.prisma.FwdTransaction.create({
+        const transaction = await context.prisma.fwdTransaction.create({
           data: {
             type: args.type,
           },
@@ -113,24 +111,23 @@ const CorporateMutation = extendType({
           await context.prisma.forwardCorporate.create({
             data: {
               amount: args.amount,
-              finished: args.finished || false,
               tenorId: args.tenorId,
               transactionId: transaction.id,
               sessionId: args.sessionId,
               currencyId: args.currencyId,
             },
           })
-
-        // Publish a message to the "FORWARD_CORPORATE_ADDED" channel
-        context.pubsub.publish('FORWARD_CORPORATE_ADDED', {
-          forwardCorporateAdded: {
-            createdForwardCorporate,
-            sessionId: args.sessionId,
+        const createdForward = await context.prisma.forwardCorporate.create({
+          where: {
+            id: createdForwardCorporate.id
           },
         })
+        context.pubsub.publish('FORWARD_CORPORATE', {
+          data: createdForward,
+        })
 
-        // Set a delay and then update the "finished" field
         const delayInMilliseconds = 180000 // 60 seconds
+
         setTimeout(async () => {
           // Update the "finished" field to true after the delay
           await context.prisma.forwardCorporate.update({
@@ -140,24 +137,20 @@ const CorporateMutation = extendType({
             data: { finished: true },
           })
 
-          const ForwardCorporateBestDealer =
-            await prisma.fwdBestDealers.findUnique({
-              where: {
-                id: createdForwardCorporate.id,
-                transactionId: createdForwardCorporate.transactionId,
-                finished: true,
-              },
-            })
+          const blotter = await prisma.fwdBlotter.findUnique({
+            where: {
+              id: createdForwardCorporate.transactionId,
+            },
+          })
 
-          if (ForwardCorporateBestDealer) {
-            context.pubsub.publish('FORWARD_CORPORATE_FINISHED', {
-              forwardCorporateFinished: {
-                ForwardCorporateBestDealer,
-                sessionId: args.sessionId,
-              },
+          if (blotter) {
+            context.pubsub.publish('FORWARD_BLOTTER', {
+              data: blotter,
+              senderId: blotter.recipientId,
             })
           }
         }, delayInMilliseconds)
+
 
         return createdForwardCorporate
       },
@@ -173,7 +166,7 @@ const CorporateMutation = extendType({
      * @name addCorporateDealForward
      * @function
      */
-    t.field('createForwardCorporateDeal', {
+    t.field('addForwardCorporateDeal', {
       type: 'ForwardCorporateDeal', // Assuming you have a ForwardCorporateDeal object type defined
       args: {
         price: nonNull(floatArg()),
@@ -190,60 +183,33 @@ const CorporateMutation = extendType({
               id: args.corporateId,
             },
           })
-
-        if (!forwardCorporate) {
-          // Return a new GraphQLError to create a GraphQL error
-          return new GraphQLError(
-            'ForwardCorporate with id ' + args.corporateId + ' not found',
-          )
-        }
-
         if (forwardCorporate.finished) {
           // Return a new GraphQLError to create a GraphQL error
-          return new GraphQLError('This ForwardCorporate is finished')
+          return new GraphQLError('This Corporate is finished')
         }
 
         // Use Prisma to create a new ForwardCorporateDeal record
-        const createdForwardCorporateDeal =
-          await context.prisma.forwardCorporateDeal.create({
-            data: {
-              price: args.price,
-              dealerId: dealerId,
-              corporateId: args.corporateId,
-            },
-          })
-
-        const ForwardCorporateCurrentBestDealer =
-          await context.prisma.FwdBestDealers.findFirst({
-            where: {
-              corporateId: args.corporateId,
-              finished: false,
-            },
-            orderBy: {
-              id: 'desc',
-            },
-          })
-
-        const userSession = await context.prisma.userSession.findUnique({
-          where: {
-            id: createdForwardCorporateDeal.dealerId,
+        await context.prisma.forwardCorporateDeal.create({
+          data: {
+            price: args.price,
+            dealerId: dealerId,
+            corporateId: args.corporateId,
           },
         })
 
-        if (
-          userSession &&
-          createdForwardCorporateDeal.price ===
-            ForwardCorporateCurrentBestDealer.price
-        ) {
-          context.pubsub.publish('FORWARD_CORPORATE_DEAL_ADDED', {
-            forwardCorporateDealAdded: {
-              createdForwardCorporateDeal,
-              sessionId: userSession.sessionId,
-            },
+        const createdForward =
+          await context.prisma.fwdBestDealers.findFirst({
+            where: {
+              id: args.corporateId,
+            }
+          })
+        if (createdForward.dealerId == dealerId) {
+          context.pubsub.publish('FORWARD_CORPORATE', {
+            data: createdForward,
           })
         }
 
-        return createdForwardCorporateDeal
+        return createdForward
       },
     })
   },

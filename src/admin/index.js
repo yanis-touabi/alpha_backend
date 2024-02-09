@@ -48,7 +48,7 @@ const Query = extendType({
         }
       },
     })
-    t.nonNull.list.nonNull.field('AllAdmins', {
+    t.nonNull.list.nonNull.field('allAdmins', {
       type: 'UserAdmin',
       resolve: async (_, args, context) => {
         const value = await context.prisma.user.findMany({
@@ -98,7 +98,7 @@ const Mutation = extendType({
         }
       },
     })
-    t.field('LoginAdmin', {
+    t.field('loginAdmin', {
       type: 'AuthAdminPayload',
       args: {
         email: nonNull(stringArg()),
@@ -173,7 +173,7 @@ const Mutation = extendType({
       },
     })
 
-    t.nonNull.field('CreateAdmin', {
+    t.nonNull.field('createAdmin', {
       type: 'UserAdmin',
       args: {
         data: nonNull(
@@ -200,7 +200,7 @@ const Mutation = extendType({
       },
     })
 
-    t.field('ModifyAdmin', {
+    t.field('modifyAdmin', {
       type: 'Admin',
       args: {
         data: nonNull(

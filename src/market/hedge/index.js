@@ -92,7 +92,7 @@ HedgedQuery = extendType({
     });
 
     t.list.field("loadBestMmkTransactions", {
-      type: "BestMmkRateView",
+      type: "MmkBestMarketRate",
       args: {
         currencyId: nonNull(intArg()),
       },
