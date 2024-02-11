@@ -119,7 +119,7 @@ const CorporateMutation = extendType({
                 const createdMmkCorporate = await context.prisma.mmkCorporate.create({
                     data: {
                         amount: args.amount,
-                        finished: args.finished || false,
+                        finished: false,
                         tenorId: args.tenorId,
                         transactionId: transaction.id,
                     },

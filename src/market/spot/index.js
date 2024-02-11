@@ -3,7 +3,7 @@
 
 const Corporate = require("./corporate")
 const Direct = require("./direct")
-const Negociate = require("./negociate")
+const Negociate = require("./negotiate")
 
 
 

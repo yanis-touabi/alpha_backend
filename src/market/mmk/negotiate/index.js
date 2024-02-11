@@ -87,10 +87,10 @@ const NegociateMmkMutation = extendType({
         recipientId = getUserSessionId(context)
         senderId = args.senderId
 
-        const sessionRate = await context.prisma.sessionMmkRate.findFirst({
+        const sessionRate = await context.prisma.mmkLastSessionRate.findFirst({
           where: {
             currencyId: args.currencyId,
-            tenorId: args.tenorId,
+            sessionId: session.id,
           },
         })
 

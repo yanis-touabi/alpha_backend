@@ -90,12 +90,14 @@ const MmkMutation = extendType({
       resolve: async (_, args, context) => {
         // fetch the recipient id
         const recipientId = getUserSessionId(context)
+        const session = getSession(context)
 
         // Fetch the SessionRate associated with the sessionCurrencyId
-        const sessionRate = await context.prisma.sessionMmkRate.findFirst({
+        const sessionRate = await context.prisma.mmkLastSessionRate.findFirst({
           where: {
             currencyId: args.currencyId,
             tenorId: args.tenorId,
+            sessionId: session.id,
           },
         })
 
