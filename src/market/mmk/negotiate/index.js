@@ -55,10 +55,10 @@ const NegotiateMmkQuery = extendType({
 })
 
 /**
- * @namespace NegociateMmkMutation
+ * @namespace NegotiateMmkMutation
  */
 
-const NegociateMmkMutation = extendType({
+const NegotiateMmkMutation = extendType({
   type: 'Mutation',
   definition(t) {
     /**
@@ -70,7 +70,7 @@ const NegociateMmkMutation = extendType({
      * @param {int} args.sessionCurrencyId - The ID of the session currency.
      * @param {boolean} args.type - The type of the transaction (true for sell, false for buy).
      * @returns {object} - The created negotiated MMK transaction.
-     * @memberOf NegociateMmkMutation
+     * @memberOf NegotiateMmkMutation
      * @name addNegotiateMmk
      * @function
      */
@@ -214,7 +214,7 @@ const NegociateMmkMutation = extendType({
      * Accept a negotiated MMK transaction.
      * @param {int} args.id - The ID of the negotiation to update.
      * @returns {object} - The updated negotiated MMK transaction.
-     * @memberOf NegociateMmkMutation
+     * @memberOf NegotiateMmkMutation
      * @name accept
      * @function
      */
@@ -285,6 +285,6 @@ const NegociateMmkMutation = extendType({
 })
 
 module.exports = {
-  NegociateMmkMutation,
+  NegotiateMmkMutation,
   NegotiateMmkQuery,
 }

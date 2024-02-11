@@ -1318,6 +1318,20 @@ const MmkRank = objectType({
   },
 })
 
+const MmkPosition = objectType({
+  name: 'MmkPosition',
+  definition(t) {
+    t.nonNull.int('rank')
+    t.int('userSessionId')
+    t.int('sessionId')
+    t.int('currencyId')
+    t.int('tenorId')
+    t.float('staticPnl')
+    t.float('dynamicPnl')
+    t.float('position')
+  },
+})
+
 /**
  * Represents a view of the best market rates for MMK currency.
  * @typedef {object} MmkRealBestMarket
@@ -1382,6 +1396,7 @@ module.exports = {
   MmkCentralRates,
   MmkDynamicRate,
   MmkRank,
+  MmkPosition,
   MmkMarketRate,
   MmkRealBestMarket,
 }

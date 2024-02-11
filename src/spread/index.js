@@ -4,7 +4,7 @@ const { inputObjectType, extendType, nonNull, intArg } = require("nexus")
 const Mutation = extendType({
     type: 'Mutation',
     definition(t) {
-        t.nonNull.field('UpdateSpread', {
+        t.nonNull.field('updateSpread', {
             type: 'Spread',
             args: {
                 sid: nonNull(intArg()),

@@ -25,7 +25,7 @@ const Query = objectType({
         //         })
         //     }
         // })
-        t.nonNull.list.nonNull.field('AllSessions', {
+        t.nonNull.list.nonNull.field('loadSessions', {
             type: 'Session',
             resolve: async (_, args, context) => {
                 const userType = getUserType(context)
@@ -72,7 +72,7 @@ const Query = objectType({
                 return sessions
             }
         })
-        t.field('SessionById', {
+        t.field('loadSession', {
             type: 'Session',
             args: {
                 id: intArg(),
@@ -94,7 +94,7 @@ const Query = objectType({
 const Mutation = objectType({
     name: "Mutation",
     definition(t) {
-        t.field('CreateSession', {
+        t.field('addSession', {
             type: 'Session',
             args: {
                 data: nonNull(
@@ -200,7 +200,7 @@ const Mutation = objectType({
                 }
             }
         })
-        t.nonNull.field('PauseMarket', {
+        t.nonNull.field('pauseSession', {
             type: 'SessionConfig',
             args: {
                 id: nonNull(intArg())
@@ -227,7 +227,7 @@ const Mutation = objectType({
             }
         })
 
-        t.nonNull.field('CloseMarket', {
+        t.nonNull.field('closeSession', {
             type: 'SessionConfig',
             args: {
                 data: list(arg({ type: "SessionItems" })),
@@ -275,7 +275,7 @@ const Mutation = objectType({
             }
         })
 
-        t.nonNull.field('isCLosed', {
+        t.nonNull.field('isClosedSession', {
             type: 'SessionConfig',
             args: {
                 id: nonNull(intArg())

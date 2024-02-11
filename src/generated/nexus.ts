@@ -275,7 +275,7 @@ export interface NexusGenObjects {
     min?: number | null; // Float
   }
   Mutation: {};
-  NegociateSpot: { // root type
+  NegotiateSpot: { // root type
     amount?: number | null; // Int
     buy?: number | null; // Float
     id: number; // Int!
@@ -285,9 +285,9 @@ export interface NexusGenObjects {
     senderId?: number | null; // Int
     transactionId?: number | null; // Int
   }
-  NegociateSpotWithData: { // root type
+  NegotiateSpotWithData: { // root type
     type?: number | null; // Int
-    value?: NexusGenRootTypes['NegociateSpot'] | null; // NegociateSpot
+    value?: NexusGenRootTypes['NegotiateSpot'] | null; // NegotiateSpot
   }
   News: { // root type
     date?: NexusGenScalars['DateTime'] | null; // DateTime
@@ -591,7 +591,7 @@ export interface NexusGenFieldTypes {
     min: number | null; // Float
   }
   Mutation: { // field return type
-    AcceptNegociateSpot: NexusGenRootTypes['NegociateSpot']; // NegociateSpot!
+    AcceptNegotiateSpot: NexusGenRootTypes['NegotiateSpot']; // NegotiateSpot!
     AddDeal: NexusGenRootTypes["SpotCorporateDeal"]; // CorporateDeal!
     AddSessionCurrency: NexusGenRootTypes['SessionCurrency']; // SessionCurrency!
     CloseMarket: NexusGenRootTypes['SessionConfig']; // SessionConfig!
@@ -606,13 +606,13 @@ export interface NexusGenFieldTypes {
     CreateSession: NexusGenRootTypes['Session'] | null; // Session
     CreateSessionRate: NexusGenRootTypes['SessionRate']; // SessionRate!
     CreateUserSession: NexusGenRootTypes['UserSession']; // UserSession!
-    CreatenegociateSpot: NexusGenRootTypes["SpotTransaction"]; // Transaction!
+    CreatenegotiateSpot: NexusGenRootTypes["SpotTransaction"]; // Transaction!
     LoginAdmin: NexusGenRootTypes['AuthAdminPayload'] | null; // AuthAdminPayload
     ModifyAdmin: NexusGenRootTypes['Admin'] | null; // Admin
     PauseMarket: NexusGenRootTypes['SessionConfig']; // SessionConfig!
-    RelanceNegociateSpot: NexusGenRootTypes['NegociateSpot']; // NegociateSpot!
+    RelanceNegotiateSpot: NexusGenRootTypes['NegotiateSpot']; // NegotiateSpot!
     RemoveGraph: NexusGenRootTypes['Graph']; // Graph!
-    SetnegociateSpot: NexusGenRootTypes['NegociateSpot']; // NegociateSpot!
+    SetnegotiateSpot: NexusGenRootTypes['NegotiateSpot']; // NegotiateSpot!
     UpdateProfile: NexusGenRootTypes['AuthPayload'] | null; // AuthPayload
     UpdateSpread: NexusGenRootTypes['Spread']; // Spread!
     addCheckPoint: NexusGenRootTypes['CustomCount']; // CustomCount!
@@ -626,7 +626,7 @@ export interface NexusGenFieldTypes {
     refrechAdmin: NexusGenRootTypes['AuthAdminPayload'] | null; // AuthAdminPayload
     signup: NexusGenRootTypes['User'] | null; // User
   }
-  NegociateSpot: { // field return type
+  NegotiateSpot: { // field return type
     amount: number | null; // Int
     buy: number | null; // Float
     id: number; // Int!
@@ -639,9 +639,9 @@ export interface NexusGenFieldTypes {
     transaction: NexusGenRootTypes["SpotTransaction"]; // Transaction!
     transactionId: number | null; // Int
   }
-  NegociateSpotWithData: { // field return type
+  NegotiateSpotWithData: { // field return type
     type: number | null; // Int
-    value: NexusGenRootTypes['NegociateSpot'] | null; // NegociateSpot
+    value: NexusGenRootTypes['NegotiateSpot'] | null; // NegotiateSpot
   }
   News: { // field return type
     date: NexusGenScalars['DateTime'] | null; // DateTime
@@ -665,7 +665,7 @@ export interface NexusGenFieldTypes {
     AllAdmins: NexusGenRootTypes['UserAdmin'][]; // [UserAdmin!]!
     AllCalls: NexusGenRootTypes['SpotBlotter'][]; // [SpotBlotter!]!
     AllGameCalls: NexusGenRootTypes["SpotCorporate"][]; // [Corporate!]!
-    AllNegociate: NexusGenRootTypes['NegociateSpot'][]; // [NegociateSpot!]!
+    AllNegotiate: NexusGenRootTypes['NegotiateSpot'][]; // [NegotiateSpot!]!
     AllOnlineUsers: NexusGenRootTypes['UserSession'][]; // [UserSession!]!
     AllSessionNews: NexusGenRootTypes['News'][]; // [News!]!
     AllSessions: NexusGenRootTypes['Session'][]; // [Session!]!
@@ -770,7 +770,7 @@ export interface NexusGenFieldTypes {
   }
   Subscription: { // field return type
     AllGameCalls: NexusGenRootTypes['CorporateWithData'] | null; // CorporateWithData
-    AllNegociate: NexusGenRootTypes['NegociateSpotWithData'] | null; // NegociateSpotWithData
+    AllNegotiate: NexusGenRootTypes['NegotiateSpotWithData'] | null; // NegotiateSpotWithData
     BestmarketBySession: NexusGenRootTypes["SpotBestMarketRate"][]; // [BestMarketRate!]!
     GraphById: NexusGenRootTypes['GraphData'] | null; // GraphData
     LoadAllChats: NexusGenRootTypes['Chat']; // Chat!
@@ -802,7 +802,7 @@ export interface NexusGenFieldTypes {
     corporate: NexusGenRootTypes["SpotCorporate"] | null; // Corporate
     directSpot: NexusGenRootTypes['DirectSpot'] | null; // DirectSpot
     id: number; // Int!
-    negociateSpot: NexusGenRootTypes['NegociateSpot'] | null; // NegociateSpot
+    negotiateSpot: NexusGenRootTypes['NegotiateSpot'] | null; // NegotiateSpot
     offreChat: NexusGenRootTypes['OffreChat'] | null; // OffreChat
     sessionId: number | null; // Int
     sessionRate: NexusGenRootTypes['SessionRate']; // SessionRate!
@@ -1019,7 +1019,7 @@ export interface NexusGenFieldTypeNames {
     min: 'Float'
   }
   Mutation: { // field return type name
-    AcceptNegociateSpot: 'NegociateSpot'
+    AcceptNegotiateSpot: 'NegotiateSpot'
     AddDeal: "SpotCorporateDeal"
     AddSessionCurrency: 'SessionCurrency'
     CloseMarket: 'SessionConfig'
@@ -1034,13 +1034,13 @@ export interface NexusGenFieldTypeNames {
     CreateSession: 'Session'
     CreateSessionRate: 'SessionRate'
     CreateUserSession: 'UserSession'
-    CreatenegociateSpot: "SpotTransaction"
+    CreatenegotiateSpot: "SpotTransaction"
     LoginAdmin: 'AuthAdminPayload'
     ModifyAdmin: 'Admin'
     PauseMarket: 'SessionConfig'
-    RelanceNegociateSpot: 'NegociateSpot'
+    RelanceNegotiateSpot: 'NegotiateSpot'
     RemoveGraph: 'Graph'
-    SetnegociateSpot: 'NegociateSpot'
+    SetnegotiateSpot: 'NegotiateSpot'
     UpdateProfile: 'AuthPayload'
     UpdateSpread: 'Spread'
     addCheckPoint: 'CustomCount'
@@ -1054,7 +1054,7 @@ export interface NexusGenFieldTypeNames {
     refrechAdmin: 'AuthAdminPayload'
     signup: 'User'
   }
-  NegociateSpot: { // field return type name
+  NegotiateSpot: { // field return type name
     amount: 'Int'
     buy: 'Float'
     id: 'Int'
@@ -1067,9 +1067,9 @@ export interface NexusGenFieldTypeNames {
     transaction: "SpotTransaction"
     transactionId: 'Int'
   }
-  NegociateSpotWithData: { // field return type name
+  NegotiateSpotWithData: { // field return type name
     type: 'Int'
-    value: 'NegociateSpot'
+    value: 'NegotiateSpot'
   }
   News: { // field return type name
     date: 'DateTime'
@@ -1093,7 +1093,7 @@ export interface NexusGenFieldTypeNames {
     AllAdmins: 'UserAdmin'
     AllCalls: 'SpotBlotter'
     AllGameCalls: "SpotCorporate"
-    AllNegociate: 'NegociateSpot'
+    AllNegotiate: 'NegotiateSpot'
     AllOnlineUsers: 'UserSession'
     AllSessionNews: 'News'
     AllSessions: 'Session'
@@ -1198,7 +1198,7 @@ export interface NexusGenFieldTypeNames {
   }
   Subscription: { // field return type name
     AllGameCalls: 'CorporateWithData'
-    AllNegociate: 'NegociateSpotWithData'
+    AllNegotiate: 'NegotiateSpotWithData'
     BestmarketBySession: "SpotBestMarketRate"
     GraphById: 'GraphData'
     LoadAllChats: 'Chat'
@@ -1230,7 +1230,7 @@ export interface NexusGenFieldTypeNames {
     corporate: "SpotCorporate"
     directSpot: 'DirectSpot'
     id: 'Int'
-    negociateSpot: 'NegociateSpot'
+    negotiateSpot: 'NegotiateSpot'
     offreChat: 'OffreChat'
     sessionId: 'Int'
     sessionRate: 'SessionRate'
@@ -1282,7 +1282,7 @@ export interface NexusGenFieldTypeNames {
 
 export interface NexusGenArgTypes {
   Mutation: {
-    AcceptNegociateSpot: { // args
+    AcceptNegotiateSpot: { // args
       id: number; // Int!
       type?: NexusGenEnums['Type'] | null; // Type
     }
@@ -1344,7 +1344,7 @@ export interface NexusGenArgTypes {
       id: number; // Int!
       session: string; // String!
     }
-    CreatenegociateSpot: { // args
+    CreatenegotiateSpot: { // args
       amount: number; // Float!
       currencyId: number; // Int!
       senderId: number; // Int!
@@ -1362,13 +1362,13 @@ export interface NexusGenArgTypes {
     PauseMarket: { // args
       id: number; // Int!
     }
-    RelanceNegociateSpot: { // args
+    RelanceNegotiateSpot: { // args
       id: number; // Int!
     }
     RemoveGraph: { // args
       id: number; // Int!
     }
-    SetnegociateSpot: { // args
+    SetnegotiateSpot: { // args
       buy: number; // Float!
       id: number; // Int!
       sell: number; // Float!

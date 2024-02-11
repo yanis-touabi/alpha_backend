@@ -558,6 +558,33 @@ CREATE OR REPLACE VIEW public."FwdActiveMarketRate"
 -- Name: FwdRank; Type: VIEW; Schema: public; Owner: -
 --
 
+CREATE OR REPLACE VIEW public."FwdPosition"
+ AS
+ SELECT row_number() OVER () AS id,
+    a."usId" AS "userSessionId",
+    a."dynamicPnl",
+    b."staticPnl",
+    a."sessionId",
+    a."currencyId",
+    a."tenorId",
+    a."amount"
+   FROM ( SELECT "FwdDynamicRate"."usId",
+            "FwdDynamicRate"."dynamicPnl" AS "dynamicPnl",
+            "FwdDynamicRate"."currencyId" AS "currencyId",
+            "FwdDynamicRate"."tenorId" AS "tenorId",
+            "FwdDynamicRate"."amount",
+            "FwdDynamicRate"."sessionId"
+            FROM "FwdDynamicRate"
+        ) a
+     JOIN ( SELECT "FwdUserScore"."userSessionId" AS "usId",
+            "FwdUserScore"."staticPnl" AS "staticPnl",
+            "FwdUserScore"."currencyId" AS "currencyId",
+            "FwdUserScore"."tenorId" AS "tenorId",
+            "UserSession"."sessionId"
+           FROM "FwdUserScore"
+             JOIN "UserSession" ON "FwdUserScore"."userSessionId" = "UserSession".id
+          ) b ON a."usId" = b."usId" AND a."currencyId" = b."currencyId" AND a."tenorId" = b."tenorId";
+
 CREATE VIEW public."FwdRank" AS
  SELECT row_number() OVER (PARTITION BY a."sessionId" ORDER BY (b."staticPnl" + a."dynamicPnl") DESC) AS rank,
     a."usId" AS "userSessionId",

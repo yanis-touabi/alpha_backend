@@ -296,7 +296,7 @@ const Query = extendType({
     })
 
     t.nonNull.list.nonNull.field('alfaGraphs', {
-      type: 'AlfaGraph',
+      type: 'Graphs',
       resolve: (_, args, context) => {
         return context.prisma.graphs.findMany()
       },
@@ -854,14 +854,14 @@ const Query = extendType({
 
   },
 })
-const GraphCreateInput = inputObjectType({
-  name: 'GraphCreateInput',
-  definition(t) {
-    t.int('sessionId')
-    t.string('title')
-    t.field('url', { type: 'Upload' })
-    t.boolean('generate', { default: false })
-  },
-})
+// const GraphCreateInput = inputObjectType({
+//   name: 'GraphCreateInput',
+//   definition(t) {
+//     t.int('sessionId')
+//     t.string('title')
+//     t.field('url', { type: 'Upload' })
+//     t.boolean('generate', { default: false })
+//   },
+// })
 
-module.exports = { GraphCreateInput, Mutation, Query }
+module.exports = { Mutation, Query }

@@ -165,10 +165,10 @@ const Subscription = subscriptionType({
       },
     })
 
-    t.field('AllNegociate', {
-      type: 'NegociateSpotWithData',
+    t.field('AllNegotiate', {
+      type: 'NegotiateSpotWithData',
       subscribe: withFilter(
-        (_, _args, ctx) => ctx.pubsub.asyncIterator('allNegociate'),
+        (_, _args, ctx) => ctx.pubsub.asyncIterator('allNegotiate'),
         (payload, variables, ctx) => {
           const userId = getSocketUserId(ctx)
           return (

@@ -114,8 +114,8 @@ model UserSession {
   chatSender                Chat[]                 @relation("sender")
   CorporateDeal             SpotCorporateDeal[]
   DirectSpot                DirectSpot[]
-  negociateSpotRecipient    NegociateSpot[]
-  negociateSpotSender       NegociateSpot[]        @relation("negociate")
+  negotiateSpotRecipient    NegotiateSpot[]
+  negotiateSpotSender       NegotiateSpot[]        @relation("negotiate")
   rate                      SpotRate[]
   session                   Session                @relation(fields: [sessionId], references: [id])
   user                      User                   @relation(fields: [userId], references: [id])
@@ -330,7 +330,7 @@ model SpotTransaction {
 
   corporate     SpotCorporate?
   directSpot    DirectSpot?
-  negociateSpot NegociateSpot?
+  negotiateSpot NegotiateSpot?
   offreChat     OffreChat?
 
   sessionRate     SessionRate?  @relation(fields: [sessionRateId], references: [id])
@@ -348,7 +348,7 @@ model DirectSpot {
   transaction   SpotTransaction? @relation(fields: [transactionId], references: [id])
 }
 
-model NegociateSpot {
+model NegotiateSpot {
   id            Int              @id @default(autoincrement())
   amount        Int
   buy           Float            @default(0)
@@ -359,7 +359,7 @@ model NegociateSpot {
   senderId      Int?
   transactionId Int?             @unique
   recipient     UserSession?     @relation(fields: [recipientId], references: [id])
-  sender        UserSession?     @relation("negociate", fields: [senderId], references: [id])
+  sender        UserSession?     @relation("negotiate", fields: [senderId], references: [id])
   transaction   SpotTransaction? @relation(fields: [transactionId], references: [id])
 }
 
@@ -570,7 +570,7 @@ model FwdTransaction {
 
   corporate     ForwardCorporate?
   directSpot    DirectForward?
-  negociateSpot NegotiateForward?
+  negotiateSpot NegotiateForward?
 
   bestFwdRateAsk BestFwdRate? @relation("ask", fields: [bestFwdRateAskId], references: [id])
   bestFwdRateBid BestFwdRate? @relation("bid", fields: [bestFwdRateBidId], references: [id])
@@ -887,6 +887,16 @@ view FxSessionCurrency {
   currencyId Int
 }
 
+view SpotPosition {
+  id            Int   @unique
+  userSessionId Int
+  currencyId    Int
+  sessionId     Int
+  staticPnl     Float
+  dynamicPnl    Float
+  position      Float
+}
+
 view SpotRank {
   rank          Int
   userSessionId Int   @unique
@@ -1123,6 +1133,17 @@ view FwdActiveMarketRate {
   fullname      String
   sessionId     Int?
   tenorId       Int?
+}
+
+view FwdPosition {
+  id            Int   @unique
+  userSessionId Int
+  currencyId    Int
+  tenorId       Int
+  sessionId     Int
+  staticPnl     Float
+  dynamicPnl    Float
+  position      Float
 }
 
 // FwdRank view
@@ -1426,6 +1447,17 @@ view MmkMarketRate {
   sessionId     Int
   tenorId       Int
   tenor         Int
+}
+
+view MmkPosition {
+  id            Int   @unique
+  userSessionId Int
+  currencyId    Int
+  tenorId       Int
+  sessionId     Int
+  staticPnl     Float
+  dynamicPnl    Float
+  position      Float
 }
 
 view MmkRank {

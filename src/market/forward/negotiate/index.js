@@ -7,7 +7,7 @@ const {
 } = require('../../../utils/index.js')
 
 /**
- * @namespace NegociateForward
+ * @namespace NegotiateForward
  */
 
 const NegotiateForwardQuery = extendType({
@@ -18,11 +18,11 @@ const NegotiateForwardQuery = extendType({
      * @param {boolean} [transactionType] - Filter by transaction type.
      * @returns {BlotterForward[]} List of completed Negotiate Forward transactions.
      * @throws {GraphQLError} Throws an error if the user session is invalid.
-     * @memberOf NegociateForward
-     * @name loadUserNegociateForward
+     * @memberOf NegotiateForward
+     * @name loadUserNegotiateForward
      * @function
      */
-    t.list.field('loadForwardUserNegociate', {
+    t.list.field('loadForwardUserNegotiate', {
       type: 'NegotiateForward',
       resolve: async (_, args, context) => {
         // get the userSeesionId of the user
@@ -56,7 +56,7 @@ const NegotiateForwardQuery = extendType({
   },
 })
 
-const NegociateForwardMutation = extendType({
+const NegotiateForwardMutation = extendType({
   type: 'Mutation',
   definition(t) {
     /**
@@ -68,7 +68,7 @@ const NegociateForwardMutation = extendType({
      * @param {int} args.currencyId - The ID of the session currency.
      * @param {boolean} args.type - The type of the negotiation (true = SELL, false = BUY).
      * @returns {NegotiateForward} The newly created negotiation.
-     * @memberOf NegociateForward
+     * @memberOf NegotiateForward
      * @name addNegotiateForward
      * @function
      */
@@ -201,7 +201,7 @@ const NegociateForwardMutation = extendType({
      * Accepts a negotiation for a forward transaction, marking it as finished.
      *
      * @param {int} args.id - The ID of the negotiation to accept.
-     * @memberOf NegociateForward
+     * @memberOf NegotiateForward
      * @name acceptNegotiateForward
      * @function
      * @returns {NegotiateForward} The updated negotiation with finished: true.
@@ -262,6 +262,6 @@ const NegociateForwardMutation = extendType({
 })
 
 module.exports = {
-  NegociateForwardMutation,
+  NegotiateForwardMutation,
   NegotiateForwardQuery,
 }

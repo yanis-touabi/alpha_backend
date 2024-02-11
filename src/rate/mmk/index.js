@@ -1,6 +1,7 @@
 const { extendType, intArg, floatArg, nonNull, list, inputObjectType, arg } = require('nexus')
 const { getSession, getUserSessionId } = require('../../utils/index.js')
 const { GraphQLError } = require('graphql')
+const { getUserId } = require('../../auth/jwt.js')
 
 /**
  * @namespace mmkRateQuery
@@ -18,174 +19,114 @@ const mmkRateQuery = extendType({
      * @name loadLastMmkUsersRate
      * @function
      */
-    t.list.field('loadLastMmkUsersRate', {
-      type: 'MmkRate',
+    t.nonNull.list.nonNull.field('loadMmkUserRate', {
+      type: 'MmkMarketRate',
+      resolve: async (_, args, context) => {
+        const userId = getUserId(context)
+        return context.prisma.mmkMarketRate.findMany({
+          where: {
+            id: userId,
+          },
+        })
+      },
+    })
+    t.int('loadMmkUserRank', {
+      resolve: async (_, args, context) => {
+        const userId = getUserId(context)
+        const item = await context.prisma.mmkRank.findFirst({
+          where: {
+            userSessionId: userId,
+          },
+          select: {
+            rank: true,
+          },
+        })
+        return item?.rank ?? 0
+      },
+    })
+    t.nonNull.list.nonNull.field('loadUserMmkPosition', {
+      type: "MmkPosition",
+      resolve: async (_, args, context) => {
+        const userId = getUserId(context)
+        const item = await context.prisma.mmkPosition.findMany({
+          where: {
+            userSessionId: userId,
+          },
+        })
+        return item?.dynamicPnl ?? 0
+      },
+    })
+    t.nonNull.list.nonNull.field('loadUserMmkPositionByCurrency', {
+      type: "MmkPosition",
       args: {
-        currencyId: nonNull(intArg()),
-        tenorId: nonNull(intArg()),
+        currencyId: intArg()
       },
       resolve: async (_, args, context) => {
-        const userSessionId = getUserSessionId(context)
-        if (!userSessionId) {
-          return new GraphQLError('invalid Token')
-        }
-
-        const lastMmkUserRate = await context.prisma.MmkLastQuotation.findMany({
+        const userId = getUserId(context)
+        const item = await context.prisma.mmkPosition.findMany({
+          where: {
+            userSessionId: userId,
+            currencyId: args.currencyId
+          },
+        })
+        return item?.dynamicPnl ?? 0
+      },
+    })
+    t.nonNull.list.nonNull.field('loadMmkMarketRate', {
+      type: 'MmkMarketRate',
+      args: {
+        currencyId: intArg(),
+        tenorId: intArg()
+      },
+      resolve: async (_, args, context) => {
+        const userId = getUserId(context)
+        const session = getSession(context)
+        const value = await context.prisma.mmkMarketRate.findMany({
           where: {
             currencyId: args.currencyId,
             tenorId: args.tenorId,
-            userSessionId: {
-              not: userSessionId,
-            },
-          },
-          orderBy: {
-            tenorId: 'asc', // 'asc' for ascending order, 'desc' for descending order
-          },
-        })
-
-        return lastMmkUserRate
-      },
-    })
-
-    t.list.field('loadMmkCurrencies', {
-      type: 'Currency',
-      resolve: async (_, args, context) => {
-        const session = getSession(context)
-        if (!session) {
-          return new GraphQLError('invalid Token')
-        }
-
-        const currencies = await context.prisma.sessionMmkRate.findMany({
-          distinct: ['currencyId', 'sessionId'],
-          where: {
             sessionId: session.id,
-          },
-          include: {
-            currency: true,
-          },
+            NOT: {
+              userSessionId: userId,
+            },
+          }
         })
-
-        return currencies.map((v) => v.currency)
+        return value
       },
     })
 
-    /**
-     * Represents the loadLastFwdMmkQuotation field in GraphQL.
-     *
-     * @typedef {object} LoadLastMmkUserQuotationField
-     * @property {int} args.currencyId - The currency ID for filtering LastFwdUserQuotation records.
-     * @returns {Array.<LastMmkUserQotation>} - List of LastFwdUserQotation records.
-     * @memberOf Rate
-     * @name loadLastMmkUserQuotation
-     * @function
-     */
-    t.list.field('loadLastMmkUserQuotation', {
-      type: 'MmkLastQuotation',
+    t.nonNull.list.nonNull.field('loadMmkMarketRateBySession', {
+      type: 'MmkMarketRate',
       args: {
+        sessionId: intArg(),
         currencyId: intArg(),
+        tenorId: intArg()
       },
       resolve: async (_, args, context) => {
-        const userSessionId = getUserSessionId(context)
-
-        if (!userSessionId) {
-          return new GraphQLError('invalid Token')
-        }
-
-        const loadLastMmkUserQotation =
-          await context.prisma.mmkLastQuotation.findMany({
-            where: {
-              currencyId: args.currencyId,
-              userSessionId: userSessionId,
-            },
-            orderBy: {
-              tenorId: 'asc', // 'asc' for ascending order, 'desc' for descending order
-            },
-          })
-
-        return loadLastMmkUserQotation
-      },
-    })
-
-    t.list.field('lastMmkUserQuotation', {
-      type: 'MmkLastQuotation',
-      args: {
-        userSessionId: nonNull(intArg()),
-      },
-      resolve: async (_, { userSessionId }, context) => {
-        if (!userSessionId) {
-          return new GraphQLError('invalid Token')
-        }
-
-        const loadLastMmkUserQotation =
-          await context.prisma.mmkLastQuotation.findMany({
-            where: {
-              userSessionId: userSessionId,
-            },
-            orderBy: {
-              tenorId: 'asc', // 'asc' for ascending order, 'desc' for descending order
-            },
-          })
-
-        return loadLastMmkUserQotation
-      },
-    })
-
-    /**
-     * Load the best MMK rate.
-     * @param {boolean} args.type - The type of rate (true for deposit, false for loan).
-     * @returns {Array} - A list of the best MMK rate.
-     * @memberOf mmkRateQuery
-     * @name loadBestMmkRate
-     * @function
-     */
-    t.list.field('loadBestMmkRate', {
-      type: 'MmkBestMarketRate',
-      args: {
-        currencyId: nonNull(intArg()),
-      },
-      resolve: (_, args, context) => {
-        const session = getSession(context)
-        if (!session) {
-          return new GraphQLError('invalid Token')
-        }
-        return context.prisma.MmkBestMarketRate.findMany({
+        const value = await context.prisma.MmkMarketRate.findMany({
           where: {
+            sessionId: args.sessionId,
             currencyId: args.currencyId,
+            tenorId: args.tenorId
+          }
+        })
+        return value
+      },
+    })
+
+    t.nonNull.list.nonNull.field('loadMmkBestMarket', {
+      type: "MmkBestMarketRate",
+      resolve: async (_, args, context) => {
+        const session = getSession(context)
+        const value = await context.prisma.mmkBestMarketRate.findMany({
+          where: {
             sessionId: session.id,
           },
-        })
-      },
-    })
-
-    /**
-     * Represents the loadBlotterMmk field in GraphQL.
-     *
-     * @typedef {object} LoadBlotterMmkField
-     * @property {boolean} args.transactionType - The transaction type for filtering BlotterForward records (optional).
-     * @returns {Array.<BlotterMmk>} - List of BlotterMmk records.
-     * @memberOf Rate
-     * @name loadBlotterMmk
-     * @function
-     */
-    t.list.field('loadBlotterMmk', {
-      type: 'MmkUserBlotter',
-      resolve: async (_, args, context) => {
-        // get the userSeesionId of the user
-        const userSessionId = getUserSessionId(context)
-        if (!userSessionId) {
-          return new GraphQLError('invalid Token')
-        }
-
-        const loadBlotterMmk = await context.prisma.mmkUserBlotter.findMany({
-          where: {
-            userId: userSessionId,
-          },
           orderBy: {
-            transactionId: 'desc',
+            id: 'desc',
           },
         })
-
-        return loadBlotterMmk
+        return value
       },
     })
   },
@@ -209,7 +150,7 @@ const MmkRateMutation = extendType({
      * @name addMmkUserRate
      * @function
      */
-    t.field('addMmkUserRate', {
+    t.field('addUserMmkRate', {
       type: 'MmkRate',
       args: {
         deposit: nonNull(floatArg()),
@@ -219,8 +160,8 @@ const MmkRateMutation = extendType({
       },
       resolve: async (_, args, context) => {
         // get the userSessionId from userData in the context
-        const userSessionId = await getUserSessionId(context)
-        const session = await getSession(context)
+        const userSessionId = getUserId(context)
+        const session = getSession(context)
 
         // create the new mmkUserPosition
         const mmkUserRate = await context.prisma.mmkRate.create({
@@ -256,32 +197,32 @@ const MmkRateMutation = extendType({
               data: e,
             }),
           )
-        context.pubsub.publish('LAST_MMK_USER_RATES', {
-          lastMmkUsersRate: mmkUserRate,
-          sessionId: session.id,
-          currencyId: args.currencyId,
-          id: userSessionId,
-        })
+        // context.pubsub.publish('LAST_MMK_USER_RATES', {
+        //   lastMmkUsersRate: mmkUserRate,
+        //   sessionId: session.id,
+        //   currencyId: args.currencyId,
+        //   id: userSessionId,
+        // })
         return mmkUserRate
       },
     }),
-      t.nonNull.list.nonNull.field('CreateSessionMmkRate', {
+      t.nonNull.list.nonNull.field('addSessionMmkRate', {
         type: 'SessionMmkRate',
         args: {
           data: list(arg({ type: "InputMmkRate" }))
         },
         resolve: async (_, args, context) => {
-          await context.prisma.sessionMmkRate.createMany({
+          return context.prisma.sessionMmkRate.createMany({
             data: args.data
           })
-          return context.prisma.mmkLastSessionRate.findMany({
-            where: {
-              rate: args.rate,
-              currencyId: args.currencyId,
-              sessionId: args.sessionId,
-              tenorId: args.tenorId
-            },
-          })
+          // return context.prisma.mmkLastSessionRate.findMany({
+          //   where: {
+          //     rate: args.rate,
+          //     currencyId: args.currencyId,
+          //     sessionId: args.sessionId,
+          //     tenorId: args.tenorId
+          //   },
+          // })
         },
       })
   },

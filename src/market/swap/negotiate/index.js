@@ -59,7 +59,7 @@ const NegotiateSwapQuery = extendType({
   },
 });
 
-const NegociateSwapMutation = extendType({
+const NegotiateSwapMutation = extendType({
   type: "Mutation",
   definition(t) {
     /**
@@ -282,5 +282,5 @@ const NegociateSwapMutation = extendType({
 
 module.exports = {
   NegotiateSwapQuery,
-  NegociateSwapMutation,
+  NegotiateSwapMutation,
 };

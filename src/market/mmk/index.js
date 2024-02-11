@@ -1,8 +1,8 @@
 
 const Corporate = require("./corporate")
 const Direct = require("./direct")
-const Negociate = require("./negotiate")
+const Negotiate = require("./negotiate")
 
 
 
-module.exports = { Corporate, Direct, Negociate }
+module.exports = { Corporate, Direct, Negotiate }

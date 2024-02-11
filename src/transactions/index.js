@@ -4,24 +4,10 @@ const { getUserId } = require('../auth/jwt')
 const Query = extendType({
     type: "Query",
     definition(t) {
-        // t.nonNull.list.nonNull.field('TransactionsBySession', {
-        //     type: "SpotTransaction",
-        //     args: {
-        //         id: nonNull(intArg())
-        //     },
-        //     resolve: (_, args, context) => {
-        //         return context.prisma.userSession.findMany({
-        //             where: {
-        //                 sessionId: args.id
-        //             }
-        //         })
-        //     }
-        // })
-        t.nonNull.list.nonNull.field('TransactionsByUserSession', {
+        t.nonNull.list.nonNull.field('loadSpotBlotter', {
             type: 'SpotBlotter',
             resolve: async (_, args, context) => {
                 const user = getUserId(context)
-
                 const value = await context.prisma.spotBlotter.findMany({
                     where: {
                         OR: [
@@ -41,20 +27,50 @@ const Query = extendType({
                 return value
             }
         })
-        t.nonNull.list.nonNull.field('TransactionsBySession', {
-            type: 'SpotBlotter',
-            args: {
-                id: intArg()
-            },
-            resolve: (_, args, context) => {
-                return context.prisma.spotBlotter.findMany({
+        t.nonNull.list.nonNull.field('loadFwdBlotter', {
+            type: 'FwdBlotter',
+            resolve: async (_, args, context) => {
+                const user = getUserId(context)
+                const value = await context.prisma.fwdBlotter.findMany({
                     where: {
-                        sessionId: args.id || undefined
+                        OR: [
+                            {
+                                senderId: user
+                            },
+                            {
+                                recipientId: user
+                            }
+                        ]
                     },
                     orderBy: {
-                        id: "desc"
+                        id: "asc"
                     }
                 })
+
+                return value
+            }
+        })
+        t.nonNull.list.nonNull.field('loadMmkBlotter', {
+            type: 'MmkBlotter',
+            resolve: async (_, args, context) => {
+                const user = getUserId(context)
+                const value = await context.prisma.mmkBlotter.findMany({
+                    where: {
+                        OR: [
+                            {
+                                senderId: user
+                            },
+                            {
+                                recipientId: user
+                            }
+                        ]
+                    },
+                    orderBy: {
+                        id: "asc"
+                    }
+                })
+
+                return value
             }
         })
     }

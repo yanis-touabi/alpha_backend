@@ -32,18 +32,7 @@ const Query = extendType({
 
   /** Admin Function */
   definition(t) {
-    t.field('balance', {
-      type: 'SpotRank',
-      resolve: async (_, args, context) => {
-        const userId = getUserId(context)
-        const value = await context.prisma.spotRank.findFirst({
-          where: {
-            userSessionId: userId
-          }
-        })
-        return value
-      }
-    })
+
     t.nonNull.list.nonNull.field('AllUsers', {
       type: 'User',
       resolve: async (_, args, context) => {
@@ -244,29 +233,14 @@ const Query = extendType({
         return value
       },
     })
-    // t.nonNull.field('Login', {
-    //     type: 'User',
-    //     args: {
-    //         email: nonNull(stringArg()),
-    //         pass: nonNull(stringArg())
-    //     },
-    //     resolve: (_, args, context) => {
-    //         return context.prisma.user.findUnique({
-    //             where: {
-    //                 email: args.email,
-    //                 pass: args.pass,
-    //                 role: true
-    //             }
-    //         })
-    //     }
-    // })
+
   },
 })
 
 const Mutation = extendType({
   type: 'Mutation',
   definition(t) {
-    t.field('UpdateProfile', {
+    t.field('updateUser', {
       type: 'AuthPayload',
       args: {
         data: nonNull(
@@ -366,9 +340,7 @@ const Mutation = extendType({
         return true
       },
     })
-
-
-    t.field('signup', {
+    t.field('signUpUser', {
       type: 'User',
       args: {
         data: nonNull(
@@ -395,38 +367,7 @@ const Mutation = extendType({
         }
       },
     })
-    // t.boolean('heartbreak', {
-    //   resolve: async (_parent, args, context) => {
-    //     const id = getUserId(context)
-    //     context.prisma.socketToken.delete({
-    //       where: {
-    //         userId: id
-    //       }
-    //     }).then(e => {
-    //       context.prisma.userSession.update({
-    //         data: {
-    //           isLoggedIn: false,
-    //         },
-    //         where: {
-    //           id: id,
-    //         },
-    //       }).then(() => {
-    //         context.pubsub.publish("bestmarket");
-    //         context.pubsub.publish("updatemarket");
-    //         context.pubsub.publish("bestmarketsession");
-    //         context.pubsub.publish("admintraders");
-    //       })
-    //     }).catch(e => {
-    //       // console.log(e)
-    //       context.pubsub.publish("bestmarket");
-    //       context.pubsub.publish("updatemarket");
-    //       context.pubsub.publish("admintraders");
-    //       context.pubsub.publish("bestmarketsession");
-    //     })
-    //     return true
-    //   },
-    // })
-    t.field('logout', {
+    t.field('signOutUser', {
       type: 'Token',
       resolve: async (_parent, args, context) => {
         const userId = getUserId(context)
@@ -468,7 +409,7 @@ const Mutation = extendType({
         return value
       },
     })
-    t.field('login', {
+    t.field('signInUser', {
       type: 'AuthPayload',
       args: {
         email: nonNull(stringArg()),
@@ -573,7 +514,7 @@ const Mutation = extendType({
         return value
       },
     })
-    t.nonNull.field('loginCheck', {
+    t.nonNull.field('signInUserCheck', {
       type: 'UserSessionLogin',
       args: {
         email: nonNull(stringArg()),
@@ -767,7 +708,7 @@ const Mutation = extendType({
         return userSession
       },
     })
-    t.field('refrech', {
+    t.field('refrechUserToken', {
       type: 'AuthPayload',
       resolve: async (_parent, args, context) => {
         try {

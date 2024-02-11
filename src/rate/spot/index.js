@@ -7,6 +7,7 @@ const {
   floatArg,
 } = require('nexus')
 const { getUserId, getUserInformation } = require('../../auth/jwt')
+const { getSession } = require('../../utils')
 
 const Mutation = extendType({
   type: 'Mutation',
@@ -45,10 +46,10 @@ const Mutation = extendType({
               data: e,
             }),
           )
-        context.pubsub.publish('updatemarket')
-        context.pubsub.publish('bestmarket')
-        context.pubsub.publish('admintraders')
-        context.pubsub.publish('bestmarketsession')
+        // context.pubsub.publish('updatemarket')
+        // context.pubsub.publish('bestmarket')
+        // context.pubsub.publish('admintraders')
+        // context.pubsub.publish('bestmarketsession')
         return value
       },
     })
@@ -75,18 +76,18 @@ const Mutation = extendType({
 const Query = extendType({
   type: 'Query',
   definition(t) {
-    t.nonNull.field('LoadSpotUserRate', {
-      type: 'UserSession',
+    t.nonNull.list.nonNull.field('loadSpotUserRate', {
+      type: 'SpotMarketRate',
       resolve: async (_, args, context) => {
         const userId = getUserId(context)
-        return context.prisma.userSession.findFirst({
+        return context.prisma.spotMarketRate.findMany({
           where: {
             id: userId,
           },
         })
       },
     })
-    t.int('userRank', {
+    t.int('loadSpotUserRank', {
       resolve: async (_, args, context) => {
         const userId = getUserId(context)
         const item = await context.prisma.spotRank.findFirst({
@@ -100,133 +101,87 @@ const Query = extendType({
         return item?.rank ?? 0
       },
     })
-    t.float('userDynamic', {
+    t.nonNull.list.nonNull.field('loadUserSpotPosition', {
+      type: "SpotPosition",
       resolve: async (_, args, context) => {
         const userId = getUserId(context)
-        const item = await context.prisma.spotDynamicRate.findFirst({
+        const item = await context.prisma.spotPosition.findMany({
           where: {
-            usId: userId,
+            userSessionId: userId,
           },
         })
         return item?.dynamicPnl ?? 0
       },
     })
-
-    t.nonNull.list.nonNull.field('Traders', {
-      type: 'UserSession',
+    t.field('loadUserSpotPositionByCurrency', {
+      type: "SpotPosition",
+      args: {
+        currencyId: intArg()
+      },
       resolve: async (_, args, context) => {
         const userId = getUserId(context)
-        const value = await context.prisma.userSession.findMany({
+        const item = await context.prisma.spotPosition.findFirst({
           where: {
-            isLoggedIn: true,
-            NOT: {
-              id: userId,
-            },
-          },
-          select: {
-            id: true,
+            userSessionId: userId,
+            currencyId: args.currencyId
           },
         })
-        const filter = value.map((v, i) => {
-          return v.id
-        })
-        const session = await context.prisma.userSession.findFirst({
-          where: {
-            id: userId,
-          },
-        })
-        const item = await context.prisma.userSession.findMany({
-          where: {
-            sessionId: session.sessionId,
-            id: {
-              in: filter,
-            },
-          },
-        })
-        return item
+        return item?.dynamicPnl ?? 0
       },
     })
-
-    t.nonNull.list.nonNull.field('sessionTraders', {
-      type: 'UserSession',
+    t.nonNull.list.nonNull.field('loadSpotMarketRate', {
+      type: 'SpotMarketRate',
       args: {
-        id: intArg(),
+        currencyId: intArg()
       },
       resolve: async (_, args, context) => {
-        // const userId = getUserId(context)
-        // const value = await context.prisma.userSession.findMany({
-        //     where: {
-        //         isLoggedIn: true,
-        //         NOT: {
-        //             id: userId
-        //         }
-        //     },
-        //     select: {
-        //         id: true
-        //     }
-        // });
-        // const filter = value.map((v, i) => {
-        //     return v.id
-        // })
-        // const session = await context.prisma.userSession.findFirst({
-        //     where: {
-        //         id: userId
-        //     }
-        // })
-        const item = await context.prisma.userSession.findMany({
+        const userId = getUserId(context)
+        const session = getSession(context)
+        const value = await context.prisma.SpotMarketRate.findMany({
           where: {
-            sessionId: args.id,
-            // id: {
-            //     in: filter
-            // }
-          },
+            sessionId: session.id,
+            currencyId: args.currencyId,
+            NOT: {
+              userSessionId: userId,
+            },
+          }
         })
-        return item
+        return value
       },
     })
 
-    t.nonNull.list.nonNull.field('bestmarket', {
+    t.nonNull.list.nonNull.field('loadSpotMarketRateBySession', {
+      type: 'SpotMarketRate',
+      args: {
+        sessionId: intArg(),
+        currencyId: intArg()
+      },
+      resolve: async (_, args, context) => {
+        const value = await context.prisma.SpotMarketRate.findMany({
+          where: {
+            sessionId: args.sessionId,
+            currencyId: args.currencyId,
+          }
+        })
+        return value
+      },
+    })
+
+    t.nonNull.list.nonNull.field('loadSpotBestMarket', {
       type: "SpotBestMarketRate",
       resolve: async (_, args, context) => {
-        const userId = getUserId(context)
-        const session = await context.prisma.userSession.findFirst({
-          where: {
-            id: userId ?? 0,
-          },
-        })
+        const session = getSession(context)
         const value = await context.prisma.spotBestMarketRate.findMany({
-          distinct: ['currencyId', 'sessionId', 'type'],
           where: {
-            // userId: {
-            //     in: dataUsers
-            // },
-            sessionId: session.sessionId,
+            sessionId: session.id,
           },
           orderBy: {
             id: 'desc',
           },
         })
-        // console.log(value, userId)
-
         return value
       },
     })
-    // t.nonNull.list.nonNull.field('BestmarketBySession', {
-    //   type: "SpotBestMarketRate",
-    //   args: {
-    //     id: intArg(),
-    //   },
-    //   resolve: async (_, args, context) => {
-    //     return context.prisma.spotBestMarketRate.findMany({
-    //       where: {
-    //         sessionId: args.id,
-    //       },
-    //       orderBy: {
-    //         id: 'desc',
-    //       },
-    //     })
-    //   },
-    // })
   },
 })
 

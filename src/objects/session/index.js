@@ -381,7 +381,7 @@ const UserSession = objectType({
       },
     })
     t.nonNull.list.nonNull.field('negotiateSpot', {
-      type: 'NegociateSpot',
+      type: 'NegotiateSpot',
       resolve: (parent, _, context) => {
         return context.prisma.negotiateSpot.findMany({
           where: {
@@ -398,7 +398,7 @@ const UserSession = objectType({
       },
     })
     t.nonNull.list.nonNull.field('negotiateMmk', {
-      type: 'NegociateMmk',
+      type: 'NegotiateMmk',
       resolve: (parent, _, context) => {
         return context.prisma.negotiateMmk.findMany({
           where: {

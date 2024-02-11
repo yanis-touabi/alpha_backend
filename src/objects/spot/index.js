@@ -65,7 +65,7 @@ const Rate = objectType({
  * @property {int} sessionId - The ID of the associated Session.
  * @property {SessionRate} sessionRate - The Session Rate associated with the Spot Transaction.
  * @property {DirectSpot} directSpot - The Direct Spot associated with the Spot Transaction.
- * @property {NegociateSpot} negociateSpot - The Negociate Spot associated with the Spot Transaction.
+ * @property {NegotiateSpot} negotiateSpot - The Negotiate Spot associated with the Spot Transaction.
  * @property {SpotCorporate} corporate - The Spot Corporate associated with the Spot Transaction.
  * @property {OffreChat} offreChat - The Offre Chat associated with the Spot Transaction.
  */
@@ -94,10 +94,10 @@ const SpotTransaction = objectType({
         })
       },
     })
-    t.field('negociateSpot', {
-      type: 'NegociateSpot',
+    t.field('negotiateSpot', {
+      type: 'NegotiateSpot',
       resolve: (parent, _, context) => {
-        return context.prisma.negociateSpot.findFirst({
+        return context.prisma.negotiateSpot.findFirst({
           where: { transactionId: parent.id || undefined },
         })
       },
@@ -168,7 +168,7 @@ const DirectSpot = objectType({
 
 /**
  * Represents a Negotiated Spot in GraphQL.
- * @typedef {object} NegociateSpot
+ * @typedef {object} NegotiateSpot
  * @property {int} id - The ID of the Negotiated Spot.
  * @property {int} amount - The amount associated with the Negotiated Spot.
  * @property {float} buy - The buy rate associated with the Negotiated Spot.
@@ -181,8 +181,8 @@ const DirectSpot = objectType({
  * @property {UserSession} recipient - The recipient User Session associated with the Negotiated Spot.
  * @property {UserSession} sender - The sender User Session associated with the Negotiated Spot.
  */
-const NegociateSpot = objectType({
-  name: 'NegociateSpot',
+const NegotiateSpot = objectType({
+  name: 'NegotiateSpot',
   definition(t) {
     t.nonNull.int('id')
     t.int('amount')
@@ -220,10 +220,10 @@ const NegociateSpot = objectType({
   },
 })
 
-const NegociateSpotWithData = objectType({
-  name: 'NegociateSpotWithData',
+const NegotiateSpotWithData = objectType({
+  name: 'NegotiateSpotWithData',
   definition(t) {
-    t.field('value', { type: 'NegociateSpot' })
+    t.field('value', { type: 'NegotiateSpot' })
     t.int('type')
   },
 })
@@ -769,18 +769,33 @@ const SpotRank = objectType({
   },
 })
 
+
+const SpotPosition = objectType({
+  name: 'SpotPosition',
+  definition(t) {
+    t.nonNull.int('rank')
+    t.int('userSessionId')
+    t.int('sessionId')
+    t.int('currencyId')
+    t.float('staticPnl')
+    t.float('dynamicPnl')
+    t.float('position')
+  },
+})
+
 module.exports = {
   // Tables
   Rate,
   SpotTransaction,
   DirectSpot,
-  NegociateSpot,
-  NegociateSpotWithData,
+  NegotiateSpot,
+  NegotiateSpotWithData,
   Corporate,
   CorporateDeal,
   CorporateWithData,
   BestSpotRate,
   // Views
+  SpotPosition,
   SpotBestRatesHistory,
   MarketRate,
   SpotLastQuotation,

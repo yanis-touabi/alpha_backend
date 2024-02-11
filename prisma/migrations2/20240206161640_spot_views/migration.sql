@@ -278,7 +278,7 @@ UNION
     s.rate AS price,
     c.id AS "currencyId"
    FROM "SpotTransactionRate" t
-     JOIN "NegociateSpot" d ON t.id = d."transactionId"
+     JOIN "NegotiateSpot" d ON t.id = d."transactionId"
      JOIN "UserSession" us ON d."senderId" = us.id
      JOIN "User" u ON us."userId" = u.id
      JOIN "UserSession" uss ON d."recipientId" = uss.id

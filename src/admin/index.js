@@ -288,42 +288,42 @@ async function handeleAdminSigin(user, prisma, type) {
   } catch (error) { }
 }
 
-const AdminCreateInput = inputObjectType({
-  name: 'AdminCreateInput',
-  definition(t) {
-    t.string('fullname')
-    t.string('email')
-    t.string('pass')
-    t.int('phone')
-    t.int('permissionLevel')
-    t.field('created', { type: 'DateTime' })
-    t.field('lastLogin', { type: 'DateTime' })
-  },
-})
+// const AdminCreateInput = inputObjectType({
+//   name: 'AdminCreateInput',
+//   definition(t) {
+//     t.string('fullname')
+//     t.string('email')
+//     t.string('pass')
+//     t.int('phone')
+//     t.int('permissionLevel')
+//     t.field('created', { type: 'DateTime' })
+//     t.field('lastLogin', { type: 'DateTime' })
+//   },
+// })
 
-const AdminModifyInput = inputObjectType({
-  name: 'AdminModifyInput',
-  definition(t) {
-    t.string('fullname')
-    t.string('email')
-    t.string('pass')
-    t.int('phone')
-    t.int('permissionLevel')
-  },
-})
+// const AdminModifyInput = inputObjectType({
+//   name: 'AdminModifyInput',
+//   definition(t) {
+//     t.string('fullname')
+//     t.string('email')
+//     t.string('pass')
+//     t.int('phone')
+//     t.int('permissionLevel')
+//   },
+// })
 
-const UserAdminWithType = objectType({
-  name: 'UserAdminWithType',
-  definition(t) {
-    t.field('value', { type: 'UserAdmin' })
-    t.int('type')
-  },
-})
+// const UserAdminWithType = objectType({
+//   name: 'UserAdminWithType',
+//   definition(t) {
+//     t.field('value', { type: 'UserAdmin' })
+//     t.int('type')
+//   },
+// })
 
 module.exports = {
   Mutation,
-  UserAdminWithType,
-  AdminModifyInput,
-  AdminCreateInput,
+  // UserAdminWithType,
+  // AdminModifyInput,
+  // AdminCreateInput,
   Query,
 }

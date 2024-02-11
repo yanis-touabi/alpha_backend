@@ -508,6 +508,36 @@ ALTER TABLE public."MmkDynamicRate"
     OWNER TO postgres;
 
 
+CREATE OR REPLACE VIEW public."MmkPosition"
+ AS
+ SELECT row_number() OVER () AS id,
+    a."usId" AS "userSessionId",
+    a."dynamicPnl",
+    b."staticPnl",
+    a."sessionId",
+    a."currencyId",
+    a."tenorId",
+    a."amount"
+   FROM ( SELECT "MmkDynamicRate"."usId",
+            "MmkDynamicRate"."dynamicPnl" AS "dynamicPnl",
+            "MmkDynamicRate"."currencyId" AS "currencyId",
+            "MmkDynamicRate"."tenorId" AS "tenorId",
+            "MmkDynamicRate"."amount",
+            "MmkDynamicRate"."sessionId"
+           FROM "MmkDynamicRate"
+        ) a
+     JOIN ( SELECT "MmkUserScore"."userSessionId" AS "usId",
+            "MmkUserScore"."staticPnl" AS "staticPnl",
+            "MmkUserScore"."currencyId" AS "currencyId",
+            "MmkUserScore"."tenorId" AS "tenorId",
+            "UserSession"."sessionId"
+           FROM "MmkUserScore"
+             JOIN "UserSession" ON "MmkUserScore"."userSessionId" = "UserSession".id
+          ) b ON a."usId" = b."usId" AND a."currencyId" = b."currencyId" AND a."tenorId" = b."tenorId";
+
+
+
+
 CREATE OR REPLACE VIEW public."MmkRank"
  AS
  SELECT row_number() OVER (PARTITION BY a."sessionId" ORDER BY (b."staticPnl" + a."dynamicPnl") DESC) AS rank,

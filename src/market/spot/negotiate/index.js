@@ -55,10 +55,10 @@ const NegotiateSpotQuery = extendType({
 })
 
 /**
- * @namespace NegociateSpotMutation
+ * @namespace NegotiateSpotMutation
  */
 
-const NegociateSpotMutation = extendType({
+const NegotiateSpotMutation = extendType({
   type: 'Mutation',
   definition(t) {
     /**
@@ -70,7 +70,7 @@ const NegociateSpotMutation = extendType({
      * @param {int} args.sessionCurrencyId - The ID of the session currency.
      * @param {boolean} args.type - The type of the transaction (true for sell, false for buy).
      * @returns {object} - The created negotiated SPOT transaction.
-     * @memberOf NegociateSpotMutation
+     * @memberOf NegotiateSpotMutation
      * @name addNegotiateSpot
      * @function
      */
@@ -211,7 +211,7 @@ const NegociateSpotMutation = extendType({
      * Accept a negotiated SPOT transaction.
      * @param {int} args.id - The ID of the negotiation to update.
      * @returns {object} - The updated negotiated SPOT transaction.
-     * @memberOf NegociateSpotMutation
+     * @memberOf NegotiateSpotMutation
      * @name accept
      * @function
      */
@@ -280,6 +280,6 @@ const NegociateSpotMutation = extendType({
 })
 
 module.exports = {
-  NegociateSpotMutation,
+  NegotiateSpotMutation,
   NegotiateSpotQuery,
 }

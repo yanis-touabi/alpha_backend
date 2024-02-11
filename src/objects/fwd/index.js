@@ -162,7 +162,7 @@ const FwdTransaction = objectType({
         })
       },
     })
-    t.field('negociate', {
+    t.field('negotiate', {
       type: 'NegotiateForward',
       resolve: (parent, _, context) => {
         return context.prisma.negotiateForward.findFirst({
@@ -1233,6 +1233,21 @@ const FwdRank = objectType({
   },
 })
 
+
+const FwdPosition = objectType({
+  name: 'FwdPosition',
+  definition(t) {
+    t.nonNull.int('rank')
+    t.int('userSessionId')
+    t.int('sessionId')
+    t.int('currencyId')
+    t.int('tenorId')
+    t.float('staticPnl')
+    t.float('dynamicPnl')
+    t.float('position')
+  },
+})
+
 /**
  * Represents Fair Value in GraphQL.
  * @typedef {object} FairValue
@@ -1350,6 +1365,7 @@ module.exports = {
   BestFwdRate,
   FwdUserScore,
   // views
+  FwdPosition,
   FwdRatesView,
   FwdBestRatesHistory,
   FwdBestMarketRate,

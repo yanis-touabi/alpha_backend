@@ -237,7 +237,7 @@ CREATE TABLE "DirectSpot" (
 );
 
 -- CreateTable
-CREATE TABLE "NegociateSpot" (
+CREATE TABLE "NegotiateSpot" (
     "id" SERIAL NOT NULL,
     "amount" INTEGER NOT NULL,
     "buy" DOUBLE PRECISION NOT NULL DEFAULT 0,
@@ -248,7 +248,7 @@ CREATE TABLE "NegociateSpot" (
     "senderId" INTEGER,
     "transactionId" INTEGER,
 
-    CONSTRAINT "NegociateSpot_pkey" PRIMARY KEY ("id")
+    CONSTRAINT "NegotiateSpot_pkey" PRIMARY KEY ("id")
 );
 
 -- CreateTable
@@ -648,7 +648,7 @@ CREATE UNIQUE INDEX "SessionConfig_sessionId_key" ON "SessionConfig"("sessionId"
 CREATE UNIQUE INDEX "DirectSpot_transactionId_key" ON "DirectSpot"("transactionId");
 
 -- CreateIndex
-CREATE UNIQUE INDEX "NegociateSpot_transactionId_key" ON "NegociateSpot"("transactionId");
+CREATE UNIQUE INDEX "NegotiateSpot_transactionId_key" ON "NegotiateSpot"("transactionId");
 
 -- CreateIndex
 CREATE UNIQUE INDEX "SimpleChat_chatId_key" ON "SimpleChat"("chatId");
@@ -774,13 +774,13 @@ ALTER TABLE "DirectSpot" ADD CONSTRAINT "DirectSpot_recipientId_fkey" FOREIGN KE
 ALTER TABLE "DirectSpot" ADD CONSTRAINT "DirectSpot_transactionId_fkey" FOREIGN KEY ("transactionId") REFERENCES "SpotTransaction"("id") ON DELETE SET NULL ON UPDATE CASCADE;
 
 -- AddForeignKey
-ALTER TABLE "NegociateSpot" ADD CONSTRAINT "NegociateSpot_recipientId_fkey" FOREIGN KEY ("recipientId") REFERENCES "UserSession"("id") ON DELETE SET NULL ON UPDATE CASCADE;
+ALTER TABLE "NegotiateSpot" ADD CONSTRAINT "NegotiateSpot_recipientId_fkey" FOREIGN KEY ("recipientId") REFERENCES "UserSession"("id") ON DELETE SET NULL ON UPDATE CASCADE;
 
 -- AddForeignKey
-ALTER TABLE "NegociateSpot" ADD CONSTRAINT "NegociateSpot_senderId_fkey" FOREIGN KEY ("senderId") REFERENCES "UserSession"("id") ON DELETE SET NULL ON UPDATE CASCADE;
+ALTER TABLE "NegotiateSpot" ADD CONSTRAINT "NegotiateSpot_senderId_fkey" FOREIGN KEY ("senderId") REFERENCES "UserSession"("id") ON DELETE SET NULL ON UPDATE CASCADE;
 
 -- AddForeignKey
-ALTER TABLE "NegociateSpot" ADD CONSTRAINT "NegociateSpot_transactionId_fkey" FOREIGN KEY ("transactionId") REFERENCES "SpotTransaction"("id") ON DELETE SET NULL ON UPDATE CASCADE;
+ALTER TABLE "NegotiateSpot" ADD CONSTRAINT "NegotiateSpot_transactionId_fkey" FOREIGN KEY ("transactionId") REFERENCES "SpotTransaction"("id") ON DELETE SET NULL ON UPDATE CASCADE;
 
 -- AddForeignKey
 ALTER TABLE "Chat" ADD CONSTRAINT "Chat_recipientId_fkey" FOREIGN KEY ("recipientId") REFERENCES "UserSession"("id") ON DELETE SET NULL ON UPDATE CASCADE;

@@ -288,7 +288,7 @@ UNION
     s.rate AS price,
     c.id AS "currencyId"
    FROM "SpotTransactionRate" t
-     JOIN "NegociateSpot" d ON t.id = d."transactionId"
+     JOIN "NegotiateSpot" d ON t.id = d."transactionId"
      JOIN "UserSession" us ON d."senderId" = us.id
      JOIN "User" u ON us."userId" = u.id
      JOIN "UserSession" uss ON d."recipientId" = uss.id
@@ -556,6 +556,32 @@ CREATE OR REPLACE VIEW public."SpotDynamicRate"
 
 ALTER TABLE public."SpotDynamicRate"
     OWNER TO postgres;
+
+
+CREATE OR REPLACE VIEW public."SpotPosition"
+ AS
+ SELECT row_number() OVER () AS id,
+    a."usId" AS "userSessionId",
+    a."dynamicPnl",
+    b."staticPnl",
+    a."sessionId",
+    a."currencyId",
+    a."amount"
+   FROM ( SELECT "SpotDynamicRate"."usId",
+            "SpotDynamicRate"."dynamicPnl" AS "dynamicPnl",
+            "SpotDynamicRate"."currencyId" AS "currencyId",
+            "SpotDynamicRate"."amount",
+            "SpotDynamicRate"."sessionId"
+           FROM "SpotDynamicRate"
+        ) a
+     JOIN ( SELECT "SpotUserScore"."userSessionId" AS "usId",
+            "SpotUserScore"."staticPnl" AS "staticPnl",
+            "SpotUserScore"."currencyId" AS "currencyId",
+            "UserSession"."sessionId"
+           FROM "SpotUserScore"
+             JOIN "UserSession" ON "SpotUserScore"."userSessionId" = "UserSession".id
+          ) b ON a."usId" = b."usId" AND a."currencyId" = b."currencyId";
+
 
 CREATE OR REPLACE VIEW public."SpotRank"
  AS

@@ -5,8 +5,9 @@ const {
   arg,
   floatArg,
   subscriptionType,
+  booleanArg,
 } = require('nexus')
-const { getUserId } = require('../../auth/jwt')
+const { getUserId } = require('../../../auth/jwt')
 const { GraphQLError } = require('graphql')
 
 const Mutation = extendType({
