@@ -6,5 +6,4 @@ const Direct = require("./direct")
 const Negotiate = require("./negotiate")
 
 
-
 module.exports = { Corporate, Direct, Negotiate }

@@ -423,6 +423,13 @@ const Mutation = extendType({
             name: session,
             code: code,
           },
+          select: {
+            markets: {
+              select: {
+                market: true
+              }
+            }
+          }
         })
         if (sessionId == null) {
           return new GraphQLError('Session Not valid')
@@ -457,29 +464,29 @@ const Mutation = extendType({
             session: true,
           },
         })
-        if (!userSession) {
-          const { _count } = await context.prisma.userSession.aggregate({
-            where: {
-              sessionId: sessionId.id,
-            },
-            _count: {
-              _all: true,
-            },
-          })
-          if (_count._all >= sessionId.numComp) {
-            return new GraphQLError(`The Session Reachs Max Competitors`)
-          }
-          userSession = await context.prisma.userSession.create({
-            data: {
-              sessionId: sessionId.id,
-              userId: user.id,
-            },
-            include: {
-              user: true,
-              session: true,
-            },
-          })
-        }
+        // if (!userSession) {
+        //   const { _count } = await context.prisma.userSession.aggregate({
+        //     where: {
+        //       sessionId: sessionId.id,
+        //     },
+        //     _count: {
+        //       _all: true,
+        //     },
+        //   })
+        //   if (_count._all >= sessionId.numComp) {
+        //     return new GraphQLError(`The Session Reachs Max Competitors`)
+        //   }
+        //   userSession = await context.prisma.userSession.create({
+        //     data: {
+        //       sessionId: sessionId.id,
+        //       userId: user.id,
+        //     },
+        //     include: {
+        //       user: true,
+        //       session: true,
+        //     },
+        //   })
+        // }
 
         const tokenId = context.req.headers['token-id']
         context.prisma.token.delete({
@@ -514,6 +521,9 @@ const Mutation = extendType({
         return value
       },
     })
+
+
+
     t.nonNull.field('signInUserCheck', {
       type: 'UserSessionLogin',
       args: {
@@ -528,6 +538,13 @@ const Mutation = extendType({
             name: session,
             code: code,
           },
+          include: {
+            markets: {
+              include: {
+                market: true
+              }
+            }
+          }
         })
         if (sessionId == null) {
           return new GraphQLError('Session Not valid')
@@ -538,7 +555,7 @@ const Mutation = extendType({
         if (dayjs().endOf("day").diff(dayjs(sessionId.starting).startOf("day"), 'd') > sessionId.interval) {
           return new GraphQLError('Session is over')
         }
-        // console.log(sessionId.starting, sessionId.interval, dayjs().diff(dayjs(sessionId.starting), 'd'), sessionId.interval)
+
         const user = await context.prisma.user.findFirst({
           where: {
             email: email,
@@ -579,7 +596,6 @@ const Mutation = extendType({
             return new GraphQLError(`The Session Reachs Max Competitors`)
           }
           userSession = await context.prisma.userSession.create({
-
             data: {
               sessionId: sessionId.id,
               userId: user.id,
@@ -589,120 +605,11 @@ const Mutation = extendType({
               session: true,
             },
           })
-
-          const sessionRate = await context.prisma.sessionRate.findMany({
-            where: {
-              sessionId: sessionId.id,
-            },
-            orderBy: {
-              id: 'desc',
-            },
-          })
-          const sessionMmkRate = await context.prisma.sessionMmkRate.findMany({
-            where: {
-              sessionId: sessionId.id,
-            },
-            orderBy: {
-              id: 'desc',
-            },
-          })
-
-          // const Tenors = await context.prisma.tenor.findMany({
-          //   orderBy: {
-          //     id: 'asc',
-          //   },
-          // })
-
-          // //console.log(Tenors)
-          // let values = sessionRate
-          // let item = {}
-          // let data = []
-          // values.map((v, i) => {
-          //   
-          //   if (!item[v.id]) {
-          //     item[v.id] = v
-          //   }
-          // })
-          // let mmkValues = []
-          // Tenors.map((d, i) => {
-          //   let val = Object.values(item).map((v, i) => {
-          //     return {
-          //       deposit: 1,
-          //       loan: 1,
-          //       tenorId: d.id,
-          //       currencyId: v.currencyId,
-          //       userSessionId: userSession.id,
-          //     }
-          //   })
-          //   mmkValues = [...mmkValues, ...val]
-          // })
-          // Tenors.map((d, i) => {
-          //   mmkValues.push({
-          //     deposit: 1,
-          //     loan: 1,
-          //     tenorId: d.id,
-          //     currencyId: userSession.session.defaultCurrencyId,
-          //     userSessionId: userSession.id,
-          //   })
-          // })
-
-          //console.log(mmkValues)
-
-          //console.log(data)
-          //
-
-          let data = []
-          let values = sessionRate.map((v, i) => {
-            data.push({
-              avgBuy: v.rate,
-              avgSell: v.rate,
-              currencyId: v.currencyId,
-              userSessionId: userSession.id,
-            })
-            return {
-              buy: v.rate,
-              sell: v.rate,
-              currencyId: v.currencyId,
-              userSessionId: userSession.id,
-            }
-          })
-          let mmkValues = sessionMmkRate.map((v, i) => {
-            return {
-              deposit: v.rate,
-              loan: v.rate,
-              tenorId: v.tenorId,
-              currencyId: v.currencyId,
-              userSessionId: userSession.id,
-            }
-          })
-          await context.prisma.mmkUserRate.createMany({
-            data: mmkValues,
-          })
-
-          await context.prisma.spotRate.createMany({
-            data: values,
-          })
-
-          //UPDATE FORWARD RATE//
-
-
-          const values_1 = await context.prisma.realForwardRate.findMany({
-            where: {
-              userSessionId: userSession.id
-            },
-            select: {
-              mmkUserRateValueId: true,
-              mmkUserRateCvId: true,
-              rateId: true
-            }
-          })
-          await context.prisma.fwdRate.createMany({
-            data: values_1
-          })
-
-          //END UPDATE //
-          await context.prisma.userScore.createMany({
-            data: data,
+          initGame({
+            prisma: context.prisma,
+            userSessionId: userSession.id,
+            sessionId: sessionId.id,
+            markets: sessionId.markets.map((v) => v.market)
           })
         }
         return userSession
@@ -828,7 +735,63 @@ function getJwtRefreshToken(sub, email) {
     refreshToken,
   };
 }
-
+const initGame = async ({ prisma, markets = [], userSessionId, sessionId }) => {
+  const data = []
+  for (let i = 0; i < markets.length; i++) {
+    const v = markets[i];
+    if (v.id == 1) {
+      const rate = await prisma.spotLastSessionRate.findMany({
+        where: {
+          sessionId: sessionId
+        }
+      })
+      let item = rate.map((v, i) => ({
+        avgBuy: v.rate,
+        avgSell: v.rate,
+        currencyId: v.currencyId,
+        userSessionId: userSessionId,
+      }))
+      data.push(prisma.spotUserScore.createMany({
+        data: item
+      }))
+    }
+    else if (v.id == 2) {
+      const rate = await prisma.fwdLastSessionRate.findMany({
+        where: {
+          sessionId: sessionId
+        }
+      })
+      let item = rate.map((v, i) => ({
+        avgBuy: v.rate,
+        avgSell: v.rate,
+        currencyId: v.currencyId,
+        userSessionId: userSessionId,
+      }))
+      data.push(prisma.fwdUserScore.createMany({
+        data: item
+      }))
+    }
+    else if (v.id == 3) {
+      const rate = await prisma.mmkLastSessionRate.findMany({
+        where: {
+          sessionId: sessionId
+        }
+      })
+      let item = rate.map((v, i) => ({
+        avgBuy: v.rate,
+        avgSell: v.rate,
+        currencyId: v.currencyId,
+        userSessionId: userSessionId,
+      }))
+      data.push(prisma.mmkUserScore.createMany({
+        data: item
+      }))
+    }
+  }
+  if (data.length > 0) {
+    await prisma.$transaction(data)
+  }
+}
 function getJwtAccessToken(
   sub,
   user,

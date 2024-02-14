@@ -89,6 +89,7 @@ model Session {
 model Market {
   id       Int             @id @default(autoincrement())
   name     String
+  link     String
   sessions MarketSession[]
 }
 
@@ -895,6 +896,8 @@ view SpotPosition {
   staticPnl     Float
   dynamicPnl    Float
   position      Float
+  avgBuy        Float
+  avgSell       Float
 }
 
 view SpotRank {
@@ -1144,6 +1147,8 @@ view FwdPosition {
   staticPnl     Float
   dynamicPnl    Float
   position      Float
+  avgAsk        Float
+  avgBid        Float
 }
 
 // FwdRank view
@@ -1216,6 +1221,16 @@ view RealForwardRate {
 //   dealerId           Int
 //   corporateId        Int
 // }
+
+view FwdLastSessionRate {
+  id         Int      @unique
+  rate       Float
+  state      Int
+  sessionId  Int
+  currencyId Int
+  tenorId    Int
+  date       DateTime
+}
 
 /// ******************************* SWAP VIEWS *******************************///
 
@@ -1458,6 +1473,8 @@ view MmkPosition {
   staticPnl     Float
   dynamicPnl    Float
   position      Float
+  avgLoan       Float
+  avgDeposit    Float
 }
 
 view MmkRank {

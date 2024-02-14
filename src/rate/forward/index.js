@@ -8,6 +8,7 @@ const {
 } = require('nexus')
 const { getUserSessionId, getSession } = require('../../utils/index.js')
 const { GraphQLError } = require('graphql')
+const { getUserId } = require('../../auth/jwt.js')
 
 /**
  * @namespace Rate
@@ -31,7 +32,7 @@ const FwdRateQuery = extendType({
         const userId = getUserId(context)
         return context.prisma.fwdMarketRate.findMany({
           where: {
-            id: userId,
+            userSessionId: userId,
           },
         })
       },
@@ -59,7 +60,7 @@ const FwdRateQuery = extendType({
             userSessionId: userId,
           },
         })
-        return item?.dynamicPnl ?? 0
+        return item
       },
     })
     t.nonNull.list.nonNull.field('loadUserFwdPositionByCurrency', {
@@ -75,7 +76,7 @@ const FwdRateQuery = extendType({
             currencyId: args.currencyId
           },
         })
-        return item?.dynamicPnl ?? 0
+        return item
       },
     })
     t.nonNull.list.nonNull.field('loadFwdMarketRate', {
@@ -144,22 +145,22 @@ const FwdRateMutation = extendType({
   type: "Mutation",
   definition(t) {
     /**
-     * Mutation to add a new FwdRates.
+     * Mutation to add a new FwdRate.
      *
-     * @param {Object} args - Input arguments for adding FwdRates.
-     * @param {float} args.spotValueBuy - The bid amount of the FwdRates.
-     * @param {float} args.spotValueSell - The ask amount of the FwdRates.
-     * @param {float} args.mmkRateDepositValue - The deposit value for MmkUserRates value.
-     * @param {float} args.mmkRateLoanValue - The loan value for MmkUserRates value.
-     * @param {float} args.mmkRateDepositCv - The counter value for deposit in MmkUserRates counter value.
-     * @param {float} args.mmkRateLoanCv - The counter value for loan in MmkUserRates counter value.
-     * @param {int} args.tenorId - The tenorId of the FwdRates.
+     * @param {Object} args - Input arguments for adding FwdRate.
+     * @param {float} args.spotValueBuy - The bid amount of the FwdRate.
+     * @param {float} args.spotValueSell - The ask amount of the FwdRate.
+     * @param {float} args.mmkRateDepositValue - The deposit value for MmkUserRate value.
+     * @param {float} args.mmkRateLoanValue - The loan value for MmkUserRate value.
+     * @param {float} args.mmkRateDepositCv - The counter value for deposit in MmkUserRate counter value.
+     * @param {float} args.mmkRateLoanCv - The counter value for loan in MmkUserRate counter value.
+     * @param {int} args.tenorId - The tenorId of the FwdRate.
      * @param {int} args.currencyCvId - The currencyId for Mmk rate conter value.
      *
-     * @returns {FwdRatesView | null} The new FwdRates added or null if no insertion is performed.
+     * @returns {FwdRateView | null} The new FwdRate added or null if no insertion is performed.
      *
-     * @memberOf Rates
-     * @name addFwdRates
+     * @memberOf Rate
+     * @name addFwdRate
      * @function
      */
     t.field("addUserFwdRate", {
@@ -210,7 +211,7 @@ const FwdRateMutation = extendType({
           shouldInsert = true;
         }
 
-        let lastMmkUseRate = await context.prisma.MmkUserRates.findFirst({
+        let lastMmkUseRate = await context.prisma.MmkUserRate.findFirst({
           where: {
             tenorId: args.tenorId,
             currencyId: session.defaultCurrencyId,
@@ -226,8 +227,8 @@ const FwdRateMutation = extendType({
           lastMmkUseRate?.loan !== args.mmkRateLoanValue ||
           lastMmkUseRate?.deposit !== args.mmkRateDepositValue
         ) {
-          // add a new MmkUserRates record with the given values for deposit and loan (value)
-          lastMmkUseRate = await context.prisma.MmkUserRates.create({
+          // add a new MmkUserRate record with the given values for deposit and loan (value)
+          lastMmkUseRate = await context.prisma.MmkUserRate.create({
             data: {
               tenorId: args.tenorId,
               currencyId: session.defaultCurrencyId,
@@ -239,7 +240,7 @@ const FwdRateMutation = extendType({
           shouldInsert = true;
         }
 
-        let lastMmkUserRateCv = await context.prisma.MmkUserRates.create({
+        let lastMmkUserRateCv = await context.prisma.MmkUserRate.create({
           data: {
             tenorId: args.tenorId,
             currencyId: args.currencyCvId,
@@ -254,8 +255,8 @@ const FwdRateMutation = extendType({
           lastMmkUserRateCv?.loan !== args.mmkRateLoanValue ||
           lastMmkUserRateCv?.deposit !== args.mmkRateDepositValue
         ) {
-          // add a new MmkUserRates record with the given values for deposit and loan (value)
-          lastMmkUserRateCv = await context.prisma.MmkUserRates.create({
+          // add a new MmkUserRate record with the given values for deposit and loan (value)
+          lastMmkUserRateCv = await context.prisma.MmkUserRate.create({
             data: {
               tenorId: args.tenorId,
               currencyId: args.currencyCvId,
@@ -268,31 +269,31 @@ const FwdRateMutation = extendType({
         }
 
         if (shouldInsert) {
-          // Insert into the FwdRates table
-          const fwdRateToInsert = await context.prisma.fwdRates.create({
+          // Insert into the FwdRate table
+          const fwdRateToInsert = await context.prisma.fwdRate.create({
             data: {
               rateId: lastSpot.id,
-              mmkUserRatesValueId: lastMmkUseRate.id,
-              mmkUserRatesCvId: lastMmkUserRateCv.id,
+              mmkUserRateValueId: lastMmkUseRate.id,
+              mmkUserRateCvId: lastMmkUserRateCv.id,
             },
           });
           if (shouldupdateRate) {
-            const allRates = await context.prisma.lastFwdUserQotation.findMany({
+            const allRate = await context.prisma.lastFwdUserQotation.findMany({
               where: {
                 NOT: {
                   tenorId: args.tenorId
                 }
               },
               select: {
-                mmkUserRatesCvId: true,
-                mmkUserRatesValueId: true
+                mmkUserRateCvId: true,
+                mmkUserRateValueId: true
               }
             })
-            const values = allRates.map((v) => context.prisma.fwdRates.create({
+            const values = allRate.map((v) => context.prisma.fwdRate.create({
               data: {
                 rateId: lastSpot.id,
-                mmkUserRatesCvId: v.mmkUserRatesCvId,
-                mmkUserRatesValueId: v.mmkUserRatesValueId
+                mmkUserRateCvId: v.mmkUserRateCvId,
+                mmkUserRateValueId: v.mmkUserRateValueId
               }
             }))
             await context.prisma.$transaction(values)
@@ -301,7 +302,7 @@ const FwdRateMutation = extendType({
           // Background operations
 
 
-          let fwdRateInsert = await context.prisma.fwdRatesView.findUnique({
+          let fwdRateInsert = await context.prisma.fwdRateView.findUnique({
             where: {
               id: fwdRateToInsert.id,
             },
@@ -318,7 +319,7 @@ const FwdRateMutation = extendType({
             }
           });
 
-          let loadBestFwdRates = await context.prisma.bestFwdRatesView.findMany({
+          let loadBestFwdRate = await context.prisma.bestFwdRateView.findMany({
             where: {
               sessionId: session.id,
               currencyId: args.currencyCvId
@@ -336,7 +337,7 @@ const FwdRateMutation = extendType({
           // });
 
           // context.pubsub.publish("BEST_FWD_RATES", {
-          //   loadBestFwdRates: loadBestFwdRates,
+          //   loadBestFwdRate: loadBestFwdRate,
           //   sessionId: session.id,
           //   currencyId: args.currencyCvId,
           //   id: userSessionId
@@ -354,12 +355,12 @@ const FwdRateMutation = extendType({
     });
 
     /**
-     * FwdRates mutation to add a new bestFwdRates.
-     * @param {boolean} args.type - the type of the FwdRates (true for bid, false for ask)
-     * @param {int} args.fwdRatesId - the ID of the FwdRates.
-     * @returns {BestFwdRates} The bestFwdRates added.
-     * @memberOf Rates
-     * @name addBestFwdRates
+     * FwdRate mutation to add a new bestFwdRate.
+     * @param {boolean} args.type - the type of the FwdRate (true for bid, false for ask)
+     * @param {int} args.fwdRateId - the ID of the FwdRate.
+     * @returns {BestFwdRate} The bestFwdRate added.
+     * @memberOf Rate
+     * @name addBestFwdRate
      * @function
      */
   },

@@ -202,8 +202,8 @@ const Admin = objectType({
  * @property {boolean} login - Indicates if the user has logged in.
  * @property {Session} session - The Session associated with the User Session.
  * @property {User} user - The User associated with the User Session.
- * @property {SpotMarketRate[]} rates - List of Spot Market Rates associated with the User Session.
- * @property {SpotMarketRate[]} userRates - List of Spot Market Rates associated with the User Session.
+ * @property {SpotMarketRate[]} rate - List of Spot Market Rate associated with the User Session.
+ * @property {SpotMarketRate[]} userRate - List of Spot Market Rate associated with the User Session.
  * @property {SpotBlotter[]} blotter - List of Spot Blotter entries associated with the User Session.
  * @property {int} rank - The rank of the User Session based on scores.
  * @property {Position} position - The position information of the User Session.
@@ -232,7 +232,7 @@ const UserSession = objectType({
         })
       },
     })
-    t.nonNull.list.nonNull.field('rates', {
+    t.nonNull.list.nonNull.field('rate', {
       type: 'SpotMarketRate',
       resolve: (parent, _, context) => {
         return context.prisma.spotMarketRate.findMany({
@@ -242,7 +242,7 @@ const UserSession = objectType({
         })
       },
     })
-    t.nonNull.list.nonNull.field('userRates', {
+    t.nonNull.list.nonNull.field('userSpotRate', {
       type: 'SpotMarketRate',
       resolve: (parent, _, context) => {
         return context.prisma.spotLastQuotation.findMany({
@@ -437,8 +437,8 @@ const UserSession = objectType({
  * @property {Spread} spread - The spread associated with the Session.
  * @property {Graph[]} graph - List of Graphs associated with the Session.
  * @property {SessionCurrency[]} sessionCurrency - List of Session Currencies associated with the Session.
- * @property {SessionRate[]} sessionRate - List of Session Rates associated with the Session.
- * @property {SessionMmkRate[]} sessionMmkRate - List of Session Mmk Rates associated with the Session.
+ * @property {SessionRate[]} sessionRate - List of Session Rate associated with the Session.
+ * @property {SessionMmkRate[]} sessionMmkRate - List of Session Mmk Rate associated with the Session.
  * @property {MarketSession[]} markets - List of markets associated with the Session.
  * @property {UserSession[]} users - List of users associated with the Session.
  * @property {AdminSession[]} responsible - List of adminSession associated with the Session.
@@ -514,8 +514,16 @@ const Session = objectType({
         return data
       },
     })
+    t.nonNull.list.nonNull.field('markets', {
+      type: 'SessionMarket',
+      resolve: (parent, _, context) => {
+        return context.prisma.marketSession.findMany({
+          where: { sessionId: parent.id || undefined }
+        })
+      },
+    })
     t.nonNull.list.nonNull.field('fxSessionCurrency', {
-      type: 'SessionCurrency',
+      type: 'FxSessionCurrency',
       resolve: async (parent, _, context) => {
         const value = await context.prisma.fxSessionCurrency.findMany({
           where: { sessionId: parent.id || undefined },
@@ -524,7 +532,7 @@ const Session = objectType({
       },
     })
     t.nonNull.list.nonNull.field('mmkSessionCurrency', {
-      type: 'SessionCurrency',
+      type: 'MmkSessionCurrency',
       resolve: async (parent, _, context) => {
         const value = await context.prisma.mmkSessionCurrency.findMany({
           where: { sessionId: parent.id || undefined },
@@ -535,7 +543,7 @@ const Session = objectType({
     t.nonNull.list.nonNull.field('sessionRate', {
       type: 'SessionRate',
       resolve: async (parent, _, context) => {
-        const value = await context.prisma.sessionRate.findMany({
+        const value = await context.prisma.spotLastSessionRate.findMany({
           where: { sessionId: parent.id || undefined },
         })
 
@@ -545,7 +553,7 @@ const Session = objectType({
     t.nonNull.list.nonNull.field('sessionMmkRate', {
       type: 'SessionMmkRate',
       resolve: async (parent, _, context) => {
-        const value = await context.prisma.sessionMmkRate.findMany({
+        const value = await context.prisma.mmkLastSessionRate.findMany({
           where: { sessionId: parent.id || undefined },
         })
 
@@ -596,7 +604,24 @@ const SessionConfig = objectType({
   },
 })
 
-/**
+const ConfigSession = objectType({
+  name: 'ConfigSession',
+  definition(t) {
+    t.nonNull.int('id')
+    t.boolean('pause')
+    t.boolean('closed')
+    t.float("spread")
+  },
+})
+/**'mmkSessionCurrency', {
+      type: 'MmkSessionCurrency',
+      resolve: async (parent, _, context) => {
+        const value = await context.prisma.mmkSessionCurrency.findMany({
+          where: { sessionId: parent.id || undefined },
+        })
+        return value
+      },
+    }
  * Represents a Session Currency in GraphQL.
  * @typedef {object} SessionCurrency
  * @property {int} id - The ID of the Session Currency.
@@ -606,11 +631,12 @@ const SessionConfig = objectType({
  * @property {Session} session - The Session associated with the Session Currency.
  * @property {SessionRate} sessionRate - The Session Rate associated with the Session Currency.
  */
-const SessionCurrency = objectType({
-  name: 'SessionCurrency',
+const FxSessionCurrency = objectType({
+  name: 'FxSessionCurrency',
   definition(t) {
     t.nonNull.int('id')
-    t.nonNull.int('currencyId'), t.nonNull.int('sessionId')
+    t.nonNull.int('currencyId')
+    t.nonNull.int('sessionId')
     t.nonNull.field('currency', {
       type: 'Currency',
       resolve: (parent, _, context) => {
@@ -627,18 +653,38 @@ const SessionCurrency = objectType({
         })
       },
     })
-    t.nonNull.field('sessionRate', {
-      type: 'SessionRate',
+  },
+})
+
+
+const MmkSessionCurrency = objectType({
+  name: 'MmkSessionCurrency',
+  definition(t) {
+    t.nonNull.int('id')
+    t.nonNull.int('currencyId')
+    t.nonNull.int('sessionId')
+    t.nonNull.int('tenorId')
+    t.nonNull.field('currency', {
+      type: 'Currency',
       resolve: (parent, _, context) => {
-        //console.log(parent)
-        return context.prisma.sessionRate.findFirst({
-          where: {
-            sessionId: parent.sessionId,
-            currencyId: parent.currencyId,
-          },
-          orderBy: {
-            id: 'desc',
-          },
+        return context.prisma.currency.findFirst({
+          where: { id: parent.currencyId },
+        })
+      },
+    })
+    t.nonNull.field('session', {
+      type: 'Session',
+      resolve: (parent, _, context) => {
+        return context.prisma.session.findFirst({
+          where: { id: parent.sessionId },
+        })
+      },
+    })
+    t.nonNull.field('tenor', {
+      type: 'Tenor',
+      resolve: (parent, _, context) => {
+        return context.prisma.tenor.findFirst({
+          where: { id: parent.tenorId },
         })
       },
     })
@@ -676,10 +722,10 @@ const SessionRate = objectType({
         })
       },
     })
-    t.nonNull.field('sessionCurrency', {
-      type: 'SessionCurrency',
+    t.nonNull.field('fxSessionCurrency', {
+      type: 'FxSessionCurrency',
       resolve: (parent, _, context) => {
-        return context.prisma.sessionCurrency.findUnique({
+        return context.prisma.fxSessionCurrency.findUnique({
           where: {
             sessionId_currencyId: {
               sessionId: parent.sessionId,
@@ -1012,7 +1058,8 @@ module.exports = {
   Session,
   Currency,
   SessionConfig,
-  SessionCurrency,
+  MmkSessionCurrency,
+  FxSessionCurrency,
   SessionRate,
   AlfaGraph,
   Graph,
@@ -1039,4 +1086,5 @@ module.exports = {
   Count,
   AuthPayloadV2,
   MinMax,
+  ConfigSession
 }

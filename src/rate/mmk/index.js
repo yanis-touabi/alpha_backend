@@ -25,7 +25,7 @@ const mmkRateQuery = extendType({
         const userId = getUserId(context)
         return context.prisma.mmkMarketRate.findMany({
           where: {
-            id: userId,
+            userSessionId: userId,
           },
         })
       },
@@ -53,7 +53,7 @@ const mmkRateQuery = extendType({
             userSessionId: userId,
           },
         })
-        return item?.dynamicPnl ?? 0
+        return item
       },
     })
     t.nonNull.list.nonNull.field('loadUserMmkPositionByCurrency', {
@@ -69,7 +69,7 @@ const mmkRateQuery = extendType({
             currencyId: args.currencyId
           },
         })
-        return item?.dynamicPnl ?? 0
+        return item
       },
     })
     t.nonNull.list.nonNull.field('loadMmkMarketRate', {

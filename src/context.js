@@ -29,7 +29,7 @@ const prisma = new PrismaClient()
 
 const xprisma = prisma.$extends({
   query: {
-    rate: {
+    spotRate: {
       async create({ model, operation, args, query }) {
         const result = await query(args)
 
@@ -42,7 +42,7 @@ const xprisma = prisma.$extends({
 
         // ! change the type when inserting, true for ask, false for bid
 
-        const lastMaxQotationBid = await prisma.activeMarketRate.findFirst({
+        const lastMaxQotationBid = await prisma.spotActiveMarketRate.findFirst({
           where: {
             currencyId: args.currencyId,
             sessionId: userSession.sessionId,
@@ -87,7 +87,7 @@ const xprisma = prisma.$extends({
           })
         }
 
-        const lastMinQotationAsk = await prisma.activeMarketRate.findFirst({
+        const lastMinQotationAsk = await prisma.spotActiveMarketRate.findFirst({
           where: {
             currencyId: args.currencyId,
             sessionId: userSession.sessionId,
@@ -137,26 +137,31 @@ const xprisma = prisma.$extends({
 
         /** BEST FORWARD RATE */
 
+        const subscriptions = []
         if (bestFwdRateBid) {
           // Publish a message to the "BEST_FWD_RATES_ADDED" channel
-          // pubsub.publish("BEST_FWD_RATES", {
-          //   bestFwdRate: {
-          //     bestFwdRateBid,
-          //     sessionId: session.id,
-          //   },
-          // });
+          const value = await prisma.spotBestMarketRate.findFirst({
+            where: {
+              id: bestFwdRateBid.spotRateId,
+              type: true
+            }
+          })
+          subscriptions.push(value)
           pubsub.publish('bestmarket')
         }
 
         if (bestFwdRateAsk) {
-          // Publish a message to the "BEST_FWD_RATES_ADDED" channel
-          // pubsub.publish("BEST_FWD_RATES", {
-          //   bestFwdRate: {
-          //     bestFwdRateAsk,
-          //     sessionId: session.id,
-          //   },
-          // });
-          pubsub.publish('bestmarket')
+          const value = await prisma.spotBestMarketRate.findFirst({
+            where: {
+              id: bestFwdRateAsk.spotRateId,
+              type: false
+            }
+          })
+          subscriptions.push(value)
+
+        }
+        if (subscriptions.length > 0) {
+          pubsub.publish('SPOT_BEST_MARKET', { data: subscriptions })
         }
         return result
       },
@@ -607,7 +612,7 @@ const xprisma = prisma.$extends({
         //   tenorId: args.tenorId,
         // })
         if (bestFwdRateBid) {
-          prisma.MmkBestMarketRate.findFirst({
+          prisma.mmkBestMarketRate.findFirst({
             where: {
               mmkRateId: bestFwdRateBid.mmkRateId,
             },
@@ -622,7 +627,7 @@ const xprisma = prisma.$extends({
         }
 
         if (bestFwdRateAsk) {
-          prisma.MmkBestMarketRate.findFirst({
+          prisma.mmkBestMarketRate.findFirst({
             where: {
               mmkRateId: bestFwdRateBid.mmkRateId,
             },
@@ -673,4 +678,5 @@ async function createContext(req) {
 module.exports = {
   createContext,
   pubsub,
+  prisma
 }

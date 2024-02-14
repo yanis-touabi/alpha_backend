@@ -314,6 +314,53 @@ function ExcelDateToJSDate(serial) {
   )
 }
 
+
+
+
+const updateSpotScore = async ({ prisma, usersId = [], currencyId, price, amount }) => {
+  const queries = []
+  for (let i = 0; i < usersId.length; i++) {
+    const user = usersId[i];
+    const data = await prisma.spotUserScore.findUnique({
+      where: {
+        userSessionId_currencyId: {
+          userSessionId: user.id,
+          currencyId: currencyId
+        }
+      }
+    })
+    if (user.type) {
+      queries.push(prisma.spotUserScore.update({
+        where: {
+          id: data.id
+        },
+        data: {
+          sellCount: {
+            increment: 1,
+          },
+          avgSell: (data.avgSell * data.sellCount + price) / (data.sellCount + 1),
+          staticPnl: data.staticPnl + (price - data.avgBuy) * amount
+        }
+      }))
+    } else {
+      queries.push(prisma.spotUserScore.update({
+        where: {
+          id: data.id
+        },
+        data: {
+          buyCount: {
+            increment: 1,
+          },
+          avgBuy: (data.avgBuy * data.buyCount + price) / (data.buyCount + 1),
+          staticPnl: data.staticPnl + (data.avgSell - price) * amount
+        }
+      }))
+    }
+    await prisma.$transaction(queries)
+  }
+}
+
+
 module.exports = {
   DateTime,
   combineAndUpdateLists,
@@ -325,5 +372,6 @@ module.exports = {
   loadGraphData,
   ExcelDateToJSDate,
   updateRank,
-  writeToLogFile
+  writeToLogFile,
+  updateSpotScore
 }

@@ -108,43 +108,35 @@ CREATE OR REPLACE VIEW public."MmkLastSessionRate"
 ALTER TABLE public."MmkLastSessionRate"
     OWNER TO postgres;
 
+
 CREATE OR REPLACE VIEW public."MmkMarketRate"
  AS
- SELECT "MmkLastQuotation".id,
-    "MmkLastQuotation".deposit,
-    "MmkLastQuotation".loan,
-    "MmkLastQuotation"."currencyId",
-    "MmkLastQuotation"."userSessionId",
-    "MmkLastQuotation"."userId",
-    "MmkLastQuotation".email,
-    "MmkLastQuotation".baned,
-    "MmkLastQuotation".created,
-    "MmkLastQuotation"."lastLogin",
-    "MmkLastQuotation"."currencyName",
-    "MmkLastQuotation".fullname,
-    "MmkLastQuotation"."sessionId",
-    "MmkLastQuotation"."tenorId"
-   FROM "MmkLastQuotation"
-EXCEPT
- SELECT "MmkFirstQuotation".id,
-    "MmkFirstQuotation".deposit,
-    "MmkFirstQuotation".loan,
-    "MmkFirstQuotation"."currencyId",
-    "MmkFirstQuotation"."userSessionId",
-    "MmkFirstQuotation"."userId",
-    "MmkFirstQuotation".email,
-    "MmkFirstQuotation".baned,
-    "MmkFirstQuotation".created,
-    "MmkFirstQuotation"."lastLogin",
-    "MmkFirstQuotation"."currencyName",
-    "MmkFirstQuotation".fullname,
-    "MmkFirstQuotation"."sessionId",
-    "MmkFirstQuotation"."tenorId"
-   FROM "MmkFirstQuotation";
+ SELECT m.id,
+    m.deposit,
+    m.loan,
+    m."currencyId",
+    m."userSessionId",
+    us."userId",
+    u.email,
+    u.baned,
+    u.created,
+    u."lastLogin",
+    c.name AS "currencyName",
+    u.fullname,
+    us."sessionId",
+    m."tenorId",
+    t.tenor
+   FROM "MmkRate" m
+     JOIN "UserSession" us ON m."userSessionId" = us.id
+     JOIN "User" u ON us."userId" = u.id
+     JOIN "Currency" c ON m."currencyId" = c.id
+     JOIN "Tenor" t ON m."tenorId" = t.id
+  WHERE (m.id IN ( SELECT max(m_1.id) AS max
+           FROM "MmkRate" m_1
+          GROUP BY m_1."userSessionId", m_1."currencyId", m_1."tenorId"));
 
 ALTER TABLE public."MmkMarketRate"
     OWNER TO postgres;
-
 
 CREATE OR REPLACE VIEW public."MmkBestMarketRate"
  AS
@@ -209,9 +201,9 @@ CREATE OR REPLACE VIEW public."MmkBestDealers"
     a.amount,
     a.finished,
     a."transactionId",
-    a.price,
+    COALESCE(a.price, (0)::double precision) AS price,
     a."dynamicRate",
-    a."dealerId",
+    COALESCE(a."dealerId", (0)::double precision) AS "dealerId",
     a."time",
     a."sessionMmkRateId",
     a.type,
@@ -232,11 +224,11 @@ CREATE OR REPLACE VIEW public."MmkBestDealers"
             s."sessionId",
             s."currencyId"
            FROM "MmkCorporate" c
-             JOIN "MmkCorporateDeal" cd ON c.id = cd."corporateId"
+             LEFT JOIN "MmkCorporateDeal" cd ON c.id = cd."corporateId"
              JOIN "MmkTransactionRate" t ON t.id = c."transactionId"
              JOIN "SessionMmkRate" s ON t."sessionMmkRateId" = s.id
           WHERE t.type = true) a
-     JOIN ( SELECT min("MmkCorporateDeal".price) AS prices,
+     LEFT JOIN ( SELECT min("MmkCorporateDeal".price) AS prices,
             "MmkCorporateDeal"."corporateId"
            FROM "MmkCorporateDeal"
           GROUP BY "MmkCorporateDeal"."corporateId") b ON a.price = b.prices AND a.id = b."corporateId"
@@ -245,9 +237,9 @@ UNION
     a.amount,
     a.finished,
     a."transactionId",
-    a.price,
+    COALESCE(a.price, (0)::double precision) AS price,
     a."dynamicRate",
-    a."dealerId",
+    COALESCE(a."dealerId", (0)::double precision) AS "dealerId",
     a."time",
     a."sessionMmkRateId",
     a.type,
@@ -268,11 +260,11 @@ UNION
             s."sessionId",
             s."currencyId"
            FROM "MmkCorporate" c
-             JOIN "MmkCorporateDeal" cd ON c.id = cd."corporateId"
+             LEFT JOIN "MmkCorporateDeal" cd ON c.id = cd."corporateId"
              JOIN "MmkTransactionRate" t ON t.id = c."transactionId"
              JOIN "SessionMmkRate" s ON t."sessionMmkRateId" = s.id
           WHERE t.type = false) a
-     JOIN ( SELECT max("MmkCorporateDeal".price) AS prices,
+     LEFT JOIN ( SELECT max("MmkCorporateDeal".price) AS prices,
             "MmkCorporateDeal"."corporateId"
            FROM "MmkCorporateDeal"
           GROUP BY "MmkCorporateDeal"."corporateId") b ON a.price = b.prices AND a.id = b."corporateId";
@@ -456,17 +448,18 @@ ALTER TABLE public."MmkUserBlotter"
 
 CREATE OR REPLACE VIEW public."MmkFullUserDynamicView"
  AS
- SELECT a."usId",
-    s."startedPos" + a.amount AS amount,
-    COALESCE(a."avgLoan", 0::double precision) AS "avgLoan",
-    COALESCE(a."avgDeposit", 0::double precision) AS "avgDeposit",
-    a."sessionId",
-    a."currencyId",
-    a."tenorId"
-   FROM ( SELECT um."usId",
+ SELECT 
+	DISTINCT COALESCE(a."usId", us."id") AS "usId",
+    (s."startedPos" + COALESCE(a.amount, (0)::double precision)) AS amount,
+    COALESCE(a."avgLoan", (0)::double precision) AS "avgLoan",
+    COALESCE(a."avgDeposit", (0)::double precision) AS "avgDeposit",
+	COALESCE(a."sessionId", sr."sessionId") AS "sessionId",
+	COALESCE(a."currencyId", sr."currencyId") AS "currencyId",
+	COALESCE(a."tenorId", sr."tenorId") AS "tenorId"
+   FROM (( SELECT um."usId",
             sum(
                 CASE
-                    WHEN um.action THEN - um.amount
+                    WHEN um.action THEN (- um.amount)
                     ELSE um.amount
                 END) AS amount,
             avg(
@@ -476,15 +469,17 @@ CREATE OR REPLACE VIEW public."MmkFullUserDynamicView"
                 END) AS "avgDeposit",
             avg(
                 CASE
-                    WHEN NOT um.action THEN um.price
+                    WHEN (NOT um.action) THEN um.price
                     ELSE NULL::double precision
                 END) AS "avgLoan",
             um."sessionId",
             um."currencyId",
-            um."tenorId"
+		  	um."tenorId"	
            FROM "MmkUserBlotter" um
           GROUP BY um."usId", um."sessionId", um."currencyId", um."tenorId") a
-     JOIN "Session" s ON a."sessionId" = s.id;
+     RIGHT JOIN "Session" s ON ((a."sessionId" = s.id)))
+	 RIGHT JOIN "UserSession" us ON us."sessionId" = s.id
+	 RIGHT JOIN "MmkLastSessionRate" sr ON sr."sessionId" =  s.id;
 
 ALTER TABLE public."MmkFullUserDynamicView"
     OWNER TO postgres;
@@ -517,7 +512,9 @@ CREATE OR REPLACE VIEW public."MmkPosition"
     a."sessionId",
     a."currencyId",
     a."tenorId",
-    a."amount"
+    a."amount" as "position",
+    b."avgLoan",
+    b."avgDeposit"
    FROM ( SELECT "MmkDynamicRate"."usId",
             "MmkDynamicRate"."dynamicPnl" AS "dynamicPnl",
             "MmkDynamicRate"."currencyId" AS "currencyId",
@@ -530,7 +527,9 @@ CREATE OR REPLACE VIEW public."MmkPosition"
             "MmkUserScore"."staticPnl" AS "staticPnl",
             "MmkUserScore"."currencyId" AS "currencyId",
             "MmkUserScore"."tenorId" AS "tenorId",
-            "UserSession"."sessionId"
+            "UserSession"."sessionId",
+            "MmkUserScore"."avgLoan",
+            "MmkUserScore"."avgDeposit"
            FROM "MmkUserScore"
              JOIN "UserSession" ON "MmkUserScore"."userSessionId" = "UserSession".id
           ) b ON a."usId" = b."usId" AND a."currencyId" = b."currencyId" AND a."tenorId" = b."tenorId";

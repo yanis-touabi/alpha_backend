@@ -2,6 +2,7 @@ const { extendType, intArg, booleanArg, floatArg, nonNull } = require('nexus')
 const { prisma } = require('../../../context.js')
 const { GraphQLError } = require('graphql')
 const { getSession, getUserSessionId } = require('../../../utils/index.js')
+const { updateSpotScore } = require('../../../utils/types.js')
 
 /**
  * @namespace NegotiateSpotQuery
@@ -114,7 +115,6 @@ const NegotiateSpotMutation = extendType({
             transactionId: transaction.id,
           },
         })
-
         context.pubsub.publish('SPOT_NEGOTIATE', {
           data: createdNegotiateSpot,
           id: createdNegotiateSpot.senderId,
@@ -215,7 +215,7 @@ const NegotiateSpotMutation = extendType({
      * @name accept
      * @function
      */
-    t.field('acceptSpot', {
+    t.field('acceptNegotiateSpot', {
       type: 'SpotBlotter',
       args: {
         id: nonNull(intArg()), // You should pass the ID of the negotiation to update
@@ -271,6 +271,19 @@ const NegotiateSpotMutation = extendType({
         context.pubsub.publish('SPOT_BLOTTER', {
           data: SpotBlotter,
           senderId: SpotBlotter.senderId,
+        })
+        await updateSpotScore({
+          prisma: context.prisma,
+          usersId: [{
+            id: SpotBlotter.senderId,
+            type: !SpotBlotter.action
+          }, {
+            id: SpotBlotter.recipientId,
+            type: SpotBlotter.action
+          }],
+          price: SpotBlotter.action ? SpotBlotter.sell : SpotBlotter.buy,
+          amount: SpotBlotter.amount,
+          currencyId: SpotBlotter.currencyId
         })
 
         return SpotBlotter

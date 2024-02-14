@@ -23,8 +23,21 @@ const Query = extendType({
                         id: "asc"
                     }
                 })
-
-                return value
+                return value.map((v) => {
+                    if (v.senderId == user) {
+                        return {
+                            ...v,
+                            action: !v.action,
+                            senderId: v.recipientId,
+                            recipientId: v.senderId,
+                            fullnameRecipient: v.fullnameSender,
+                            fullnameSender: v.fullnameRecipient,
+                            buy: v.sell,
+                            sell: v.buy
+                        }
+                    }
+                    return v
+                })
             }
         })
         t.nonNull.list.nonNull.field('loadFwdBlotter', {

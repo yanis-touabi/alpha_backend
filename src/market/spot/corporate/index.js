@@ -9,6 +9,7 @@ const {
 } = require('nexus')
 const { getUserId } = require('../../../auth/jwt')
 const { GraphQLError } = require('graphql')
+const { getSession } = require('../../../utils/index.js')
 
 const Mutation = extendType({
   type: 'Mutation',
@@ -23,7 +24,7 @@ const Mutation = extendType({
       },
       resolve: async (_, args, context) => {
         // Create a new Transaction
-        const sessionRate = await prisma.sessionRate.findFirst({
+        const sessionRate = await context.prisma.sessionRate.findFirst({
           where: {
             currencyId: args.currencyId,
             sessionId: args.sessionId
@@ -31,10 +32,28 @@ const Mutation = extendType({
         })
 
         // Create a new Transaction
-
-        const transaction = await prisma.spotTransaction.create({
+        let askId = null
+        let bidId = null
+        const bestMarket = await context.prisma.spotBestMarketRate.findMany({
+          where: {
+            sessionId: args.sessionId,
+            currencyId: args.currencyId
+          }
+        })
+        bestMarket.map((v) => {
+          if (v.type) {
+            bidId = v.id
+          }
+          else {
+            askId = v.id
+          }
+        })
+        const transaction = await context.prisma.spotTransaction.create({
           data: {
+            type: args.type,
             sessionRateId: sessionRate.id, // Use the sessionRateId obtained from the previous step
+            bestSpotRateAskId: askId,
+            bestSpotRateBidId: bidId
           },
         })
         // Use Prisma to create a new SpotCorporate record
@@ -46,7 +65,7 @@ const Mutation = extendType({
           },
         })
 
-        const createdSpot = await context.prisma.spotCorporate.create({
+        const createdSpot = await context.prisma.spotBestDealers.findUnique({
           where: {
             id: createdSpotCorporate.id
           },
@@ -66,7 +85,7 @@ const Mutation = extendType({
             data: { finished: true },
           })
 
-          const blotter = await prisma.spotBlotter.findUnique({
+          const blotter = await context.prisma.spotBlotter.findUnique({
             where: {
               id: createdSpotCorporate.transactionId,
             },
@@ -86,14 +105,14 @@ const Mutation = extendType({
     })
 
     t.field('addSpotCorporateDeal', {
-      type: 'SpotCorporateDeal', // Assuming you have a SpotCorporateDeal object type defined
+      type: 'SpotBestDealers', // Assuming you have a SpotCorporateDeal object type defined
       args: {
         price: nonNull(floatArg()),
         corporateId: nonNull(intArg()),
       },
       resolve: async (_, args, context) => {
         // fetch the dealerId
-        const dealerId = getUserSessionId(context)
+        const dealerId = getUserId(context)
 
         // Use Prisma to query the SpotCorporate record with the provided corporateId
         const spotCorporate =
@@ -153,7 +172,20 @@ const Query = extendType({
         // console.log(value)
       },
     })
-
+    t.nonNull.list.nonNull.field('loadSpotCalls', {
+      type: 'SpotBestDealers',
+      resolve: async (_, args, context) => {
+        const session = getSession(context)
+        const phoneCalls = await context.prisma.spotBestDealers.findMany({
+          where: {
+            sessionId: session.id,
+            finished: false
+          }
+        })
+        return phoneCalls
+        // console.log(value)
+      },
+    })
     t.nonNull.list.nonNull.field('loadSpotUserCorporate', {
       type: "SpotBlotter",
       resolve: async (_, args, context) => {

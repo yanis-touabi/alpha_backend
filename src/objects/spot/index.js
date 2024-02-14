@@ -370,7 +370,7 @@ const BestSpotRate = objectType({
         return context.prisma.spotTransaction.findMany({
           where: {
             AND: [
-              { bestSpotRatesAskId: parent.id || undefined },
+              { bestSpotRateAskId: parent.id || undefined },
               { type: true }, // Assuming 'true' indicates asking transactions
             ],
           },
@@ -383,7 +383,7 @@ const BestSpotRate = objectType({
         return context.prisma.spotTransaction.findMany({
           where: {
             AND: [
-              { bestSpotRatesBidId: parent.id || undefined },
+              { bestSpotRateBidId: parent.id || undefined },
               { type: false }, // Assuming 'false' indicates bidding transactions
             ],
           },
@@ -396,21 +396,21 @@ const BestSpotRate = objectType({
 // ******************************** SPOT VIEWS ********************************
 
 /**
- * Represents Spot Best Rates History in GraphQL.
- * @typedef {object} SpotBestRatesHistory
- * @property {int} id - The ID of the Spot Best Rates History.
+ * Represents Spot Best Rate History in GraphQL.
+ * @typedef {object} SpotBestRateHistory
+ * @property {int} id - The ID of the Spot Best Rate History.
  * @property {int} rateId - The ID of the related rate.
- * @property {float} sell - The sell rate associated with the Spot Best Rates History.
- * @property {float} buy - The buy rate associated with the Spot Best Rates History.
+ * @property {float} sell - The sell rate associated with the Spot Best Rate History.
+ * @property {float} buy - The buy rate associated with the Spot Best Rate History.
  * @property {int} currencyId - The ID of the associated Currency.
  * @property {int} userSessionId - The ID of the associated User Session.
- * @property {boolean} type - The type of the Spot Best Rates History.
+ * @property {boolean} type - The type of the Spot Best Rate History.
  * @property {Rate} rate - The related rate.
  * @property {Currency} currency - The associated Currency.
  * @property {UserSession} userSession - The associated User Session.
  */
-const SpotBestRatesHistory = objectType({
-  name: 'SpotBestRatesHistory',
+const SpotBestRateHistory = objectType({
+  name: 'SpotBestRateHistory',
   definition(t) {
     t.int('id')
     t.int('rateId')
@@ -601,8 +601,8 @@ const SpotActiveMarketRate = objectType({
  * @property {boolean} type - The type of transaction.
  * @property {DateTime} time - The timestamp of the Spot Transaction Rate.
  * @property {int} sessionRateId - The ID of the associated Session Rate.
- * @property {int} bestSpotRatesAskId - The ID of the best Spot Rates for asking.
- * @property {int} bestSpotRatesBidId - The ID of the best Spot Rates for bidding.
+ * @property {int} bestSpotRateAskId - The ID of the best Spot Rate for asking.
+ * @property {int} bestSpotRateBidId - The ID of the best Spot Rate for bidding.
  */
 const SpotTransactionRate = objectType({
   name: 'SpotTransactionRate',
@@ -614,8 +614,8 @@ const SpotTransactionRate = objectType({
     t.boolean('type')
     t.field('time', { type: 'DateTime' })
     t.int('sessionRateId')
-    t.int('bestSpotRatesAskId')
-    t.int('bestSpotRatesBidId')
+    t.int('bestSpotRateAskId')
+    t.int('bestSpotRateBidId')
   },
 })
 
@@ -735,15 +735,25 @@ const SpotBlotter = objectType({
 const SpotBestDealers = objectType({
   name: 'SpotBestDealers',
   definition(t) {
-    t.nonNull.int('id')
-    t.nonNull.int('amount')
-    t.nonNull.boolean('finished')
-    t.nonNull.int('transactionId')
+    t.int('id')
+    t.int('amount')
+    t.boolean('finished')
     t.float('price')
-    t.nonNull.int('dealerId')
-    t.nonNull.field('time', { type: 'DateTime' })
-    t.nonNull.int('sessionRateId')
-    t.nonNull.boolean('type')
+    t.boolean('type')
+    t.int('dealerId')
+    t.int('sessionId')
+    t.int('currencyId')
+    t.int('transactionId')
+    t.int('sessionRateId')
+    t.field('time', { type: 'DateTime' })
+    t.field('currency', {
+      type: 'Currency',
+      resolve: (parent, _, context) => {
+        return context.prisma.currency.findUnique({
+          where: { id: parent.currencyId },
+        })
+      },
+    })
   },
 })
 
@@ -773,13 +783,15 @@ const SpotRank = objectType({
 const SpotPosition = objectType({
   name: 'SpotPosition',
   definition(t) {
-    t.nonNull.int('rank')
+    t.nonNull.int('id')
     t.int('userSessionId')
     t.int('sessionId')
     t.int('currencyId')
     t.float('staticPnl')
     t.float('dynamicPnl')
     t.float('position')
+    t.float('avgSell')
+    t.float('avgBuy')
   },
 })
 
@@ -796,7 +808,7 @@ module.exports = {
   BestSpotRate,
   // Views
   SpotPosition,
-  SpotBestRatesHistory,
+  SpotBestRateHistory,
   MarketRate,
   SpotLastQuotation,
   SpotActiveMarketRate,

@@ -151,8 +151,8 @@ CREATE VIEW public."FwdBestDealers" AS
     a.amount,
     a.finished,
     a."transactionId",
-    a.price,
-    a."dealerId",
+    COALESCE(a.price, (0)::double precision) AS price,
+    COALESCE(a."dealerId", (0)::double precision) AS "dealerId",
     a."time",
     a.type,
     a."tenorId",
@@ -170,10 +170,10 @@ CREATE VIEW public."FwdBestDealers" AS
             t."time",
             t.type
            FROM ((public."ForwardCorporate" c
-             JOIN public."ForwardCorporateDeal" cd ON ((c.id = cd."corporateId")))
+             LEFT JOIN public."ForwardCorporateDeal" cd ON ((c.id = cd."corporateId")))
              JOIN public."FwdTransaction" t ON ((t.id = c."transactionId")))
           WHERE (t.type = true)) a
-     JOIN ( SELECT min("ForwardCorporateDeal".price) AS prices,
+     LEFT JOIN ( SELECT min("ForwardCorporateDeal".price) AS prices,
             "ForwardCorporateDeal"."corporateId"
            FROM public."ForwardCorporateDeal"
           GROUP BY "ForwardCorporateDeal"."corporateId") b ON (((a.price = b.prices) AND (a.id = b."corporateId"))))
@@ -182,8 +182,8 @@ UNION
     a.amount,
     a.finished,
     a."transactionId",
-    a.price,
-    a."dealerId",
+    COALESCE(a.price, (0)::double precision) AS price,
+    COALESCE(a."dealerId", (0)::double precision) AS "dealerId",
     a."time",
     a.type,
     a."tenorId",
@@ -201,10 +201,10 @@ UNION
             t."time",
             t.type
            FROM ((public."ForwardCorporate" c
-             JOIN public."ForwardCorporateDeal" cd ON ((c.id = cd."corporateId")))
+             LEFT JOIN public."ForwardCorporateDeal" cd ON ((c.id = cd."corporateId")))
              JOIN public."FwdTransaction" t ON ((t.id = c."transactionId")))
           WHERE (t.type = false)) a
-     JOIN ( SELECT max("ForwardCorporateDeal".price) AS prices,
+     LEFT JOIN ( SELECT max("ForwardCorporateDeal".price) AS prices,
             "ForwardCorporateDeal"."corporateId"
            FROM public."ForwardCorporateDeal"
           GROUP BY "ForwardCorporateDeal"."corporateId") b ON (((a.price = b.prices) AND (a.id = b."corporateId"))));
@@ -382,15 +382,34 @@ CREATE VIEW public."FwdUserBlotter" AS
 -- Name: FwdFullUserDynamicView; Type: VIEW; Schema: public; Owner: -
 --
 
+CREATE VIEW public."FwdLastSessionRate" AS
+SELECT 
+    forward_formula(sp.rate, mc1.rate, mc2.rate, t.tenor) AS "rate",
+    mc1."sessionId",
+    mc1."currencyId",
+    mc1."tenorId",
+    mc1.date,
+    mc1.state
+FROM "MmkLastSessionRate" mc1 
+JOIN "Session" s 
+ON s."id" = mc1."sessionId"
+JOIN "Tenor" t 
+ON (mc1."tenorId" = t.id)
+JOIN "MmkLastSessionRate" mc2 
+ON (mc2."currencyId" = s."defaultCurrencyId" and mc1."sessionId" = mc2."sessionId" and mc1."tenorId" = mc2."tenorId")
+JOIN "SpotLastSessionRate" sp ON (mc1."currencyId" = sp."currencyId" and mc1."sessionId" = sp."sessionId");
+
+
+
 CREATE VIEW public."FwdFullUserDynamicView" AS
- SELECT 
-    a."usId",
-    (s."startedPos" + a.amount) AS amount,
+SELECT 
+	DISTINCT COALESCE(a."usId", us."id") AS "usId",
+    (s."startedPos" + COALESCE(a.amount, (0)::double precision)) AS amount,
     COALESCE(a."avgBid", (0)::double precision) AS "avgBid",
     COALESCE(a."avgAsk", (0)::double precision) AS "avgAsk",
-    a."sessionId",
-    a."currencyId",
-    a."tenorId"
+	COALESCE(a."sessionId", sr."sessionId") AS "sessionId",
+	COALESCE(a."currencyId", sr."currencyId") AS "currencyId",
+	COALESCE(a."tenorId", sr."tenorId") AS "tenorId"
    FROM (( SELECT um."usId",
             sum(
                 CASE
@@ -400,18 +419,21 @@ CREATE VIEW public."FwdFullUserDynamicView" AS
             avg(
                 CASE
                     WHEN um.action THEN um.price
+                    ELSE NULL::double precision
                 END) AS "avgBid",
             avg(
                 CASE
                     WHEN (NOT um.action) THEN um.price
+                    ELSE NULL::double precision
                 END) AS "avgAsk",
             um."sessionId",
             um."currencyId",
-            um."tenorId"
-           FROM public."FwdUserBlotter" um
+		  	um."tenorId"	
+           FROM "FwdUserBlotter" um
           GROUP BY um."usId", um."sessionId", um."currencyId", um."tenorId") a
-     JOIN public."Session" s ON ((a."sessionId" = s.id)));
-
+     RIGHT JOIN "Session" s ON ((a."sessionId" = s.id)))
+	 RIGHT JOIN "UserSession" us ON us."sessionId" = s.id
+	 RIGHT JOIN "FwdLastSessionRate" sr ON sr."sessionId" =  s.id;
 --
 -- TOC entry 333 (class 1259 OID 1552915)
 -- Name: FwdLastQuotation; Type: VIEW; Schema: public; Owner: -
@@ -458,26 +480,11 @@ ON s."id" = mc1."sessionId"
 JOIN "Tenor" t 
 ON (mc1."tenorId" = t.id)
 JOIN "MmkCentralRate" mc2 
-ON (mc1."currencyId" = mc2."currencyId" and mc1."sessionId" = mc2."sessionId" and mc1."tenorId" = mc2."tenorId")
-JOIN "SpotCentralRate" sp ON (mc1."currencyId" = sp."currencyId" and mc1."sessionId" = sp."sessionId")
-WHERE mc2."currencyId" = s."defaultCurrencyId"
--- ON mcr_1."currencyId" IN (
---     SELECT s."defaultCurrencyId" 
---     FROM "Session" s
---     JOIN "MmkCentralRate" ON s."id" = mcr."sessionId"
--- )
--- JOIN "SpotCentralRate" sc ON (
---     mcr."currencyId" = sc."currencyId"
---     AND mcr."sessionId" = sc."sessionId"
--- )
--- JOIN "Tenor" t on mcr."tenorId" = t."id"
-;
+ON (mc2."currencyId" = s."defaultCurrencyId" and mc1."sessionId" = mc2."sessionId" and mc1."tenorId" = mc2."tenorId")
+JOIN "SpotCentralRate" sp ON (mc1."currencyId" = sp."currencyId" and mc1."sessionId" = sp."sessionId");
 
 
---
--- TOC entry 344 (class 1259 OID 1566098)
--- Name: FwdDynamicRate; Type: VIEW; Schema: public; Owner: -
---
+
 
 CREATE VIEW public."FwdDynamicRate" AS
  SELECT fd."usId",
@@ -500,37 +507,31 @@ CREATE VIEW public."FwdDynamicRate" AS
 --
 
 CREATE VIEW public."FwdMarketRate" AS
- SELECT "FwdLastQuotation".id,
-    "FwdLastQuotation".bid,
-    "FwdLastQuotation".ask,
-    "FwdLastQuotation"."currencyId",
-    "FwdLastQuotation"."userSessionId",
-    "FwdLastQuotation"."userId",
-    "FwdLastQuotation".email,
-    "FwdLastQuotation".baned,
-    "FwdLastQuotation".created,
-    "FwdLastQuotation"."lastLogin",
-    "FwdLastQuotation"."currencyName",
-    "FwdLastQuotation".fullname,
-    "FwdLastQuotation"."sessionId",
-    "FwdLastQuotation"."tenorId"
-   FROM public."FwdLastQuotation"
-EXCEPT
- SELECT "FwdFirstQuotation".id,
-    "FwdFirstQuotation".bid,
-    "FwdFirstQuotation".ask,
-    "FwdFirstQuotation"."currencyId",
-    "FwdFirstQuotation"."userSessionId",
-    "FwdFirstQuotation"."userId",
-    "FwdFirstQuotation".email,
-    "FwdFirstQuotation".baned,
-    "FwdFirstQuotation".created,
-    "FwdFirstQuotation"."lastLogin",
-    "FwdFirstQuotation"."currencyName",
-    "FwdFirstQuotation".fullname,
-    "FwdFirstQuotation"."sessionId",
-    "FwdFirstQuotation"."tenorId"
-   FROM public."FwdFirstQuotation";
+ SELECT 
+    m.id,
+    m.bid,
+    m.ask,
+    m."currencyId",
+    m."userSessionId",
+    us."userId",
+    u.email,
+    u.baned,
+    u.created,
+    u."lastLogin",
+    c.name AS "currencyName",
+    u.fullname,
+    us."sessionId",
+    m."tenorId",
+    t.tenor
+   FROM (((public."FwdRateView" m
+     JOIN public."UserSession" us ON ((m."userSessionId" = us.id)))
+     JOIN public."User" u ON ((us."userId" = u.id)))
+     JOIN public."Currency" c ON ((m."currencyId" = c.id)))
+     JOIN public."Tenor" t ON ((m."tenorId" = t.id))
+  WHERE (m.id IN ( SELECT max(m_1.id) AS max
+           FROM public."FwdRateView" m_1
+          GROUP BY m_1."userSessionId", m_1."currencyId", m_1."tenorId"));
+
 
 
 CREATE OR REPLACE VIEW public."FwdActiveMarketRate"
@@ -567,7 +568,9 @@ CREATE OR REPLACE VIEW public."FwdPosition"
     a."sessionId",
     a."currencyId",
     a."tenorId",
-    a."amount"
+    a."amount" as "position",
+    b."avgAsk",
+    b."avgBid"
    FROM ( SELECT "FwdDynamicRate"."usId",
             "FwdDynamicRate"."dynamicPnl" AS "dynamicPnl",
             "FwdDynamicRate"."currencyId" AS "currencyId",
@@ -580,7 +583,9 @@ CREATE OR REPLACE VIEW public."FwdPosition"
             "FwdUserScore"."staticPnl" AS "staticPnl",
             "FwdUserScore"."currencyId" AS "currencyId",
             "FwdUserScore"."tenorId" AS "tenorId",
-            "UserSession"."sessionId"
+            "UserSession"."sessionId",
+            "FwdUserScore"."avgAsk",
+            "FwdUserScore"."avgBid"
            FROM "FwdUserScore"
              JOIN "UserSession" ON "FwdUserScore"."userSessionId" = "UserSession".id
           ) b ON a."usId" = b."usId" AND a."currencyId" = b."currencyId" AND a."tenorId" = b."tenorId";
@@ -670,3 +675,71 @@ UNION
 
 
 
+CREATE OR REPLACE VIEW public."RealForwardRate"
+ AS
+ SELECT row_number() OVER () AS id,
+    dl.id AS "mmkUserRateValueId",
+    l.id AS "mmkUserRateCvId",
+    m.id AS "rateId",
+    m."userSessionId"
+   FROM "SpotMarketRate" m
+     JOIN "MmkMarketRate" l ON m."currencyId" = l."currencyId" AND m."userSessionId" = l."userSessionId"
+     JOIN "Session" s ON s.id = m."sessionId"
+     JOIN "MmkMarketRate" dl ON s."defaultCurrencyId" = dl."currencyId" AND l."tenorId" = dl."tenorId" AND l."userSessionId" = dl."userSessionId";
+
+CREATE OR REPLACE VIEW public."FairValue"
+ AS
+ SELECT row_number() OVER () AS id,
+    ask."fairValue" AS ask,
+    bid."fairValue" AS bid,
+    ask."defaultDeposit",
+    ask."counterLoan",
+    bid."counterDeposit",
+    bid."defaultLoan",
+    ask."defDepoId",
+    ask."cvLoanId",
+    bid."cvDepoId",
+    bid."defLoanId",
+    ask.sell,
+    bid.buy,
+    ask."sessionId",
+    ask."currencyId",
+    ask."tenorId",
+    ask."bestSpotId" AS "spotAskId",
+    bid."bestSpotId" AS "spotBidId"
+   FROM ( SELECT mmkt.id,
+            forward_formula(bmr.sell, mmkt.loan, mmkd.deposit, t.tenor::double precision) AS "fairValue",
+            mmkd.deposit AS "defaultDeposit",
+            mmkt.loan AS "counterLoan",
+            mmkd."bestMmkId" AS "defDepoId",
+            mmkt."bestMmkId" AS "cvLoanId",
+            bmr.sell,
+            mmkt."sessionId",
+            mmkt."currencyId",
+            mmkt."tenorId",
+            true AS type,
+            bmr."bestSpotId"
+           FROM "MmkBestMarketRate" mmkt
+             JOIN "Tenor" t ON mmkt."tenorId" = t.id
+             JOIN "Session" s ON s.id = mmkt."sessionId"
+             JOIN "MmkBestMarketRate" mmkd ON s."defaultCurrencyId" = mmkd."currencyId" AND mmkt."sessionId" = mmkd."sessionId" AND mmkt."tenorId" = mmkd."tenorId"
+             JOIN "SpotBestMarketRate" bmr ON mmkt."currencyId" = bmr."currencyId" AND mmkt."sessionId" = bmr."sessionId"
+          WHERE bmr.type = true AND mmkd.type = true AND mmkt.type = false) ask
+     JOIN ( SELECT mmkt.id,
+            forward_formula(bmr.buy, mmkt.deposit, mmkd.loan, t.tenor::double precision) AS "fairValue",
+            mmkt.deposit AS "counterDeposit",
+            mmkd.loan AS "defaultLoan",
+            mmkt."bestMmkId" AS "cvDepoId",
+            mmkd."bestMmkId" AS "defLoanId",
+            bmr.buy,
+            mmkt."sessionId",
+            mmkt."currencyId",
+            mmkt."tenorId",
+            false AS type,
+            bmr."bestSpotId"
+           FROM "MmkBestMarketRate" mmkt
+             JOIN "Tenor" t ON mmkt."tenorId" = t.id
+             JOIN "Session" s ON s.id = mmkt."sessionId"
+             JOIN "MmkBestMarketRate" mmkd ON s."defaultCurrencyId" = mmkd."currencyId" AND mmkt."sessionId" = mmkd."sessionId" AND mmkt."tenorId" = mmkd."tenorId"
+             JOIN "SpotBestMarketRate" bmr ON mmkt."currencyId" = bmr."currencyId" AND mmkt."sessionId" = bmr."sessionId"
+          WHERE bmr.type = false AND mmkd.type = false AND mmkt.type = true) bid ON ask."sessionId" = bid."sessionId" AND ask."currencyId" = bid."currencyId" AND ask."tenorId" = bid."tenorId";

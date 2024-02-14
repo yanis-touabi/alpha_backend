@@ -7,10 +7,10 @@ const {
   queryType,
   nonNull,
 } = require('nexus')
-const { prisma } = require('../../../context.js')
 const { getUserSessionId, getSession } = require('../../../utils/index.js')
 const { GraphQLError } = require('graphql')
-
+const { prisma } = require('../../../context.js')
+const { updateSpotScore } = require('../../../utils/types.js')
 /**
  * @namespace DirectSpotQuery
  */
@@ -115,7 +115,7 @@ const SpotMutation = extendType({
         // create the new spotDirectTransaction
         const spotDirectTransaction = await context.prisma.directSpot.create({
           data: {
-            spotRateId: args.spotRateId,
+            rateId: args.spotRateId,
             recipientId: recipientId,
             transactionId: transaction.id,
           },
@@ -131,7 +131,19 @@ const SpotMutation = extendType({
           data: SpotBlotter,
           senderId: SpotBlotter.senderId,
         })
-
+        await updateSpotScore({
+          prisma: context.prisma,
+          usersId: [{
+            id: SpotBlotter.senderId,
+            type: !SpotBlotter.action
+          }, {
+            id: SpotBlotter.recipientId,
+            type: SpotBlotter.action
+          }],
+          price: SpotBlotter.action ? SpotBlotter.sell : SpotBlotter.buy,
+          amount: SpotBlotter.amount,
+          currencyId: SpotBlotter.currencyId
+        })
         return SpotBlotter
       },
     })

@@ -79,7 +79,7 @@ const Query = extendType({
       },
     })
     t.nonNull.list.nonNull.field('getFxSessionCurrencies', {
-      type: 'SessionCurrency',
+      type: 'FxSessionCurrency',
       args: {
         id: intArg(),
       },
@@ -92,7 +92,7 @@ const Query = extendType({
       },
     })
     t.nonNull.list.nonNull.field('getMmkSessionCurrencies', {
-      type: 'SessionCurrency',
+      type: 'MmkSessionCurrency',
       args: {
         id: intArg(),
       },

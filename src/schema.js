@@ -34,11 +34,11 @@ const schemaWithoutPermissions = makeSchema({
     Rate,
     Transaction,
     Market,
-    // Subscription,
+    Subscription,
     Chat,
   ],
   outputs: {
-    schema: process.cwd() + '/../schema.graphql',
+    schema: process.cwd() + '/schema.graphql',
     typegen: process.cwd() + '/generated/nexus.ts',
   },
   sourceTypes: {

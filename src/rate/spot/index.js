@@ -13,7 +13,7 @@ const Mutation = extendType({
   type: 'Mutation',
   definition(t) {
     t.nonNull.field('addUserSpotRate', {
-      type: "SpotRate",
+      type: "SpotMarketRate",
       args: {
         data: nonNull(
           arg({
@@ -23,13 +23,18 @@ const Mutation = extendType({
       },
       resolve: async (_, args, context) => {
         const user = getUserId(context)
-        const value = await context.prisma.spotRate.create({
+        let value = await context.prisma.spotRate.create({
           data: {
             ...args.data,
             userSessionId: user,
           },
         })
 
+        value = await context.prisma.spotMarketRate.findFirst({
+          where: {
+            id: value.id
+          }
+        })
         context.prisma.realForwardRate
           .findMany({
             where: {
@@ -46,7 +51,9 @@ const Mutation = extendType({
               data: e,
             }),
           )
-        // context.pubsub.publish('updatemarket')
+        context.pubsub.publish('SPOT_MARKET', {
+          data: value
+        })
         // context.pubsub.publish('bestmarket')
         // context.pubsub.publish('admintraders')
         // context.pubsub.publish('bestmarketsession')
@@ -80,11 +87,12 @@ const Query = extendType({
       type: 'SpotMarketRate',
       resolve: async (_, args, context) => {
         const userId = getUserId(context)
-        return context.prisma.spotMarketRate.findMany({
+        const value = await context.prisma.spotMarketRate.findMany({
           where: {
-            id: userId,
+            userSessionId: userId,
           },
         })
+        return value
       },
     })
     t.int('loadSpotUserRank', {
@@ -110,7 +118,7 @@ const Query = extendType({
             userSessionId: userId,
           },
         })
-        return item?.dynamicPnl ?? 0
+        return item
       },
     })
     t.field('loadUserSpotPositionByCurrency', {
@@ -126,13 +134,31 @@ const Query = extendType({
             currencyId: args.currencyId
           },
         })
-        return item?.dynamicPnl ?? 0
+        return item
       },
     })
+
+    t.nonNull.list.nonNull.field('loadSpotUserRateById', {
+      type: 'SpotMarketRate',
+      args: {
+        userSessionId: intArg()
+      },
+      resolve: async (_, args, context) => {
+        const session = getSession(context)
+        const value = await context.prisma.spotMarketRate.findMany({
+          where: {
+            userSessionId: args.userSessionId,
+            sessionId: session.id
+          },
+        })
+        return value
+      },
+    })
+
     t.nonNull.list.nonNull.field('loadSpotMarketRate', {
       type: 'SpotMarketRate',
       args: {
-        currencyId: intArg()
+        currencyId: nonNull(intArg())
       },
       resolve: async (_, args, context) => {
         const userId = getUserId(context)

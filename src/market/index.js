@@ -247,6 +247,7 @@ const Market = objectType({
     definition(t) {
         t.nonNull.int('id')
         t.string('name')
+        t.string('link')
     },
 })
 

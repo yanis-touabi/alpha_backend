@@ -6,6 +6,7 @@ const { fileRenamer } = require('../utils/types');
 const { utils, read } = require('xlsx');
 const { getUserType, getUserId } = require('../auth/jwt');
 const { GraphQLError } = require('graphql');
+const { getSession } = require('../utils');
 
 
 const Query = objectType({
@@ -200,6 +201,17 @@ const Mutation = objectType({
                 }
             }
         })
+        t.field('loadSession', {
+            type: 'Session',
+            resolve: async (_, args, context) => {
+                const session = getSession(context)
+                return context.prisma.session.findUnique({
+                    where: {
+                        id: session.id
+                    }
+                })
+            }
+        })
         t.nonNull.field('pauseSession', {
             type: 'SessionConfig',
             args: {
@@ -313,9 +325,6 @@ const SessionCreateInput = inputObjectType({
         })
         t.field("sessionRate", {
             type: "SessionRateCreateInput"
-        })
-        t.field("sessionCurrency", {
-            type: "SessionCurrencyCreateInput"
         })
         t.field("sessionMmkRate", {
             type: "SessionMmkRateCreateInput"
