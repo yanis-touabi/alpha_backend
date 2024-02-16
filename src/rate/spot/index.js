@@ -35,22 +35,22 @@ const Mutation = extendType({
             id: value.id
           }
         })
-        context.prisma.realForwardRate
-          .findMany({
-            where: {
-              rateId: value.id,
-            },
-            select: {
-              mmkUserRateCvId: true,
-              mmkUserRateValueId: true,
-              rateId: true,
-            },
-          })
-          .then((e) =>
-            context.prisma.fwdRate.createMany({
-              data: e,
-            }),
-          )
+        // context.prisma.realForwardRate
+        //   .findMany({
+        //     where: {
+        //       rateId: value.id,
+        //     },
+        //     select: {
+        //       mmkUserRateCvId: true,
+        //       mmkUserRateValueId: true,
+        //       rateId: true,
+        //     },
+        //   })
+        //   .then((e) =>
+        //     context.prisma.fwdRate.createMany({
+        //       data: e,
+        //     })
+        //   )
         context.pubsub.publish('SPOT_MARKET', {
           data: value
         })

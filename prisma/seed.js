@@ -260,6 +260,9 @@ main().then(() => {
             {
               marketId: 1,
             },
+            {
+              marketId: 3,
+            }
           ],
         },
       },

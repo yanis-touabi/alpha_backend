@@ -21,11 +21,15 @@ const mmkRateQuery = extendType({
      */
     t.nonNull.list.nonNull.field('loadMmkUserRate', {
       type: 'MmkMarketRate',
+      args: {
+        currencyId: intArg()
+      },
       resolve: async (_, args, context) => {
         const userId = getUserId(context)
         return context.prisma.mmkMarketRate.findMany({
           where: {
             userSessionId: userId,
+            currencyId: args.currencyId
           },
         })
       },
@@ -72,11 +76,29 @@ const mmkRateQuery = extendType({
         return item
       },
     })
+
+    t.nonNull.list.nonNull.field('loadMmkUserRateById', {
+      type: 'MmkMarketRate',
+      args: {
+        userSessionId: intArg()
+      },
+      resolve: async (_, args, context) => {
+        const session = getSession(context)
+        const value = await context.prisma.mmkMarketRate.findMany({
+          where: {
+            userSessionId: args.userSessionId,
+            sessionId: session.id
+          },
+        })
+        return value
+      },
+    })
+
     t.nonNull.list.nonNull.field('loadMmkMarketRate', {
       type: 'MmkMarketRate',
       args: {
-        currencyId: intArg(),
-        tenorId: intArg()
+        currencyId: nonNull(intArg()),
+        tenorId: nonNull(intArg()),
       },
       resolve: async (_, args, context) => {
         const userId = getUserId(context)
@@ -116,6 +138,9 @@ const mmkRateQuery = extendType({
 
     t.nonNull.list.nonNull.field('loadMmkBestMarket', {
       type: "MmkBestMarketRate",
+      args: {
+        currencyId: nonNull(intArg()),
+      },
       resolve: async (_, args, context) => {
         const session = getSession(context)
         const value = await context.prisma.mmkBestMarketRate.findMany({
@@ -164,7 +189,7 @@ const MmkRateMutation = extendType({
         const session = getSession(context)
 
         // create the new mmkUserPosition
-        const mmkUserRate = await context.prisma.mmkRate.create({
+        let value = await context.prisma.mmkRate.create({
           data: {
             deposit: args.deposit,
             loan: args.loan,
@@ -173,37 +198,44 @@ const MmkRateMutation = extendType({
             userSessionId: userSessionId,
           },
         })
-
-        context.prisma.realForwardRate
-          .findFirst({
-            where: {
-              OR: [
-                {
-                  mmkUserRateCvId: mmkUserRate.id,
-                },
-                {
-                  mmkUserRateValueId: mmkUserRate.id,
-                },
-              ],
-            },
-            select: {
-              mmkUserRateCvId: true,
-              mmkUserRateValueId: true,
-              rateId: true,
-            },
-          })
-          .then((e) =>
-            context.prisma.fwdRate.create({
-              data: e,
-            }),
-          )
+        value = await context.prisma.mmkMarketRate.findFirst({
+          where: {
+            id: value.id
+          }
+        })
+        // context.prisma.realForwardRate
+        //   .findFirst({
+        //     where: {
+        //       OR: [
+        //         {
+        //           mmkUserRateCvId: mmkUserRate.id,
+        //         },
+        //         {
+        //           mmkUserRateValueId: mmkUserRate.id,
+        //         },
+        //       ],
+        //     },
+        //     select: {
+        //       mmkUserRateCvId: true,
+        //       mmkUserRateValueId: true,
+        //       rateId: true,
+        //     },
+        //   })
+        //   .then((e) =>
+        //     context.prisma.fwdRate.create({
+        //       data: e,
+        //     }),
+        //   )
         // context.pubsub.publish('LAST_MMK_USER_RATES', {
         //   lastMmkUsersRate: mmkUserRate,
         //   sessionId: session.id,
         //   currencyId: args.currencyId,
         //   id: userSessionId,
         // })
-        return mmkUserRate
+        context.pubsub.publish('MMK_MARKET', {
+          data: value
+        })
+        return value
       },
     }),
       t.nonNull.list.nonNull.field('addSessionMmkRate', {

@@ -152,13 +152,13 @@ CREATE VIEW public."FwdBestDealers" AS
     a.finished,
     a."transactionId",
     COALESCE(a.price, (0)::double precision) AS price,
-    COALESCE(a."dealerId", (0)::double precision) AS "dealerId",
+    COALESCE(a."dealerId", 0) AS "dealerId",
     a."time",
     a.type,
     a."tenorId",
 	a."currencyId",
 	a."sessionId"
-   FROM (( SELECT c.id,
+   FROM ( SELECT c.id,
             c.amount,
             c.finished,
             c."transactionId",
@@ -168,28 +168,34 @@ CREATE VIEW public."FwdBestDealers" AS
             cd.price,
             cd."dealerId",
             t."time",
-            t.type
+            t.type,
+            cd.id as "dealId"
            FROM ((public."ForwardCorporate" c
-             LEFT JOIN public."ForwardCorporateDeal" cd ON ((c.id = cd."corporateId")))
+             LEFT JOIN (
+			 SELECT * FROM public."ForwardCorporateDeal" where id IN (SELECT min(a_1.id) AS id
+				   FROM "ForwardCorporateDeal" a_1 
+					 JOIN ( SELECT min("ForwardCorporateDeal".price) AS prices,
+							"ForwardCorporateDeal"."corporateId"
+						   FROM "ForwardCorporateDeal"
+						  GROUP BY "ForwardCorporateDeal"."corporateId") b_1 ON a_1.price = b_1.prices
+				  GROUP BY a_1."corporateId")
+			 ) cd ON ((c.id = cd."corporateId")))
              JOIN public."FwdTransaction" t ON ((t.id = c."transactionId")))
           WHERE (t.type = true)) a
-     LEFT JOIN ( SELECT min("ForwardCorporateDeal".price) AS prices,
-            "ForwardCorporateDeal"."corporateId"
-           FROM public."ForwardCorporateDeal"
-          GROUP BY "ForwardCorporateDeal"."corporateId") b ON (((a.price = b.prices) AND (a.id = b."corporateId"))))
+  
 UNION
  SELECT a.id,
     a.amount,
     a.finished,
     a."transactionId",
     COALESCE(a.price, (0)::double precision) AS price,
-    COALESCE(a."dealerId", (0)::double precision) AS "dealerId",
+    COALESCE(a."dealerId", 0) AS "dealerId",
     a."time",
     a.type,
     a."tenorId",
 	a."currencyId",
 	a."sessionId"
-   FROM (( SELECT c.id,
+   FROM ( SELECT c.id,
             c.amount,
             c.finished,
             c."transactionId",
@@ -199,15 +205,21 @@ UNION
             cd.price,
             cd."dealerId",
             t."time",
-            t.type
+            t.type,
+            cd.id as "dealId"
            FROM ((public."ForwardCorporate" c
-             LEFT JOIN public."ForwardCorporateDeal" cd ON ((c.id = cd."corporateId")))
+             LEFT JOIN (
+			 SELECT * FROM public."ForwardCorporateDeal" where id IN (SELECT min(a_1.id) AS id
+				   FROM "ForwardCorporateDeal" a_1 
+					 JOIN ( SELECT max("ForwardCorporateDeal".price) AS prices,
+							"ForwardCorporateDeal"."corporateId"
+						   FROM "ForwardCorporateDeal"
+						  GROUP BY "ForwardCorporateDeal"."corporateId") b_1 ON a_1.price = b_1.prices
+				  GROUP BY a_1."corporateId")
+			 
+			 ) cd ON ((c.id = cd."corporateId")))
              JOIN public."FwdTransaction" t ON ((t.id = c."transactionId")))
-          WHERE (t.type = false)) a
-     LEFT JOIN ( SELECT max("ForwardCorporateDeal".price) AS prices,
-            "ForwardCorporateDeal"."corporateId"
-           FROM public."ForwardCorporateDeal"
-          GROUP BY "ForwardCorporateDeal"."corporateId") b ON (((a.price = b.prices) AND (a.id = b."corporateId"))));
+          WHERE (t.type = false)) a;
 
 
 CREATE OR REPLACE VIEW public."FwdBlotter"
@@ -219,9 +231,9 @@ CREATE OR REPLACE VIEW public."FwdBlotter"
     fr.ask,
     s.direct AS amount,
     df."recipientId",
-    u1.fullname AS "fullNameRecipient",
+    u1.fullname AS "fullnameRecipient",
     fr."userSessionId" AS "senderId",
-    u2.fullname AS "fullNameSender",
+    u2.fullname AS "fullnameSender",
     fr."tenorId",
     tn.tenor,
     true AS finished,
@@ -266,9 +278,9 @@ UNION
     nf.ask,
     nf.amount,
     nf."recipientId",
-    u1.fullname AS "fullNameRecipient",
+    u1.fullname AS "fullnameRecipient",
     nf."senderId",
-    u2.fullname AS "fullNameSender",
+    u2.fullname AS "fullnameSender",
     nf."tenorId",
     tn.tenor,
     nf.finished,
@@ -312,9 +324,9 @@ UNION
     '-1'::integer AS ask,
     fcb.amount,
     fcb."dealerId" AS "recipientId",
-    u1.fullname AS "fullNameRecipient",
+    u1.fullname AS "fullnameRecipient",
     '-1'::integer AS "senderId",
-    'Corporate'::text AS "fullNameSender",
+    'Corporate'::text AS "fullnameSender",
     fcb."tenorId",
     tn.tenor,
     fcb.finished,
@@ -401,40 +413,19 @@ JOIN "SpotLastSessionRate" sp ON (mc1."currencyId" = sp."currencyId" and mc1."se
 
 
 
-CREATE VIEW public."FwdFullUserDynamicView" AS
-SELECT 
-	DISTINCT COALESCE(a."usId", us."id") AS "usId",
-    (s."startedPos" + COALESCE(a.amount, (0)::double precision)) AS amount,
-    COALESCE(a."avgBid", (0)::double precision) AS "avgBid",
-    COALESCE(a."avgAsk", (0)::double precision) AS "avgAsk",
-	COALESCE(a."sessionId", sr."sessionId") AS "sessionId",
-	COALESCE(a."currencyId", sr."currencyId") AS "currencyId",
-	COALESCE(a."tenorId", sr."tenorId") AS "tenorId"
-   FROM (( SELECT um."usId",
-            sum(
-                CASE
-                    WHEN um.action THEN (- um.amount)
-                    ELSE um.amount
-                END) AS amount,
-            avg(
-                CASE
-                    WHEN um.action THEN um.price
-                    ELSE NULL::double precision
-                END) AS "avgBid",
-            avg(
-                CASE
-                    WHEN (NOT um.action) THEN um.price
-                    ELSE NULL::double precision
-                END) AS "avgAsk",
-            um."sessionId",
-            um."currencyId",
-		  	um."tenorId"	
-           FROM "FwdUserBlotter" um
-          GROUP BY um."usId", um."sessionId", um."currencyId", um."tenorId") a
-     RIGHT JOIN "Session" s ON ((a."sessionId" = s.id)))
-	 RIGHT JOIN "UserSession" us ON us."sessionId" = s.id
-	 RIGHT JOIN "FwdLastSessionRate" sr ON sr."sessionId" =  s.id;
---
+CREATE VIEW public."FwdFullUserDynamicView"
+ AS
+ SELECT a."userSessionId" AS "usId",
+    s."startedPos" + a.amount AS amount,
+    a."avgBid",
+    a."avgAsk",
+    s.id as "sessionId",
+    a."currencyId",
+    a."tenorId"
+   FROM 
+	public."FwdUserScore" a 
+	JOIN "UserSession" us ON us."id" = a."userSessionId"
+	JOIN "Session" s ON us."sessionId" = s.id;
 -- TOC entry 333 (class 1259 OID 1552915)
 -- Name: FwdLastQuotation; Type: VIEW; Schema: public; Owner: -
 --

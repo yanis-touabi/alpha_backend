@@ -147,7 +147,6 @@ const xprisma = prisma.$extends({
             }
           })
           subscriptions.push(value)
-          pubsub.publish('bestmarket')
         }
 
         if (bestFwdRateAsk) {
@@ -499,7 +498,7 @@ const xprisma = prisma.$extends({
 
         // ! change the type when inserting, true for ask, false for bid
 
-        const lastMaxQotationBid = await prisma.mmkLastQuotation.findFirst({
+        const lastMaxQotationBid = await prisma.mmkActiveMarketRate.findFirst({
           where: {
             sessionId: userSession.sessionId,
             currencyId: args.currencyId,
@@ -522,7 +521,6 @@ const xprisma = prisma.$extends({
             tenorId: args.tenorId,
           },
           select: {
-            mmkRateId: true,
             id: true,
           },
           orderBy: {
@@ -547,7 +545,7 @@ const xprisma = prisma.$extends({
           })
         }
 
-        const lastMinQotationAsk = await prisma.mmkLastQuotation.findFirst({
+        const lastMinQotationAsk = await prisma.mmkActiveMarketRate.findFirst({
           where: {
             sessionId: userSession.sessionId,
             currencyId: args.currencyId,
@@ -570,7 +568,6 @@ const xprisma = prisma.$extends({
             type: false,
           },
           select: {
-            mmkRateId: true,
             id: true,
           },
           orderBy: {
@@ -586,13 +583,37 @@ const xprisma = prisma.$extends({
               mmkRateId: result.id,
             },
           })
-        } else if (lastMinQotationAsk.id != lastMinAskId.fwdRateId) {
+        } else if (lastMinQotationAsk.id != lastMinAskId.id) {
           bestFwdRateAsk = await prisma.bestMmkRate.create({
             data: {
               type: false,
               mmkRateId: lastMinQotationAsk.id,
             },
           })
+        }
+        const subscriptions = []
+        if (bestFwdRateBid) {
+          // Publish a message to the "BEST_FWD_RATES_ADDED" channel
+          const value = await prisma.mmkBestMarketRate.findFirst({
+            where: {
+              id: bestFwdRateBid.mmkRateId,
+              type: true
+            }
+          })
+          subscriptions.push(value)
+        }
+
+        if (bestFwdRateAsk) {
+          const value = await prisma.mmkBestMarketRate.findFirst({
+            where: {
+              id: bestFwdRateAsk.mmkRateId,
+              type: false
+            }
+          })
+          subscriptions.push(value)
+        }
+        if (subscriptions.length > 0) {
+          pubsub.publish('MMK_BEST_MARKET', { data: subscriptions })
         }
 
         /** BEST FORWARD RATE */
@@ -611,35 +632,35 @@ const xprisma = prisma.$extends({
         //   id: args.userSessionId,
         //   tenorId: args.tenorId,
         // })
-        if (bestFwdRateBid) {
-          prisma.mmkBestMarketRate.findFirst({
-            where: {
-              mmkRateId: bestFwdRateBid.mmkRateId,
-            },
-          }).then((e) =>
-            pubsub.publish('BEST_MMK_RATES', {
-              loadBestMmkRate: e,
-              sessionId: userSession.sessionId,
-              currencyId: args.currencyId,
-              id: args.userSessionId,
-            }),
-          )
-        }
+        // if (bestFwdRateBid) {
+        //   prisma.mmkBestMarketRate.findFirst({
+        //     where: {
+        //       bestMmkId: bestFwdRateBid.mmkRateId,
+        //     },
+        //   }).then((e) =>
+        //     pubsub.publish('BEST_MMK_RATES', {
+        //       loadBestMmkRate: e,
+        //       sessionId: userSession.sessionId,
+        //       currencyId: args.currencyId,
+        //       id: args.userSessionId,
+        //     }),
+        //   )
+        // }
 
-        if (bestFwdRateAsk) {
-          prisma.mmkBestMarketRate.findFirst({
-            where: {
-              mmkRateId: bestFwdRateBid.mmkRateId,
-            },
-          }).then((e) =>
-            pubsub.publish('BEST_MMK_RATES', {
-              loadBestMmkRate: e,
-              sessionId: userSession.sessionId,
-              currencyId: args.currencyId,
-              id: args.userSessionId,
-            }),
-          )
-        }
+        // if (bestFwdRateAsk) {
+        //   prisma.mmkBestMarketRate.findFirst({
+        //     where: {
+        //       mmkRateId: bestFwdRateBid.mmkRateId,
+        //     },
+        //   }).then((e) =>
+        //     pubsub.publish('BEST_MMK_RATES', {
+        //       loadBestMmkRate: e,
+        //       sessionId: userSession.sessionId,
+        //       currencyId: args.currencyId,
+        //       id: args.userSessionId,
+        //     }),
+        //   )
+        // }
         return result
       },
     },

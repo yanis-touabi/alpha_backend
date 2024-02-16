@@ -100,7 +100,7 @@ const NegotiateMmkMutation = extendType({
         }
 
         // Create a new Transaction
-        const transaction = await context.prisma.MTransaction.create({
+        const transaction = await context.prisma.mmkTransaction.create({
           data: {
             sessionMmkRateId: sessionRate.id, // Use the sessionRateId obtained from the previous step
           },

@@ -58,35 +58,26 @@ ALTER TABLE public."SpotLastQuotation"
 
 CREATE OR REPLACE VIEW public."SpotMarketRate"
  AS
- SELECT "SpotLastQuotation".id,
-    "SpotLastQuotation".buy,
-    "SpotLastQuotation".sell,
-    "SpotLastQuotation"."currencyId",
-    "SpotLastQuotation"."userSessionId",
-    "SpotLastQuotation"."userId",
-    "SpotLastQuotation".email,
-    "SpotLastQuotation".baned,
-    "SpotLastQuotation".created,
-    "SpotLastQuotation"."lastLogin",
-    "SpotLastQuotation"."currencyName",
-    "SpotLastQuotation".fullname,
-    "SpotLastQuotation"."sessionId"
-   FROM "SpotLastQuotation"
-EXCEPT
- SELECT "SpotFirstQuotation".id,
-    "SpotFirstQuotation".buy,
-    "SpotFirstQuotation".sell,
-    "SpotFirstQuotation"."currencyId",
-    "SpotFirstQuotation"."userSessionId",
-    "SpotFirstQuotation"."userId",
-    "SpotFirstQuotation".email,
-    "SpotFirstQuotation".baned,
-    "SpotFirstQuotation".created,
-    "SpotFirstQuotation"."lastLogin",
-    "SpotFirstQuotation"."currencyName",
-    "SpotFirstQuotation".fullname,
-    "SpotFirstQuotation"."sessionId"
-   FROM "SpotFirstQuotation";
+ SELECT m.id,
+    m.buy,
+    m.sell,
+    m."currencyId",
+    m."userSessionId",
+    us."userId",
+    u.email,
+    u.baned,
+    u.created,
+    u."lastLogin",
+    c.name AS "currencyName",
+    u.fullname,
+    us."sessionId"
+   FROM "SpotRate" m
+     JOIN "UserSession" us ON m."userSessionId" = us.id
+     JOIN "User" u ON us."userId" = u.id
+     JOIN "Currency" c ON m."currencyId" = c.id
+  WHERE (m.id IN ( SELECT max(m_1.id) AS max
+           FROM "SpotRate" m_1
+          GROUP BY m_1."userSessionId", m_1."currencyId"));
 
 ALTER TABLE public."SpotMarketRate"
     OWNER TO postgres;
@@ -175,12 +166,14 @@ CREATE OR REPLACE VIEW public."SpotBestDealers"
     a.amount,
     a.finished,
     a."transactionId",
-    a.price,
+    COALESCE(a.price, 0::double precision) AS price,
     a."dynamicRate",
-    a."dealerId",
+    COALESCE(a."dealerId", 0) AS "dealerId",
     a."time",
     a."sessionRateId",
-    a.type
+    a.type,
+    a."sessionId",
+    a."currencyId"
    FROM ( SELECT c.id,
             c.amount,
             c.finished,
@@ -190,26 +183,37 @@ CREATE OR REPLACE VIEW public."SpotBestDealers"
             cd."dealerId",
             t."time",
             t."sessionRateId",
-            t.type
+            t.type,
+            s."sessionId",
+            s."currencyId",
+            cd.id AS "dealId"
            FROM "SpotCorporate" c
-             JOIN "SpotCorporateDeal" cd ON c.id = cd."corporateId"
+             LEFT JOIN (
+					 SELECT * FROM public."SpotCorporateDeal" where id IN (SELECT min(a_1.id) AS id
+				   FROM "SpotCorporateDeal" a_1 
+					 JOIN ( SELECT min("SpotCorporateDeal".price) AS prices,
+							"SpotCorporateDeal"."corporateId"
+						   FROM "SpotCorporateDeal"
+						  GROUP BY "SpotCorporateDeal"."corporateId") b_1 ON a_1.price = b_1.prices
+				  GROUP BY a_1."corporateId")
+			 ) cd ON c.id = cd."corporateId"
              JOIN "SpotTransactionRate" t ON t.id = c."transactionId"
+             JOIN "SessionRate" s ON t."sessionRateId" = s.id
           WHERE t.type = true) a
-     JOIN ( SELECT min("SpotCorporateDeal".price) AS prices,
-            "SpotCorporateDeal"."corporateId"
-           FROM "SpotCorporateDeal"
-          GROUP BY "SpotCorporateDeal"."corporateId") b ON a.price = b.prices AND a.id = b."corporateId"
 UNION
+
  SELECT a.id,
     a.amount,
     a.finished,
     a."transactionId",
-    a.price,
+    COALESCE(a.price, 0::double precision) AS price,
     a."dynamicRate",
-    a."dealerId",
+    COALESCE(a."dealerId", 0) AS "dealerId",
     a."time",
     a."sessionRateId",
-    a.type
+    a.type,
+    a."sessionId",
+    a."currencyId"
    FROM ( SELECT c.id,
             c.amount,
             c.finished,
@@ -219,15 +223,23 @@ UNION
             cd."dealerId",
             t."time",
             t."sessionRateId",
-            t.type
+            t.type,
+            s."sessionId",
+            s."currencyId",
+            cd.id AS "dealId"
            FROM "SpotCorporate" c
-             JOIN "SpotCorporateDeal" cd ON c.id = cd."corporateId"
+             LEFT JOIN (
+					 SELECT * FROM public."SpotCorporateDeal" where id IN (SELECT max(a_1.id) AS id
+				   FROM "SpotCorporateDeal" a_1 
+					 JOIN ( SELECT min("SpotCorporateDeal".price) AS prices,
+							"SpotCorporateDeal"."corporateId"
+						   FROM "SpotCorporateDeal"
+						  GROUP BY "SpotCorporateDeal"."corporateId") b_1 ON a_1.price = b_1.prices
+				  GROUP BY a_1."corporateId")
+			 ) cd ON c.id = cd."corporateId"
              JOIN "SpotTransactionRate" t ON t.id = c."transactionId"
-          WHERE t.type = false) a
-     JOIN ( SELECT max("SpotCorporateDeal".price) AS prices,
-            "SpotCorporateDeal"."corporateId"
-           FROM "SpotCorporateDeal"
-          GROUP BY "SpotCorporateDeal"."corporateId") b ON a.price = b.prices AND a.id = b."corporateId";
+             JOIN "SessionRate" s ON t."sessionRateId" = s.id
+          WHERE t.type = false) a;
 
 ALTER TABLE public."SpotBestDealers"
     OWNER TO postgres;
@@ -429,33 +441,16 @@ ALTER TABLE public."SpotUserBlotter"
 
 CREATE OR REPLACE VIEW public."SpotFullUserDynamicView"
  AS
- SELECT a."usId",
+ SELECT a."userSessionId" AS "usId",
     s."startedPos" + a.amount AS amount,
-    COALESCE(a."avgBuy", 0::double precision) AS "avgBuy",
-    COALESCE(a."avgSell", 0::double precision) AS "avgSell",
-    a."sessionId",
+    a."avgBuy",
+    a."avgSell",
+    s.id as "sessionId",
     a."currencyId"
-   FROM ( SELECT um."usId",
-            sum(
-                CASE
-                    WHEN um.action THEN - um.amount
-                    ELSE um.amount
-                END) AS amount,
-            avg(
-                CASE
-                    WHEN um.action THEN um.price
-                    ELSE NULL::double precision
-                END) AS "avgSell",
-            avg(
-                CASE
-                    WHEN NOT um.action THEN um.price
-                    ELSE NULL::double precision
-                END) AS "avgBuy",
-            um."sessionId",
-            um."currencyId"
-           FROM "SpotUserBlotter" um
-          GROUP BY um."usId", um."sessionId", um."currencyId") a
-     JOIN "Session" s ON a."sessionId" = s.id;
+   FROM 
+	public."SpotUserScore" a 
+	JOIN "UserSession" us ON us."id" = a."userSessionId"
+	JOIN "Session" s ON us."sessionId" = s.id;
 
 ALTER TABLE public."SpotFullUserDynamicView"
     OWNER TO postgres;
@@ -546,6 +541,36 @@ CREATE OR REPLACE VIEW public."SpotDynamicRate"
 
 ALTER TABLE public."SpotDynamicRate"
     OWNER TO postgres;
+
+
+CREATE OR REPLACE VIEW public."SpotPosition"
+ AS
+ SELECT row_number() OVER () AS id,
+    a."usId" AS "userSessionId",
+    a."dynamicPnl",
+    b."staticPnl",
+    a."sessionId",
+    a."currencyId",
+    a."amount" as "position",
+    b."avgBuy",
+    b."avgSell"
+   FROM ( SELECT "SpotDynamicRate"."usId",
+            "SpotDynamicRate"."dynamicPnl" AS "dynamicPnl",
+            "SpotDynamicRate"."currencyId" AS "currencyId",
+            "SpotDynamicRate"."amount",
+            "SpotDynamicRate"."sessionId"
+           FROM "SpotDynamicRate"
+        ) a
+     JOIN ( SELECT "SpotUserScore"."userSessionId" AS "usId",
+            "SpotUserScore"."staticPnl" AS "staticPnl",
+            "SpotUserScore"."currencyId" AS "currencyId",
+            "UserSession"."sessionId",
+            "SpotUserScore"."avgBuy",
+            "SpotUserScore"."avgSell"
+           FROM "SpotUserScore"
+             JOIN "UserSession" ON "SpotUserScore"."userSessionId" = "UserSession".id
+          ) b ON a."usId" = b."usId" AND a."currencyId" = b."currencyId";
+
 
 CREATE OR REPLACE VIEW public."SpotRank"
  AS

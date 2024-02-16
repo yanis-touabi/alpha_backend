@@ -924,9 +924,9 @@ const FwdBestDealers = objectType({
  * @property {float} ask - The ask rate.
  * @property {float} amount - The amount associated with the Forward Blotter.
  * @property {int} recipientId - The ID of the recipient.
- * @property {string} fullNameRecipient - The full name of the recipient.
+ * @property {string} fullnameRecipient - The full name of the recipient.
  * @property {int} senderId - The ID of the sender.
- * @property {string} fullNameSender - The full name of the sender.
+ * @property {string} fullnameSender - The full name of the sender.
  * @property {int} tenorId - The ID of the associated Tenor.
  * @property {string} tenor - The Tenor associated with the Forward Blotter.
  * @property {boolean} finished - Indicates whether the Forward Blotter is finished.
@@ -950,9 +950,9 @@ const FwdBlotter = objectType({
     t.float('ask')
     t.float('amount')
     t.int('recipientId')
-    t.string('fullNameRecipient')
+    t.string('fullnameRecipient')
     t.int('senderId')
-    t.string('fullNameSender')
+    t.string('fullnameSender')
     t.int('tenorId')
     t.string('tenor')
     t.boolean('finished')

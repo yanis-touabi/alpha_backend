@@ -10,12 +10,13 @@ const {
 const { getUserId } = require('../../../auth/jwt')
 const { GraphQLError } = require('graphql')
 const { getSession } = require('../../../utils/index.js')
+const { updateSpotScore } = require('../../../utils/types.js')
 
 const Mutation = extendType({
   type: 'Mutation',
   definition(t) {
     t.field('createSpotCorporate', {
-      type: 'SpotCorporate', // Assuming you have a SpotCorporate object type defined
+      type: 'SpotBestDealers', // Assuming you have a SpotCorporate object type defined
       args: {
         amount: nonNull(intArg()),
         currencyId: nonNull(intArg()),
@@ -72,6 +73,7 @@ const Mutation = extendType({
         })
         context.pubsub.publish('SPOT_CORPORATE', {
           data: createdSpot,
+          id: 0
         })
 
         const delayInMilliseconds = 180000 // 60 seconds
@@ -90,8 +92,24 @@ const Mutation = extendType({
               id: createdSpotCorporate.transactionId,
             },
           })
-
+          context.pubsub.publish('SPOT_CORPORATE', {
+            data: {
+              ...createdSpot,
+              finished: true
+            },
+            id: 0
+          })
           if (blotter) {
+            await updateSpotScore({
+              prisma: context.prisma,
+              usersId: [{
+                id: blotter.recipientId,
+                type: blotter.action
+              }],
+              price: blotter.action ? blotter.sell : blotter.buy,
+              amount: blotter.amount,
+              currencyId: blotter.currencyId
+            })
             context.pubsub.publish('SPOT_BLOTTER', {
               data: blotter,
               senderId: blotter.recipientId,
@@ -141,9 +159,13 @@ const Mutation = extendType({
               id: args.corporateId,
             }
           })
+
+
+
         if (createdSpot.dealerId == dealerId) {
           context.pubsub.publish('SPOT_CORPORATE', {
             data: createdSpot,
+            id: dealerId
           })
         }
 

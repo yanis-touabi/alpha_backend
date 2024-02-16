@@ -316,6 +316,7 @@ function ExcelDateToJSDate(serial) {
 
 
 
+// UPDATE_SPOT_SCORE
 
 const updateSpotScore = async ({ prisma, usersId = [], currencyId, price, amount }) => {
   const queries = []
@@ -338,6 +339,7 @@ const updateSpotScore = async ({ prisma, usersId = [], currencyId, price, amount
           sellCount: {
             increment: 1,
           },
+          amount: data.amount - amount,
           avgSell: (data.avgSell * data.sellCount + price) / (data.sellCount + 1),
           staticPnl: data.staticPnl + (price - data.avgBuy) * amount
         }
@@ -351,6 +353,7 @@ const updateSpotScore = async ({ prisma, usersId = [], currencyId, price, amount
           buyCount: {
             increment: 1,
           },
+          amount: data.amount + amount,
           avgBuy: (data.avgBuy * data.buyCount + price) / (data.buyCount + 1),
           staticPnl: data.staticPnl + (data.avgSell - price) * amount
         }

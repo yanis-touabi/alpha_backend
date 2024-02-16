@@ -762,10 +762,11 @@ const initGame = async ({ prisma, markets = [], userSessionId, sessionId }) => {
         }
       })
       let item = rate.map((v, i) => ({
-        avgBuy: v.rate,
-        avgSell: v.rate,
+        avgAsk: v.rate,
+        avgBid: v.rate,
         currencyId: v.currencyId,
         userSessionId: userSessionId,
+        tenorId: v.tenorId
       }))
       data.push(prisma.fwdUserScore.createMany({
         data: item
@@ -778,10 +779,11 @@ const initGame = async ({ prisma, markets = [], userSessionId, sessionId }) => {
         }
       })
       let item = rate.map((v, i) => ({
-        avgBuy: v.rate,
-        avgSell: v.rate,
+        avgLoan: v.rate,
+        avgDeposit: v.rate,
         currencyId: v.currencyId,
         userSessionId: userSessionId,
+        tenorId: v.tenorId
       }))
       data.push(prisma.mmkUserScore.createMany({
         data: item

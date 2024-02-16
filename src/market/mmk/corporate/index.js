@@ -48,6 +48,22 @@ const corporateQuery = extendType({
          * @name loadUserMmkCorporateDeal
          * @function
          */
+
+        t.nonNull.list.nonNull.field('loadMmkCalls', {
+            type: 'MmkBestDealers',
+            resolve: async (_, args, context) => {
+                const session = getSession(context)
+                const phoneCalls = await context.prisma.mmkBestDealers.findMany({
+                    where: {
+                        sessionId: session.id,
+                        finished: false
+                    }
+                })
+                return phoneCalls
+                // console.log(value)
+            },
+        })
+
         t.list.field('loadMmkUserCorporate', {
             type: 'MmkBlotter',
             args: {
@@ -90,7 +106,7 @@ const CorporateMutation = extendType({
          * @function
          */
         t.field('createMmkCorporate', {
-            type: 'MmkCorporate', // Assuming you have a MmkCorporate object type defined
+            type: 'SpotBestDealers', // Assuming you have a MmkCorporate object type defined
             args: {
                 amount: nonNull(intArg()),
                 tenorId: nonNull(intArg()),
@@ -100,7 +116,7 @@ const CorporateMutation = extendType({
             },
             resolve: async (_, args, context) => {
                 // Create a new Transaction
-                const sessionRate = await prisma.sessionMmkRate.findFirst({
+                const sessionRate = await context.prisma.sessionMmkRate.findFirst({
                     where: {
                         currencyId: args.currencyId,
                         tenorId: args.tenorId,
@@ -109,10 +125,29 @@ const CorporateMutation = extendType({
                 })
 
                 // Create a new Transaction
+                let askId = null
+                let bidId = null
+                const bestMarket = await context.prisma.mmkBestMarketRate.findMany({
+                    where: {
+                        sessionId: args.sessionId,
+                        currencyId: args.currencyId,
+                        tenorId: args.tenorId,
+                    }
+                })
+                bestMarket.map((v) => {
+                    if (v.type) {
+                        bidId = v.id
+                    }
+                    else {
+                        askId = v.id
+                    }
+                })
 
-                const transaction = await prisma.MTransaction.create({
+                const transaction = await context.prisma.mmkTransaction.create({
                     data: {
                         sessionMmkRateId: sessionRate.id, // Use the sessionRateId obtained from the previous step
+                        bestMmkRateLoanId: askId,
+                        bestMmkRateDepositId: bidId,
                     },
                 })
                 // Use Prisma to create a new MmkCorporate record
@@ -125,13 +160,14 @@ const CorporateMutation = extendType({
                     },
                 })
 
-                const createdMmk = await context.prisma.mmkCorporate.create({
+                const createdMmk = await context.prisma.mmkBestDealers.findUnique({
                     where: {
                         id: createdMmkCorporate.id
                     },
                 })
                 context.pubsub.publish('MMK_CORPORATE', {
                     data: createdMmk,
+                    id: 0
                 })
 
                 const delayInMilliseconds = 180000 // 60 seconds
@@ -145,12 +181,18 @@ const CorporateMutation = extendType({
                         data: { finished: true },
                     })
 
-                    const blotter = await prisma.mmkBlotter.findUnique({
+                    const blotter = await context.prisma.mmkBlotter.findUnique({
                         where: {
                             id: createdMmkCorporate.transactionId,
                         },
                     })
-
+                    context.pubsub.publish('MMK_CORPORATE', {
+                        data: {
+                            ...createdMmk,
+                            finished: true
+                        },
+                        id: 0
+                    })
                     if (blotter) {
                         context.pubsub.publish('MMK_BLOTTER', {
                             data: blotter,
@@ -160,7 +202,7 @@ const CorporateMutation = extendType({
                 }, delayInMilliseconds)
 
 
-                return createdMmkCorporate
+                return createdMmk
             },
         })
         /**
@@ -175,7 +217,7 @@ const CorporateMutation = extendType({
          * @function
          */
         t.field('addMmkCorporateDeal', {
-            type: 'MmkCorporateDeal', // Assuming you have a MmkCorporateDeal object type defined
+            type: 'MmkBestDealers', // Assuming you have a MmkCorporateDeal object type defined
             args: {
                 price: nonNull(floatArg()),
                 corporateId: nonNull(intArg()),
@@ -214,6 +256,7 @@ const CorporateMutation = extendType({
                 if (createdMmk.dealerId == dealerId) {
                     context.pubsub.publish('MMK_CORPORATE', {
                         data: createdMmk,
+                        id: dealerId
                     })
                 }
 

@@ -73,6 +73,13 @@ const Query = objectType({
                 return sessions
             }
         })
+
+        t.nonNull.list.nonNull.field('getTenors', {
+            type: 'Tenor',
+            resolve: (_, args, context) => {
+                return context.prisma.tenor.findMany()
+            }
+        })
         t.field('loadSession', {
             type: 'Session',
             args: {

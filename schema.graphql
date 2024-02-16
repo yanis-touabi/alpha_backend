@@ -291,8 +291,8 @@ type FwdBlotter {
   currency: String
   currencyId: Int
   finished: Boolean
-  fullNameRecipient: String
-  fullNameSender: String
+  fullnameRecipient: String
+  fullnameSender: String
   hedgedId: Int
   id: Int
   isDeposit: Boolean
@@ -613,18 +613,15 @@ type MinMax {
 }
 
 type MmkBestDealers {
-  amount: Float
-  corporate: SpotCorporate
-  corporateId: Int
-  dealer: UserSession
+  amount: Int
+  currency: Currency
+  currencyId: Int
   dealerId: Int
-  dynamicRate: Float
   finished: Boolean
   id: Int
-  mmkTransaction: MmkTransaction
   price: Float
-  sessionMmkRate: SessionMmkRate
-  sessionMmkRateId: Int
+  sessionId: Int
+  sessionRateId: Int
   tenor: Tenor
   tenorId: Int
   time: DateTime
@@ -659,8 +656,8 @@ type MmkBlotter {
   deposit: Float
   dynamicRate: Float
   finished: Boolean
-  fullNameRecipient: String
-  fullNameSender: String
+  fullnameRecipient: String
+  fullnameSender: String
   id: Int
   loan: Float
   market: String
@@ -813,6 +810,7 @@ type MmkPosition {
   position: Float
   sessionId: Int
   staticPnl: Float
+  tenor: Tenor
   tenorId: Int
   userSessionId: Int
 }
@@ -948,7 +946,7 @@ type Mutation {
   addCheckPoint(date: DateTime, id: Int!, value: Float): CustomCount!
   addForwardCorporateDeal(corporateId: Int!, price: Float!): ForwardCorporateDeal
   addForwardDirect(forwardRateId: Int!, type: Boolean!): FwdBlotter
-  addMmkCorporateDeal(corporateId: Int!, price: Float!): MmkCorporateDeal
+  addMmkCorporateDeal(corporateId: Int!, price: Float!): MmkBestDealers
   addMmkDirectTransaction(currencyId: Int!, mmkRateId: Int!, tenorId: Int!, type: Boolean!): MmkBlotter
   addNegotiateForward(amount: Float!, currencyId: Int!, senderId: Int!, tenorId: Int!): NegotiateForward
   addNegotiateMmk(amount: Float!, currencyId: Int!, senderId: Int!, tenorId: Int!): NegotiateMmk
@@ -968,8 +966,8 @@ type Mutation {
   createCurrency(name: String!): Currency!
   createForwardCorporate(amount: Int!, currencyId: Int!, sessionId: Int!, tenorId: Int!, type: Boolean!): ForwardCorporate
   createGraph(gid: Int!, sid: Int!): Graph!
-  createMmkCorporate(amount: Int!, currencyId: Int!, sessionId: Int!, tenorId: Int!, type: Boolean!): MmkCorporate
-  createSpotCorporate(amount: Int!, currencyId: Int!, sessionId: Int!, type: Boolean!): SpotCorporate
+  createMmkCorporate(amount: Int!, currencyId: Int!, sessionId: Int!, tenorId: Int!, type: Boolean!): SpotBestDealers
+  createSpotCorporate(amount: Int!, currencyId: Int!, sessionId: Int!, type: Boolean!): SpotBestDealers
   heartbreak: Boolean
   isClosedSession(id: Int!): SessionConfig!
   loadSession: Session
@@ -1015,7 +1013,6 @@ type NegotiateMmk {
   finished: Boolean
   id: Int
   loan: Float
-  mmkTransaction: MmkTransaction
   notify: Int
   recipient: UserSession
   recipientId: Int
@@ -1023,6 +1020,7 @@ type NegotiateMmk {
   senderId: Int
   tenor: Tenor
   tenorId: Int
+  transaction: MmkTransaction
   transactionId: Int
 }
 
@@ -1091,6 +1089,7 @@ type Query {
   getCurrencyBySession(id: Int): [Currency!]!
   getFxSessionCurrencies(id: Int): [FxSessionCurrency!]!
   getMmkSessionCurrencies(id: Int): [MmkSessionCurrency!]!
+  getTenors: [Tenor!]!
   graphById(gid: Int!, id: Int!): [GraphData!]!
   graphByIdFinal(gid: Int!, id: Int!, sid: Int!): [GraphData!]!
   graphByIdUpdate(gid: Int!, id: Int!, skip: Int!, take: Int!): [GraphData!]!
@@ -1109,15 +1108,17 @@ type Query {
   loadFwdUserRank: Int
   loadFwdUserRate: [FwdMarketRate!]!
   loadGraphNewValues(gid: Int!, id: Int!, skip: Int!): [GraphData!]!
-  loadMmkBestMarket: [MmkBestMarketRate!]!
+  loadMmkBestMarket(currencyId: Int!): [MmkBestMarketRate!]!
   loadMmkBlotter: [MmkBlotter!]!
-  loadMmkMarketRate(currencyId: Int, tenorId: Int): [MmkMarketRate!]!
+  loadMmkCalls: [MmkBestDealers!]!
+  loadMmkMarketRate(currencyId: Int!, tenorId: Int!): [MmkMarketRate!]!
   loadMmkMarketRateBySession(currencyId: Int, sessionId: Int, tenorId: Int): [MmkMarketRate!]!
   loadMmkSessionCorporate(sessionId: Int): [MmkBlotter]
   loadMmkUserCorporate(action: Boolean): [MmkBlotter]
   loadMmkUserDirect(action: Boolean): [MmkBlotter]
   loadMmkUserRank: Int
-  loadMmkUserRate: [MmkMarketRate!]!
+  loadMmkUserRate(currencyId: Int): [MmkMarketRate!]!
+  loadMmkUserRateById(userSessionId: Int): [MmkMarketRate!]!
   loadSession(id: Int): Session
   loadSessions: [Session!]!
   loadSpotBestMarket: [SpotBestMarketRate!]!
@@ -1507,8 +1508,12 @@ input SpreadInput {
 }
 
 type Subscription {
+  subscribeMmkBestMatketRate(currencyId: Int!): [MmkBestMarketRate]!
+  subscribeMmkBlotter: MmkBlotter
+  subscribeMmkRate(currencyId: Int!, tenorId: Int!): MmkMarketRate
   subscribeSpotBestMatketRate: [SpotBestMarketRate]!
   subscribeSpotBlotter: SpotBlotter
+  subscribeSpotCorporate: SpotBestDealers
   subscribeSpotNegotiate: NegotiateSpot
   subscribeSpotRate(currencyId: Int!): SpotMarketRate
 }

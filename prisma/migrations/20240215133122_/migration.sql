@@ -64,6 +64,7 @@ CREATE TABLE "Session" (
 CREATE TABLE "Market" (
     "id" SERIAL NOT NULL,
     "name" TEXT NOT NULL,
+    "link" TEXT NOT NULL,
 
     CONSTRAINT "Market_pkey" PRIMARY KEY ("id")
 );
@@ -97,6 +98,7 @@ CREATE TABLE "SpotUserScore" (
     "staticPnl" DOUBLE PRECISION NOT NULL DEFAULT 0,
     "buyCount" DOUBLE PRECISION NOT NULL DEFAULT 0,
     "sellCount" DOUBLE PRECISION NOT NULL DEFAULT 0,
+    "amount" INTEGER NOT NULL DEFAULT 0,
     "userSessionId" INTEGER,
     "currencyId" INTEGER,
 
@@ -124,8 +126,8 @@ CREATE TABLE "Graphs" (
 -- CreateTable
 CREATE TABLE "Graph" (
     "id" SERIAL NOT NULL,
-    "sessionId" INTEGER,
     "graphsId" INTEGER,
+    "sessionId" INTEGER,
 
     CONSTRAINT "Graph_pkey" PRIMARY KEY ("id")
 );
@@ -162,15 +164,6 @@ CREATE TABLE "Currency" (
 );
 
 -- CreateTable
-CREATE TABLE "SessionCurrency" (
-    "id" SERIAL NOT NULL,
-    "currencyId" INTEGER,
-    "sessionId" INTEGER,
-
-    CONSTRAINT "SessionCurrency_pkey" PRIMARY KEY ("id")
-);
-
--- CreateTable
 CREATE TABLE "SessionRate" (
     "id" SERIAL NOT NULL,
     "rate" DOUBLE PRECISION NOT NULL,
@@ -200,6 +193,69 @@ CREATE TABLE "Spread" (
     "date" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
 
     CONSTRAINT "Spread_pkey" PRIMARY KEY ("id")
+);
+
+-- CreateTable
+CREATE TABLE "Chat" (
+    "id" SERIAL NOT NULL,
+    "senderId" INTEGER,
+    "recipientId" INTEGER,
+    "date" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+
+    CONSTRAINT "Chat_pkey" PRIMARY KEY ("id")
+);
+
+-- CreateTable
+CREATE TABLE "SimpleChat" (
+    "id" SERIAL NOT NULL,
+    "msg" TEXT NOT NULL,
+    "chatId" INTEGER,
+
+    CONSTRAINT "SimpleChat_pkey" PRIMARY KEY ("id")
+);
+
+-- CreateTable
+CREATE TABLE "OffreChat" (
+    "id" SERIAL NOT NULL,
+    "amount" INTEGER NOT NULL,
+    "transactionId" INTEGER,
+    "chatId" INTEGER,
+    "buy" DOUBLE PRECISION NOT NULL DEFAULT 0,
+    "sell" DOUBLE PRECISION NOT NULL DEFAULT 0,
+    "type" INTEGER NOT NULL DEFAULT 0,
+
+    CONSTRAINT "OffreChat_pkey" PRIMARY KEY ("id")
+);
+
+-- CreateTable
+CREATE TABLE "tokens" (
+    "id" TEXT NOT NULL,
+    "userId" INTEGER NOT NULL,
+    "refreshToken" TEXT NOT NULL,
+    "expiresAt" TIMESTAMP(3) NOT NULL,
+    "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    "updatedAt" TIMESTAMP(3) NOT NULL,
+
+    CONSTRAINT "tokens_pkey" PRIMARY KEY ("id")
+);
+
+-- CreateTable
+CREATE TABLE "SocketToken" (
+    "id" TEXT NOT NULL,
+    "token" TEXT NOT NULL,
+    "sessionId" INTEGER NOT NULL DEFAULT 0,
+    "userId" INTEGER NOT NULL DEFAULT 0,
+    "time" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+
+    CONSTRAINT "SocketToken_pkey" PRIMARY KEY ("id")
+);
+
+-- CreateTable
+CREATE TABLE "Tenor" (
+    "id" SERIAL NOT NULL,
+    "tenor" INTEGER NOT NULL,
+
+    CONSTRAINT "Tenor_pkey" PRIMARY KEY ("id")
 );
 
 -- CreateTable
@@ -252,38 +308,6 @@ CREATE TABLE "NegotiateSpot" (
 );
 
 -- CreateTable
-CREATE TABLE "Chat" (
-    "id" SERIAL NOT NULL,
-    "senderId" INTEGER,
-    "recipientId" INTEGER,
-    "date" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
-
-    CONSTRAINT "Chat_pkey" PRIMARY KEY ("id")
-);
-
--- CreateTable
-CREATE TABLE "SimpleChat" (
-    "id" SERIAL NOT NULL,
-    "msg" TEXT NOT NULL,
-    "chatId" INTEGER,
-
-    CONSTRAINT "SimpleChat_pkey" PRIMARY KEY ("id")
-);
-
--- CreateTable
-CREATE TABLE "OffreChat" (
-    "id" SERIAL NOT NULL,
-    "amount" INTEGER NOT NULL,
-    "transactionId" INTEGER,
-    "chatId" INTEGER,
-    "buy" DOUBLE PRECISION NOT NULL DEFAULT 0,
-    "sell" DOUBLE PRECISION NOT NULL DEFAULT 0,
-    "type" INTEGER NOT NULL DEFAULT 0,
-
-    CONSTRAINT "OffreChat_pkey" PRIMARY KEY ("id")
-);
-
--- CreateTable
 CREATE TABLE "SpotCorporate" (
     "id" SERIAL NOT NULL,
     "amount" INTEGER NOT NULL,
@@ -304,43 +328,12 @@ CREATE TABLE "SpotCorporateDeal" (
 );
 
 -- CreateTable
-CREATE TABLE "tokens" (
-    "id" TEXT NOT NULL,
-    "userId" INTEGER NOT NULL,
-    "refreshToken" TEXT NOT NULL,
-    "expiresAt" TIMESTAMP(3) NOT NULL,
-    "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
-    "updatedAt" TIMESTAMP(3) NOT NULL,
-
-    CONSTRAINT "tokens_pkey" PRIMARY KEY ("id")
-);
-
--- CreateTable
 CREATE TABLE "BestSpotRate" (
     "id" SERIAL NOT NULL,
     "type" BOOLEAN NOT NULL,
     "spotRateId" INTEGER NOT NULL,
 
     CONSTRAINT "BestSpotRate_pkey" PRIMARY KEY ("id")
-);
-
--- CreateTable
-CREATE TABLE "SocketToken" (
-    "id" TEXT NOT NULL,
-    "token" TEXT NOT NULL,
-    "sessionId" INTEGER NOT NULL DEFAULT 0,
-    "userId" INTEGER NOT NULL DEFAULT 0,
-    "time" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
-
-    CONSTRAINT "SocketToken_pkey" PRIMARY KEY ("id")
-);
-
--- CreateTable
-CREATE TABLE "Tenor" (
-    "id" SERIAL NOT NULL,
-    "tenor" INTEGER NOT NULL,
-
-    CONSTRAINT "Tenor_pkey" PRIMARY KEY ("id")
 );
 
 -- CreateTable
@@ -351,6 +344,7 @@ CREATE TABLE "MmkUserScore" (
     "staticPnl" DOUBLE PRECISION NOT NULL DEFAULT 0,
     "loanCount" DOUBLE PRECISION NOT NULL DEFAULT 0,
     "depositCount" DOUBLE PRECISION NOT NULL DEFAULT 0,
+    "amount" INTEGER NOT NULL DEFAULT 0,
     "userSessionId" INTEGER,
     "currencyId" INTEGER,
     "tenorId" INTEGER,
@@ -398,6 +392,32 @@ CREATE TABLE "MmkRate" (
 );
 
 -- CreateTable
+CREATE TABLE "DirectMmk" (
+    "id" SERIAL NOT NULL,
+    "transactionId" INTEGER NOT NULL,
+    "mmkRateId" INTEGER NOT NULL,
+    "recipientId" INTEGER NOT NULL,
+
+    CONSTRAINT "DirectMmk_pkey" PRIMARY KEY ("id")
+);
+
+-- CreateTable
+CREATE TABLE "NegotiateMmk" (
+    "id" SERIAL NOT NULL,
+    "amount" DOUBLE PRECISION NOT NULL,
+    "loan" DOUBLE PRECISION NOT NULL DEFAULT 0,
+    "deposit" DOUBLE PRECISION NOT NULL DEFAULT 0,
+    "notify" INTEGER,
+    "finished" BOOLEAN NOT NULL DEFAULT false,
+    "recipientId" INTEGER NOT NULL,
+    "senderId" INTEGER NOT NULL,
+    "transactionId" INTEGER NOT NULL,
+    "tenorId" INTEGER NOT NULL,
+
+    CONSTRAINT "NegotiateMmk_pkey" PRIMARY KEY ("id")
+);
+
+-- CreateTable
 CREATE TABLE "BestMmkRate" (
     "id" SERIAL NOT NULL,
     "type" BOOLEAN NOT NULL,
@@ -428,32 +448,6 @@ CREATE TABLE "MmkCorporateDeal" (
 );
 
 -- CreateTable
-CREATE TABLE "DirectMmk" (
-    "id" SERIAL NOT NULL,
-    "transactionId" INTEGER NOT NULL,
-    "mmkRateId" INTEGER NOT NULL,
-    "recipientId" INTEGER NOT NULL,
-
-    CONSTRAINT "DirectMmk_pkey" PRIMARY KEY ("id")
-);
-
--- CreateTable
-CREATE TABLE "NegotiateMmk" (
-    "id" SERIAL NOT NULL,
-    "amount" DOUBLE PRECISION NOT NULL,
-    "loan" DOUBLE PRECISION NOT NULL DEFAULT 0,
-    "deposit" DOUBLE PRECISION NOT NULL DEFAULT 0,
-    "notify" INTEGER,
-    "finished" BOOLEAN NOT NULL DEFAULT false,
-    "recipientId" INTEGER NOT NULL,
-    "senderId" INTEGER NOT NULL,
-    "transactionId" INTEGER NOT NULL,
-    "tenorId" INTEGER NOT NULL,
-
-    CONSTRAINT "NegotiateMmk_pkey" PRIMARY KEY ("id")
-);
-
--- CreateTable
 CREATE TABLE "FwdUserScore" (
     "id" SERIAL NOT NULL,
     "avgAsk" DOUBLE PRECISION NOT NULL DEFAULT 0,
@@ -461,6 +455,7 @@ CREATE TABLE "FwdUserScore" (
     "staticPnl" DOUBLE PRECISION NOT NULL DEFAULT 0,
     "askCount" DOUBLE PRECISION NOT NULL DEFAULT 0,
     "bidCount" DOUBLE PRECISION NOT NULL DEFAULT 0,
+    "amount" INTEGER NOT NULL DEFAULT 0,
     "userSessionId" INTEGER,
     "currencyId" INTEGER,
     "tenorId" INTEGER,
@@ -495,7 +490,7 @@ CREATE TABLE "DirectForward" (
     "id" SERIAL NOT NULL,
     "type" BOOLEAN NOT NULL,
     "transactionId" INTEGER NOT NULL,
-    "FwdRateId" INTEGER NOT NULL,
+    "fwdRateId" INTEGER NOT NULL,
     "recipientId" INTEGER NOT NULL,
 
     CONSTRAINT "DirectForward_pkey" PRIMARY KEY ("id")
@@ -639,16 +634,7 @@ CREATE UNIQUE INDEX "SpotUserScore_userSessionId_currencyId_key" ON "SpotUserSco
 CREATE UNIQUE INDEX "Currency_name_key" ON "Currency"("name");
 
 -- CreateIndex
-CREATE UNIQUE INDEX "SessionCurrency_sessionId_currencyId_key" ON "SessionCurrency"("sessionId", "currencyId");
-
--- CreateIndex
 CREATE UNIQUE INDEX "SessionConfig_sessionId_key" ON "SessionConfig"("sessionId");
-
--- CreateIndex
-CREATE UNIQUE INDEX "DirectSpot_transactionId_key" ON "DirectSpot"("transactionId");
-
--- CreateIndex
-CREATE UNIQUE INDEX "NegotiateSpot_transactionId_key" ON "NegotiateSpot"("transactionId");
 
 -- CreateIndex
 CREATE UNIQUE INDEX "SimpleChat_chatId_key" ON "SimpleChat"("chatId");
@@ -660,13 +646,19 @@ CREATE UNIQUE INDEX "OffreChat_transactionId_key" ON "OffreChat"("transactionId"
 CREATE UNIQUE INDEX "OffreChat_chatId_key" ON "OffreChat"("chatId");
 
 -- CreateIndex
-CREATE UNIQUE INDEX "SpotCorporate_transactionId_key" ON "SpotCorporate"("transactionId");
-
--- CreateIndex
 CREATE UNIQUE INDEX "SocketToken_token_key" ON "SocketToken"("token");
 
 -- CreateIndex
 CREATE UNIQUE INDEX "SocketToken_userId_key" ON "SocketToken"("userId");
+
+-- CreateIndex
+CREATE UNIQUE INDEX "DirectSpot_transactionId_key" ON "DirectSpot"("transactionId");
+
+-- CreateIndex
+CREATE UNIQUE INDEX "NegotiateSpot_transactionId_key" ON "NegotiateSpot"("transactionId");
+
+-- CreateIndex
+CREATE UNIQUE INDEX "SpotCorporate_transactionId_key" ON "SpotCorporate"("transactionId");
 
 -- CreateIndex
 CREATE UNIQUE INDEX "MmkUserScore_userSessionId_currencyId_key" ON "MmkUserScore"("userSessionId", "currencyId");
@@ -693,10 +685,10 @@ ALTER TABLE "SuperUser" ADD CONSTRAINT "SuperUser_adminId_fkey" FOREIGN KEY ("ad
 ALTER TABLE "Admin" ADD CONSTRAINT "Admin_userId_fkey" FOREIGN KEY ("userId") REFERENCES "User"("id") ON DELETE SET NULL ON UPDATE CASCADE;
 
 -- AddForeignKey
-ALTER TABLE "AdminSession" ADD CONSTRAINT "AdminSession_adminId_fkey" FOREIGN KEY ("adminId") REFERENCES "Admin"("id") ON DELETE SET NULL ON UPDATE CASCADE;
+ALTER TABLE "AdminSession" ADD CONSTRAINT "AdminSession_sessionId_fkey" FOREIGN KEY ("sessionId") REFERENCES "Session"("id") ON DELETE SET NULL ON UPDATE CASCADE;
 
 -- AddForeignKey
-ALTER TABLE "AdminSession" ADD CONSTRAINT "AdminSession_sessionId_fkey" FOREIGN KEY ("sessionId") REFERENCES "Session"("id") ON DELETE SET NULL ON UPDATE CASCADE;
+ALTER TABLE "AdminSession" ADD CONSTRAINT "AdminSession_adminId_fkey" FOREIGN KEY ("adminId") REFERENCES "Admin"("id") ON DELETE SET NULL ON UPDATE CASCADE;
 
 -- AddForeignKey
 ALTER TABLE "Session" ADD CONSTRAINT "Session_defaultCurrencyId_fkey" FOREIGN KEY ("defaultCurrencyId") REFERENCES "Currency"("id") ON DELETE SET NULL ON UPDATE CASCADE;
@@ -732,12 +724,6 @@ ALTER TABLE "Graph" ADD CONSTRAINT "Graph_graphsId_fkey" FOREIGN KEY ("graphsId"
 ALTER TABLE "GraphCheckPoint" ADD CONSTRAINT "GraphCheckPoint_graphId_fkey" FOREIGN KEY ("graphId") REFERENCES "Graph"("id") ON DELETE SET NULL ON UPDATE CASCADE;
 
 -- AddForeignKey
-ALTER TABLE "SessionCurrency" ADD CONSTRAINT "SessionCurrency_currencyId_fkey" FOREIGN KEY ("currencyId") REFERENCES "Currency"("id") ON DELETE SET NULL ON UPDATE CASCADE;
-
--- AddForeignKey
-ALTER TABLE "SessionCurrency" ADD CONSTRAINT "SessionCurrency_sessionId_fkey" FOREIGN KEY ("sessionId") REFERENCES "Session"("id") ON DELETE SET NULL ON UPDATE CASCADE;
-
--- AddForeignKey
 ALTER TABLE "SessionRate" ADD CONSTRAINT "SessionRate_sessionId_fkey" FOREIGN KEY ("sessionId") REFERENCES "Session"("id") ON DELETE SET NULL ON UPDATE CASCADE;
 
 -- AddForeignKey
@@ -748,6 +734,24 @@ ALTER TABLE "SessionConfig" ADD CONSTRAINT "SessionConfig_sessionId_fkey" FOREIG
 
 -- AddForeignKey
 ALTER TABLE "Spread" ADD CONSTRAINT "Spread_sessionId_fkey" FOREIGN KEY ("sessionId") REFERENCES "Session"("id") ON DELETE RESTRICT ON UPDATE CASCADE;
+
+-- AddForeignKey
+ALTER TABLE "Chat" ADD CONSTRAINT "Chat_recipientId_fkey" FOREIGN KEY ("recipientId") REFERENCES "UserSession"("id") ON DELETE SET NULL ON UPDATE CASCADE;
+
+-- AddForeignKey
+ALTER TABLE "Chat" ADD CONSTRAINT "Chat_senderId_fkey" FOREIGN KEY ("senderId") REFERENCES "UserSession"("id") ON DELETE SET NULL ON UPDATE CASCADE;
+
+-- AddForeignKey
+ALTER TABLE "SimpleChat" ADD CONSTRAINT "SimpleChat_chatId_fkey" FOREIGN KEY ("chatId") REFERENCES "Chat"("id") ON DELETE SET NULL ON UPDATE CASCADE;
+
+-- AddForeignKey
+ALTER TABLE "OffreChat" ADD CONSTRAINT "OffreChat_chatId_fkey" FOREIGN KEY ("chatId") REFERENCES "Chat"("id") ON DELETE SET NULL ON UPDATE CASCADE;
+
+-- AddForeignKey
+ALTER TABLE "OffreChat" ADD CONSTRAINT "OffreChat_transactionId_fkey" FOREIGN KEY ("transactionId") REFERENCES "SpotTransaction"("id") ON DELETE SET NULL ON UPDATE CASCADE;
+
+-- AddForeignKey
+ALTER TABLE "tokens" ADD CONSTRAINT "tokens_userId_fkey" FOREIGN KEY ("userId") REFERENCES "User"("id") ON DELETE CASCADE ON UPDATE CASCADE;
 
 -- AddForeignKey
 ALTER TABLE "SpotRate" ADD CONSTRAINT "SpotRate_currencyId_fkey" FOREIGN KEY ("currencyId") REFERENCES "Currency"("id") ON DELETE SET NULL ON UPDATE CASCADE;
@@ -783,21 +787,6 @@ ALTER TABLE "NegotiateSpot" ADD CONSTRAINT "NegotiateSpot_senderId_fkey" FOREIGN
 ALTER TABLE "NegotiateSpot" ADD CONSTRAINT "NegotiateSpot_transactionId_fkey" FOREIGN KEY ("transactionId") REFERENCES "SpotTransaction"("id") ON DELETE SET NULL ON UPDATE CASCADE;
 
 -- AddForeignKey
-ALTER TABLE "Chat" ADD CONSTRAINT "Chat_recipientId_fkey" FOREIGN KEY ("recipientId") REFERENCES "UserSession"("id") ON DELETE SET NULL ON UPDATE CASCADE;
-
--- AddForeignKey
-ALTER TABLE "Chat" ADD CONSTRAINT "Chat_senderId_fkey" FOREIGN KEY ("senderId") REFERENCES "UserSession"("id") ON DELETE SET NULL ON UPDATE CASCADE;
-
--- AddForeignKey
-ALTER TABLE "SimpleChat" ADD CONSTRAINT "SimpleChat_chatId_fkey" FOREIGN KEY ("chatId") REFERENCES "Chat"("id") ON DELETE SET NULL ON UPDATE CASCADE;
-
--- AddForeignKey
-ALTER TABLE "OffreChat" ADD CONSTRAINT "OffreChat_chatId_fkey" FOREIGN KEY ("chatId") REFERENCES "Chat"("id") ON DELETE SET NULL ON UPDATE CASCADE;
-
--- AddForeignKey
-ALTER TABLE "OffreChat" ADD CONSTRAINT "OffreChat_transactionId_fkey" FOREIGN KEY ("transactionId") REFERENCES "SpotTransaction"("id") ON DELETE SET NULL ON UPDATE CASCADE;
-
--- AddForeignKey
 ALTER TABLE "SpotCorporate" ADD CONSTRAINT "SpotCorporate_transactionId_fkey" FOREIGN KEY ("transactionId") REFERENCES "SpotTransaction"("id") ON DELETE SET NULL ON UPDATE CASCADE;
 
 -- AddForeignKey
@@ -805,9 +794,6 @@ ALTER TABLE "SpotCorporateDeal" ADD CONSTRAINT "SpotCorporateDeal_corporateId_fk
 
 -- AddForeignKey
 ALTER TABLE "SpotCorporateDeal" ADD CONSTRAINT "SpotCorporateDeal_dealerId_fkey" FOREIGN KEY ("dealerId") REFERENCES "UserSession"("id") ON DELETE SET NULL ON UPDATE CASCADE;
-
--- AddForeignKey
-ALTER TABLE "tokens" ADD CONSTRAINT "tokens_userId_fkey" FOREIGN KEY ("userId") REFERENCES "User"("id") ON DELETE CASCADE ON UPDATE CASCADE;
 
 -- AddForeignKey
 ALTER TABLE "BestSpotRate" ADD CONSTRAINT "BestSpotRate_spotRateId_fkey" FOREIGN KEY ("spotRateId") REFERENCES "SpotRate"("id") ON DELETE RESTRICT ON UPDATE CASCADE;
@@ -849,21 +835,6 @@ ALTER TABLE "MmkRate" ADD CONSTRAINT "MmkRate_currencyId_fkey" FOREIGN KEY ("cur
 ALTER TABLE "MmkRate" ADD CONSTRAINT "MmkRate_userSessionId_fkey" FOREIGN KEY ("userSessionId") REFERENCES "UserSession"("id") ON DELETE RESTRICT ON UPDATE CASCADE;
 
 -- AddForeignKey
-ALTER TABLE "BestMmkRate" ADD CONSTRAINT "BestMmkRate_mmkRateId_fkey" FOREIGN KEY ("mmkRateId") REFERENCES "MmkRate"("id") ON DELETE RESTRICT ON UPDATE CASCADE;
-
--- AddForeignKey
-ALTER TABLE "MmkCorporate" ADD CONSTRAINT "MmkCorporate_tenorId_fkey" FOREIGN KEY ("tenorId") REFERENCES "Tenor"("id") ON DELETE RESTRICT ON UPDATE CASCADE;
-
--- AddForeignKey
-ALTER TABLE "MmkCorporate" ADD CONSTRAINT "MmkCorporate_transactionId_fkey" FOREIGN KEY ("transactionId") REFERENCES "MmkTransaction"("id") ON DELETE RESTRICT ON UPDATE CASCADE;
-
--- AddForeignKey
-ALTER TABLE "MmkCorporateDeal" ADD CONSTRAINT "MmkCorporateDeal_corporateId_fkey" FOREIGN KEY ("corporateId") REFERENCES "MmkCorporate"("id") ON DELETE RESTRICT ON UPDATE CASCADE;
-
--- AddForeignKey
-ALTER TABLE "MmkCorporateDeal" ADD CONSTRAINT "MmkCorporateDeal_dealerId_fkey" FOREIGN KEY ("dealerId") REFERENCES "UserSession"("id") ON DELETE RESTRICT ON UPDATE CASCADE;
-
--- AddForeignKey
 ALTER TABLE "DirectMmk" ADD CONSTRAINT "DirectMmk_mmkRateId_fkey" FOREIGN KEY ("mmkRateId") REFERENCES "MmkRate"("id") ON DELETE RESTRICT ON UPDATE CASCADE;
 
 -- AddForeignKey
@@ -883,6 +854,21 @@ ALTER TABLE "NegotiateMmk" ADD CONSTRAINT "NegotiateMmk_transactionId_fkey" FORE
 
 -- AddForeignKey
 ALTER TABLE "NegotiateMmk" ADD CONSTRAINT "NegotiateMmk_tenorId_fkey" FOREIGN KEY ("tenorId") REFERENCES "Tenor"("id") ON DELETE RESTRICT ON UPDATE CASCADE;
+
+-- AddForeignKey
+ALTER TABLE "BestMmkRate" ADD CONSTRAINT "BestMmkRate_mmkRateId_fkey" FOREIGN KEY ("mmkRateId") REFERENCES "MmkRate"("id") ON DELETE RESTRICT ON UPDATE CASCADE;
+
+-- AddForeignKey
+ALTER TABLE "MmkCorporate" ADD CONSTRAINT "MmkCorporate_tenorId_fkey" FOREIGN KEY ("tenorId") REFERENCES "Tenor"("id") ON DELETE RESTRICT ON UPDATE CASCADE;
+
+-- AddForeignKey
+ALTER TABLE "MmkCorporate" ADD CONSTRAINT "MmkCorporate_transactionId_fkey" FOREIGN KEY ("transactionId") REFERENCES "MmkTransaction"("id") ON DELETE RESTRICT ON UPDATE CASCADE;
+
+-- AddForeignKey
+ALTER TABLE "MmkCorporateDeal" ADD CONSTRAINT "MmkCorporateDeal_corporateId_fkey" FOREIGN KEY ("corporateId") REFERENCES "MmkCorporate"("id") ON DELETE RESTRICT ON UPDATE CASCADE;
+
+-- AddForeignKey
+ALTER TABLE "MmkCorporateDeal" ADD CONSTRAINT "MmkCorporateDeal_dealerId_fkey" FOREIGN KEY ("dealerId") REFERENCES "UserSession"("id") ON DELETE RESTRICT ON UPDATE CASCADE;
 
 -- AddForeignKey
 ALTER TABLE "FwdUserScore" ADD CONSTRAINT "FwdUserScore_userSessionId_fkey" FOREIGN KEY ("userSessionId") REFERENCES "UserSession"("id") ON DELETE SET NULL ON UPDATE CASCADE;
@@ -909,7 +895,7 @@ ALTER TABLE "FwdTransaction" ADD CONSTRAINT "FwdTransaction_bestFwdRateAskId_fke
 ALTER TABLE "FwdTransaction" ADD CONSTRAINT "FwdTransaction_bestFwdRateBidId_fkey" FOREIGN KEY ("bestFwdRateBidId") REFERENCES "BestFwdRate"("id") ON DELETE SET NULL ON UPDATE CASCADE;
 
 -- AddForeignKey
-ALTER TABLE "DirectForward" ADD CONSTRAINT "DirectForward_FwdRateId_fkey" FOREIGN KEY ("FwdRateId") REFERENCES "FwdRate"("id") ON DELETE RESTRICT ON UPDATE CASCADE;
+ALTER TABLE "DirectForward" ADD CONSTRAINT "DirectForward_fwdRateId_fkey" FOREIGN KEY ("fwdRateId") REFERENCES "FwdRate"("id") ON DELETE RESTRICT ON UPDATE CASCADE;
 
 -- AddForeignKey
 ALTER TABLE "DirectForward" ADD CONSTRAINT "DirectForward_recipientId_fkey" FOREIGN KEY ("recipientId") REFERENCES "UserSession"("id") ON DELETE RESTRICT ON UPDATE CASCADE;

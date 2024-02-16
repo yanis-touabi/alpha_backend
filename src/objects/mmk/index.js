@@ -399,7 +399,7 @@ const NegotiateMmk = objectType({
       },
     })
 
-    t.field('mmkTransaction', {
+    t.field('transaction', {
       type: 'MmkTransaction',
       resolve: (parent, _, context) => {
         return context.prisma.mmkTransaction.findUnique({
@@ -896,32 +896,30 @@ const MmkTransactionRate = objectType({
  * @property {boolean} type - The type associated with the Mmk Best Dealers.
  * @property {int} tenor - The tenor associated with the Mmk Best Dealers.
  */
+
 const MmkBestDealers = objectType({
   name: 'MmkBestDealers',
   definition(t) {
     t.int('id')
-    t.float('amount')
+    t.int('amount')
     t.boolean('finished')
-    t.int('transactionId')
-    t.int('tenorId')
-    t.int('dealerId')
     t.float('price')
-    t.int('corporateId')
-    t.float('dynamicRate')
-    t.field('time', { type: 'DateTime' })
-    t.int('sessionMmkRateId')
     t.boolean('type')
-    t.int('tenor')
-
-    t.field('mmkTransaction', {
-      type: 'MmkTransaction',
+    t.int('dealerId')
+    t.int('sessionId')
+    t.int('currencyId')
+    t.int('transactionId')
+    t.int('sessionRateId')
+    t.int('tenorId')
+    t.field('time', { type: 'DateTime' })
+    t.field('currency', {
+      type: 'Currency',
       resolve: (parent, _, context) => {
-        return context.prisma.mmkTransaction.findUnique({
-          where: { id: parent.transactionId },
+        return context.prisma.currency.findUnique({
+          where: { id: parent.currencyId },
         })
       },
     })
-
     t.field('tenor', {
       type: 'Tenor',
       resolve: (parent, _, context) => {
@@ -930,35 +928,10 @@ const MmkBestDealers = objectType({
         })
       },
     })
-
-    t.field('dealer', {
-      type: 'UserSession',
-      resolve: (parent, _, context) => {
-        return context.prisma.userSession.findUnique({
-          where: { id: parent.dealerId },
-        })
-      },
-    })
-
-    t.field('corporate', {
-      type: 'SpotCorporate',
-      resolve: (parent, _, context) => {
-        return context.prisma.spotCorporate.findUnique({
-          where: { id: parent.corporateId },
-        })
-      },
-    })
-
-    t.field('sessionMmkRate', {
-      type: 'SessionMmkRate',
-      resolve: (parent, _, context) => {
-        return context.prisma.sessionMmkRate.findUnique({
-          where: { id: parent.sessionMmkRateId },
-        })
-      },
-    })
   },
 })
+
+
 
 /**
  * Represents Mmk Blotter in GraphQL.
@@ -968,8 +941,8 @@ const MmkBestDealers = objectType({
  * @property {boolean} action - The action associated with the Mmk Blotter.
  * @property {int} senderId - The ID of the associated Sender.
  * @property {int} recipientId - The ID of the associated Recipient.
- * @property {string} fullNameRecipient - The full name of the Recipient.
- * @property {string} fullNameSender - The full name of the Sender.
+ * @property {string} fullnameRecipient - The full name of the Recipient.
+ * @property {string} fullnameSender - The full name of the Sender.
  * @property {DateTime} time - The timestamp associated with the Mmk Blotter.
  * @property {float} loan - The loan associated with the Mmk Blotter.
  * @property {float} deposit - The deposit associated with the Mmk Blotter.
@@ -991,8 +964,8 @@ const MmkBlotter = objectType({
     t.boolean('action')
     t.int('senderId')
     t.int('recipientId')
-    t.string('fullNameRecipient')
-    t.string('fullNameSender')
+    t.string('fullnameRecipient')
+    t.string('fullnameSender')
     t.field('time', { type: 'DateTime' })
     t.float('loan')
     t.float('deposit')
@@ -1326,6 +1299,14 @@ const MmkPosition = objectType({
     t.int('sessionId')
     t.int('currencyId')
     t.int('tenorId')
+    t.field('tenor', {
+      type: 'Tenor',
+      resolve: (parent, _, context) => {
+        return context.prisma.tenor.findUnique({
+          where: { id: parent.tenorId },
+        })
+      },
+    })
     t.float('staticPnl')
     t.float('dynamicPnl')
     t.float('position')
