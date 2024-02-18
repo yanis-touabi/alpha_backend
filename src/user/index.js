@@ -33,7 +33,7 @@ const Query = extendType({
   /** Admin Function */
   definition(t) {
 
-    t.nonNull.list.nonNull.field('AllUsers', {
+    t.nonNull.list.nonNull.field('allUsers', {
       type: 'User',
       resolve: async (_, args, context) => {
         const adminType = getUserType(context)
@@ -75,7 +75,7 @@ const Query = extendType({
         }
       },
     })
-    t.nonNull.list.nonNull.field('AllOnlineUsers', {
+    t.nonNull.list.nonNull.field('allOnlineUsers', {
       type: 'UserSession',
       resolve: async (_, args, context) => {
         const userId = getUserId(context)
@@ -205,7 +205,7 @@ const Query = extendType({
       },
     })
 
-    t.field('UsersById', {
+    t.field('usersById', {
       type: 'User',
       args: {
         id: intArg(),
@@ -219,7 +219,7 @@ const Query = extendType({
         return value
       },
     })
-    t.field('UsersById', {
+    t.field('usersById', {
       type: 'User',
       args: {
         id: intArg(),

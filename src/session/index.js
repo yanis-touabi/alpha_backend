@@ -449,8 +449,8 @@ const MarketCreateInput = inputObjectType({
 //         t.field("create", { type: "SessionCurrencyRateInput" })
 //     },
 // })
-// const SessionCurrenciesInput = inputObjectType({
-//     name: 'SessionCurrenciesInput',
+// const sessionCurrenciesInput = inputObjectType({
+//     name: 'sessionCurrenciesInput',
 //     definition(t) {
 //         t.int("currencyId")
 //     },

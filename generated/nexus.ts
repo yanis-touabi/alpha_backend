@@ -1959,8 +1959,6 @@ export interface NexusGenFieldTypes {
     userSessionId: number | null; // Int
   }
   Mutation: { // field return type
-    CreateNews: NexusGenRootTypes['News']; // News!
-    CreateUserSession: NexusGenRootTypes['UserSession']; // UserSession!
     acceptMmk: NexusGenRootTypes['MmkBlotter'] | null; // MmkBlotter
     acceptNegotiateForward: NexusGenRootTypes['FwdBlotter'] | null; // FwdBlotter
     acceptNegotiateSpot: NexusGenRootTypes['SpotBlotter'] | null; // SpotBlotter
@@ -1988,7 +1986,9 @@ export interface NexusGenFieldTypes {
     createForwardCorporate: NexusGenRootTypes['ForwardCorporate'] | null; // ForwardCorporate
     createGraph: NexusGenRootTypes['Graph']; // Graph!
     createMmkCorporate: NexusGenRootTypes['SpotBestDealers'] | null; // SpotBestDealers
+    createNews: NexusGenRootTypes['News']; // News!
     createSpotCorporate: NexusGenRootTypes['SpotBestDealers'] | null; // SpotBestDealers
+    createUserSession: NexusGenRootTypes['UserSession']; // UserSession!
     heartbreak: boolean | null; // Boolean
     isClosedSession: NexusGenRootTypes['SessionConfig']; // SessionConfig!
     loadSession: NexusGenRootTypes['Session'] | null; // Session
@@ -2079,24 +2079,20 @@ export interface NexusGenFieldTypes {
     value: number | null; // Float
   }
   Query: { // field return type
-    AllCalls: NexusGenRootTypes['BlotterType'][]; // [BlotterType!]!
-    AllOnlineUsers: NexusGenRootTypes['UserSession'][]; // [UserSession!]!
-    AllSessionNews: NexusGenRootTypes['News'][]; // [News!]!
-    AllTransactions: NexusGenRootTypes['BlotterType'][]; // [BlotterType!]!
-    AllUsers: NexusGenRootTypes['User'][]; // [User!]!
-    BestmarketBySession: NexusGenRootTypes['BestMarketType'][]; // [BestMarketType!]!
-    GetMarket: NexusGenRootTypes['Market'][]; // [Market!]!
-    GetTenors: NexusGenRootTypes['Tenor'][]; // [Tenor!]!
-    SessionCurrencies: NexusGenRootTypes['UserSession']; // UserSession!
-    UsersById: NexusGenRootTypes['User'] | null; // User
-    UsersBySession: NexusGenRootTypes['UserSession'][]; // [UserSession!]!
     alfaGraphs: NexusGenRootTypes['Graphs'][]; // [Graphs!]!
     allAdmins: NexusGenRootTypes['UserAdmin'][]; // [UserAdmin!]!
+    allCalls: NexusGenRootTypes['BlotterType'][]; // [BlotterType!]!
+    allOnlineUsers: NexusGenRootTypes['UserSession'][]; // [UserSession!]!
+    allSessionNews: NexusGenRootTypes['News'][]; // [News!]!
+    allTransactions: NexusGenRootTypes['BlotterType'][]; // [BlotterType!]!
+    allUsers: NexusGenRootTypes['User'][]; // [User!]!
+    bestmarketBySession: NexusGenRootTypes['BestMarketType'][]; // [BestMarketType!]!
     check: NexusGenRootTypes['UserSession'] | null; // UserSession
     getCurrency: NexusGenRootTypes['Currency'][]; // [Currency!]!
     getCurrencyBySession: NexusGenRootTypes['Currency'][]; // [Currency!]!
-    getFxSessionCurrencies: NexusGenRootTypes['FxSessionCurrency'][]; // [FxSessionCurrency!]!
-    getMmkSessionCurrencies: NexusGenRootTypes['MmkSessionCurrency'][]; // [MmkSessionCurrency!]!
+    getFxsessionCurrencies: NexusGenRootTypes['FxSessionCurrency'][]; // [FxSessionCurrency!]!
+    getMarket: NexusGenRootTypes['Market'][]; // [Market!]!
+    getMmksessionCurrencies: NexusGenRootTypes['MmkSessionCurrency'][]; // [MmkSessionCurrency!]!
     getTenors: NexusGenRootTypes['Tenor'][]; // [Tenor!]!
     graphById: NexusGenRootTypes['GraphData'][]; // [GraphData!]!
     graphByIdFinal: NexusGenRootTypes['GraphData'][]; // [GraphData!]!
@@ -2152,6 +2148,9 @@ export interface NexusGenFieldTypes {
     meAdmin: NexusGenRootTypes['UserAdminWithType'] | null; // UserAdminWithType
     rateBySession: NexusGenRootTypes['MarketRateType'][]; // [MarketRateType!]!
     sessionCheck: NexusGenRootTypes['UserSession']; // UserSession!
+    sessionCurrencies: NexusGenRootTypes['UserSession']; // UserSession!
+    usersById: NexusGenRootTypes['User'] | null; // User
+    usersBySession: NexusGenRootTypes['UserSession'][]; // [UserSession!]!
   }
   RealForwardRate: { // field return type
     id: number; // Int!
@@ -3313,8 +3312,6 @@ export interface NexusGenFieldTypeNames {
     userSessionId: 'Int'
   }
   Mutation: { // field return type name
-    CreateNews: 'News'
-    CreateUserSession: 'UserSession'
     acceptMmk: 'MmkBlotter'
     acceptNegotiateForward: 'FwdBlotter'
     acceptNegotiateSpot: 'SpotBlotter'
@@ -3342,7 +3339,9 @@ export interface NexusGenFieldTypeNames {
     createForwardCorporate: 'ForwardCorporate'
     createGraph: 'Graph'
     createMmkCorporate: 'SpotBestDealers'
+    createNews: 'News'
     createSpotCorporate: 'SpotBestDealers'
+    createUserSession: 'UserSession'
     heartbreak: 'Boolean'
     isClosedSession: 'SessionConfig'
     loadSession: 'Session'
@@ -3433,24 +3432,20 @@ export interface NexusGenFieldTypeNames {
     value: 'Float'
   }
   Query: { // field return type name
-    AllCalls: 'BlotterType'
-    AllOnlineUsers: 'UserSession'
-    AllSessionNews: 'News'
-    AllTransactions: 'BlotterType'
-    AllUsers: 'User'
-    BestmarketBySession: 'BestMarketType'
-    GetMarket: 'Market'
-    GetTenors: 'Tenor'
-    SessionCurrencies: 'UserSession'
-    UsersById: 'User'
-    UsersBySession: 'UserSession'
     alfaGraphs: 'Graphs'
     allAdmins: 'UserAdmin'
+    allCalls: 'BlotterType'
+    allOnlineUsers: 'UserSession'
+    allSessionNews: 'News'
+    allTransactions: 'BlotterType'
+    allUsers: 'User'
+    bestmarketBySession: 'BestMarketType'
     check: 'UserSession'
     getCurrency: 'Currency'
     getCurrencyBySession: 'Currency'
-    getFxSessionCurrencies: 'FxSessionCurrency'
-    getMmkSessionCurrencies: 'MmkSessionCurrency'
+    getFxsessionCurrencies: 'FxSessionCurrency'
+    getMarket: 'Market'
+    getMmksessionCurrencies: 'MmkSessionCurrency'
     getTenors: 'Tenor'
     graphById: 'GraphData'
     graphByIdFinal: 'GraphData'
@@ -3506,6 +3501,9 @@ export interface NexusGenFieldTypeNames {
     meAdmin: 'UserAdminWithType'
     rateBySession: 'MarketRateType'
     sessionCheck: 'UserSession'
+    sessionCurrencies: 'UserSession'
+    usersById: 'User'
+    usersBySession: 'UserSession'
   }
   RealForwardRate: { // field return type name
     id: 'Int'
@@ -3863,15 +3861,6 @@ export interface NexusGenFieldTypeNames {
 
 export interface NexusGenArgTypes {
   Mutation: {
-    CreateNews: { // args
-      name: string; // String!
-      sid: number; // Int!
-    }
-    CreateUserSession: { // args
-      code: string; // String!
-      id: number; // Int!
-      session: string; // String!
-    }
     acceptMmk: { // args
       id: number; // Int!
       type: boolean; // Boolean!
@@ -4000,11 +3989,20 @@ export interface NexusGenArgTypes {
       tenorId: number; // Int!
       type: boolean; // Boolean!
     }
+    createNews: { // args
+      name: string; // String!
+      sid: number; // Int!
+    }
     createSpotCorporate: { // args
       amount: number; // Int!
       currencyId: number; // Int!
       sessionId: number; // Int!
       type: boolean; // Boolean!
+    }
+    createUserSession: { // args
+      code: string; // String!
+      id: number; // Int!
+      session: string; // String!
     }
     isClosedSession: { // args
       id: number; // Int!
@@ -4064,32 +4062,26 @@ export interface NexusGenArgTypes {
     }
   }
   Query: {
-    AllCalls: { // args
+    allCalls: { // args
       id: number; // Int!
       marketId: number; // Int!
     }
-    AllTransactions: { // args
+    allTransactions: { // args
       id: number; // Int!
       marketId: number; // Int!
     }
-    BestmarketBySession: { // args
+    bestmarketBySession: { // args
       id?: number | null; // Int
       marketId?: number | null; // Int
       tenorId?: number | null; // Int
     }
-    UsersById: { // args
-      id?: number | null; // Int
-    }
-    UsersBySession: { // args
-      id?: number | null; // Int
-    }
     getCurrencyBySession: { // args
       id?: number | null; // Int
     }
-    getFxSessionCurrencies: { // args
+    getFxsessionCurrencies: { // args
       id?: number | null; // Int
     }
-    getMmkSessionCurrencies: { // args
+    getMmksessionCurrencies: { // args
       id?: number | null; // Int
     }
     graphById: { // args
@@ -4202,6 +4194,12 @@ export interface NexusGenArgTypes {
       id?: number | null; // Int
       marketId?: number | null; // Int
       tenorId?: number | null; // Int
+    }
+    usersById: { // args
+      id?: number | null; // Int
+    }
+    usersBySession: { // args
+      id?: number | null; // Int
     }
   }
   Subscription: {

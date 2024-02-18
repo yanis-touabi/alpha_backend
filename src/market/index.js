@@ -9,13 +9,13 @@ const { extendType, objectType, intArg, unionType, nonNull } = require('nexus')
 const Query = extendType({
     type: 'Query',
     definition(t) {
-        t.nonNull.list.nonNull.field('GetMarket', {
+        t.nonNull.list.nonNull.field('getMarket', {
             type: 'Market',
             resolve: (_, args, context) => {
                 return context.prisma.market.findMany()
             },
         }),
-            t.nonNull.list.nonNull.field('GetTenors', {
+            t.nonNull.list.nonNull.field('getTenors', {
                 type: 'Tenor',
                 resolve: (_, args, context) => {
                     return context.prisma.tenor.findMany()
@@ -79,7 +79,7 @@ const Query = extendType({
                     }))
                 },
             }),
-            t.nonNull.list.nonNull.field('BestmarketBySession', {
+            t.nonNull.list.nonNull.field('bestmarketBySession', {
                 type: 'BestMarketType',
                 args: {
                     id: intArg(),
@@ -133,7 +133,7 @@ const Query = extendType({
                     }))
                 },
             }),
-            t.nonNull.list.nonNull.field('AllCalls', {
+            t.nonNull.list.nonNull.field('allCalls', {
                 type: 'BlotterType',
                 args: {
                     id: nonNull(intArg()),
@@ -187,7 +187,7 @@ const Query = extendType({
                     }))
                 }
             })
-        t.nonNull.list.nonNull.field('AllTransactions', {
+        t.nonNull.list.nonNull.field('allTransactions', {
             type: 'BlotterType',
             args: {
                 id: nonNull(intArg()),

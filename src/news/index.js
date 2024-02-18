@@ -7,7 +7,7 @@ const { getUserId } = require('../auth/jwt')
 const Mutation = extendType({
     type: 'Mutation',
     definition(t) {
-        t.nonNull.field('CreateNews', {
+        t.nonNull.field('createNews', {
             type: 'News',
             args: {
                 name: nonNull(stringArg()),
@@ -32,7 +32,7 @@ const Mutation = extendType({
 const Query = extendType({
     type: 'Query',
     definition(t) {
-        t.nonNull.list.nonNull.field('AllSessionNews', {
+        t.nonNull.list.nonNull.field('allSessionNews', {
             type: 'News',
             resolve: async (_, args, context) => {
                 const userId = getUserId(context)

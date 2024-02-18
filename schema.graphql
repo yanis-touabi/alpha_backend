@@ -938,8 +938,6 @@ type MmkUserScore {
 }
 
 type Mutation {
-  CreateNews(name: String!, sid: Int!): News!
-  CreateUserSession(code: String!, id: Int!, session: String!): UserSession!
   acceptMmk(id: Int!, type: Boolean!): MmkBlotter
   acceptNegotiateForward(id: Int!, type: Boolean!): FwdBlotter
   acceptNegotiateSpot(id: Int!, type: Boolean!): SpotBlotter
@@ -967,7 +965,9 @@ type Mutation {
   createForwardCorporate(amount: Int!, currencyId: Int!, sessionId: Int!, tenorId: Int!, type: Boolean!): ForwardCorporate
   createGraph(gid: Int!, sid: Int!): Graph!
   createMmkCorporate(amount: Int!, currencyId: Int!, sessionId: Int!, tenorId: Int!, type: Boolean!): SpotBestDealers
+  createNews(name: String!, sid: Int!): News!
   createSpotCorporate(amount: Int!, currencyId: Int!, sessionId: Int!, type: Boolean!): SpotBestDealers
+  createUserSession(code: String!, id: Int!, session: String!): UserSession!
   heartbreak: Boolean
   isClosedSession(id: Int!): SessionConfig!
   loadSession: Session
@@ -1071,24 +1071,20 @@ type Position {
 }
 
 type Query {
-  AllCalls(id: Int!, marketId: Int!): [BlotterType!]!
-  AllOnlineUsers: [UserSession!]!
-  AllSessionNews: [News!]!
-  AllTransactions(id: Int!, marketId: Int!): [BlotterType!]!
-  AllUsers: [User!]!
-  BestmarketBySession(id: Int, marketId: Int, tenorId: Int): [BestMarketType!]!
-  GetMarket: [Market!]!
-  GetTenors: [Tenor!]!
-  SessionCurrencies: UserSession!
-  UsersById(id: Int): User
-  UsersBySession(id: Int): [UserSession!]!
   alfaGraphs: [Graphs!]!
   allAdmins: [UserAdmin!]!
+  allCalls(id: Int!, marketId: Int!): [BlotterType!]!
+  allOnlineUsers: [UserSession!]!
+  allSessionNews: [News!]!
+  allTransactions(id: Int!, marketId: Int!): [BlotterType!]!
+  allUsers: [User!]!
+  bestmarketBySession(id: Int, marketId: Int, tenorId: Int): [BestMarketType!]!
   check: UserSession
   getCurrency: [Currency!]!
   getCurrencyBySession(id: Int): [Currency!]!
-  getFxSessionCurrencies(id: Int): [FxSessionCurrency!]!
-  getMmkSessionCurrencies(id: Int): [MmkSessionCurrency!]!
+  getFxsessionCurrencies(id: Int): [FxSessionCurrency!]!
+  getMarket: [Market!]!
+  getMmksessionCurrencies(id: Int): [MmkSessionCurrency!]!
   getTenors: [Tenor!]!
   graphById(gid: Int!, id: Int!): [GraphData!]!
   graphByIdFinal(gid: Int!, id: Int!, sid: Int!): [GraphData!]!
@@ -1144,6 +1140,9 @@ type Query {
   meAdmin: UserAdminWithType
   rateBySession(currencyId: Int, id: Int, marketId: Int, tenorId: Int): [MarketRateType!]!
   sessionCheck: UserSession!
+  sessionCurrencies: UserSession!
+  usersById(id: Int): User
+  usersBySession(id: Int): [UserSession!]!
 }
 
 input RateInput {

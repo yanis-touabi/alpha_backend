@@ -78,7 +78,7 @@ const Query = extendType({
         return context.prisma.currency.findMany()
       },
     })
-    t.nonNull.list.nonNull.field('getFxSessionCurrencies', {
+    t.nonNull.list.nonNull.field('getFxsessionCurrencies', {
       type: 'FxSessionCurrency',
       args: {
         id: intArg(),
@@ -91,7 +91,7 @@ const Query = extendType({
         })
       },
     })
-    t.nonNull.list.nonNull.field('getMmkSessionCurrencies', {
+    t.nonNull.list.nonNull.field('getMmksessionCurrencies', {
       type: 'MmkSessionCurrency',
       args: {
         id: intArg(),

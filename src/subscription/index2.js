@@ -29,7 +29,7 @@ const Subscription = subscriptionType({
         })
       },
     })
-    t.nonNull.list.nonNull.field('BestmarketBySession', {
+    t.nonNull.list.nonNull.field('bestmarketBySession', {
       type: "SpotBestMarketRate",
       args: {
         id: intArg(),

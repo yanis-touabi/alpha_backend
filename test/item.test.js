@@ -6,11 +6,11 @@ describe("Testing addDirectSwap Mutation", () => {
     test("Insert DirectSwap and verify a response", async () => {
         // Define the GraphQL mutation
         const mutation = `
-      mutation CreateNews(
+      mutation createNews(
         $name: String!
         $sid: Int!
       ) {
-        CreateNews(
+        createNews(
           name: $name
           sid: $sid
         ) {
@@ -52,7 +52,7 @@ describe("Testing addDirectSwap Mutation", () => {
         }
 
         // Ensure the response contains the expected data
-        expect(responseData.data.CreateNews).toHaveProperty(
+        expect(responseData.data.createNews).toHaveProperty(
             "id"
         );
 
