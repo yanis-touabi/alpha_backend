@@ -2,6 +2,7 @@ const { extendType, intArg, booleanArg, floatArg, nonNull } = require('nexus')
 const { prisma } = require('../../../context.js')
 const { GraphQLError } = require('graphql')
 const { getSession, getUserSessionId } = require('../../../utils/index.js')
+const { updateMmkScore } = require('../../../utils/types.js')
 
 /**
  * @namespace NegotiateMmkQuery
@@ -218,7 +219,7 @@ const NegotiateMmkMutation = extendType({
      * @name accept
      * @function
      */
-    t.field('acceptMmk', {
+    t.field('acceptNegotiateMmk', {
       type: 'MmkBlotter',
       args: {
         id: nonNull(intArg()), // You should pass the ID of the negotiation to update
@@ -244,7 +245,7 @@ const NegotiateMmkMutation = extendType({
           )
         }
 
-        const updatedTransaction = await context.prisma.mmkTransaction.update({
+        await context.prisma.mmkTransaction.update({
           where: {
             id: existingNegotiation.transactionId,
           },
@@ -278,6 +279,21 @@ const NegotiateMmkMutation = extendType({
           senderId: MmkBlotter.senderId,
         })
 
+        await updateMmkScore({
+          prisma: context.prisma,
+          usersId: [{
+            id: MmkBlotter.senderId,
+            type: !MmkBlotter.action
+          }, {
+            id: MmkBlotter.recipientId,
+            type: MmkBlotter.action
+          }],
+          price: MmkBlotter.action ? MmkBlotter.deposit : MmkBlotter.loan,
+          amount: MmkBlotter.amount,
+          currencyId: MmkBlotter.currencyId,
+          tenorId: MmkBlotter.tenorId,
+          market: 1
+        })
         return MmkBlotter
       },
     })

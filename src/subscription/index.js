@@ -155,6 +155,37 @@ const Subscription = subscriptionType({
       resolve: (payload) => {
         return payload.data
       },
+    }),
+      t.field('subscribeMmkNegotiate', {
+        type: "NegotiateMmk",
+        subscribe: (payload, args, ctx) => {
+          const userId = getSocketUserId(ctx)
+          return pipe(
+            ctx.pubsub.asyncIterator('MMK_NEGOTIATE'),
+            filter((payload) => {
+              return payload.id == userId
+            }),
+          )
+        },
+        resolve: (payload) => {
+          return payload.data
+        },
+      })
+    t.field('subscribeMmkCorporate', {
+      type: "MmkBestDealers",
+      subscribe: (payload, args, ctx) => {
+        const userId = getSocketUserId(ctx)
+        const session = getSocketSession(ctx)
+        return pipe(
+          ctx.pubsub.asyncIterator('MMK_CORPORATE'),
+          filter((payload) => {
+            return (payload.id != userId || payload.id == 0) && payload.data.sessionId == session.id
+          }),
+        )
+      },
+      resolve: (payload) => {
+        return payload.data
+      },
     })
   },
 })

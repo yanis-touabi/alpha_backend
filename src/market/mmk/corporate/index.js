@@ -9,6 +9,7 @@ const {
 const { prisma } = require('../../../context.js')
 const { GraphQLError } = require('graphql')
 const { getUserSessionId, getSession } = require('../../../utils/index.js')
+const { updateMmkScore } = require('../../../utils/types.js')
 
 /**
  * @namespace CorporateMmk
@@ -116,7 +117,7 @@ const CorporateMutation = extendType({
             },
             resolve: async (_, args, context) => {
                 // Create a new Transaction
-                const sessionRate = await context.prisma.sessionMmkRate.findFirst({
+                const sessionRate = await context.prisma.mmkLastSessionRate.findFirst({
                     where: {
                         currencyId: args.currencyId,
                         tenorId: args.tenorId,
@@ -145,6 +146,7 @@ const CorporateMutation = extendType({
 
                 const transaction = await context.prisma.mmkTransaction.create({
                     data: {
+                        type: args.type,
                         sessionMmkRateId: sessionRate.id, // Use the sessionRateId obtained from the previous step
                         bestMmkRateLoanId: askId,
                         bestMmkRateDepositId: bidId,
@@ -195,6 +197,24 @@ const CorporateMutation = extendType({
                     })
                     if (blotter) {
                         context.pubsub.publish('MMK_BLOTTER', {
+                            data: blotter,
+                            senderId: blotter.recipientId,
+                        })
+                    }
+                    if (blotter) {
+                        await updateMmkScore({
+                            prisma: context.prisma,
+                            usersId: [{
+                                id: blotter.recipientId,
+                                type: blotter.action
+                            }],
+                            price: blotter.action ? blotter.deposit : blotter.loan,
+                            amount: blotter.amount,
+                            currencyId: blotter.currencyId,
+                            tenorId: blotter.tenorId,
+                            market: 1
+                        })
+                        context.pubsub.publish('SPOT_BLOTTER', {
                             data: blotter,
                             senderId: blotter.recipientId,
                         })

@@ -86,7 +86,7 @@ async function main() {
         link: "forward"
       },
       {
-        name: 'Money Market',
+        name: 'M. Market',
         link: "mmk"
       },
     ],
@@ -162,7 +162,7 @@ main().then(() => {
         startedPos: 1400,
         limit: 120000,
         direct: 120000,
-        starting: '2024-02-08T10:34:54.683Z',
+        starting: '2024-02-17T10:34:54.683Z',
         interval: 7,
         defaultCurrencyId: 1,
         config: {

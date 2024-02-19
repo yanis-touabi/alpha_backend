@@ -113,12 +113,15 @@ const Query = extendType({
       type: "SpotPosition",
       resolve: async (_, args, context) => {
         const userId = getUserId(context)
-        const item = await context.prisma.spotPosition.findMany({
-          where: {
-            userSessionId: userId,
-          },
-        })
-        return item
+        if (userId) {
+          const item = await context.prisma.spotPosition.findMany({
+            where: {
+              userSessionId: userId,
+            },
+          })
+          return item
+        }
+        return []
       },
     })
     t.field('loadUserSpotPositionByCurrency', {

@@ -252,7 +252,7 @@ const UserSession = objectType({
         })
       },
     })
-    t.nonNull.list.nonNull.field('blotterSpot', {
+    t.nonNull.list.nonNull.field('spotBlotter', {
       type: 'SpotBlotter',
       resolve: (parent, _, context) => {
         return context.prisma.spotBlotter.findMany({

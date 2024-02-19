@@ -294,7 +294,7 @@ type FwdBlotter {
   fullnameRecipient: String
   fullnameSender: String
   hedgedId: Int
-  id: Int
+  id: Int!
   isDeposit: Boolean
   isHedged: Boolean
   isLoan: Boolean
@@ -306,7 +306,7 @@ type FwdBlotter {
   sender: UserSession
   senderId: Int
   sessionId: Int
-  tenor: String
+  tenor: Int
   tenorId: Int
   time: DateTime
 }
@@ -658,7 +658,7 @@ type MmkBlotter {
   finished: Boolean
   fullnameRecipient: String
   fullnameSender: String
-  id: Int
+  id: Int!
   loan: Float
   market: String
   marketType: Int
@@ -938,8 +938,8 @@ type MmkUserScore {
 }
 
 type Mutation {
-  acceptMmk(id: Int!, type: Boolean!): MmkBlotter
   acceptNegotiateForward(id: Int!, type: Boolean!): FwdBlotter
+  acceptNegotiateMmk(id: Int!, type: Boolean!): MmkBlotter
   acceptNegotiateSpot(id: Int!, type: Boolean!): SpotBlotter
   addCheckPoint(date: DateTime, id: Int!, value: Float): CustomCount!
   addForwardCorporateDeal(corporateId: Int!, price: Float!): ForwardCorporateDeal
@@ -1131,7 +1131,7 @@ type Query {
   loadUserFwdPosition: [FwdPosition!]!
   loadUserFwdPositionByCurrency(currencyId: Int): [FwdPosition!]!
   loadUserMmkPosition: [MmkPosition!]!
-  loadUserMmkPositionByCurrency(currencyId: Int): [MmkPosition!]!
+  loadUserMmkPositionByTenor(currencyId: Int!, tenorId: Int!): MmkPosition!
   loadUserNegotiateMmk: [NegotiateMmk]
   loadUserNegotiateSpot: [NegotiateSpot]
   loadUserSpotPosition: [SpotPosition!]!
@@ -1348,9 +1348,10 @@ type SpotBestRateHistory {
 
 type SpotBlotter {
   action: Boolean
-  amount: Int
+  amount: Float
   buy: Float
   currency: String
+  currencyId: Int
   dynamicRate: Float
   fullnameRecipient: String
   fullnameSender: String
@@ -1361,7 +1362,7 @@ type SpotBlotter {
   recipientId: Int
   sell: Float
   senderId: Int
-  sessionId: String
+  sessionId: Int
   time: DateTime
 }
 
@@ -1509,6 +1510,8 @@ input SpreadInput {
 type Subscription {
   subscribeMmkBestMatketRate(currencyId: Int!): [MmkBestMarketRate]!
   subscribeMmkBlotter: MmkBlotter
+  subscribeMmkCorporate: MmkBestDealers
+  subscribeMmkNegotiate: NegotiateMmk
   subscribeMmkRate(currencyId: Int!, tenorId: Int!): MmkMarketRate
   subscribeSpotBestMatketRate: [SpotBestMarketRate]!
   subscribeSpotBlotter: SpotBlotter
@@ -1587,7 +1590,6 @@ input UserCreateInput {
 }
 
 type UserSession {
-  blotterSpot: [SpotBlotter!]!
   directForward: [DirectForward!]!
   directMmk: [DirectMmk!]!
   directSpot: [DirectSpot!]!
@@ -1603,6 +1605,7 @@ type UserSession {
   rankSpot: Int!
   rate: [SpotMarketRate!]!
   session: Session!
+  spotBlotter: [SpotBlotter!]!
   user: User!
   userId: Int
   userSpotRate: [SpotMarketRate!]!

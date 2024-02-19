@@ -10,6 +10,7 @@ const {
 const { prisma } = require('../../../context.js')
 const { getUserSessionId, getSession } = require('../../../utils/index.js')
 const { GraphQLError } = require('graphql')
+const { updateMmkScore } = require('../../../utils/types.js')
 
 /**
  * @namespace DirectMmkQuery
@@ -133,7 +134,21 @@ const MmkMutation = extendType({
           data: MmkBlotter,
           senderId: MmkBlotter.senderId,
         })
-
+        await updateMmkScore({
+          prisma: context.prisma,
+          usersId: [{
+            id: MmkBlotter.senderId,
+            type: !MmkBlotter.action
+          }, {
+            id: MmkBlotter.recipientId,
+            type: MmkBlotter.action
+          }],
+          price: MmkBlotter.action ? MmkBlotter.deposit : MmkBlotter.loan,
+          amount: MmkBlotter.amount,
+          currencyId: MmkBlotter.currencyId,
+          tenorId: MmkBlotter.tenorId,
+          market: 1
+        })
         return MmkBlotter
       },
     })

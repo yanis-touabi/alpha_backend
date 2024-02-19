@@ -944,7 +944,7 @@ const FwdBestDealers = objectType({
 const FwdBlotter = objectType({
   name: 'FwdBlotter',
   definition(t) {
-    t.int('id')
+    t.nonNull.int('id')
     t.boolean('action')
     t.float('bid')
     t.float('ask')
@@ -954,7 +954,7 @@ const FwdBlotter = objectType({
     t.int('senderId')
     t.string('fullnameSender')
     t.int('tenorId')
-    t.string('tenor')
+    t.int('tenor')
     t.boolean('finished')
     t.string('market')
     t.int('currencyId')

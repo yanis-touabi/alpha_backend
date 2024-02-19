@@ -25,7 +25,7 @@ const Mutation = extendType({
       },
       resolve: async (_, args, context) => {
         // Create a new Transaction
-        const sessionRate = await context.prisma.sessionRate.findFirst({
+        const sessionRate = await context.prisma.spotLastSessionRate.findFirst({
           where: {
             currencyId: args.currencyId,
             sessionId: args.sessionId
@@ -108,7 +108,8 @@ const Mutation = extendType({
               }],
               price: blotter.action ? blotter.sell : blotter.buy,
               amount: blotter.amount,
-              currencyId: blotter.currencyId
+              currencyId: blotter.currencyId,
+              market: 1
             })
             context.pubsub.publish('SPOT_BLOTTER', {
               data: blotter,

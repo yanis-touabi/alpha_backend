@@ -318,7 +318,7 @@ function ExcelDateToJSDate(serial) {
 
 // UPDATE_SPOT_SCORE
 
-const updateSpotScore = async ({ prisma, usersId = [], currencyId, price, amount }) => {
+const updateSpotScore = async ({ prisma, usersId = [], currencyId, price, amount, market }) => {
   const queries = []
   for (let i = 0; i < usersId.length; i++) {
     const user = usersId[i];
@@ -331,6 +331,8 @@ const updateSpotScore = async ({ prisma, usersId = [], currencyId, price, amount
       }
     })
     if (user.type) {
+      let pnl = (price - data.avgBuy) * amount
+      if (pnl > 0) pnl = pnl * market
       queries.push(prisma.spotUserScore.update({
         where: {
           id: data.id
@@ -341,10 +343,12 @@ const updateSpotScore = async ({ prisma, usersId = [], currencyId, price, amount
           },
           amount: data.amount - amount,
           avgSell: (data.avgSell * data.sellCount + price) / (data.sellCount + 1),
-          staticPnl: data.staticPnl + (price - data.avgBuy) * amount
+          staticPnl: data.staticPnl + pnl
         }
       }))
     } else {
+      let pnl = (data.avgSell - price) * amount
+      if (pnl > 0) pnl = pnl * market
       queries.push(prisma.spotUserScore.update({
         where: {
           id: data.id
@@ -355,7 +359,7 @@ const updateSpotScore = async ({ prisma, usersId = [], currencyId, price, amount
           },
           amount: data.amount + amount,
           avgBuy: (data.avgBuy * data.buyCount + price) / (data.buyCount + 1),
-          staticPnl: data.staticPnl + (data.avgSell - price) * amount
+          staticPnl: data.staticPnl + pnl
         }
       }))
     }
@@ -363,6 +367,55 @@ const updateSpotScore = async ({ prisma, usersId = [], currencyId, price, amount
   }
 }
 
+const updateMmkScore = async ({ prisma, usersId = [], currencyId, tenorId, price, amount, market }) => {
+  const queries = []
+  for (let i = 0; i < usersId.length; i++) {
+    const user = usersId[i];
+    const data = await prisma.mmkUserScore.findUnique({
+      where: {
+        userSessionId_currencyId_tenorId: {
+          userSessionId: user.id,
+          currencyId: currencyId,
+          tenorId: tenorId,
+        }
+      }
+    })
+    if (user.type) {
+      let pnl = (price - data.avgLoan) * amount
+      if (pnl > 0) pnl = pnl * market
+      queries.push(prisma.mmkUserScore.update({
+        where: {
+          id: data.id
+        },
+        data: {
+          depositCount: {
+            increment: 1,
+          },
+          amount: data.amount - amount,
+          avgDeposit: (data.avgDeposit * data.depositCount + price) / (data.depositCount + 1),
+          staticPnl: data.staticPnl + pnl
+        }
+      }))
+    } else {
+      let pnl = (data.avgDeposit - price) * amount
+      if (pnl > 0) pnl = pnl * market
+      queries.push(prisma.mmkUserScore.update({
+        where: {
+          id: data.id
+        },
+        data: {
+          loanCount: {
+            increment: 1,
+          },
+          amount: data.amount + amount,
+          avgLoan: (data.avgLoan * data.loanCount + price) / (data.loanCount + 1),
+          staticPnl: data.staticPnl + pnl
+        }
+      }))
+    }
+    await prisma.$transaction(queries)
+  }
+}
 
 module.exports = {
   DateTime,
@@ -376,5 +429,6 @@ module.exports = {
   ExcelDateToJSDate,
   updateRank,
   writeToLogFile,
-  updateSpotScore
+  updateSpotScore,
+  updateMmkScore
 }

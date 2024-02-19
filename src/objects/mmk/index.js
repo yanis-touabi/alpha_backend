@@ -959,7 +959,7 @@ const MmkBestDealers = objectType({
 const MmkBlotter = objectType({
   name: 'MmkBlotter',
   definition(t) {
-    t.int('id')
+    t.nonNull.int('id')
     t.string('market')
     t.boolean('action')
     t.int('senderId')

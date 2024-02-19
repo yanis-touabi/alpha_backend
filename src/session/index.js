@@ -35,7 +35,6 @@ const Query = objectType({
                     return context.prisma.session.findMany({
                         include: {
                             news: true,
-                            sessionCurrency: true,
                             spread: true,
                             graph: true,
                             users: true,
@@ -58,7 +57,6 @@ const Query = objectType({
                         session: {
                             include: {
                                 news: true,
-                                sessionCurrency: true,
                                 spread: true,
                                 graph: true,
                                 users: true,

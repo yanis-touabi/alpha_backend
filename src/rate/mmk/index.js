@@ -60,17 +60,19 @@ const mmkRateQuery = extendType({
         return item
       },
     })
-    t.nonNull.list.nonNull.field('loadUserMmkPositionByCurrency', {
+    t.nonNull.field('loadUserMmkPositionByTenor', {
       type: "MmkPosition",
       args: {
-        currencyId: intArg()
+        currencyId: nonNull(intArg()),
+        tenorId: nonNull(intArg())
       },
       resolve: async (_, args, context) => {
         const userId = getUserId(context)
-        const item = await context.prisma.mmkPosition.findMany({
+        const item = await context.prisma.mmkPosition.findFirst({
           where: {
             userSessionId: userId,
-            currencyId: args.currencyId
+            currencyId: args.currencyId,
+            tenorId: args.tenorId,
           },
         })
         return item

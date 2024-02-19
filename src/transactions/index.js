@@ -83,7 +83,21 @@ const Query = extendType({
                     }
                 })
 
-                return value
+                return value.map((v) => {
+                    if (v.senderId == user) {
+                        return {
+                            ...v,
+                            action: !v.action,
+                            senderId: v.recipientId,
+                            recipientId: v.senderId,
+                            fullnameRecipient: v.fullnameSender,
+                            fullnameSender: v.fullnameRecipient,
+                            loan: v.deposit,
+                            deposit: v.loan
+                        }
+                    }
+                    return v
+                })
             }
         })
     }
