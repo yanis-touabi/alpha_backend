@@ -20,7 +20,8 @@ const Mutation = extendType({
                         sessionId: args.sid
                     }
                 })
-                context.pubsub.publish('loadNews', value)
+                console.log("work")
+                context.pubsub.publish('ADD_NEWS_SESSION', value)
                 return value
             }
         })

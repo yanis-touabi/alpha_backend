@@ -238,6 +238,59 @@ const Query = extendType({
                 }))
             }
         })
+
+        t.nonNull.list.nonNull.field('allTraders', {
+            type: 'TraderType',
+            args: {
+                id: nonNull(intArg()),
+                marketId: nonNull(intArg())
+            },
+            resolve: async (_, args, context) => {
+                console.log(args)
+                switch (args.marketId) {
+                    case 1: {
+                        const value = await context.prisma.userSession.findMany({
+                            where: {
+                                sessionId: args.id,
+                            },
+                            orderBy: {
+                                id: 'desc',
+                            },
+                        })
+                        return value.map((v) => ({
+                            ...v,
+                            type: 1
+                        }))
+                    }
+                    case 2: {
+                        const value = await context.prisma.userSession.findMany({
+                            where: {
+                                sessionId: args.id,
+                            },
+                            orderBy: {
+                                id: 'desc',
+                            },
+                        })
+                        return value.map((v) => ({
+                            ...v,
+                            type: 2
+                        }))
+                    }
+                }
+                const value = await context.prisma.userSession.findMany({
+                    where: {
+                        sessionId: args.id,
+                    },
+                    orderBy: {
+                        id: 'desc',
+                    },
+                })
+                return value.map((v) => ({
+                    ...v,
+                    type: 3
+                }))
+            }
+        })
     },
 })
 
@@ -307,6 +360,20 @@ const BlotterType = unionType({
             case 2: return "FwdBlotter";
         }
         return "MmkBlotter";
+    },
+})
+
+const TraderType = unionType({
+    name: 'TraderType',
+    definition(t) {
+        t.members("SpotTrader", 'MmkTrader', 'FwdTrader')
+    },
+    resolveType: (v) => {
+        switch (v.type) {
+            case 1: return "SpotTrader";
+            case 2: return "FwdTrader";
+        }
+        return "MmkTrader";
     },
 })
 
@@ -409,6 +476,7 @@ module.exports = {
     SpotBlotter,
     // Swap,
     MarketRateType,
+    TraderType,
     Mmk,
     Query,
     Market, BestMarketType

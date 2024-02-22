@@ -68,13 +68,17 @@ const Mutation = extendType({
         cid: nonNull(intArg()),
       },
       resolve: async (_, args, context) => {
-        return context.prisma.sessionRate.create({
+        const value = await context.prisma.sessionRate.create({
           data: {
             rate: args.rate,
             currencyId: args.cid,
             sessionId: args.sid,
           },
         })
+        context.pubsub.publish("SPOT_RATE", {
+          data: value
+        })
+        return value
       },
     })
   },

@@ -103,6 +103,11 @@ type Chat {
   simple: SimpleChat
 }
 
+input CloseSessionRate {
+  mmkCloseSessionRate: [MmkCloseSessionRate]
+  spotCloseSesisonRate: [SpotCloseSessionRate]
+}
+
 input ConfigCreateInput {
   create: ConfigInput
 }
@@ -420,7 +425,7 @@ type FwdPosition {
 type FwdRank {
   dynamicPnl: Float
   position: Float
-  rank: Int
+  rank: Int!
   session: Session
   sessionId: Int
   staticPnl: Float
@@ -484,6 +489,14 @@ type FwdRealBestMarket {
   type: Boolean
   userId: Int!
   userSessionId: Int!
+}
+
+type FwdTrader {
+  id: Int!
+  position: FwdRank
+  type: Int
+  user: User
+  userId: Int
 }
 
 type FwdTransaction {
@@ -683,6 +696,12 @@ type MmkCentralRate {
   tenorId: Int
 }
 
+input MmkCloseSessionRate {
+  currencyId: Int
+  value_1: Float
+  value_360: Float
+}
+
 type MmkCorporate {
   amount: Int
   finished: Boolean
@@ -818,7 +837,7 @@ type MmkPosition {
 type MmkRank {
   dynamicPnl: Float
   position: Float
-  rank: Int
+  rank: Int!
   session: Session
   sessionId: Int
   staticPnl: Float
@@ -867,8 +886,14 @@ type MmkSessionCurrency {
   id: Int!
   session: Session!
   sessionId: Int!
-  tenor: Tenor!
-  tenorId: Int!
+}
+
+type MmkTrader {
+  id: Int!
+  position: MmkRank
+  type: Int
+  user: User
+  userId: Int
 }
 
 type MmkTransaction {
@@ -958,7 +983,7 @@ type Mutation {
   addUserFwdRate(currencyCvId: Int!, mmkRateDepositCv: Float!, mmkRateDepositValue: Float!, mmkRateLoanCv: Float!, mmkRateLoanValue: Float!, spotValueBuy: Float!, spotValueSell: Float!, tenorId: Int!): FwdRate
   addUserMmkRate(currencyId: Int!, deposit: Float!, loan: Float!, tenorId: Int!): MmkRate
   addUserSpotRate(data: RateInput!): SpotMarketRate!
-  closeSession(data: [SessionItems], id: Int!): SessionConfig!
+  closeSession(data: CloseSessionRate!, id: Int!): SessionCloseRate!
   createAdmin(data: AdminCreateInput!): UserAdmin!
   createChat(msg: String, recipientId: Int!): Chat!
   createCurrency(name: String!): Currency!
@@ -974,7 +999,7 @@ type Mutation {
   loginAdmin(email: String!, password: String!): AuthAdminPayload
   logoutAdmin: Token
   modifyAdmin(data: AdminModifyInput!, id: Int!, permissionLevel: Int, sessions: [Int]): Admin
-  pauseSession(id: Int!): SessionConfig!
+  pauseSession(id: Int!): Boolean!
   refrechAdmin: AuthAdminPayload
   refrechUserToken: AuthPayload
   removeGraph(id: Int!): Graph!
@@ -1076,6 +1101,7 @@ type Query {
   allCalls(id: Int!, marketId: Int!): [BlotterType!]!
   allOnlineUsers: [UserSession!]!
   allSessionNews: [News!]!
+  allTraders(id: Int!, marketId: Int!): [TraderType!]!
   allTransactions(id: Int!, marketId: Int!): [BlotterType!]!
   allUsers: [User!]!
   bestmarketBySession(id: Int, marketId: Int, tenorId: Int): [BestMarketType!]!
@@ -1189,6 +1215,12 @@ type Session {
   startedPos: Int
   starting: DateTime
   users: [UserSession!]!
+}
+
+type SessionCloseRate {
+  closed: Boolean
+  sessionMmkRate: [SessionMmkRate]!
+  sessionRate: [SessionRate]!
 }
 
 type SessionConfig {
@@ -1366,6 +1398,11 @@ type SpotBlotter {
   time: DateTime
 }
 
+input SpotCloseSessionRate {
+  currencyId: Int
+  rate: Float
+}
+
 type SpotCorporate {
   amount: Int
   corporateDeals: [SpotCorporateDeal!]!
@@ -1468,6 +1505,14 @@ type SpotRealBestMarket {
   userSessionId: Int
 }
 
+type SpotTrader {
+  id: Int!
+  position: SpotRank
+  type: Int
+  user: User
+  userId: Int
+}
+
 type SpotTransaction {
   bestSpotRateAskId: Int
   bestSpotRateBidId: Int
@@ -1508,16 +1553,19 @@ input SpreadInput {
 }
 
 type Subscription {
+  subscribeCloseSession: SessionCloseRate
   subscribeMmkBestMatketRate(currencyId: Int!): [MmkBestMarketRate]!
   subscribeMmkBlotter: MmkBlotter
   subscribeMmkCorporate: MmkBestDealers
   subscribeMmkNegotiate: NegotiateMmk
   subscribeMmkRate(currencyId: Int!, tenorId: Int!): MmkMarketRate
+  subscribeNews: News
+  subscribePauseSession: Boolean
   subscribeSpotBestMatketRate: [SpotBestMarketRate]!
   subscribeSpotBlotter: SpotBlotter
   subscribeSpotCorporate: SpotBestDealers
   subscribeSpotNegotiate: NegotiateSpot
-  subscribeSpotRate(currencyId: Int!): SpotMarketRate
+  subscribeSpotRate: Boolean
 }
 
 type SuperUser {
@@ -1540,6 +1588,8 @@ type Token {
   updatedAt: DateTime
   userId: Int
 }
+
+union TraderType = FwdTrader | MmkTrader | SpotTrader
 
 enum Type {
   Buy

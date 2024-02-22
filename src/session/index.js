@@ -116,6 +116,7 @@ const Mutation = objectType({
                     })
                 }
                 catch (e) {
+                    console.log(e.meta)
                     return new GraphQLError(e)
                 }
                 return new GraphQLError(
@@ -217,79 +218,182 @@ const Mutation = objectType({
                 })
             }
         })
-        t.nonNull.field('pauseSession', {
-            type: 'SessionConfig',
+        t.nonNull.boolean('pauseSession', {
             args: {
-                id: nonNull(intArg())
+                id: nonNull(intArg()),
             },
             resolve: async (_, args, context) => {
                 const config = await context.prisma.sessionConfig.findFirst({
                     where: {
-                        sessionId: args.id
-                    }
+                        sessionId: args.id,
+                    },
                 })
                 const value = await context.prisma.sessionConfig.update({
                     data: {
-                        pause: !config.pause
+                        pause: !config.pause,
                     },
                     where: {
-                        sessionId: args.id
-                    }
+                        sessionId: args.id,
+                    },
                 })
-                context.pubsub.publish('loadConfig', {
-                    value: value,
-                    type: 0
+
+                // send notification to each trader to tell them that the session has been paused
+                context.pubsub.publish('PAUSE_SESSION', {
+                    data: value.pause,
+                    sessionId: args.id,
                 })
-                return value
-            }
+
+                return value.pause
+            },
         })
 
         t.nonNull.field('closeSession', {
-            type: 'SessionConfig',
+            type: 'SessionCloseRate',
             args: {
-                data: list(arg({ type: "SessionItems" })),
-                id: nonNull(intArg())
+                data: nonNull(
+                    arg({
+                        type: 'CloseSessionRate',
+                    }),
+                ),
+                id: nonNull(intArg()),
             },
             resolve: async (_, args, context) => {
-                let data = []
+                let sessionRate, sessionMmkRate
                 try {
                     const config = await context.prisma.sessionConfig.findFirst({
                         where: {
-                            sessionId: args.id
-                        }
-                    })
-                    args.data.map((v, i) => {
-                        data.push({
-                            currencyId: v.id,
                             sessionId: args.id,
-                            rate: v.value,
-                            state: config.closed ? 1 : 2
-                        })
+                        },
                     })
-                    const [_v, value] = await context.prisma.$transaction([
-                        context.prisma.sessionRate.createMany({
-                            data: data
-                        }),
-                        context.prisma.sessionConfig.update({
-                            data: {
-                                closed: !config.closed
+
+                    const value = await context.prisma.sessionConfig.update({
+                        data: {
+                            closed: !config.closed,
+                        },
+                        where: {
+                            sessionId: args.id,
+                        },
+                    })
+
+                    // get the spot close session rate and mmk close session rate from the input data
+                    const {
+                        spotCloseSesisonRate: spotCloseSesisonRates,
+                        mmkCloseSessionRate: mmkCloseSessionRates,
+                    } = args.data
+
+                    // test if the session has the market spot
+                    if (spotCloseSesisonRates) {
+                        const dataSpotToInsert = []
+
+                        // loop over the spot session rate
+                        spotCloseSesisonRates.map((spotCloseSessionRate) => {
+                            const { currencyId: spotCurrencyId, rate: spotRateId } =
+                                spotCloseSessionRate
+
+                            // insert each element inside the dataSpotToInsert
+                            dataSpotToInsert.push({
+                                currencyId: spotCurrencyId,
+                                rate: spotRateId,
+                                sessionId: args.id,
+                                state: 1,
+                            })
+                        })
+
+                        // insert data to session Rate
+                        sessionRate = await context.prisma.sessionRate.createMany({
+                            data: dataSpotToInsert,
+                        })
+                    }
+
+                    if (mmkCloseSessionRates) {
+                        const dataMmkToInsert = []
+                        const tenors = await context.prisma.tenor.findMany({
+                            orderBy: {
+                                tenor: 'asc',
                             },
-                            where: {
-                                sessionId: args.id
-                            }
                         })
-                    ])
-                    context.pubsub.publish('loadConfig', {
-                        value: value,
+                        const first_tenor = tenors.shift()
+                        const last_tenor = tenors.pop()
+                        // loop over the mmk session rate
+                        mmkCloseSessionRates.map(async (mmkCloseSessionRate) => {
+                            const {
+                                currencyId: mmkCurrencyId,
+                                value_1,
+                                value_360,
+                            } = mmkCloseSessionRate
+
+                            dataMmkToInsert.push({
+                                currencyId: mmkCurrencyId,
+                                rate: value_1,
+                                sessionId: args.id,
+                                state: 1,
+                                tenorId: first_tenor.id,
+                            })
+
+                            tenors.map((tenor, i) => {
+                                dataMmkToInsert.push({
+                                    currencyId: mmkCurrencyId,
+                                    rate:
+                                        dataMmkToInsert[i].rate *
+                                        (value_360 / last_tenor.tenor) *
+                                        tenor.tenor,
+                                    sessionId: args.id,
+                                    state: 1,
+                                    tenorId: tenor.id,
+                                })
+                            })
+
+                            dataMmkToInsert.push({
+                                currencyId: mmkCurrencyId,
+                                rate: value_360,
+                                sessionId: args.id,
+                                state: 1,
+                                tenorId: last_tenor.id,
+                            })
+                        })
+
+                        // insert data to session Mmk Rate
+                        sessionMmkRate = await context.prisma.sessionMmkRate.createMany({
+                            data: dataMmkToInsert,
+                        })
+                    }
+
+                    let spotValue, mmkValue
+
+                    if (sessionRate) {
+                        // get the spot last session rate
+                        spotValue = await context.prisma.spotLastSessionRate.findMany({
+                            where: {
+                                sessionId: args.id,
+                            },
+                        })
+                    }
+
+                    if (sessionMmkRate) {
+                        // get the spot last session rate
+                        mmkValue = await context.prisma.mmkLastSessionRate.findMany({
+                            where: {
+                                sessionId: args.id,
+                            },
+                        })
+                    }
+
+                    // send notification to each trader to tell them that the session has been paused
+                    let data = {
+                        closed: value.closed,
+                        sessionRate: spotValue ? spotValue : [],
+                        sessionMmkRate: mmkValue ? mmkValue : [],
+                    }
+                    context.pubsub.publish('CLOSE_SESSION', {
                         data: data,
-                        type: 0
+                        id: args.id
                     })
-                    return value;
+
+                    return data
+                } catch (e) {
+                    return new GraphQLError('something Wrong please try again')
                 }
-                catch (e) {
-                    return new GraphQLError("something Wrong please try again")
-                }
-            }
+            },
         })
 
         t.nonNull.field('isClosedSession', {
@@ -484,7 +588,34 @@ const SessionItems = inputObjectType({
 //     },
 // })
 
+const CloseSessionRate = inputObjectType({
+    name: 'CloseSessionRate',
+    definition(t) {
+        t.list.field('spotCloseSesisonRate', { type: 'SpotCloseSessionRate' })
+        t.list.field('mmkCloseSessionRate', { type: 'MmkCloseSessionRate' })
+    },
+})
+
+const SpotCloseSessionRate = inputObjectType({
+    name: 'SpotCloseSessionRate',
+    definition(t) {
+        t.int('currencyId')
+        t.float('rate')
+    },
+})
+
+const MmkCloseSessionRate = inputObjectType({
+    name: 'MmkCloseSessionRate',
+    definition(t) {
+        t.int('currencyId')
+        t.float('value_1')
+        t.float('value_360')
+    },
+})
+
 module.exports = {
+    CloseSessionRate, SpotCloseSessionRate,
+    MmkCloseSessionRate,
     SessionCreateInput, SpreadCreateInput,
     SessionRateCreateInput, SessionCurrencyCreateInput,
     SessionMmkRateInput, SessionMmkRateCreateInput,

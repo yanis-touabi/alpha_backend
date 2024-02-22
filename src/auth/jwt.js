@@ -14,7 +14,7 @@ function getUserId(context) {
             return verifiedToken && Number(verifiedToken.sub)
         }
         catch (e) {
-            return false
+            return 0
         }
     }
 }

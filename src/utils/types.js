@@ -417,6 +417,90 @@ const updateMmkScore = async ({ prisma, usersId = [], currencyId, tenorId, price
   }
 }
 
+
+const updateUsersGame = async ({ prisma, sessionId, marketId, currencyId }) => {
+  const userSessionIds = (await prisma.userSession.findMany({
+    where: {
+      sessionId: sessionId
+    },
+    select: {
+      sessionId: true
+    }
+  })).map(v => v.sessionId)
+  const data = []
+  if (marketId == 1) {
+    const rate = await prisma.spotLastSessionRate.findMany({
+      where: {
+        sessionId: sessionId,
+        currencyId: currencyId
+      }
+    })
+    let item = []
+    userSessionIds.map((userSessionId) => {
+      rate.map((v, i) => {
+        item.push({
+          avgBuy: v.rate,
+          avgSell: v.rate,
+          currencyId: v.currencyId,
+          userSessionId: userSessionId,
+        })
+      })
+    })
+    data.push(prisma.spotUserScore.createMany({
+      data: item
+    }))
+  }
+  else if (marketId == 2) {
+    const rate = await prisma.fwdLastSessionRate.findMany({
+      where: {
+        sessionId: sessionId,
+        currencyId: currencyId
+      }
+    })
+    let item = []
+    userSessionIds.map((userSessionId) => {
+      rate.map((v, i) => {
+        item.push({
+          avgAsk: v.rate,
+          avgBid: v.rate,
+          currencyId: v.currencyId,
+          userSessionId: userSessionId,
+          tenorId: v.tenorId
+        })
+      })
+    })
+    data.push(prisma.fwdUserScore.createMany({
+      data: item
+    }))
+  }
+  else if (marketId == 3) {
+    const rate = await prisma.mmkLastSessionRate.findMany({
+      where: {
+        sessionId: sessionId,
+        currencyId: currencyId
+      }
+    })
+    let item = []
+    userSessionIds.map((userSessionId) => {
+      rate.map((v, i) => {
+        item.push({
+          avgLoan: v.rate,
+          avgDeposit: v.rate,
+          currencyId: v.currencyId,
+          userSessionId: userSessionId,
+          tenorId: v.tenorId
+        })
+      })
+    })
+    data.push(prisma.mmkUserScore.createMany({
+      data: item
+    }))
+  }
+  if (data.length > 0) {
+    await prisma.$transaction(data)
+  }
+}
+
 module.exports = {
   DateTime,
   combineAndUpdateLists,
@@ -430,5 +514,6 @@ module.exports = {
   updateRank,
   writeToLogFile,
   updateSpotScore,
-  updateMmkScore
+  updateMmkScore,
+  updateUsersGame
 }

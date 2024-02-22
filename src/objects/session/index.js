@@ -416,7 +416,81 @@ const UserSession = objectType({
     })
   },
 })
+const SpotTrader = objectType({
+  name: 'SpotTrader',
+  definition(t) {
+    t.nonNull.int('id')
+    t.int('userId')
+    t.int("type", { resolve: () => 1 })
+    t.field('user', {
+      type: "User",
+      resolve: (parent, _, context) => {
+        return context.prisma.user.findUnique({
+          where: { id: parent.userId },
+        })
+      },
+    })
+    t.field('position', {
+      type: "SpotRank",
+      resolve: (parent, _, context) => {
+        return context.prisma.spotRank.findFirst({
+          where: { userSessionId: parent.id },
+        })
+      },
+    })
+  },
+})
 
+const FwdTrader = objectType({
+  name: 'FwdTrader',
+  definition(t) {
+    t.nonNull.int('id')
+    t.int('userId')
+    t.int("type", { resolve: () => 2 })
+    t.field('user', {
+      type: "User",
+      resolve: (parent, _, context) => {
+        return context.prisma.user.findUnique({
+          where: { id: parent.userId },
+        })
+      },
+    })
+    t.field('position', {
+      type: "FwdRank",
+      resolve: (parent, _, context) => {
+        return context.prisma.fwdRank.findFirst({
+          where: { userSessionId: parent.id },
+        })
+      },
+    })
+  },
+})
+
+
+const MmkTrader = objectType({
+  name: 'MmkTrader',
+  definition(t) {
+    t.nonNull.int('id')
+    t.int('userId')
+    t.int("type", { resolve: () => 3 })
+    t.field('user', {
+      type: "User",
+      resolve: (parent, _, context) => {
+        return context.prisma.user.findUnique({
+          where: { id: parent.userId },
+        })
+      },
+    })
+    t.field('position', {
+      type: "MmkRank",
+      resolve: (parent, _, context) => {
+        return context.prisma.mmkRank.findFirst({
+          where: { userSessionId: parent.id },
+        })
+      },
+    })
+  },
+})
 /**
  * Represents a Session in GraphQL.
  * @typedef {object} Session
@@ -604,6 +678,14 @@ const SessionConfig = objectType({
   },
 })
 
+const SessionCloseRate = objectType({
+  name: 'SessionCloseRate',
+  definition(t) {
+    t.boolean('closed')
+    t.nonNull.list.field('sessionMmkRate', { type: "SessionMmkRate" })
+    t.nonNull.list.field('sessionRate', { type: "SessionRate" })
+  },
+})
 const ConfigSession = objectType({
   name: 'ConfigSession',
   definition(t) {
@@ -663,7 +745,6 @@ const MmkSessionCurrency = objectType({
     t.nonNull.int('id')
     t.nonNull.int('currencyId')
     t.nonNull.int('sessionId')
-    t.nonNull.int('tenorId')
     t.nonNull.field('currency', {
       type: 'Currency',
       resolve: (parent, _, context) => {
@@ -677,14 +758,6 @@ const MmkSessionCurrency = objectType({
       resolve: (parent, _, context) => {
         return context.prisma.session.findFirst({
           where: { id: parent.sessionId },
-        })
-      },
-    })
-    t.nonNull.field('tenor', {
-      type: 'Tenor',
-      resolve: (parent, _, context) => {
-        return context.prisma.tenor.findFirst({
-          where: { id: parent.tenorId },
         })
       },
     })
@@ -1086,5 +1159,9 @@ module.exports = {
   Count,
   AuthPayloadV2,
   MinMax,
-  ConfigSession
+  SpotTrader,
+  MmkTrader,
+  FwdTrader,
+  ConfigSession,
+  SessionCloseRate
 }

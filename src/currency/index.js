@@ -1,4 +1,5 @@
 const { stringArg, extendType, nonNull, intArg, floatArg } = require('nexus')
+const { updateUsersGame } = require('../utils/types')
 
 const Mutation = extendType({
   type: 'Mutation',
@@ -18,38 +19,15 @@ const Mutation = extendType({
             rate: args.value
           },
         })
-        context.prisma.userSession.findMany({
-          where: {
-            sessionId: args.sid
-          },
-          select: {
-            id: true
-          }
-        }).then((data) => {
-          let val = data.map(v => ({
-            userSessionId: v.id,
-            buy: args.value,
-            sell: args.value,
-            currencyId: args.cid
-          }
-          ))
-          context.prisma.spotRate.createMany({
-            data: val
-          }).then((data) => {
-            context.pubsub.publish('userRate', {
-              currencyId: args.cid,
-              sessionId: args.sid
-            })
-            context.pubsub.publish('updatemarket')
-            context.pubsub.publish('bestmarket')
-            context.pubsub.publish("admintraders");
-            context.pubsub.publish("bestmarketsession");
-          }).catch(e => {
-            // console.log(e)
-          })
-        }).catch((err) => {
-          // console.log(err)
-        });
+        await updateUsersGame({
+          prisma: context.prisma,
+          currencyId: args.cid,
+          sessionId: args.sid,
+          marketId: 1
+        })
+        context.pubsub.publish("SPOT_RATE", {
+          data: value
+        })
         return value
       },
     })

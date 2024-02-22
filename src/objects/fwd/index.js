@@ -1206,7 +1206,7 @@ const FwdDynamicRate = objectType({
 const FwdRank = objectType({
   name: 'FwdRank',
   definition(t) {
-    t.int('rank')
+    t.nonNull.int('rank')
     t.int('userSessionId')
     t.float('dynamicPnl')
     t.float('staticPnl')

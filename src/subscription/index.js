@@ -95,6 +95,22 @@ const Subscription = subscriptionType({
         return payload.data
       },
     })
+
+    t.boolean('subscribeSpotRate', {
+      subscribe: (payload, args, ctx) => {
+        const session = getSocketSession(ctx)
+        return pipe(
+          ctx.pubsub.asyncIterator('SPOT_RATE'),
+          map((payload) => payload.data),
+          filter((payload) => {
+            return payload.sessionId == session.id
+          }),
+        )
+      },
+      resolve: (payload) => {
+        return payload
+      },
+    })
     //END SPOT
 
     //MMK
@@ -185,6 +201,54 @@ const Subscription = subscriptionType({
       },
       resolve: (payload) => {
         return payload.data
+      },
+    })
+
+    //END MMK
+
+    //SESSION CONFIG
+    t.boolean('subscribePauseSession', {
+      subscribe: (payload, args, ctx) => {
+        const session = getSocketSession(ctx)
+        return pipe(
+          ctx.pubsub.asyncIterator('PAUSE_SESSION'),
+          filter((payload) => {
+            return payload.sessionId == session.id
+          }),
+        )
+      },
+      resolve: (payload) => {
+        return payload.data
+      },
+    })
+    t.field('subscribeCloseSession', {
+      type: "SessionCloseRate",
+      subscribe: (payload, args, ctx) => {
+        const session = getSocketSession(ctx)
+        return pipe(
+          ctx.pubsub.asyncIterator('CLOSE_SESSION'),
+          filter((payload) => {
+            return payload.id == session.id
+          }),
+        )
+      },
+      resolve: (payload) => {
+        return payload.data
+      },
+    })
+    t.field('subscribeNews', {
+      type: "News",
+      subscribe: (payload, args, ctx) => {
+        const session = getSocketSession(ctx)
+        return pipe(
+          ctx.pubsub.asyncIterator('ADD_NEWS_SESSION'),
+          filter((payload) => {
+            return payload.sessionId == session.id
+          }),
+        )
+      },
+      resolve: (payload) => {
+        return payload
       },
     })
   },

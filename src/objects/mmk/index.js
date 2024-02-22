@@ -1264,7 +1264,7 @@ const MmkDynamicRate = objectType({
 const MmkRank = objectType({
   name: 'MmkRank',
   definition(t) {
-    t.int('rank')
+    t.nonNull.int('rank')
     t.int('userSessionId')
     t.float('dynamicPnl')
     t.float('staticPnl')
