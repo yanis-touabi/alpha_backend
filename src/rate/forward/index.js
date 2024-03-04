@@ -28,11 +28,15 @@ const FwdRateQuery = extendType({
      */
     t.nonNull.list.nonNull.field('loadFwdUserRate', {
       type: 'FwdMarketRate',
+      args: {
+        currencyId: intArg()
+      },
       resolve: async (_, args, context) => {
         const userId = getUserId(context)
         return context.prisma.fwdMarketRate.findMany({
           where: {
             userSessionId: userId,
+            currencyId: args.currencyId
           },
         })
       },

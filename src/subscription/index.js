@@ -75,6 +75,7 @@ const Subscription = subscriptionType({
         )
       },
       resolve: (payload) => {
+        console.log(payload)
         return payload.data
       },
     })

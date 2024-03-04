@@ -624,6 +624,18 @@ const Session = objectType({
         return value
       },
     })
+
+    t.nonNull.list.nonNull.field('sessionFwdRate', {
+      type: 'SessionFwdRate',
+      resolve: async (parent, _, context) => {
+        const value = await context.prisma.fwdLastSessionRate.findMany({
+          where: { sessionId: parent.id || undefined },
+        })
+
+        return value
+      },
+    })
+
     t.nonNull.list.nonNull.field('sessionMmkRate', {
       type: 'SessionMmkRate',
       resolve: async (parent, _, context) => {

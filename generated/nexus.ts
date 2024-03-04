@@ -913,6 +913,15 @@ export interface NexusGenObjects {
     id: number; // Int!
     pause?: boolean | null; // Boolean
   }
+  SessionFwdRate: { // root type
+    currencyId?: number | null; // Int
+    date?: NexusGenScalars['DateTime'] | null; // DateTime
+    id: number; // Int!
+    rate?: number | null; // Float
+    sessionId?: number | null; // Int
+    state?: number | null; // Int
+    tenorId?: number | null; // Int
+  }
   SessionMarket: { // root type
     id: number; // Int!
     marketId?: number | null; // Int
@@ -1526,6 +1535,7 @@ export interface NexusGenFieldTypes {
     position: number | null; // Float
     sessionId: number | null; // Int
     staticPnl: number | null; // Float
+    tenor: NexusGenRootTypes['Tenor'] | null; // Tenor
     tenorId: number | null; // Int
     userSessionId: number | null; // Int
   }
@@ -2222,6 +2232,7 @@ export interface NexusGenFieldTypes {
     numComp: string | null; // String
     positionLimit: number | null; // Int
     responsible: NexusGenRootTypes['AdminSession'][]; // [AdminSession!]!
+    sessionFwdRate: NexusGenRootTypes['SessionFwdRate'][]; // [SessionFwdRate!]!
     sessionMmkRate: NexusGenRootTypes['SessionMmkRate'][]; // [SessionMmkRate!]!
     sessionRate: NexusGenRootTypes['SessionRate'][]; // [SessionRate!]!
     spread: NexusGenRootTypes['Spread']; // Spread!
@@ -2238,6 +2249,17 @@ export interface NexusGenFieldTypes {
     closed: boolean | null; // Boolean
     id: number; // Int!
     pause: boolean | null; // Boolean
+  }
+  SessionFwdRate: { // field return type
+    currency: NexusGenRootTypes['Currency']; // Currency!
+    currencyId: number | null; // Int
+    date: NexusGenScalars['DateTime'] | null; // DateTime
+    id: number; // Int!
+    rate: number | null; // Float
+    sessionId: number | null; // Int
+    state: number | null; // Int
+    tenor: NexusGenRootTypes['Tenor']; // Tenor!
+    tenorId: number | null; // Int
   }
   SessionMarket: { // field return type
     id: number; // Int!
@@ -2910,6 +2932,7 @@ export interface NexusGenFieldTypeNames {
     position: 'Float'
     sessionId: 'Int'
     staticPnl: 'Float'
+    tenor: 'Tenor'
     tenorId: 'Int'
     userSessionId: 'Int'
   }
@@ -3606,6 +3629,7 @@ export interface NexusGenFieldTypeNames {
     numComp: 'String'
     positionLimit: 'Int'
     responsible: 'AdminSession'
+    sessionFwdRate: 'SessionFwdRate'
     sessionMmkRate: 'SessionMmkRate'
     sessionRate: 'SessionRate'
     spread: 'Spread'
@@ -3622,6 +3646,17 @@ export interface NexusGenFieldTypeNames {
     closed: 'Boolean'
     id: 'Int'
     pause: 'Boolean'
+  }
+  SessionFwdRate: { // field return type name
+    currency: 'Currency'
+    currencyId: 'Int'
+    date: 'DateTime'
+    id: 'Int'
+    rate: 'Float'
+    sessionId: 'Int'
+    state: 'Int'
+    tenor: 'Tenor'
+    tenorId: 'Int'
   }
   SessionMarket: { // field return type name
     id: 'Int'
@@ -4225,6 +4260,9 @@ export interface NexusGenArgTypes {
     }
     loadFwdUserCorporate: { // args
       action?: boolean | null; // Boolean
+    }
+    loadFwdUserRate: { // args
+      currencyId?: number | null; // Int
     }
     loadGraphNewValues: { // args
       gid: number; // Int!

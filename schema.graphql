@@ -418,6 +418,7 @@ type FwdPosition {
   position: Float
   sessionId: Int
   staticPnl: Float
+  tenor: Tenor
   tenorId: Int
   userSessionId: Int
 }
@@ -1128,7 +1129,7 @@ type Query {
   loadFwdSessionCorporate(sessionId: Int): [FwdBlotter]
   loadFwdUserCorporate(action: Boolean): [FwdBlotter]
   loadFwdUserRank: Int
-  loadFwdUserRate: [FwdMarketRate!]!
+  loadFwdUserRate(currencyId: Int): [FwdMarketRate!]!
   loadGraphNewValues(gid: Int!, id: Int!, skip: Int!): [GraphData!]!
   loadMmkBestMarket(currencyId: Int!): [MmkBestMarketRate!]!
   loadMmkBlotter: [MmkBlotter!]!
@@ -1209,6 +1210,7 @@ type Session {
   numComp: String
   positionLimit: Int
   responsible: [AdminSession!]!
+  sessionFwdRate: [SessionFwdRate!]!
   sessionMmkRate: [SessionMmkRate!]!
   sessionRate: [SessionRate!]!
   spread: Spread!
@@ -1252,6 +1254,18 @@ input SessionCurrencyCreateInput {
 
 input SessionCurrencyInput {
   currencyId: Int
+}
+
+type SessionFwdRate {
+  currency: Currency!
+  currencyId: Int
+  date: DateTime
+  id: Int!
+  rate: Float
+  sessionId: Int
+  state: Int
+  tenor: Tenor!
+  tenorId: Int
 }
 
 input SessionItems {

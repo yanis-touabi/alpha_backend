@@ -303,7 +303,6 @@ const Mutation = extendType({
               ]
             }
           })
-          // console.log(context.req.headers.authorization, value, id)
           if (value === null) {
             context.prisma.socketToken.create({
               data: {
@@ -324,7 +323,11 @@ const Mutation = extendType({
                 context.pubsub.publish("updatemarket");
                 context.pubsub.publish("bestmarketsession");
                 context.pubsub.publish("admintraders");
-              }).catch((e) => { })
+              }).catch((e) => {
+                console.log(context.req.headers.authorization, value, id)
+              })
+            }).catch((e) => {
+              console.log(context.req.headers.authorization, value, id)
             })
           } else {
             await context.prisma.socketToken.update({

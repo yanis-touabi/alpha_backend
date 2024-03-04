@@ -394,23 +394,6 @@ CREATE VIEW public."FwdUserBlotter" AS
 -- Name: FwdFullUserDynamicView; Type: VIEW; Schema: public; Owner: -
 --
 
-CREATE VIEW public."FwdLastSessionRate" AS
-SELECT 
-    forward_formula(sp.rate, mc1.rate, mc2.rate, t.tenor) AS "rate",
-    mc1."sessionId",
-    mc1."currencyId",
-    mc1."tenorId",
-    mc1.date,
-    mc1.state
-FROM "MmkLastSessionRate" mc1 
-JOIN "Session" s 
-ON s."id" = mc1."sessionId"
-JOIN "Tenor" t 
-ON (mc1."tenorId" = t.id)
-JOIN "MmkLastSessionRate" mc2 
-ON (mc2."currencyId" = s."defaultCurrencyId" and mc1."sessionId" = mc2."sessionId" and mc1."tenorId" = mc2."tenorId")
-JOIN "SpotLastSessionRate" sp ON (mc1."currencyId" = sp."currencyId" and mc1."sessionId" = sp."sessionId");
-
 
 
 CREATE VIEW public."FwdFullUserDynamicView"
@@ -734,3 +717,23 @@ CREATE OR REPLACE VIEW public."FairValue"
              JOIN "MmkBestMarketRate" mmkd ON s."defaultCurrencyId" = mmkd."currencyId" AND mmkt."sessionId" = mmkd."sessionId" AND mmkt."tenorId" = mmkd."tenorId"
              JOIN "SpotBestMarketRate" bmr ON mmkt."currencyId" = bmr."currencyId" AND mmkt."sessionId" = bmr."sessionId"
           WHERE bmr.type = false AND mmkd.type = false AND mmkt.type = true) bid ON ask."sessionId" = bid."sessionId" AND ask."currencyId" = bid."currencyId" AND ask."tenorId" = bid."tenorId";
+
+
+CREATE VIEW public."FwdLastSessionRate" AS
+SELECT 
+    row_number() OVER () AS id,
+    forward_formula(sp.rate, mc1.rate, mc2.rate, t.tenor) AS "rate",
+    sp.state,
+    mc1."sessionId",
+    mc1."currencyId",
+    mc1."tenorId",
+    NOW() as date
+FROM "MmkLastSessionRate" mc1 
+JOIN "Session" s 
+ON s."id" = mc1."sessionId"
+JOIN "Tenor" t 
+ON (mc1."tenorId" = t.id)
+JOIN "MmkLastSessionRate" mc2 
+ON (mc2."currencyId" = s."defaultCurrencyId" and mc1."sessionId" = mc2."sessionId" and mc1."tenorId" = mc2."tenorId")
+JOIN "SpotLastSessionRate" sp ON (mc1."currencyId" = sp."currencyId" and mc1."sessionId" = sp."sessionId");
+

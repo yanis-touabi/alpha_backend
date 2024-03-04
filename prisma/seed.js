@@ -162,7 +162,7 @@ main().then(() => {
         startedPos: 1400,
         limit: 120000,
         direct: 120000,
-        starting: '2024-02-17T10:34:54.683Z',
+        starting: '2024-02-27T10:34:54.683Z',
         interval: 7,
         defaultCurrencyId: 1,
         config: {
@@ -259,6 +259,9 @@ main().then(() => {
           create: [
             {
               marketId: 1,
+            },
+            {
+              marketId: 2,
             },
             {
               marketId: 3,

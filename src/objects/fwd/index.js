@@ -1247,6 +1247,48 @@ const FwdPosition = objectType({
     t.float('position')
     t.float('avgAsk')
     t.float('avgBid')
+    t.field('tenor', {
+      type: 'Tenor',
+      resolve: (parent, _, context) => {
+        return context.prisma.tenor.findUnique({
+          where: { id: parent.tenorId },
+        })
+      },
+    })
+  },
+})
+
+
+const SessionFwdRate = objectType({
+  name: 'SessionFwdRate',
+  definition(t) {
+    t.nonNull.int('id')
+    t.float('rate')
+    t.int('state')
+    t.int('sessionId')
+    t.int('currencyId')
+    t.int('tenorId')
+    t.field('date', { type: 'DateTime' })
+    t.nonNull.field('currency', {
+      type: 'Currency',
+      resolve: (parent, _, context) => {
+        return context.prisma.currency.findUnique({
+          where: {
+            id: parent.currencyId,
+          },
+        })
+      },
+    })
+    t.nonNull.field('tenor', {
+      type: 'Tenor',
+      resolve: (parent, _, context) => {
+        return context.prisma.tenor.findUnique({
+          where: {
+            id: parent.tenorId,
+          },
+        })
+      },
+    })
   },
 })
 
@@ -1384,4 +1426,5 @@ module.exports = {
   FwdFullUserDynamicView,
   FwdCentralRate,
   FwdRealBestMarket,
+  SessionFwdRate
 }
