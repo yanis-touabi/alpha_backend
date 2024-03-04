@@ -405,7 +405,7 @@ const SpotMarketRate = extendType({
     }
 })
 const FwdMarketRate = extendType({
-    type: 'SpotMarketRate',
+    type: 'FwdMarketRate',
     definition(t) {
         t.int("market", { resolve: () => 2 })
     }

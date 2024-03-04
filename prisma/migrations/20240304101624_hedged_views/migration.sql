@@ -1,9 +1,12 @@
+-- SQLBook: Code
 -- This is an empty migration.
 DROP VIEW public."FwdLastSessionRate";
 CREATE VIEW public."FwdLastSessionRate" AS
 SELECT 
     row_number() OVER () AS id,
     forward_formula(sp.rate, mc1.rate, mc2.rate, t.tenor) AS "rate",
+     mc2.rate as "vRate",
+     mc1.rate as "cvRate",
     sp.state,
     mc1."sessionId",
     mc1."currencyId",

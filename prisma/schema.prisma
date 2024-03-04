@@ -554,10 +554,10 @@ model FwdRate {
   id            Int      @id @default(autoincrement())
   buy           Float
   sell          Float
-  depositValue  Float
-  loanValue     Float
-  depositCv     Float
-  loanCv        Float
+  vDeposit      Float
+  vLoan         Float
+  cvDeposit     Float
+  cvLoan        Float
   userSessionId Int
   currencyId    Int
   tenorId       Int
@@ -956,24 +956,24 @@ view FwdRateView {
 
 // FwdBestRateHistory view
 view FwdBestRateHistory {
-  id            Int    @unique
+  id            Int     @unique
   fwdRateId     Int
   bid           Float
   ask           Float
   tenorId       Int
   currencyId    Int
   userSessionId Int
-  type          String
+  type          Boolean
   sessionId     Int
 }
 
 // FwdBestMarketRate view
 view FwdBestMarketRate {
-  id            Int      @unique
-  bestFwdId     Int
+  id            Int
+  bestFwdId     Int      @unique
   bid           Float
   ask           Float
-  type          String
+  type          Boolean
   userId        Int
   email         String
   baned         Boolean
@@ -1247,6 +1247,8 @@ view RealForwardRate {
 view FwdLastSessionRate {
   id         Int      @unique
   rate       Float
+  vRate      Float
+  cvRate     Float
   state      Int
   sessionId  Int
   currencyId Int

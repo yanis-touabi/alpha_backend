@@ -60,13 +60,12 @@ const corporateQuery = extendType({
           return new GraphQLError('invalid Token')
         }
 
-        const loadFwdCorporateDeal =
-          await context.prisma.fwdBlotter.findMany({
-            where: {
-              recipientId: userSessionId,
-              market: 'CORPORATE',
-            },
-          })
+        const loadFwdCorporateDeal = await context.prisma.fwdBlotter.findMany({
+          where: {
+            recipientId: userSessionId,
+            market: 'CORPORATE',
+          },
+        })
 
         return loadFwdCorporateDeal
       },
@@ -117,12 +116,13 @@ const CorporateMutation = extendType({
               currencyId: args.currencyId,
             },
           })
-        const createdForward = await context.prisma.forwardCorporate.create({
+        const createdForward = await context.prisma.fwdBestDealers.findUnique({
           where: {
-            id: createdForwardCorporate.id
+            id: createdForwardCorporate.id,
+            id: 0,
           },
         })
-        context.pubsub.publish('FORWARD_CORPORATE', {
+        context.pubsub.publish('FWD_CORPORATE', {
           data: createdForward,
         })
 
@@ -143,14 +143,21 @@ const CorporateMutation = extendType({
             },
           })
 
+          context.pubsub.publish('FWD_CORPORATE', {
+            data: {
+              ...createdForward,
+              finished: true,
+            },
+            id: 0,
+          })
+
           if (blotter) {
-            context.pubsub.publish('FORWARD_BLOTTER', {
+            context.pubsub.publish('FWD_BLOTTER', {
               data: blotter,
               senderId: blotter.recipientId,
             })
           }
         }, delayInMilliseconds)
-
 
         return createdForwardCorporate
       },
@@ -197,15 +204,15 @@ const CorporateMutation = extendType({
           },
         })
 
-        const createdForward =
-          await context.prisma.fwdBestDealers.findFirst({
-            where: {
-              id: args.corporateId,
-            }
-          })
+        const createdForward = await context.prisma.fwdBestDealers.findFirst({
+          where: {
+            id: args.corporateId,
+          },
+        })
         if (createdForward.dealerId == dealerId) {
-          context.pubsub.publish('FORWARD_CORPORATE', {
+          context.pubsub.publish('FWD_CORPORATE', {
             data: createdForward,
+            id: dealerId,
           })
         }
 

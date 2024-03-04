@@ -7,19 +7,19 @@ const { getUserSessionId, getSession } = require('../../../utils/index.js')
  * @namespace DirectFwd
  */
 
-const DirectForwardQuery = extendType({
+const fwdQuery = extendType({
   type: 'Query',
   definition(t) {
     /**
      * Retrieves a list of completed Direct Forward transactions.
      * @param {boolean} [transactionType] - Filter by transaction type.
-     * @returns {BlotterForward[]} List of completed Direct Forward transactions.
+     * @returns {fwdBlotter[]} List of completed Direct Forward transactions.
      * @throws {GraphQLError} Throws an error if the user session is invalid.
      * @memberOf DirectFwd
-     * @name loadUserDirectForward
+     * @name loadFwdUserDirect
      * @function
      */
-    t.list.field('loadForwardUserDirect', {
+    t.list.field('loadFwdUserDirect', {
       type: 'FwdBlotter',
       args: {
         action: booleanArg(),
@@ -32,11 +32,11 @@ const DirectForwardQuery = extendType({
             where: {
               OR: [
                 {
-                  senderId: userSessionId
+                  senderId: userSessionId,
                 },
                 {
-                  recipientId: userSessionId
-                }
+                  recipientId: userSessionId,
+                },
               ],
               market: 'DIRECT',
               action: args.action,
@@ -46,10 +46,39 @@ const DirectForwardQuery = extendType({
         return loadUserDirectFwdBlotter
       },
     })
+    /**
+     * Retrieves a FairValue object by its ID.
+     * @param {int} currencyId - The ID of the currency associated with the FairValue object.
+     * @param {int} tenorId - The ID of the tenor associated with the FairValue object.
+     * @returns {FairValue | null} The FairValue object, or null if not found.
+     */
+    t.field('loadFairValue', {
+      type: 'FairValue',
+      args: {
+        currencyId: intArg(),
+        tenorId: intArg(),
+      },
+      resolve: async (_, args, context) => {
+        const session = getSession(context)
+        try {
+          const fairValue = await context.prisma.fairValue.findFirst({
+            where: {
+              sessionId: session.id,
+              currencyId: args.currencyId,
+              tenorId: args.tenorId,
+            },
+          })
+          return fairValue
+        } catch (error) {
+          // Handle error
+          console.error('Error fetching fairValue:', error)
+        }
+      },
+    })
   },
 })
 
-const DirectForwardMutation = extendType({
+const fwdMutation = extendType({
   type: 'Mutation',
   definition(t) {
     /**
@@ -67,20 +96,15 @@ const DirectForwardMutation = extendType({
      * @name addDirectForward
      * @function
      */
-    t.field('addForwardDirect', {
+    t.field('addFwdDirectTransaction', {
       type: 'FwdBlotter',
       args: {
         type: nonNull(booleanArg()),
-        forwardRateId: nonNull(intArg()),
+        fwdRateId: nonNull(intArg()),
       },
       resolve: async (_, args, context) => {
         // fetch the recipient id
         const recipientId = getUserSessionId(context)
-
-        // Fetch currencyId based on ForwardRateId
-        const fwdRate = await context.prisma.fwdRateView.findUnique({
-          where: { id: args.forwardRateId },
-        })
 
         // Create a new Transaction
         const transaction = await context.prisma.fwdTransaction.create({
@@ -92,33 +116,32 @@ const DirectForwardMutation = extendType({
         // Create a new DirectForward associated with the Transaction
         const createdDirectForward = await context.prisma.directForward.create({
           data: {
-            type: args.type,
-            fwdRateId: args.forwardRateId,
+            fwdRateId: args.fwdRateId,
             recipientId: recipientId,
             transactionId: transaction.id,
           },
         })
 
         // get the details about the transaction from the fwdBlotter view
-        const BlotterForward = await context.prisma.fwdBlotter.findUnique({
+        const BlotterFwd = await context.prisma.fwdBlotter.findUnique({
           where: {
             id: createdDirectForward.transactionId,
           },
         })
 
         // send subscription
-        context.pubsub.publish('FORWARD_BLOTTER', {
-          data: BlotterForward,
-          senderId: BlotterForward.senderId,
+        context.pubsub.publish('FWD_BLOTTER', {
+          data: BlotterFwd,
+          senderId: BlotterFwd.senderId,
         })
 
-        return BlotterForward
+        return BlotterFwd
       },
     })
   },
 })
 
 module.exports = {
-  DirectForwardMutation,
-  DirectForwardQuery,
+  fwdQuery,
+  fwdMutation,
 }

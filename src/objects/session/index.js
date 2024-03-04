@@ -631,7 +631,6 @@ const Session = objectType({
         const value = await context.prisma.fwdLastSessionRate.findMany({
           where: { sessionId: parent.id || undefined },
         })
-
         return value
       },
     })

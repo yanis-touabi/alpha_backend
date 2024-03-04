@@ -92,11 +92,12 @@ const NegotiateForwardMutation = extendType({
 
         // Create a new NegotiateForward
         const createdNegotiateForward =
-          await context.prisma.NegotiateForward.create({
+          await context.prisma.negotiateForward.create({
             data: {
               amount: args.amount,
               recipientId: recipientId,
               senderId: senderId,
+              currencyId: args.currencyId,
               tenorId: args.tenorId,
               transactionId: transaction.id,
             },
@@ -168,8 +169,8 @@ const NegotiateForwardMutation = extendType({
           // Return a new GraphQLError to create a GraphQL error
           return new GraphQLError(
             'Negotiation element with id: ' +
-            args.id +
-            ' not found or finished',
+              args.id +
+              ' not found or finished',
           )
         }
         if (existingNegotiation.ask == 0 && existingNegotiation.bid == 0) {
@@ -184,7 +185,7 @@ const NegotiateForwardMutation = extendType({
             },
           })
 
-          context.pubsub.publish('FORWARD_NEGOTIATE', {
+          context.pubsub.publish('FWD_NEGOTIATE', {
             negotiateForwardAdded: newNego,
             id: newNego.recipientId,
           })
@@ -223,7 +224,6 @@ const NegotiateForwardMutation = extendType({
             },
           })
 
-
         await context.prisma.fwdTransaction.update({
           where: {
             id: existingNegotiation.transactionId,
@@ -249,7 +249,7 @@ const NegotiateForwardMutation = extendType({
           },
         })
 
-        context.pubsub.publish('FORWARD_BLOTTER', {
+        context.pubsub.publish('FWD_BLOTTER', {
           data: BlotterForward,
           senderId: BlotterForward.senderId,
         })

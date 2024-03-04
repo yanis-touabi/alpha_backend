@@ -2,7 +2,7 @@ const dayjs = require('dayjs')
 
 var utc = require('dayjs/plugin/utc')
 //dayjs.extend(utc)
-const fs = require('fs');
+const fs = require('fs')
 
 const { write, writeFile } = require('fs')
 const { DateTimeResolver } = require('graphql-scalars')
@@ -23,14 +23,14 @@ const loadExcel = (url, starting) => {
 
   let date = new Date(starting)
   let current = new Date()
-    //, ...xlData, ...xlData, ...xlData, ...xlData, ...xlData, ...xlData, ...xlData, ...xlData, ...xlData, ...xlData, ...xlData, ...xlData, ...xlData, ...xlData, ...xlData
-    ;[...xlData].reverse().map((v, i) => {
-      let item = Object.values(v)
-      date = new Date(date.setTime(date.getTime() + 3000))
-      if (current.getTime() > date.getTime()) {
-        value.push({ value: Math.random() * 2, date: date })
-      }
-    })
+  //, ...xlData, ...xlData, ...xlData, ...xlData, ...xlData, ...xlData, ...xlData, ...xlData, ...xlData, ...xlData, ...xlData, ...xlData, ...xlData, ...xlData, ...xlData
+  ;[...xlData].reverse().map((v, i) => {
+    let item = Object.values(v)
+    date = new Date(date.setTime(date.getTime() + 3000))
+    if (current.getTime() > date.getTime()) {
+      value.push({ value: Math.random() * 2, date: date })
+    }
+  })
   return value.slice(0, 19)
 }
 
@@ -96,17 +96,15 @@ function timeout(ms) {
   return new Promise((resolve) => setTimeout(resolve, ms))
 }
 
-
-
 // Function to write log messages to a file
 function writeToLogFile(message, file = 'logfile.log') {
-  const logFilePath = path.join(`${file}`);
+  const logFilePath = path.join(`${file}`)
 
   // Create a timestamp for the log entry
-  const timestamp = new Date().toISOString();
+  const timestamp = new Date().toISOString()
 
   // Create the log entry with timestamp and message
-  const logEntry = `${timestamp} - ${message}\n`;
+  const logEntry = `${timestamp} - ${message}\n`
 
   // Append the log entry to the log file
   fs.appendFile(logFilePath, logEntry, (err) => {
@@ -115,37 +113,31 @@ function writeToLogFile(message, file = 'logfile.log') {
     } else {
       // console.log('Log entry added to log file:', logEntry);
     }
-  });
+  })
 }
 
-
-
 function combineAndUpdateLists(list1, list2) {
-  const combinedList = list1.slice();
+  const combinedList = list1.slice()
 
-  list2.forEach(item2 => {
-    const index = combinedList.findIndex(item1 => item1.id === item2.id);
+  list2.forEach((item2) => {
+    const index = combinedList.findIndex((item1) => item1.id === item2.id)
     if (index !== -1) {
       if (item2.isFinal) {
         combinedList.splice(index, 1)
-      }
-      else {
-        combinedList[index] = item2;
+      } else {
+        combinedList[index] = item2
       }
     } else {
       if (item2.isFinal) {
-
-      }
-      else {
-        combinedList.push(item2);
+      } else {
+        combinedList.push(item2)
       }
       // Add the item if it has a unique ID
     }
-  });
+  })
 
-  return combinedList;
+  return combinedList
 }
-
 
 const updateRank = async (context, payload) => {
   const userId = getUserId(context)
@@ -178,12 +170,12 @@ const updateRank = async (context, payload) => {
             ? value
             : v.avgBuy
           : v.avgSell == 0
-            ? value
-            : v.avgSell
+          ? value
+          : v.avgSell
         score += !payload.action
           ? (value - item) * payload.amount
           : (item - value) * payload.amount
-        // 
+        //
         //     position: score,
         //     id: v.id,
         //     avgBuy: ((item + value) / 2)   //v.Sell
@@ -200,7 +192,7 @@ const updateRank = async (context, payload) => {
               },
             })
             .then((e) => {
-              // 
+              //
             })
         } else {
           context.prisma.userScore
@@ -214,7 +206,7 @@ const updateRank = async (context, payload) => {
               },
             })
             .then((e) => {
-              // 
+              //
             })
         }
       } else if (v.userSessionId == payload.recipientId) {
@@ -224,12 +216,12 @@ const updateRank = async (context, payload) => {
             ? value
             : v.avgSell
           : v.avgBuy == 0
-            ? value
-            : v.avgBuy
+          ? value
+          : v.avgBuy
         score += payload.action
           ? (value - item) * payload.amount
           : (item - value) * payload.amount
-        // 
+        //
         //     position: score,
         //     avgSell: ((item + value) / 2)   //v.Sell
         // })
@@ -245,7 +237,7 @@ const updateRank = async (context, payload) => {
               },
             })
             .then((e) => {
-              // 
+              //
             })
         } else {
           context.prisma.userScore
@@ -259,7 +251,7 @@ const updateRank = async (context, payload) => {
               },
             })
             .then((e) => {
-              // 
+              //
             })
         }
       }
@@ -286,7 +278,6 @@ const updateRank = async (context, payload) => {
       return index + 1
     }
   }
-
 }
 function ExcelDateToJSDate(serial) {
   var utc_days = Math.floor(serial - 25569)
@@ -314,126 +305,152 @@ function ExcelDateToJSDate(serial) {
   )
 }
 
-
-
 // UPDATE_SPOT_SCORE
 
-const updateSpotScore = async ({ prisma, usersId = [], currencyId, price, amount, market }) => {
+const updateSpotScore = async ({
+  prisma,
+  usersId = [],
+  currencyId,
+  price,
+  amount,
+  market,
+}) => {
   const queries = []
   for (let i = 0; i < usersId.length; i++) {
-    const user = usersId[i];
+    const user = usersId[i]
     const data = await prisma.spotUserScore.findUnique({
       where: {
         userSessionId_currencyId: {
           userSessionId: user.id,
-          currencyId: currencyId
-        }
-      }
+          currencyId: currencyId,
+        },
+      },
     })
     if (user.type) {
       let pnl = (price - data.avgBuy) * amount
       if (pnl > 0) pnl = pnl * market
-      queries.push(prisma.spotUserScore.update({
-        where: {
-          id: data.id
-        },
-        data: {
-          sellCount: {
-            increment: 1,
+      queries.push(
+        prisma.spotUserScore.update({
+          where: {
+            id: data.id,
           },
-          amount: data.amount - amount,
-          avgSell: (data.avgSell * data.sellCount + price) / (data.sellCount + 1),
-          staticPnl: data.staticPnl + pnl
-        }
-      }))
+          data: {
+            sellCount: {
+              increment: 1,
+            },
+            amount: data.amount - amount,
+            avgSell:
+              (data.avgSell * data.sellCount + price) / (data.sellCount + 1),
+            staticPnl: data.staticPnl + pnl,
+          },
+        }),
+      )
     } else {
       let pnl = (data.avgSell - price) * amount
       if (pnl > 0) pnl = pnl * market
-      queries.push(prisma.spotUserScore.update({
-        where: {
-          id: data.id
-        },
-        data: {
-          buyCount: {
-            increment: 1,
+      queries.push(
+        prisma.spotUserScore.update({
+          where: {
+            id: data.id,
           },
-          amount: data.amount + amount,
-          avgBuy: (data.avgBuy * data.buyCount + price) / (data.buyCount + 1),
-          staticPnl: data.staticPnl + pnl
-        }
-      }))
+          data: {
+            buyCount: {
+              increment: 1,
+            },
+            amount: data.amount + amount,
+            avgBuy: (data.avgBuy * data.buyCount + price) / (data.buyCount + 1),
+            staticPnl: data.staticPnl + pnl,
+          },
+        }),
+      )
     }
     await prisma.$transaction(queries)
   }
 }
 
-const updateMmkScore = async ({ prisma, usersId = [], currencyId, tenorId, price, amount, market }) => {
+const updateMmkScore = async ({
+  prisma,
+  usersId = [],
+  currencyId,
+  tenorId,
+  price,
+  amount,
+  market,
+}) => {
   const queries = []
   for (let i = 0; i < usersId.length; i++) {
-    const user = usersId[i];
+    const user = usersId[i]
     const data = await prisma.mmkUserScore.findUnique({
       where: {
         userSessionId_currencyId_tenorId: {
           userSessionId: user.id,
           currencyId: currencyId,
           tenorId: tenorId,
-        }
-      }
+        },
+      },
     })
     if (user.type) {
       let pnl = (price - data.avgLoan) * amount
       if (pnl > 0) pnl = pnl * market
-      queries.push(prisma.mmkUserScore.update({
-        where: {
-          id: data.id
-        },
-        data: {
-          depositCount: {
-            increment: 1,
+      queries.push(
+        prisma.mmkUserScore.update({
+          where: {
+            id: data.id,
           },
-          amount: data.amount - amount,
-          avgDeposit: (data.avgDeposit * data.depositCount + price) / (data.depositCount + 1),
-          staticPnl: data.staticPnl + pnl
-        }
-      }))
+          data: {
+            depositCount: {
+              increment: 1,
+            },
+            amount: data.amount - amount,
+            avgDeposit:
+              (data.avgDeposit * data.depositCount + price) /
+              (data.depositCount + 1),
+            staticPnl: data.staticPnl + pnl,
+          },
+        }),
+      )
     } else {
       let pnl = (data.avgDeposit - price) * amount
       if (pnl > 0) pnl = pnl * market
-      queries.push(prisma.mmkUserScore.update({
-        where: {
-          id: data.id
-        },
-        data: {
-          loanCount: {
-            increment: 1,
+      queries.push(
+        prisma.mmkUserScore.update({
+          where: {
+            id: data.id,
           },
-          amount: data.amount + amount,
-          avgLoan: (data.avgLoan * data.loanCount + price) / (data.loanCount + 1),
-          staticPnl: data.staticPnl + pnl
-        }
-      }))
+          data: {
+            loanCount: {
+              increment: 1,
+            },
+            amount: data.amount + amount,
+            avgLoan:
+              (data.avgLoan * data.loanCount + price) / (data.loanCount + 1),
+            staticPnl: data.staticPnl + pnl,
+          },
+        }),
+      )
     }
     await prisma.$transaction(queries)
   }
 }
 
-
 const updateUsersGame = async ({ prisma, sessionId, marketId, currencyId }) => {
-  const userSessionIds = (await prisma.userSession.findMany({
-    where: {
-      sessionId: sessionId
-    },
-    select: {
-      sessionId: true
-    }
-  })).map(v => v.sessionId)
+  const userSessionIds = (
+    await prisma.userSession.findMany({
+      where: {
+        sessionId: sessionId,
+      },
+      select: {
+        sessionId: true,
+      },
+    })
+  ).map((v) => v.sessionId)
   const data = []
   if (marketId == 1) {
     const rate = await prisma.spotLastSessionRate.findMany({
       where: {
         sessionId: sessionId,
-        currencyId: currencyId
-      }
+        currencyId: currencyId,
+      },
     })
     let item = []
     userSessionIds.map((userSessionId) => {
@@ -446,16 +463,17 @@ const updateUsersGame = async ({ prisma, sessionId, marketId, currencyId }) => {
         })
       })
     })
-    data.push(prisma.spotUserScore.createMany({
-      data: item
-    }))
-  }
-  else if (marketId == 2) {
+    data.push(
+      prisma.spotUserScore.createMany({
+        data: item,
+      }),
+    )
+  } else if (marketId == 2) {
     const rate = await prisma.fwdLastSessionRate.findMany({
       where: {
         sessionId: sessionId,
-        currencyId: currencyId
-      }
+        currencyId: currencyId,
+      },
     })
     let item = []
     userSessionIds.map((userSessionId) => {
@@ -465,20 +483,21 @@ const updateUsersGame = async ({ prisma, sessionId, marketId, currencyId }) => {
           avgBid: v.rate,
           currencyId: v.currencyId,
           userSessionId: userSessionId,
-          tenorId: v.tenorId
+          tenorId: v.tenorId,
         })
       })
     })
-    data.push(prisma.fwdUserScore.createMany({
-      data: item
-    }))
-  }
-  else if (marketId == 3) {
+    data.push(
+      prisma.fwdUserScore.createMany({
+        data: item,
+      }),
+    )
+  } else if (marketId == 3) {
     const rate = await prisma.mmkLastSessionRate.findMany({
       where: {
         sessionId: sessionId,
-        currencyId: currencyId
-      }
+        currencyId: currencyId,
+      },
     })
     let item = []
     userSessionIds.map((userSessionId) => {
@@ -488,17 +507,22 @@ const updateUsersGame = async ({ prisma, sessionId, marketId, currencyId }) => {
           avgDeposit: v.rate,
           currencyId: v.currencyId,
           userSessionId: userSessionId,
-          tenorId: v.tenorId
+          tenorId: v.tenorId,
         })
       })
     })
-    data.push(prisma.mmkUserScore.createMany({
-      data: item
-    }))
+    data.push(
+      prisma.mmkUserScore.createMany({
+        data: item,
+      }),
+    )
   }
   if (data.length > 0) {
     await prisma.$transaction(data)
   }
+}
+const forward_formula = ({ spot, quote, base, days }) => {
+  return spot * ((1 + quote * (days / 360)) / (1 + base * (days / 360)))
 }
 
 module.exports = {
@@ -515,5 +539,6 @@ module.exports = {
   writeToLogFile,
   updateSpotScore,
   updateMmkScore,
-  updateUsersGame
+  updateUsersGame,
+  forward_formula,
 }

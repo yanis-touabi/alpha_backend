@@ -41,21 +41,20 @@ const DirectMmkQuery = extendType({
           return new GraphQLError('invalid Token')
         }
 
-        const loadDirectBlotterMmk =
-          await context.prisma.MmkBlotter.findMany({
-            where: {
-              OR: [
-                {
-                  senderId: userSessionId
-                },
-                {
-                  recipientId: userSessionId
-                }
-              ],
-              market: 'DIRECT',
-              action: args.action,
-            },
-          })
+        const loadDirectBlotterMmk = await context.prisma.MmkBlotter.findMany({
+          where: {
+            OR: [
+              {
+                senderId: userSessionId,
+              },
+              {
+                recipientId: userSessionId,
+              },
+            ],
+            market: 'DIRECT',
+            action: args.action,
+          },
+        })
 
         return loadDirectBlotterMmk
       },
@@ -136,18 +135,21 @@ const MmkMutation = extendType({
         })
         await updateMmkScore({
           prisma: context.prisma,
-          usersId: [{
-            id: MmkBlotter.senderId,
-            type: !MmkBlotter.action
-          }, {
-            id: MmkBlotter.recipientId,
-            type: MmkBlotter.action
-          }],
+          usersId: [
+            {
+              id: MmkBlotter.senderId,
+              type: !MmkBlotter.action,
+            },
+            {
+              id: MmkBlotter.recipientId,
+              type: MmkBlotter.action,
+            },
+          ],
           price: MmkBlotter.action ? MmkBlotter.deposit : MmkBlotter.loan,
           amount: MmkBlotter.amount,
           currencyId: MmkBlotter.currencyId,
           tenorId: MmkBlotter.tenorId,
-          market: 1
+          market: 1,
         })
         return MmkBlotter
       },

@@ -1,15 +1,16 @@
+-- SQLBook: Code
 -- This is an empty migration.
 DROP VIEW "FwdFullUserDynamicView";
 CREATE OR REPLACE VIEW public."FwdRateView"
  AS
  SELECT 
     fr.id,
-    forward_formula(fr."buy",fr."loanCv", fr."depositValue",t.tenor ) AS "bid",
-    forward_formula(fr."sell",fr."depositCv", fr."loanValue",t.tenor ) AS "ask",
-    fr."depositValue" AS "vDeposit",
-    fr."loanValue" AS "vLoan",
-    fr."depositCv" AS "cvDeposit",
-    fr."loanCv" AS "cvLoan",
+    forward_formula(fr."buy",fr."cvLoan", fr."vDeposit",t.tenor ) AS "bid",
+    forward_formula(fr."sell",fr."cvDeposit", fr."vLoan",t.tenor ) AS "ask",
+    fr."vDeposit" AS "vDeposit",
+    fr."vLoan" AS "vLoan",
+    fr."cvDeposit" AS "cvDeposit",
+    fr."cvLoan" AS "cvLoan",
     fr.buy,
     fr.sell,
     fr."tenorId",

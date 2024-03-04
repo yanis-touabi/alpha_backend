@@ -1,3 +1,4 @@
+-- SQLBook: Code
 /*
   Warnings:
 
@@ -11,10 +12,10 @@
   - A unique constraint covering the columns `[userSessionId,transactionId]` on the table `Hedged` will be added. If there are existing duplicate values, this will fail.
   - Added the required column `buy` to the `FwdRate` table without a default value. This is not possible if the table is not empty.
   - Added the required column `currencyId` to the `FwdRate` table without a default value. This is not possible if the table is not empty.
-  - Added the required column `depositCv` to the `FwdRate` table without a default value. This is not possible if the table is not empty.
-  - Added the required column `depositValue` to the `FwdRate` table without a default value. This is not possible if the table is not empty.
-  - Added the required column `loanCv` to the `FwdRate` table without a default value. This is not possible if the table is not empty.
-  - Added the required column `loanValue` to the `FwdRate` table without a default value. This is not possible if the table is not empty.
+  - Added the required column `cvDeposit` to the `FwdRate` table without a default value. This is not possible if the table is not empty.
+  - Added the required column `vDeposit` to the `FwdRate` table without a default value. This is not possible if the table is not empty.
+  - Added the required column `cvLoan` to the `FwdRate` table without a default value. This is not possible if the table is not empty.
+  - Added the required column `vLoan` to the `FwdRate` table without a default value. This is not possible if the table is not empty.
   - Added the required column `sell` to the `FwdRate` table without a default value. This is not possible if the table is not empty.
   - Added the required column `tenorId` to the `FwdRate` table without a default value. This is not possible if the table is not empty.
   - Added the required column `userSessionId` to the `FwdRate` table without a default value. This is not possible if the table is not empty.
@@ -64,10 +65,10 @@ DROP COLUMN "mmkUserRateValueId",
 DROP COLUMN "rateId",
 ADD COLUMN     "buy" DOUBLE PRECISION NOT NULL,
 ADD COLUMN     "currencyId" INTEGER NOT NULL,
-ADD COLUMN     "depositCv" DOUBLE PRECISION NOT NULL,
-ADD COLUMN     "depositValue" DOUBLE PRECISION NOT NULL,
-ADD COLUMN     "loanCv" DOUBLE PRECISION NOT NULL,
-ADD COLUMN     "loanValue" DOUBLE PRECISION NOT NULL,
+ADD COLUMN     "cvDeposit" DOUBLE PRECISION NOT NULL,
+ADD COLUMN     "vDeposit" DOUBLE PRECISION NOT NULL,
+ADD COLUMN     "cvLoan" DOUBLE PRECISION NOT NULL,
+ADD COLUMN     "vLoan" DOUBLE PRECISION NOT NULL,
 ADD COLUMN     "sell" DOUBLE PRECISION NOT NULL,
 ADD COLUMN     "tenorId" INTEGER NOT NULL,
 ADD COLUMN     "userSessionId" INTEGER NOT NULL;
