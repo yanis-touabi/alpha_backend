@@ -984,7 +984,7 @@ view FwdBestMarketRate {
   tenorId       Int
   sessionId     Int
   currencyName  String
-  tenor         String
+  tenor         Int
   fullname      String
 
   @@unique([id, bestFwdId])
@@ -1130,6 +1130,12 @@ view FwdMarketRate {
   id            Int      @unique
   bid           Float
   ask           Float
+  buy           Float
+  sell          Float
+  vDeposit      Float
+  vLoan         Float
+  cvDeposit     Float
+  cvLoan        Float
   currencyId    Int
   userSessionId Int
   userId        Int
