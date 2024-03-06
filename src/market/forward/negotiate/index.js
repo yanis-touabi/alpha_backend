@@ -5,6 +5,7 @@ const {
   getSession,
   getSocketUserSessionId,
 } = require('../../../utils/index.js')
+const { updateFwdScore } = require('../../../utils/types.js')
 
 /**
  * @namespace NegotiateForward
@@ -22,7 +23,7 @@ const NegotiateForwardQuery = extendType({
      * @name loadUserNegotiateForward
      * @function
      */
-    t.list.field('loadForwardUserNegotiate', {
+    t.list.field('loadUserNegotiateFwd', {
       type: 'NegotiateForward',
       resolve: async (_, args, context) => {
         // get the userSeesionId of the user
@@ -72,7 +73,7 @@ const NegotiateForwardMutation = extendType({
      * @name addNegotiateForward
      * @function
      */
-    t.field('addNegotiateForward', {
+    t.field('addNegotiateFwd', {
       type: 'NegotiateForward',
       args: {
         amount: nonNull(floatArg()),
@@ -149,7 +150,7 @@ const NegotiateForwardMutation = extendType({
       },
     })
 
-    t.field('setNegotiateForward', {
+    t.field('setNegotiateFwd', {
       type: 'NegotiateForward',
       args: {
         id: nonNull(intArg()), // You should pass the ID of the negotiation to update
@@ -169,8 +170,8 @@ const NegotiateForwardMutation = extendType({
           // Return a new GraphQLError to create a GraphQL error
           return new GraphQLError(
             'Negotiation element with id: ' +
-              args.id +
-              ' not found or finished',
+            args.id +
+            ' not found or finished',
           )
         }
         if (existingNegotiation.ask == 0 && existingNegotiation.bid == 0) {
@@ -207,7 +208,7 @@ const NegotiateForwardMutation = extendType({
      * @function
      * @returns {NegotiateForward} The updated negotiation with finished: true.
      */
-    t.field('acceptNegotiateForward', {
+    t.field('acceptNegotiateFwd', {
       type: 'FwdBlotter',
       args: {
         id: nonNull(intArg()), // You should pass the ID of the negotiation to update
@@ -243,19 +244,37 @@ const NegotiateForwardMutation = extendType({
           },
         })
 
-        const BlotterForward = await context.prisma.FwdBlotter.findUnique({
+        const fwdBlotter = await context.prisma.fwdBlotter.findUnique({
           where: {
             id: existingNegotiation.transactionId,
           },
         })
 
         context.pubsub.publish('FWD_BLOTTER', {
-          data: BlotterForward,
-          senderId: BlotterForward.senderId,
+          data: fwdBlotter,
+          senderId: fwdBlotter.senderId,
         })
-        // set a publish function here
 
-        return BlotterForward
+        await updateFwdScore({
+          prisma: context.prisma,
+          usersId: [
+            {
+              id: fwdBlotter.senderId,
+              type: !fwdBlotter.action,
+            },
+            {
+              id: fwdBlotter.recipientId,
+              type: fwdBlotter.action,
+            },
+          ],
+          price: fwdBlotter.action ? fwdBlotter.bid : fwdBlotter.ask,
+          amount: fwdBlotter.amount,
+          currencyId: fwdBlotter.currencyId,
+          tenorId: fwdBlotter.tenorId,
+          market: .7,
+        })
+
+        return fwdBlotter
       },
     })
   },

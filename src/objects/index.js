@@ -12,6 +12,6 @@ module.exports = {
   Spots,
   Mmks,
   Forwards,
-  // Hedgeds,
+  Hedgeds,
   // Swaps,
 }

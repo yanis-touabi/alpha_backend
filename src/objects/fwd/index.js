@@ -679,7 +679,6 @@ const FwdBestMarketRate = objectType({
     t.int('currencyId')
     t.int('tenorId')
     t.int('sessionId')
-    t.string('currency')
     t.string('currencyName')
     t.string('tenor')
     t.string('fullname')
@@ -1263,6 +1262,17 @@ const FairValue = objectType({
     t.int('defLoanId')
     t.int('spotAskId')
     t.int('spotBidId')
+
+    t.nonNull.field('tenor', {
+      type: 'Tenor',
+      resolve: (parent, _, context) => {
+        return context.prisma.tenor.findUnique({
+          where: {
+            id: parent.tenorId,
+          },
+        })
+      },
+    })
   },
 })
 

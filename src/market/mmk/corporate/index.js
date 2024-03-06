@@ -61,7 +61,6 @@ const corporateQuery = extendType({
           },
         })
         return phoneCalls
-        // console.log(value)
       },
     })
 

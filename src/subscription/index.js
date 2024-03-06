@@ -77,7 +77,6 @@ const Subscription = subscriptionType({
         )
       },
       resolve: (payload) => {
-        console.log(payload)
         return payload.data
       },
     })
@@ -360,6 +359,29 @@ const Subscription = subscriptionType({
       },
       resolve: (payload) => {
         return payload.data
+      },
+    })
+
+    t.nonNull.list.field('subscribeFairValue', {
+      type: 'FairValue',
+      args: {
+        currencyId: nonNull(intArg()),
+      },
+      subscribe: (payload, args, ctx) => {
+        const session = getSocketSession(ctx)
+        return pipe(
+          ctx.pubsub.asyncIterator('FAIR_VALUE'),
+          map((payload) => payload.data),
+          filter((payload) => {
+            return (
+              payload[0].sessionId == session.id &&
+              args.currencyId == payload[0].currencyId
+            )
+          }),
+        )
+      },
+      resolve: (payload) => {
+        return payload
       },
     })
 

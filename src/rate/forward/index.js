@@ -67,10 +67,11 @@ const FwdRateQuery = extendType({
         return item
       },
     })
-    t.nonNull.list.nonNull.field('loadUserFwdPositionByCurrency', {
+    t.nonNull.list.nonNull.field('loadUserFwdPositionByTenor', {
       type: 'FwdPosition',
       args: {
-        currencyId: intArg(),
+        currencyId: nonNull(intArg()),
+        tenorId: nonNull(intArg()),
       },
       resolve: async (_, args, context) => {
         const userId = getUserId(context)
@@ -78,9 +79,26 @@ const FwdRateQuery = extendType({
           where: {
             userSessionId: userId,
             currencyId: args.currencyId,
+            tenorId: args.tenorId,
           },
         })
         return item
+      },
+    })
+    t.nonNull.list.nonNull.field('loadFwdUserRateById', {
+      type: 'FwdMarketRate',
+      args: {
+        userSessionId: intArg(),
+      },
+      resolve: async (_, args, context) => {
+        const session = getSession(context)
+        const value = await context.prisma.fwdMarketRate.findMany({
+          where: {
+            userSessionId: args.userSessionId,
+            sessionId: session.id,
+          },
+        })
+        return value
       },
     })
     t.nonNull.list.nonNull.field('loadFwdMarketRate', {
@@ -105,7 +123,6 @@ const FwdRateQuery = extendType({
         return value
       },
     })
-
     t.nonNull.list.nonNull.field('loadFwdMarketRateBySession', {
       type: 'FwdMarketRate',
       args: {
@@ -124,14 +141,17 @@ const FwdRateQuery = extendType({
         return value
       },
     })
-
     t.nonNull.list.nonNull.field('loadFwdBestMarket', {
       type: 'FwdBestMarketRate',
+      args: {
+        currencyId: intArg(),
+      },
       resolve: async (_, args, context) => {
         const session = getSession(context)
         const value = await context.prisma.fwdBestMarketRate.findMany({
           where: {
             sessionId: session.id,
+            currencyId: args.currencyId,
           },
           orderBy: {
             id: 'desc',

@@ -135,9 +135,8 @@ const xprisma = prisma.$extends({
           })
         }
 
-        /** BEST FORWARD RATE */
-
         const subscriptions = []
+
         if (bestFwdRateBid) {
           // Publish a message to the "BEST_FWD_RATES_ADDED" channel
           const value = await prisma.spotBestMarketRate.findFirst({
@@ -160,6 +159,15 @@ const xprisma = prisma.$extends({
         }
         if (subscriptions.length > 0) {
           pubsub.publish('SPOT_BEST_MARKET', { data: subscriptions })
+
+          const fairValue = await prisma.fairValue.findMany({
+            where: {
+              sessionId: userSession.sessionId,
+              currencyId: args.currencyId,
+            },
+          })
+
+          pubsub.publish('FAIR_VALUE', { data: fairValue })
         }
         return result
       },
@@ -270,6 +278,8 @@ const xprisma = prisma.$extends({
 
         /** BEST FORWARD RATE */
 
+        const subscriptions = []
+
         if (bestFwdRateBid) {
           let bestFwdRate = await prisma.fwdBestMarketRate.findUnique({
             where: {
@@ -279,13 +289,7 @@ const xprisma = prisma.$extends({
               },
             },
           })
-          // Publish a message to the "BEST_FWD_RATES_ADDED" channel
-          pubsub.publish('BEST_FWD_RATES', {
-            bestFwdRate: {
-              bestFwdRate,
-              sessionId: session.id,
-            },
-          })
+          subscriptions.push(bestFwdRate)
         }
 
         if (bestFwdRateAsk) {
@@ -297,14 +301,13 @@ const xprisma = prisma.$extends({
               },
             },
           })
-          // Publish a message to the "BEST_FWD_RATES_ADDED" channel
-          pubsub.publish('BEST_FWD_RATES', {
-            bestFwdRate: {
-              bestFwdRate,
-              sessionId: session.id,
-            },
-          })
+          subscriptions.push(bestFwdRate)
         }
+
+        if (subscriptions.length > 0) {
+          pubsub.publish('FWD_BEST_MARKET', { data: subscriptions })
+        }
+
         return result
       },
     },
@@ -598,6 +601,16 @@ const xprisma = prisma.$extends({
         }
         if (subscriptions.length > 0) {
           pubsub.publish('MMK_BEST_MARKET', { data: subscriptions })
+
+          const fairValue = await prisma.fairValue.findFirst({
+            where: {
+              tenorId: args.tenorId,
+              sessionId: userSession.sessionId,
+              currencyId: args.currencyId,
+            },
+          })
+
+          pubsub.publish('FAIR_VALUE', { data: [fairValue] })
         }
 
         /** BEST FORWARD RATE */

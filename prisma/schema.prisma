@@ -1039,7 +1039,7 @@ view FwdBlotter {
   senderId          Int
   fullnameSender    String
   tenorId           Int
-  tenor             String
+  tenor             Int
   finished          Boolean
   market            String
   currencyId        Int

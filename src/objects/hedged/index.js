@@ -14,28 +14,50 @@ const Hedged = objectType({
   name: 'Hedged',
   definition(t) {
     t.int('id')
-    t.int('mmkUserRateDepositId')
-    t.int('mmkUserRateLoanId')
+    t.int('mmkTransactionDepositId')
+    t.int('mmkTransactionLoanId')
     t.int('transactionId')
-    t.int('bestMarketId')
+    t.int('userSessionId')
+    t.int('spotTransactionId')
     t.field('date', { type: 'DateTime' })
+  },
+})
 
-    // t.field("mmkTransaction", {
-    //   type: "MmkTransaction",
-    //   resolve: (parent, _, context) => {
-    //     return context.prisma.MmkTransaction.findUnique({
-    //       where: {
-    //         id: parent.mmkRateId,
-    //       },
-    //     });
-    //   },
-    // });
+const LoadHedge = objectType({
+  name: 'LoadHedge',
+  definition(t) {
+    t.int('id')
+    t.boolean('action')
+    t.float('bid')
+    t.float('ask')
+    t.float('amount')
+    t.int('recipientId')
+    t.string('fullnameRecipient')
+    t.int('senderId')
+    t.string('fullnameSender')
+    t.int('tenorId')
+    t.string('tenor')
+    t.boolean('finished')
+    t.string('market')
+    t.int('currencyId')
+    t.string('currency')
+    t.field('time', { type: 'DateTime' })
+    t.int('sessionId')
 
-    t.field('transaction', {
-      type: "SpotTransaction",
+    t.field('recipient', {
+      type: 'UserSession',
       resolve: (parent, _, context) => {
-        return context.prisma.Transaction.findUnique({
-          where: { id: parent.transactionId },
+        return context.prisma.UserSession.findUnique({
+          where: { id: parent.recipient },
+        })
+      },
+    })
+
+    t.field('sender', {
+      type: 'UserSession',
+      resolve: (parent, _, context) => {
+        return context.prisma.UserSession.findUnique({
+          where: { id: parent.sender },
         })
       },
     })
@@ -44,4 +66,5 @@ const Hedged = objectType({
 
 module.exports = {
   Hedged,
+  LoadHedge,
 }

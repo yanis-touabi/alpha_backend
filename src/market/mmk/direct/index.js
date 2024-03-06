@@ -149,7 +149,7 @@ const MmkMutation = extendType({
           amount: MmkBlotter.amount,
           currencyId: MmkBlotter.currencyId,
           tenorId: MmkBlotter.tenorId,
-          market: 1,
+          market: .5,
         })
         return MmkBlotter
       },

@@ -9,6 +9,7 @@ const {
 const { prisma } = require('../../../context.js')
 const { GraphQLError } = require('graphql')
 const { getUserSessionId, getSession } = require('../../../utils/index.js')
+const { updateFwdScore } = require('../../../utils/types.js')
 
 /**
  * @namespace CorporateForward
@@ -34,6 +35,29 @@ const corporateQuery = extendType({
           where: {
             market: 'CORPORATE',
             sessionId: args.sessionId,
+          },
+        })
+        return phoneCalls
+      },
+    })
+    /**
+     * Retrieves a list of completed Corporate Fwd transactions.
+     * @param {boolean} [transactionType] - Filter by transaction type.
+     * @returns {BlotterFwd[]} List of completed Corporate Fwd transactions.
+     * @throws {GraphQLError} Throws an error if the user session is invalid.
+     * @memberOf CorporateFwd
+     * @name loadUserFwdCorporateDeal
+     * @function
+     */
+
+    t.nonNull.list.nonNull.field('loadFwdCalls', {
+      type: 'FwdBestDealers',
+      resolve: async (_, args, context) => {
+        const session = getSession(context)
+        const phoneCalls = await context.prisma.fwdBestDealers.findMany({
+          where: {
+            sessionId: session.id,
+            finished: false,
           },
         })
         return phoneCalls
@@ -152,6 +176,20 @@ const CorporateMutation = extendType({
           })
 
           if (blotter) {
+            await updateFwdScore({
+              prisma: context.prisma,
+              usersId: [
+                {
+                  id: blotter.recipientId,
+                  type: blotter.action,
+                },
+              ],
+              price: blotter.action ? blotter.bid : blotter.ask,
+              amount: blotter.amount,
+              currencyId: blotter.currencyId,
+              tenorId: blotter.tenorId,
+              market: 1,
+            })
             context.pubsub.publish('FWD_BLOTTER', {
               data: blotter,
               senderId: blotter.recipientId,

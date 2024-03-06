@@ -284,7 +284,7 @@ const NegotiateSpotMutation = extendType({
           price: SpotBlotter.action ? SpotBlotter.sell : SpotBlotter.buy,
           amount: SpotBlotter.amount,
           currencyId: SpotBlotter.currencyId,
-          market: 0.5
+          market: 0.7
         })
 
         return SpotBlotter

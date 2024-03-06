@@ -433,6 +433,68 @@ const updateMmkScore = async ({
   }
 }
 
+const updateFwdScore = async ({
+  prisma,
+  usersId = [],
+  currencyId,
+  tenorId,
+  price,
+  amount,
+  market,
+}) => {
+  const queries = []
+  for (let i = 0; i < usersId.length; i++) {
+    const user = usersId[i]
+    const data = await prisma.fwdUserScore.findUnique({
+      where: {
+        userSessionId_currencyId_tenorId: {
+          userSessionId: user.id,
+          currencyId: currencyId,
+          tenorId: tenorId,
+        },
+      },
+    })
+    if (user.type) {
+      let pnl = (price - data.avgAsk) * amount
+      if (pnl > 0) pnl = pnl * market
+      queries.push(
+        prisma.fwdUserScore.update({
+          where: {
+            id: data.id,
+          },
+          data: {
+            bidCount: {
+              increment: 1,
+            },
+            amount: data.amount - amount,
+            avgBid: (data.avgBid * data.bidCount + price) / (data.bidCount + 1),
+            staticPnl: data.staticPnl + pnl,
+          },
+        }),
+      )
+    } else {
+      let pnl = (data.avgBid - price) * amount
+      if (pnl > 0) pnl = pnl * market
+      queries.push(
+        prisma.fwdUserScore.update({
+          where: {
+            id: data.id,
+          },
+          data: {
+            askCount: {
+              increment: 1,
+            },
+            amount: data.amount + amount,
+            avgAsk: (data.avgAsk * data.askCount + price) / (data.askCount + 1),
+            staticPnl: data.staticPnl + pnl,
+          },
+        }),
+      )
+    }
+    await prisma.$transaction(queries)
+  }
+}
+
 const updateUsersGame = async ({ prisma, sessionId, marketId, currencyId }) => {
   const userSessionIds = (
     await prisma.userSession.findMany({
@@ -539,6 +601,7 @@ module.exports = {
   writeToLogFile,
   updateSpotScore,
   updateMmkScore,
+  updateFwdScore,
   updateUsersGame,
   forward_formula,
 }

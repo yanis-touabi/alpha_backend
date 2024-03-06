@@ -1,4 +1,12 @@
-const { extendType, intArg, floatArg, nonNull, list, inputObjectType, arg } = require('nexus')
+const {
+  extendType,
+  intArg,
+  floatArg,
+  nonNull,
+  list,
+  inputObjectType,
+  arg,
+} = require('nexus')
 const { getSession, getUserSessionId } = require('../../utils/index.js')
 const { GraphQLError } = require('graphql')
 const { getUserId } = require('../../auth/jwt.js')
@@ -22,14 +30,14 @@ const mmkRateQuery = extendType({
     t.nonNull.list.nonNull.field('loadMmkUserRate', {
       type: 'MmkMarketRate',
       args: {
-        currencyId: intArg()
+        currencyId: intArg(),
       },
       resolve: async (_, args, context) => {
         const userId = getUserId(context)
         return context.prisma.mmkMarketRate.findMany({
           where: {
             userSessionId: userId,
-            currencyId: args.currencyId
+            currencyId: args.currencyId,
           },
         })
       },
@@ -49,7 +57,7 @@ const mmkRateQuery = extendType({
       },
     })
     t.nonNull.list.nonNull.field('loadUserMmkPosition', {
-      type: "MmkPosition",
+      type: 'MmkPosition',
       resolve: async (_, args, context) => {
         const userId = getUserId(context)
         const item = await context.prisma.mmkPosition.findMany({
@@ -61,10 +69,10 @@ const mmkRateQuery = extendType({
       },
     })
     t.nonNull.field('loadUserMmkPositionByTenor', {
-      type: "MmkPosition",
+      type: 'MmkPosition',
       args: {
         currencyId: nonNull(intArg()),
-        tenorId: nonNull(intArg())
+        tenorId: nonNull(intArg()),
       },
       resolve: async (_, args, context) => {
         const userId = getUserId(context)
@@ -78,24 +86,22 @@ const mmkRateQuery = extendType({
         return item
       },
     })
-
     t.nonNull.list.nonNull.field('loadMmkUserRateById', {
       type: 'MmkMarketRate',
       args: {
-        userSessionId: intArg()
+        userSessionId: intArg(),
       },
       resolve: async (_, args, context) => {
         const session = getSession(context)
         const value = await context.prisma.mmkMarketRate.findMany({
           where: {
             userSessionId: args.userSessionId,
-            sessionId: session.id
+            sessionId: session.id,
           },
         })
         return value
       },
     })
-
     t.nonNull.list.nonNull.field('loadMmkMarketRate', {
       type: 'MmkMarketRate',
       args: {
@@ -113,33 +119,31 @@ const mmkRateQuery = extendType({
             NOT: {
               userSessionId: userId,
             },
-          }
+          },
         })
         return value
       },
     })
-
     t.nonNull.list.nonNull.field('loadMmkMarketRateBySession', {
       type: 'MmkMarketRate',
       args: {
         sessionId: intArg(),
         currencyId: intArg(),
-        tenorId: intArg()
+        tenorId: intArg(),
       },
       resolve: async (_, args, context) => {
         const value = await context.prisma.MmkMarketRate.findMany({
           where: {
             sessionId: args.sessionId,
             currencyId: args.currencyId,
-            tenorId: args.tenorId
-          }
+            tenorId: args.tenorId,
+          },
         })
         return value
       },
     })
-
     t.nonNull.list.nonNull.field('loadMmkBestMarket', {
-      type: "MmkBestMarketRate",
+      type: 'MmkBestMarketRate',
       args: {
         currencyId: nonNull(intArg()),
       },
@@ -202,8 +206,8 @@ const MmkRateMutation = extendType({
         })
         value = await context.prisma.mmkMarketRate.findFirst({
           where: {
-            id: value.id
-          }
+            id: value.id,
+          },
         })
         // context.prisma.realForwardRate
         //   .findFirst({
@@ -235,7 +239,7 @@ const MmkRateMutation = extendType({
         //   id: userSessionId,
         // })
         context.pubsub.publish('MMK_MARKET', {
-          data: value
+          data: value,
         })
         return value
       },
@@ -243,11 +247,11 @@ const MmkRateMutation = extendType({
       t.nonNull.list.nonNull.field('addSessionMmkRate', {
         type: 'SessionMmkRate',
         args: {
-          data: list(arg({ type: "InputMmkRate" }))
+          data: list(arg({ type: 'InputMmkRate' })),
         },
         resolve: async (_, args, context) => {
           return context.prisma.sessionMmkRate.createMany({
-            data: args.data
+            data: args.data,
           })
           // return context.prisma.mmkLastSessionRate.findMany({
           //   where: {
@@ -273,5 +277,5 @@ const InputMmkRate = inputObjectType({
 module.exports = {
   mmkRateQuery,
   MmkRateMutation,
-  InputMmkRate
+  InputMmkRate,
 }

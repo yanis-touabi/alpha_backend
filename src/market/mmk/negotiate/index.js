@@ -281,18 +281,21 @@ const NegotiateMmkMutation = extendType({
 
         await updateMmkScore({
           prisma: context.prisma,
-          usersId: [{
-            id: MmkBlotter.senderId,
-            type: !MmkBlotter.action
-          }, {
-            id: MmkBlotter.recipientId,
-            type: MmkBlotter.action
-          }],
+          usersId: [
+            {
+              id: MmkBlotter.senderId,
+              type: !MmkBlotter.action,
+            },
+            {
+              id: MmkBlotter.recipientId,
+              type: MmkBlotter.action,
+            },
+          ],
           price: MmkBlotter.action ? MmkBlotter.deposit : MmkBlotter.loan,
           amount: MmkBlotter.amount,
           currencyId: MmkBlotter.currencyId,
           tenorId: MmkBlotter.tenorId,
-          market: 1
+          market: .7,
         })
         return MmkBlotter
       },

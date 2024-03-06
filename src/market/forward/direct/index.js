@@ -2,6 +2,7 @@ const { extendType, intArg, booleanArg, floatArg, nonNull } = require('nexus')
 const TRANSACTION_TYPES = process.env.TRANSACTION_TYPES
 const { GraphQLError } = require('graphql')
 const { getUserSessionId, getSession } = require('../../../utils/index.js')
+const { updateFwdScore } = require('../../../utils/types.js')
 
 /**
  * @namespace DirectFwd
@@ -46,33 +47,46 @@ const fwdQuery = extendType({
         return loadUserDirectFwdBlotter
       },
     })
+    // get fairValue by tenor and type
+    // get the fairValue by currency --> return a list
     /**
      * Retrieves a FairValue object by its ID.
      * @param {int} currencyId - The ID of the currency associated with the FairValue object.
      * @param {int} tenorId - The ID of the tenor associated with the FairValue object.
      * @returns {FairValue | null} The FairValue object, or null if not found.
      */
-    t.field('loadFairValue', {
+    t.nonNull.list.nonNull.field('loadFairValue', {
       type: 'FairValue',
       args: {
-        currencyId: intArg(),
-        tenorId: intArg(),
+        currencyId: nonNull(intArg()),
       },
       resolve: async (_, args, context) => {
         const session = getSession(context)
-        try {
-          const fairValue = await context.prisma.fairValue.findFirst({
-            where: {
-              sessionId: session.id,
-              currencyId: args.currencyId,
-              tenorId: args.tenorId,
-            },
-          })
-          return fairValue
-        } catch (error) {
-          // Handle error
-          console.error('Error fetching fairValue:', error)
-        }
+        const fairValue = await context.prisma.fairValue.findMany({
+          where: {
+            sessionId: session.id,
+            currencyId: args.currencyId,
+          },
+        })
+        return fairValue
+      },
+    })
+    t.field('loadFairValueByTenor', {
+      type: 'FairValue',
+      args: {
+        tenorId: nonNull(intArg()),
+        currencyId: nonNull(intArg()),
+      },
+      resolve: async (_, args, context) => {
+        const session = getSession(context)
+        const fairValue = await context.prisma.fairValue.findFirst({
+          where: {
+            sessionId: session.id,
+            tenorId: args.tenorId,
+            currencyId: args.currencyId,
+          },
+        })
+        return fairValue
       },
     })
   },
@@ -123,7 +137,7 @@ const fwdMutation = extendType({
         })
 
         // get the details about the transaction from the fwdBlotter view
-        const BlotterFwd = await context.prisma.fwdBlotter.findUnique({
+        const fwdBlotter = await context.prisma.fwdBlotter.findUnique({
           where: {
             id: createdDirectForward.transactionId,
           },
@@ -131,11 +145,30 @@ const fwdMutation = extendType({
 
         // send subscription
         context.pubsub.publish('FWD_BLOTTER', {
-          data: BlotterFwd,
-          senderId: BlotterFwd.senderId,
+          data: fwdBlotter,
+          senderId: fwdBlotter.senderId,
         })
 
-        return BlotterFwd
+        await updateFwdScore({
+          prisma: context.prisma,
+          usersId: [
+            {
+              id: fwdBlotter.senderId,
+              type: !fwdBlotter.action,
+            },
+            {
+              id: fwdBlotter.recipientId,
+              type: fwdBlotter.action,
+            },
+          ],
+          price: fwdBlotter.action ? fwdBlotter.bid : fwdBlotter.ask,
+          amount: fwdBlotter.amount,
+          currencyId: fwdBlotter.currencyId,
+          tenorId: fwdBlotter.tenorId,
+          market: 0.5,
+        })
+
+        return fwdBlotter
       },
     })
   },
