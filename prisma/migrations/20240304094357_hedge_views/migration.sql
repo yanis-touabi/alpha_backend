@@ -1,3 +1,4 @@
+-- SQLBook: Code
 -- This is an empty migration.
 -- SQLBook: Code
 -- This is an empty migration.

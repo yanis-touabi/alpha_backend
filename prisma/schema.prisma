@@ -1575,3 +1575,18 @@ view MmkActiveMarketRate {
   sessionId     Int
   tenorId       Int
 }
+
+/// ******************************* HEDGE VIEWS *******************************///
+
+view HedgedDetails {
+  id                      Int   @unique
+  mmkTransactionDepositId Int
+  deposit                 Float
+  mmkTransactionLoanId    Int
+  loan                    Float
+  spotTransactionId       Int
+  buy                     Float
+  sell                    Float
+  transactionId           Int
+  userSessionId           Int
+}

@@ -6,6 +6,7 @@ const {
   getSocketUserSessionId,
 } = require('../../../utils/index.js')
 const { updateFwdScore } = require('../../../utils/types.js')
+const { getUserId } = require('../../../auth/jwt.js')
 
 /**
  * @namespace NegotiateForward
@@ -82,22 +83,22 @@ const NegotiateForwardMutation = extendType({
         currencyId: nonNull(intArg()),
       },
       resolve: async (_, args, context) => {
-        recipientId = getUserSessionId(context)
-        senderId = args.senderId
+        let recipientId = getUserId(context)
 
         // get the session
-        session = getSession(context)
+        let session = getSession(context)
 
         // Create a new Transaction
         const transaction = await context.prisma.fwdTransaction.create()
 
+        console.log(recipientId)
         // Create a new NegotiateForward
         const createdNegotiateForward =
           await context.prisma.negotiateForward.create({
             data: {
               amount: args.amount,
               recipientId: recipientId,
-              senderId: senderId,
+              senderId: args.senderId,
               currencyId: args.currencyId,
               tenorId: args.tenorId,
               transactionId: transaction.id,
@@ -170,8 +171,8 @@ const NegotiateForwardMutation = extendType({
           // Return a new GraphQLError to create a GraphQL error
           return new GraphQLError(
             'Negotiation element with id: ' +
-            args.id +
-            ' not found or finished',
+              args.id +
+              ' not found or finished',
           )
         }
         if (existingNegotiation.ask == 0 && existingNegotiation.bid == 0) {
@@ -271,7 +272,7 @@ const NegotiateForwardMutation = extendType({
           amount: fwdBlotter.amount,
           currencyId: fwdBlotter.currencyId,
           tenorId: fwdBlotter.tenorId,
-          market: .7,
+          market: 0.7,
         })
 
         return fwdBlotter

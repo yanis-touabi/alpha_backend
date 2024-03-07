@@ -65,6 +65,46 @@ const Subscription = subscriptionType({
       },
     })
 
+    //! we need to test this function
+    t.nonNull.list.field('subscribeManySpotBlotter', {
+      type: 'SpotBlotter',
+      subscribe: async (payload, args, ctx) => {
+        const userId = getSocketUserId(ctx)
+        const spotBlotterList = payload.data || []
+
+        // Filter the spotBlotterList based on userId
+        const filteredList = spotBlotterList.filter((spotBlotter) => {
+          return spotBlotter.senderId == userId
+        })
+
+        // Send notifications for each item in the filteredList
+        for (const spotBlotter of filteredList) {
+          // Send notification logic here
+          await ctx.pubsub.publish('LIST_SPOT_BLOTTER')
+        }
+
+        // Return an empty iterable since we're handling notifications in the loop
+        return {
+          [Symbol.asyncIterator]() {
+            return {
+              async next() {
+                return { done: true, value: null }
+              },
+              async return() {
+                return { done: true, value: null }
+              },
+              [Symbol.asyncIterator]() {
+                return this
+              },
+            }
+          },
+        }
+      },
+      resolve: (payload) => {
+        return payload.data
+      },
+    })
+
     t.field('subscribeSpotNegotiate', {
       type: 'NegotiateSpot',
       subscribe: (payload, args, ctx) => {
@@ -178,22 +218,63 @@ const Subscription = subscriptionType({
       resolve: (payload) => {
         return payload.data
       },
-    }),
-      t.field('subscribeMmkNegotiate', {
-        type: 'NegotiateMmk',
-        subscribe: (payload, args, ctx) => {
-          const userId = getSocketUserId(ctx)
-          return pipe(
-            ctx.pubsub.asyncIterator('MMK_NEGOTIATE'),
-            filter((payload) => {
-              return payload.id == userId
-            }),
-          )
-        },
-        resolve: (payload) => {
-          return payload.data
-        },
-      })
+    })
+
+    //! we need to test this function
+    t.nonNull.list.field('subscribeManyMmkBlotter', {
+      type: 'MmkBlotter',
+      subscribe: async (payload, args, ctx) => {
+        const userId = getSocketUserId(ctx)
+        const mmkBlotterList = payload.data || []
+
+        // Filter the mmkBlotterList based on userId
+        const filteredList = mmkBlotterList.filter((mmkBlotter) => {
+          return mmkBlotter.senderId == userId
+        })
+
+        // Send notifications for each item in the filteredList
+        for (const mmkBlotter of filteredList) {
+          // Send notification logic here
+          await ctx.pubsub.publish('LIST_MMK_BLOTTER')
+        }
+
+        // Return an empty iterable since we're handling notifications in the loop
+        return {
+          [Symbol.asyncIterator]() {
+            return {
+              async next() {
+                return { done: true, value: null }
+              },
+              async return() {
+                return { done: true, value: null }
+              },
+              [Symbol.asyncIterator]() {
+                return this
+              },
+            }
+          },
+        }
+      },
+      resolve: (payload) => {
+        return payload.data
+      },
+    })
+
+    t.field('subscribeMmkNegotiate', {
+      type: 'NegotiateMmk',
+      subscribe: (payload, args, ctx) => {
+        const userId = getSocketUserId(ctx)
+        return pipe(
+          ctx.pubsub.asyncIterator('MMK_NEGOTIATE'),
+          filter((payload) => {
+            return payload.id == userId
+          }),
+        )
+      },
+      resolve: (payload) => {
+        return payload.data
+      },
+    })
     t.field('subscribeMmkCorporate', {
       type: 'MmkBestDealers',
       subscribe: (payload, args, ctx) => {

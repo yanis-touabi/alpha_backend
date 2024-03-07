@@ -21,6 +21,14 @@ const TableFieldsInput = inputObjectType({
   },
 })
 
+const HedgeValue = inputObjectType({
+  name: 'HedgeValue',
+  definition(t) {
+    t.nonNull.field('data', { type: TableFieldsInput })
+    t.nonNull.int('transactionId')
+    t.nonNull.boolean('type')
+  },
+})
 /**
  * @namespace HedgedQuery
  */
@@ -130,12 +138,9 @@ const HedgedMutation = extendType({
      */
     t.field('addFwdHedge', {
       type: 'Hedged',
-      args: {
-        data: arg({ type: TableFieldsInput }),
-        transactionId: nonNull(intArg()),
-        type: nonNull(booleanArg()),
-      },
+      args: { data: arg({ type: HedgeValue }) },
       resolve: async (_, args, context) => {
+        args = args.data
         // get details about the transaction from the blotter
         const blotter = await context.prisma.fwdBlotter.findUnique({
           where: {
@@ -176,6 +181,10 @@ const HedgedMutation = extendType({
           },
         })
 
+        var spotTransaction
+        var mmkDepositTransaction
+        var mmkLoanTransaction
+
         // get best for each market qnd take into qccount the number of required queries
         // check spot
         if (item.isSpot && !HedgedRecipient?.spotTransactionId) {
@@ -186,7 +195,7 @@ const HedgedMutation = extendType({
                 sessionId: blotter.sessionId,
               },
             })
-          const spotTransaction = await context.prisma.spotTransaction.create({
+          spotTransaction = await context.prisma.spotTransaction.create({
             data: {
               type: !type,
               sessionRateId: sessionRate.id,
@@ -209,30 +218,27 @@ const HedgedMutation = extendType({
         }
 
         if (item.isDeposit && !HedgedRecipient?.mmkTransactionDepositId) {
-          const mmkDepositTransaction =
-            await context.prisma.mmkTransaction.create({
-              data: {
-                type: true,
-                sessionMmkRateId: sessionMmkRate?.id,
-                bestMmkRateDepositId: fairValue.defDepoId,
-                bestMmkRateLoanId: fairValue.cvLoanId,
-              },
-            })
+          mmkDepositTransaction = await context.prisma.mmkTransaction.create({
+            data: {
+              type: true,
+              sessionMmkRateId: sessionMmkRate?.id,
+              bestMmkRateDepositId: fairValue.defDepoId,
+              bestMmkRateLoanId: fairValue.cvLoanId,
+            },
+          })
 
           value.mmkTransactionDepositId = mmkDepositTransaction.id
         }
 
         if (item.isLoan && !HedgedRecipient?.mmkTransactionLoanId) {
-          const mmkLoanTransaction = await context.prisma.mmkTransaction.create(
-            {
-              data: {
-                type: false,
-                sessionMmkRateId: sessionMmkRate.id,
-                bestMmkRateDepositId: fairValue.cvDepoId,
-                bestMmkRateLoanId: fairValue.defLoanId,
-              },
+          mmkLoanTransaction = await context.prisma.mmkTransaction.create({
+            data: {
+              type: false,
+              sessionMmkRateId: sessionMmkRate.id,
+              bestMmkRateDepositId: fairValue.cvDepoId,
+              bestMmkRateLoanId: fairValue.defLoanId,
             },
-          )
+          })
           value.mmkTransactionLoanId = mmkLoanTransaction.id
         }
 
@@ -249,12 +255,16 @@ const HedgedMutation = extendType({
         })
 
         // manage subscriptions
-        if (item.isSpot && !HedgedRecipient?.spotTransactionId) {
+        if (
+          item.isSpot &&
+          HedgedRecipient?.spotTransactionId !== newHedged?.spotTransactionId
+        ) {
           const spotBlotter = await context.prisma.spotBlotter.findUnique({
             where: {
               id: spotTransaction.id,
             },
           })
+
           context.pubsub.publish('SPOT_BLOTTER', {
             data: spotBlotter,
             senderId: spotBlotter.senderId,
@@ -278,7 +288,11 @@ const HedgedMutation = extendType({
           })
         }
 
-        if (item.isDeposit && !HedgedRecipient?.mmkTransactionDepositId) {
+        if (
+          item.isDeposit &&
+          HedgedRecipient?.mmkTransactionDepositId !==
+            newHedged?.mmkTransactionDepositId
+        ) {
           const mmkBlotterDeposit = await context.prisma.mmkBlotter.findUnique({
             where: {
               id: mmkDepositTransaction.id,
@@ -311,10 +325,14 @@ const HedgedMutation = extendType({
             market: 1,
           })
         }
-        if (item.isLoan && !HedgedRecipient?.mmkTransactionLoanId) {
+        if (
+          item.isLoan &&
+          HedgedRecipient?.mmkTransactionLoanId !==
+            newHedged?.mmkTransactionLoanId
+        ) {
           const mmkBlotterLoan = await context.prisma.mmkBlotter.findUnique({
             where: {
-              id: mmkDepositTransaction.id,
+              id: mmkLoanTransaction.id,
               market: 'HEDGED_LOAN',
             },
           })
@@ -344,6 +362,8 @@ const HedgedMutation = extendType({
             market: 1,
           })
         }
+
+        return newHedged
       },
     })
 
@@ -362,16 +382,31 @@ const HedgedMutation = extendType({
     t.list.field('addManyFwdHedge', {
       type: 'Hedged',
       args: {
-        data: arg({ type: list(TableFieldsInput) }),
-        transactionIds: nonNull(list(nonNull(intArg()))),
-        type: nonNull(booleanArg()),
+        data: arg({ type: list(HedgeValue) }),
       },
       resolve: async (_, args, context) => {
-        const newHedgedRecords = []
+        args = args.data.map((obj) => {
+          return {
+            ...obj.data,
+            transactionId: obj.transactionId,
+            type: obj.type,
+          }
+        })
 
-        for (let i = 0; i < args.transactionIds.length; i++) {
-          const transactionId = args.transactionIds[i]
-          const item = args.data[i]
+        const newHedgedRecords = []
+        const spotBlotters = []
+        const mmkBlotters = []
+
+        for (let i = 0; i < args.length; i++) {
+          const transactionId = args[i].transactionId
+          let type = args[i].type
+          const isSpot = args[i].isSpot
+          const isLoan = args[i].isLoan
+          const isDeposit = args[i].isDeposit
+
+          var spotTransaction
+          var mmkDepositTransaction
+          var mmkLoanTransaction
 
           // get details about the transaction from the blotter
           const blotter = await context.prisma.fwdBlotter.findUnique({
@@ -392,13 +427,11 @@ const HedgedMutation = extendType({
             transactionId: transactionId,
           }
 
-          let type = args.type
-
-          if (blotter.action == args.type) {
+          if (blotter.action == type) {
             value.userSessionId = blotter.recipientId
           } else {
             value.userSessionId = blotter.senderId
-            type = !args.type
+            type = !type
           }
 
           const HedgedRecipient = await context.prisma.hedged.findUnique({
@@ -412,7 +445,10 @@ const HedgedMutation = extendType({
 
           // get best for each market and take into account the number of required queries
           // check spot
-          if (item.isSpot && !HedgedRecipient?.spotTransactionId) {
+          console.log(isSpot)
+          console.log(HedgedRecipient)
+
+          if (isSpot && !HedgedRecipient?.spotTransactionId) {
             const sessionRate =
               await context.prisma.spotLastSessionRate.findFirst({
                 where: {
@@ -420,22 +456,20 @@ const HedgedMutation = extendType({
                   sessionId: blotter.sessionId,
                 },
               })
-            const spotTransaction = await context.prisma.spotTransaction.create(
-              {
-                data: {
-                  type: !type,
-                  sessionRateId: sessionRate.id,
-                  bestSpotRateAskId: fairValue.spotAskId,
-                  bestSpotRateBidId: fairValue.spotBidId,
-                },
+            spotTransaction = await context.prisma.spotTransaction.create({
+              data: {
+                type: !type,
+                sessionRateId: sessionRate.id,
+                bestSpotRateAskId: fairValue.spotAskId,
+                bestSpotRateBidId: fairValue.spotBidId,
               },
-            )
+            })
 
             value.spotTransactionId = spotTransaction.id
           }
 
           let sessionMmkRate
-          if (item.isLoan || item.isDeposit) {
+          if (isLoan || isDeposit) {
             sessionMmkRate = await context.prisma.mmkLastSessionRate.findFirst({
               where: {
                 currencyId: blotter.currencyId,
@@ -445,30 +479,28 @@ const HedgedMutation = extendType({
             })
           }
 
-          if (item.isDeposit && !HedgedRecipient?.mmkTransactionDepositId) {
-            const mmkDepositTransaction =
-              await context.prisma.mmkTransaction.create({
-                data: {
-                  type: true,
-                  sessionMmkRateId: sessionMmkRate?.id,
-                  bestMmkRateDepositId: fairValue.defDepoId,
-                  bestMmkRateLoanId: fairValue.cvLoanId,
-                },
-              })
+          if (isDeposit && !HedgedRecipient?.mmkTransactionDepositId) {
+            mmkDepositTransaction = await context.prisma.mmkTransaction.create({
+              data: {
+                type: true,
+                sessionMmkRateId: sessionMmkRate?.id,
+                bestMmkRateDepositId: fairValue.defDepoId,
+                bestMmkRateLoanId: fairValue.cvLoanId,
+              },
+            })
 
             value.mmkTransactionDepositId = mmkDepositTransaction.id
           }
 
-          if (item.isLoan && !HedgedRecipient?.mmkTransactionLoanId) {
-            const mmkLoanTransaction =
-              await context.prisma.mmkTransaction.create({
-                data: {
-                  type: false,
-                  sessionMmkRateId: sessionMmkRate.id,
-                  bestMmkRateDepositId: fairValue.cvDepoId,
-                  bestMmkRateLoanId: fairValue.defLoanId,
-                },
-              })
+          if (isLoan && !HedgedRecipient?.mmkTransactionLoanId) {
+            mmkLoanTransaction = await context.prisma.mmkTransaction.create({
+              data: {
+                type: false,
+                sessionMmkRateId: sessionMmkRate.id,
+                bestMmkRateDepositId: fairValue.cvDepoId,
+                bestMmkRateLoanId: fairValue.defLoanId,
+              },
+            })
             value.mmkTransactionLoanId = mmkLoanTransaction.id
           }
 
@@ -487,15 +519,14 @@ const HedgedMutation = extendType({
           newHedgedRecords.push(newHedged)
 
           // manage subscriptions
-          if (item.isSpot && !HedgedRecipient?.spotTransactionId) {
+          if (
+            isSpot &&
+            HedgedRecipient?.spotTransactionId !== newHedged?.spotTransactionId
+          ) {
             const spotBlotter = await context.prisma.spotBlotter.findUnique({
               where: {
-                id: spotTransaction.id,
+                id: spotTransaction?.id,
               },
-            })
-            context.pubsub.publish('SPOT_BLOTTER', {
-              data: spotBlotter,
-              senderId: spotBlotter.senderId,
             })
             await updateSpotScore({
               prisma: context.prisma,
@@ -515,20 +546,19 @@ const HedgedMutation = extendType({
               market: 1,
             })
           }
-
-          if (item.isDeposit && !HedgedRecipient?.mmkTransactionDepositId) {
+          if (
+            isDeposit &&
+            HedgedRecipient?.mmkTransactionDepositId !==
+              newHedged?.mmkTransactionDepositId
+          ) {
             const mmkBlotterDeposit =
               await context.prisma.mmkBlotter.findUnique({
                 where: {
-                  id: mmkDepositTransaction.id,
+                  id: mmkDepositTransaction?.id,
                   market: 'HEDGED_DEPOSIT',
                 },
               })
-
-            context.pubsub.publish('MMK_BLOTTER', {
-              data: mmkBlotterDeposit,
-              senderId: mmkBlotterDeposit.senderId,
-            })
+            mmkBlotters.push(mmkBlotterDeposit)
             await updateMmkScore({
               prisma: context.prisma,
               usersId: [
@@ -550,18 +580,18 @@ const HedgedMutation = extendType({
               market: 1,
             })
           }
-          if (item.isLoan && !HedgedRecipient?.mmkTransactionLoanId) {
+          if (
+            isLoan &&
+            HedgedRecipient?.mmkTransactionLoanId !==
+              newHedged?.mmkTransactionLoanId
+          ) {
             const mmkBlotterLoan = await context.prisma.mmkBlotter.findUnique({
               where: {
-                id: mmkDepositTransaction.id,
+                id: mmkLoanTransaction?.id,
                 market: 'HEDGED_LOAN',
               },
             })
-
-            context.pubsub.publish('MMK_BLOTTER', {
-              data: mmkBlotterLoan,
-              senderId: mmkBlotterLoan.senderId,
-            })
+            mmkBlotters.push(mmkBlotterLoan)
             await updateMmkScore({
               prisma: context.prisma,
               usersId: [
@@ -583,6 +613,14 @@ const HedgedMutation = extendType({
               market: 1,
             })
           }
+
+          context.pubsub.publish('LIST_SPOT_BLOTTER', {
+            data: spotBlotters,
+          })
+
+          context.pubsub.publish('LIST_MMK_BLOTTER', {
+            data: mmkBlotters,
+          })
         }
 
         return newHedgedRecords
@@ -824,4 +862,6 @@ const HedgedMutation = extendType({
 module.exports = {
   HedgedQuery,
   HedgedMutation,
+  HedgeValue,
+  TableFieldsInput,
 }

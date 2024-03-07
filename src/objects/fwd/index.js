@@ -890,8 +890,11 @@ const FwdBlotter = objectType({
     t.int('sessionId')
     t.boolean('isHedged')
     t.boolean('isDeposit')
+    t.float('deposit')
     t.boolean('isLoan')
+    t.float('loan')
     t.boolean('isSpot')
+    t.float('spot')
     t.int('hedgedId')
 
     t.field('recipient', {
