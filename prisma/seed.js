@@ -2,9 +2,6 @@ const { PrismaClient } = require('@prisma/client')
 
 const prisma = new PrismaClient()
 
-
-
-
 async function main() {
   const value = await prisma.admin.create({
     data: {
@@ -79,15 +76,15 @@ async function main() {
     data: [
       {
         name: 'Spot',
-        link: "spot"
+        link: 'spot',
       },
       {
         name: 'Forward',
-        link: "forward"
+        link: 'forward',
       },
       {
         name: 'M. Market',
-        link: "mmk"
+        link: 'mmk',
       },
     ],
   })
@@ -265,7 +262,7 @@ main().then(() => {
             },
             {
               marketId: 3,
-            }
+            },
           ],
         },
       },

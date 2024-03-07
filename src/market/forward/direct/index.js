@@ -142,7 +142,6 @@ const fwdMutation = extendType({
             id: createdDirectForward.transactionId,
           },
         })
-
         // send subscription
         context.pubsub.publish('FWD_BLOTTER', {
           data: fwdBlotter,

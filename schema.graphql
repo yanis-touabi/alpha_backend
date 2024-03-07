@@ -164,7 +164,6 @@ type DirectForward {
   recipientId: Int
   transaction: FwdTransaction
   transactionId: Int
-  type: Boolean
 }
 
 type DirectMmk {
@@ -205,6 +204,7 @@ type FairValue {
   sessionId: Int!
   spotAskId: Int
   spotBidId: Int
+  tenor: Tenor!
   tenorId: Int!
 }
 
@@ -255,19 +255,25 @@ type FwdBestDealers {
 
 type FwdBestMarketRate {
   ask: Float
+  baned: Boolean
+  bestFwdId: Int
   bid: Float
+  created: DateTime
   currency: Currency
   currencyId: Int
+  currencyName: String
+  email: String
   fullname: String
   fwdRate: FwdRate
-  fwdRateId: Int
-  id: Int!
+  id: Int
+  lastLogin: DateTime
   market: Int
   session: Session
   sessionId: Int
-  tenor: Tenor
+  tenor: Int
   tenorId: Int
   type: Boolean
+  userId: Int
   userSession: UserSession
   userSessionId: Int
 }
@@ -283,7 +289,7 @@ type FwdBestRateHistory {
   sessionId: Int
   tenor: Tenor
   tenorId: Int
-  type: String
+  type: Boolean
   userSession: UserSession
   userSessionId: Int
 }
@@ -295,6 +301,7 @@ type FwdBlotter {
   bid: Float
   currency: String
   currencyId: Int
+  deposit: Float
   finished: Boolean
   fullnameRecipient: String
   fullnameSender: String
@@ -304,6 +311,7 @@ type FwdBlotter {
   isHedged: Boolean
   isLoan: Boolean
   isSpot: Boolean
+  loan: Float
   market: String
   marketType: Int
   recipient: UserSession
@@ -311,6 +319,7 @@ type FwdBlotter {
   sender: UserSession
   senderId: Int
   sessionId: Int
+  spot: Float
   tenor: Int
   tenorId: Int
   time: DateTime
@@ -344,23 +353,25 @@ type FwdFirstQuotation {
   ask: Float
   baned: Boolean
   bid: Float
+  buy: Float
   created: DateTime
-  currency: Currency
   currencyId: Int
   currencyName: String
+  cvDeposit: Float
+  cvLoan: Float
   email: String
   fullname: String
   id: Int
   lastLogin: DateTime
-  mmkUserRateCvId: Int
-  mmkUserRateValueId: Int
+  sell: Float
   session: Session
   sessionId: Int
-  tenor: Tenor
+  tenor: String
   tenorId: Int
-  user: User
   userId: Int
   userSessionId: Int
+  vDeposit: Float
+  vLoan: Float
 }
 
 type FwdFullUserDynamicView {
@@ -377,36 +388,49 @@ type FwdLastQuotation {
   ask: Float
   baned: Boolean
   bid: Float
+  buy: Float
   created: DateTime
   currencyId: Int
   currencyName: String
+  cvDeposit: Float
+  cvLoan: Float
   email: String
   fullname: String
   id: Int
   lastLogin: DateTime
+  sell: Float
   sessionId: Int
-  tenor: String
+  tenor: Int
   tenorId: Int
   userId: Int
   userSessionId: Int
+  vDeposit: Float
+  vLoan: Float
 }
 
 type FwdMarketRate {
   ask: Float
   baned: Boolean
   bid: Float
+  buy: Float
   created: DateTime
   currencyId: Int
   currencyName: String
+  cvDeposit: Float
+  cvLoan: Float
   email: String
   fullname: String
   id: Int!
   lastLogin: DateTime
+  market: Int
+  sell: Float
   sessionId: Int
   tenor: Int
   tenorId: Int
   userId: Int
   userSessionId: Int
+  vDeposit: Float
+  vLoan: Float
 }
 
 type FwdPosition {
@@ -435,38 +459,36 @@ type FwdRank {
 }
 
 type FwdRate {
+  ask: Float
   bestFwdRate: [BestFwdRate]
+  bid: Float
+  buy: Float
+  currencyId: Int
+  cvDeposit: Float
+  cvLoan: Float
   date: DateTime
   directForward: [DirectForward]
   id: Int!
-  mmkUserRateCv: MmkRate
-  mmkUserRateCvId: Int
-  mmkUserRateValue: MmkRate
-  mmkUserRateValueId: Int
-  rate: SpotRate
-  rateId: Int
+  sell: Float
+  tenorId: Int
+  userSessionId: Int
+  vDeposit: Float
+  vLoan: Float
 }
 
 type FwdRateView {
   ask: Float
   bid: Float
   buy: Float
-  currency: Currency
-  currencyCv: Currency
   currencyId: Int
-  currencyIdCv: Int
-  currencyIdValue: Int
-  currencyValue: Currency
+  currencyName: String
   cvDeposit: Float
   cvLoan: Float
   date: DateTime
   id: Int
-  mmkUserRateCvId: Int
-  mmkUserRateValueId: Int
-  rateId: Int
   sell: Float
   sessionId: Int
-  tenor: Tenor
+  tenor: Int
   tenorId: Int
   userSession: UserSession
   userSessionId: Int
@@ -598,11 +620,49 @@ type Graphs {
   title: String
 }
 
+input HedgeValue {
+  data: TableFieldsInput!
+  transactionId: Int!
+  type: Boolean!
+}
+
+type Hedged {
+  date: DateTime
+  id: Int
+  mmkTransactionDepositId: Int
+  mmkTransactionLoanId: Int
+  spotTransactionId: Int
+  transactionId: Int
+  userSessionId: Int
+}
+
 input InputMmkRate {
   currencyId: Int
   rate: Float
   sessionId: Int
   tenorId: Int
+}
+
+type LoadHedge {
+  action: Boolean
+  amount: Float
+  ask: Float
+  bid: Float
+  currency: String
+  currencyId: Int
+  finished: Boolean
+  fullnameRecipient: String
+  fullnameSender: String
+  id: Int
+  market: String
+  recipient: UserSession
+  recipientId: Int
+  sender: UserSession
+  senderId: Int
+  sessionId: Int
+  tenor: String
+  tenorId: Int
+  time: DateTime
 }
 
 type Market {
@@ -964,15 +1024,17 @@ type MmkUserScore {
 }
 
 type Mutation {
-  acceptNegotiateForward(id: Int!, type: Boolean!): FwdBlotter
+  acceptNegotiateFwd(id: Int!, type: Boolean!): FwdBlotter
   acceptNegotiateMmk(id: Int!, type: Boolean!): MmkBlotter
   acceptNegotiateSpot(id: Int!, type: Boolean!): SpotBlotter
   addCheckPoint(date: DateTime, id: Int!, value: Float): CustomCount!
   addForwardCorporateDeal(corporateId: Int!, price: Float!): ForwardCorporateDeal
-  addForwardDirect(forwardRateId: Int!, type: Boolean!): FwdBlotter
+  addFwdDirectTransaction(fwdRateId: Int!, type: Boolean!): FwdBlotter
+  addFwdHedge(data: HedgeValue): Hedged
+  addManyFwdHedge(data: [HedgeValue]): [Hedged]
   addMmkCorporateDeal(corporateId: Int!, price: Float!): MmkBestDealers
   addMmkDirectTransaction(currencyId: Int!, mmkRateId: Int!, tenorId: Int!, type: Boolean!): MmkBlotter
-  addNegotiateForward(amount: Float!, currencyId: Int!, senderId: Int!, tenorId: Int!): NegotiateForward
+  addNegotiateFwd(amount: Float!, currencyId: Int!, senderId: Int!, tenorId: Int!): NegotiateForward
   addNegotiateMmk(amount: Float!, currencyId: Int!, senderId: Int!, tenorId: Int!): NegotiateMmk
   addNegotiateSpot(amount: Float!, currencyId: Int!, senderId: Int!): NegotiateSpot
   addSession(data: SessionCreateInput!): Session
@@ -981,7 +1043,7 @@ type Mutation {
   addSessionRate(cid: Int!, rate: Float!, sid: Int!): SessionRate!
   addSpotCorporateDeal(corporateId: Int!, price: Float!): SpotBestDealers
   addSpotDirectTransaction(currencyId: Int!, spotRateId: Int!, type: Boolean!): SpotBlotter
-  addUserFwdRate(currencyCvId: Int!, mmkRateDepositCv: Float!, mmkRateDepositValue: Float!, mmkRateLoanCv: Float!, mmkRateLoanValue: Float!, spotValueBuy: Float!, spotValueSell: Float!, tenorId: Int!): FwdRate
+  addUserFwdRate(buy: Float!, currencyId: Int!, cvDeposit: Float!, cvLoan: Float!, sell: Float!, tenorId: Int!, vDeposit: Float!, vLoan: Float!): FwdRate
   addUserMmkRate(currencyId: Int!, deposit: Float!, loan: Float!, tenorId: Int!): MmkRate
   addUserSpotRate(data: RateInput!): SpotMarketRate!
   closeSession(data: CloseSessionRate!, id: Int!): SessionCloseRate!
@@ -1004,7 +1066,7 @@ type Mutation {
   refrechAdmin: AuthAdminPayload
   refrechUserToken: AuthPayload
   removeGraph(id: Int!): Graph!
-  setNegotiateForward(ask: Float!, bid: Float!, id: Int!): NegotiateForward
+  setNegotiateFwd(ask: Float!, bid: Float!, id: Int!): NegotiateForward
   setNegotiateMmk(deposit: Float!, id: Int!, loan: Float!): NegotiateMmk
   setNegotiateSpot(buy: Float!, id: Int!, sell: Float!): NegotiateSpot
   signInUser(code: String!, email: String!, password: String!, session: String!): AuthPayload
@@ -1019,6 +1081,7 @@ type NegotiateForward {
   amount: Float
   ask: Float
   bid: Float
+  currencyId: Int
   date: DateTime
   finished: Boolean
   id: Int
@@ -1120,17 +1183,22 @@ type Query {
   graphsById(id: Int!): [GraphCheckPoint!]!
   intervalGraph(id: Int!): MinMax!
   loadAllChats(id: Int!): [Chat!]!
-  loadForwardUserDirect(action: Boolean): [FwdBlotter]
-  loadForwardUserNegotiate: [NegotiateForward]
-  loadFwdBestMarket: [FwdBestMarketRate!]!
+  loadFairValue(currencyId: Int!): [FairValue!]!
+  loadFairValueByTenor(currencyId: Int!, tenorId: Int!): FairValue
+  loadFwdBestMarket(currencyId: Int): [FwdBestMarketRate!]!
   loadFwdBlotter: [FwdBlotter!]!
+  loadFwdBlotterByCurrency(currencyId: Int!, isHedged: Boolean!, tenorId: Int!): [FwdBlotter!]!
+  loadFwdCalls: [FwdBestDealers!]!
   loadFwdMarketRate(currencyId: Int, tenorId: Int): [FwdMarketRate!]!
   loadFwdMarketRateBySession(currencyId: Int, sessionId: Int, tenorId: Int): [FwdMarketRate!]!
   loadFwdSessionCorporate(sessionId: Int): [FwdBlotter]
   loadFwdUserCorporate(action: Boolean): [FwdBlotter]
+  loadFwdUserDirect(action: Boolean): [FwdBlotter]
   loadFwdUserRank: Int
   loadFwdUserRate(currencyId: Int): [FwdMarketRate!]!
+  loadFwdUserRateById(userSessionId: Int): [FwdMarketRate!]!
   loadGraphNewValues(gid: Int!, id: Int!, skip: Int!): [GraphData!]!
+  loadHedge: [LoadHedge]
   loadMmkBestMarket(currencyId: Int!): [MmkBestMarketRate!]!
   loadMmkBlotter: [MmkBlotter!]!
   loadMmkCalls: [MmkBestDealers!]!
@@ -1156,9 +1224,10 @@ type Query {
   loadSpotUserRate: [SpotMarketRate!]!
   loadSpotUserRateById(userSessionId: Int): [SpotMarketRate!]!
   loadUserFwdPosition: [FwdPosition!]!
-  loadUserFwdPositionByCurrency(currencyId: Int): [FwdPosition!]!
+  loadUserFwdPositionByTenor(currencyId: Int!, tenorId: Int!): [FwdPosition!]!
   loadUserMmkPosition: [MmkPosition!]!
   loadUserMmkPositionByTenor(currencyId: Int!, tenorId: Int!): MmkPosition!
+  loadUserNegotiateFwd: [NegotiateForward]
   loadUserNegotiateMmk: [NegotiateMmk]
   loadUserNegotiateSpot: [NegotiateSpot]
   loadUserSpotPosition: [SpotPosition!]!
@@ -1259,6 +1328,7 @@ input SessionCurrencyInput {
 type SessionFwdRate {
   currency: Currency!
   currencyId: Int
+  cvRate: Float
   date: DateTime
   id: Int!
   rate: Float
@@ -1266,6 +1336,7 @@ type SessionFwdRate {
   state: Int
   tenor: Tenor!
   tenorId: Int
+  vRate: Float
 }
 
 input SessionItems {
@@ -1568,6 +1639,14 @@ input SpreadInput {
 
 type Subscription {
   subscribeCloseSession: SessionCloseRate
+  subscribeFairValue(currencyId: Int!): [FairValue]!
+  subscribeFwdBestMatketRate(currencyId: Int!): [FwdBestMarketRate]!
+  subscribeFwdBlotter: FwdBlotter
+  subscribeFwdCorporate: FwdBestDealers
+  subscribeFwdNegotiate: NegotiateForward
+  subscribeFwdRate(currencyId: Int!, tenorId: Int!): FwdMarketRate
+  subscribeManyMmkBlotter: [MmkBlotter]!
+  subscribeManySpotBlotter: [SpotBlotter]!
   subscribeMmkBestMatketRate(currencyId: Int!): [MmkBestMarketRate]!
   subscribeMmkBlotter: MmkBlotter
   subscribeMmkCorporate: MmkBestDealers
@@ -1587,6 +1666,12 @@ type SuperUser {
   adminId: Int!
   id: Int!
   maxSession: Int
+}
+
+input TableFieldsInput {
+  isDeposit: Boolean!
+  isLoan: Boolean!
+  isSpot: Boolean!
 }
 
 type Tenor {
