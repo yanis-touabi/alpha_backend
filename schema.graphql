@@ -231,9 +231,11 @@ type ForwardCorporateDeal {
   corporateId: Int
   dealer: UserSession
   dealerId: Int
+  deposit: Float
   forwardCorporate: ForwardCorporate
   id: Int
-  price: Float
+  loan: Float
+  spot: Float
 }
 
 type FwdBestDealers {
@@ -242,9 +244,12 @@ type FwdBestDealers {
   currencyId: Int
   dealer: UserSession
   dealerId: Int
+  deposit: Float
   finished: Boolean
   id: Int
+  loan: Float
   price: Float
+  spot: Float
   tenor: Tenor
   tenorId: Int
   time: DateTime
@@ -299,8 +304,11 @@ type FwdBlotter {
   amount: Float
   ask: Float
   bid: Float
+  buy: Float
   currency: String
   currencyId: Int
+  cvDeposit: Float
+  cvLoan: Float
   deposit: Float
   finished: Boolean
   fullnameRecipient: String
@@ -316,6 +324,7 @@ type FwdBlotter {
   marketType: Int
   recipient: UserSession
   recipientId: Int
+  sell: Float
   sender: UserSession
   senderId: Int
   sessionId: Int
@@ -323,6 +332,8 @@ type FwdBlotter {
   tenor: Int
   tenorId: Int
   time: DateTime
+  vDeposit: Float
+  vLoan: Float
 }
 
 type FwdCentralRate {
@@ -1028,7 +1039,7 @@ type Mutation {
   acceptNegotiateMmk(id: Int!, type: Boolean!): MmkBlotter
   acceptNegotiateSpot(id: Int!, type: Boolean!): SpotBlotter
   addCheckPoint(date: DateTime, id: Int!, value: Float): CustomCount!
-  addForwardCorporateDeal(corporateId: Int!, price: Float!): ForwardCorporateDeal
+  addForwardCorporateDeal(corporateId: Int!, deposit: Float!, loan: Float!, spot: Float!): ForwardCorporateDeal
   addFwdDirectTransaction(fwdRateId: Int!, type: Boolean!): FwdBlotter
   addFwdHedge(data: HedgeValue): Hedged
   addManyFwdHedge(data: [HedgeValue]): [Hedged]
@@ -1066,7 +1077,7 @@ type Mutation {
   refrechAdmin: AuthAdminPayload
   refrechUserToken: AuthPayload
   removeGraph(id: Int!): Graph!
-  setNegotiateFwd(ask: Float!, bid: Float!, id: Int!): NegotiateForward
+  setNegotiateFwd(buy: Float!, cvDeposit: Float!, cvLoan: Float!, id: Int!, sell: Float!, vDeposit: Float!, vLoan: Float!): NegotiateForward
   setNegotiateMmk(deposit: Float!, id: Int!, loan: Float!): NegotiateMmk
   setNegotiateSpot(buy: Float!, id: Int!, sell: Float!): NegotiateSpot
   signInUser(code: String!, email: String!, password: String!, session: String!): AuthPayload
@@ -1079,21 +1090,26 @@ type Mutation {
 
 type NegotiateForward {
   amount: Float
-  ask: Float
-  bid: Float
+  buy: Float
+  currency: Currency
   currencyId: Int
+  cvDeposit: Float
+  cvLoan: Float
   date: DateTime
   finished: Boolean
   id: Int
   notify: Int
   recipient: UserSession
   recipientId: Int
+  sell: Float
   sender: UserSession
   senderId: Int
   tenor: Tenor
   tenorId: Int
   transaction: FwdTransaction
   transactionId: Int
+  vDeposit: Float
+  vLoan: Float
 }
 
 type NegotiateMmk {

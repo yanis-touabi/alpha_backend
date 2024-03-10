@@ -306,16 +306,21 @@ export interface NexusGenObjects {
   ForwardCorporateDeal: { // root type
     corporateId?: number | null; // Int
     dealerId?: number | null; // Int
+    deposit?: number | null; // Float
     id?: number | null; // Int
-    price?: number | null; // Float
+    loan?: number | null; // Float
+    spot?: number | null; // Float
   }
   FwdBestDealers: { // root type
     amount?: number | null; // Float
     currencyId?: number | null; // Int
     dealerId?: number | null; // Int
+    deposit?: number | null; // Float
     finished?: boolean | null; // Boolean
     id?: number | null; // Int
+    loan?: number | null; // Float
     price?: number | null; // Float
+    spot?: number | null; // Float
     tenorId?: number | null; // Int
     time?: NexusGenScalars['DateTime'] | null; // DateTime
     transactionId?: number | null; // Int
@@ -357,8 +362,11 @@ export interface NexusGenObjects {
     amount?: number | null; // Float
     ask?: number | null; // Float
     bid?: number | null; // Float
+    buy?: number | null; // Float
     currency?: string | null; // String
     currencyId?: number | null; // Int
+    cvDeposit?: number | null; // Float
+    cvLoan?: number | null; // Float
     deposit?: number | null; // Float
     finished?: boolean | null; // Boolean
     fullnameRecipient?: string | null; // String
@@ -372,12 +380,15 @@ export interface NexusGenObjects {
     loan?: number | null; // Float
     market?: string | null; // String
     recipientId?: number | null; // Int
+    sell?: number | null; // Float
     senderId?: number | null; // Int
     sessionId?: number | null; // Int
     spot?: number | null; // Float
     tenor?: number | null; // Int
     tenorId?: number | null; // Int
     time?: NexusGenScalars['DateTime'] | null; // DateTime
+    vDeposit?: number | null; // Float
+    vLoan?: number | null; // Float
   }
   FwdCentralRate: { // root type
     ask?: number | null; // Float
@@ -895,17 +906,21 @@ export interface NexusGenObjects {
   Mutation: {};
   NegotiateForward: { // root type
     amount?: number | null; // Float
-    ask?: number | null; // Float
-    bid?: number | null; // Float
+    buy?: number | null; // Float
     currencyId?: number | null; // Int
+    cvDeposit?: number | null; // Float
+    cvLoan?: number | null; // Float
     date?: NexusGenScalars['DateTime'] | null; // DateTime
     finished?: boolean | null; // Boolean
     id?: number | null; // Int
     notify?: number | null; // Int
     recipientId?: number | null; // Int
+    sell?: number | null; // Float
     senderId?: number | null; // Int
     tenorId?: number | null; // Int
     transactionId?: number | null; // Int
+    vDeposit?: number | null; // Float
+    vLoan?: number | null; // Float
   }
   NegotiateMmk: { // root type
     amount?: number | null; // Float
@@ -1431,9 +1446,11 @@ export interface NexusGenFieldTypes {
     corporateId: number | null; // Int
     dealer: NexusGenRootTypes['UserSession'] | null; // UserSession
     dealerId: number | null; // Int
+    deposit: number | null; // Float
     forwardCorporate: NexusGenRootTypes['ForwardCorporate'] | null; // ForwardCorporate
     id: number | null; // Int
-    price: number | null; // Float
+    loan: number | null; // Float
+    spot: number | null; // Float
   }
   FwdBestDealers: { // field return type
     amount: number | null; // Float
@@ -1441,9 +1458,12 @@ export interface NexusGenFieldTypes {
     currencyId: number | null; // Int
     dealer: NexusGenRootTypes['UserSession'] | null; // UserSession
     dealerId: number | null; // Int
+    deposit: number | null; // Float
     finished: boolean | null; // Boolean
     id: number | null; // Int
+    loan: number | null; // Float
     price: number | null; // Float
+    spot: number | null; // Float
     tenor: NexusGenRootTypes['Tenor'] | null; // Tenor
     tenorId: number | null; // Int
     time: NexusGenScalars['DateTime'] | null; // DateTime
@@ -1495,8 +1515,11 @@ export interface NexusGenFieldTypes {
     amount: number | null; // Float
     ask: number | null; // Float
     bid: number | null; // Float
+    buy: number | null; // Float
     currency: string | null; // String
     currencyId: number | null; // Int
+    cvDeposit: number | null; // Float
+    cvLoan: number | null; // Float
     deposit: number | null; // Float
     finished: boolean | null; // Boolean
     fullnameRecipient: string | null; // String
@@ -1512,6 +1535,7 @@ export interface NexusGenFieldTypes {
     marketType: number | null; // Int
     recipient: NexusGenRootTypes['UserSession'] | null; // UserSession
     recipientId: number | null; // Int
+    sell: number | null; // Float
     sender: NexusGenRootTypes['UserSession'] | null; // UserSession
     senderId: number | null; // Int
     sessionId: number | null; // Int
@@ -1519,6 +1543,8 @@ export interface NexusGenFieldTypes {
     tenor: number | null; // Int
     tenorId: number | null; // Int
     time: NexusGenScalars['DateTime'] | null; // DateTime
+    vDeposit: number | null; // Float
+    vLoan: number | null; // Float
   }
   FwdCentralRate: { // field return type
     ask: number | null; // Float
@@ -2190,21 +2216,26 @@ export interface NexusGenFieldTypes {
   }
   NegotiateForward: { // field return type
     amount: number | null; // Float
-    ask: number | null; // Float
-    bid: number | null; // Float
+    buy: number | null; // Float
+    currency: NexusGenRootTypes['Currency'] | null; // Currency
     currencyId: number | null; // Int
+    cvDeposit: number | null; // Float
+    cvLoan: number | null; // Float
     date: NexusGenScalars['DateTime'] | null; // DateTime
     finished: boolean | null; // Boolean
     id: number | null; // Int
     notify: number | null; // Int
     recipient: NexusGenRootTypes['UserSession'] | null; // UserSession
     recipientId: number | null; // Int
+    sell: number | null; // Float
     sender: NexusGenRootTypes['UserSession'] | null; // UserSession
     senderId: number | null; // Int
     tenor: NexusGenRootTypes['Tenor'] | null; // Tenor
     tenorId: number | null; // Int
     transaction: NexusGenRootTypes['FwdTransaction'] | null; // FwdTransaction
     transactionId: number | null; // Int
+    vDeposit: number | null; // Float
+    vLoan: number | null; // Float
   }
   NegotiateMmk: { // field return type
     amount: number | null; // Float
@@ -2899,9 +2930,11 @@ export interface NexusGenFieldTypeNames {
     corporateId: 'Int'
     dealer: 'UserSession'
     dealerId: 'Int'
+    deposit: 'Float'
     forwardCorporate: 'ForwardCorporate'
     id: 'Int'
-    price: 'Float'
+    loan: 'Float'
+    spot: 'Float'
   }
   FwdBestDealers: { // field return type name
     amount: 'Float'
@@ -2909,9 +2942,12 @@ export interface NexusGenFieldTypeNames {
     currencyId: 'Int'
     dealer: 'UserSession'
     dealerId: 'Int'
+    deposit: 'Float'
     finished: 'Boolean'
     id: 'Int'
+    loan: 'Float'
     price: 'Float'
+    spot: 'Float'
     tenor: 'Tenor'
     tenorId: 'Int'
     time: 'DateTime'
@@ -2963,8 +2999,11 @@ export interface NexusGenFieldTypeNames {
     amount: 'Float'
     ask: 'Float'
     bid: 'Float'
+    buy: 'Float'
     currency: 'String'
     currencyId: 'Int'
+    cvDeposit: 'Float'
+    cvLoan: 'Float'
     deposit: 'Float'
     finished: 'Boolean'
     fullnameRecipient: 'String'
@@ -2980,6 +3019,7 @@ export interface NexusGenFieldTypeNames {
     marketType: 'Int'
     recipient: 'UserSession'
     recipientId: 'Int'
+    sell: 'Float'
     sender: 'UserSession'
     senderId: 'Int'
     sessionId: 'Int'
@@ -2987,6 +3027,8 @@ export interface NexusGenFieldTypeNames {
     tenor: 'Int'
     tenorId: 'Int'
     time: 'DateTime'
+    vDeposit: 'Float'
+    vLoan: 'Float'
   }
   FwdCentralRate: { // field return type name
     ask: 'Float'
@@ -3658,21 +3700,26 @@ export interface NexusGenFieldTypeNames {
   }
   NegotiateForward: { // field return type name
     amount: 'Float'
-    ask: 'Float'
-    bid: 'Float'
+    buy: 'Float'
+    currency: 'Currency'
     currencyId: 'Int'
+    cvDeposit: 'Float'
+    cvLoan: 'Float'
     date: 'DateTime'
     finished: 'Boolean'
     id: 'Int'
     notify: 'Int'
     recipient: 'UserSession'
     recipientId: 'Int'
+    sell: 'Float'
     sender: 'UserSession'
     senderId: 'Int'
     tenor: 'Tenor'
     tenorId: 'Int'
     transaction: 'FwdTransaction'
     transactionId: 'Int'
+    vDeposit: 'Float'
+    vLoan: 'Float'
   }
   NegotiateMmk: { // field return type name
     amount: 'Float'
@@ -4222,7 +4269,9 @@ export interface NexusGenArgTypes {
     }
     addForwardCorporateDeal: { // args
       corporateId: number; // Int!
-      price: number; // Float!
+      deposit: number; // Float!
+      loan: number; // Float!
+      spot: number; // Float!
     }
     addFwdDirectTransaction: { // args
       fwdRateId: number; // Int!
@@ -4372,9 +4421,13 @@ export interface NexusGenArgTypes {
       id: number; // Int!
     }
     setNegotiateFwd: { // args
-      ask: number; // Float!
-      bid: number; // Float!
+      buy: number; // Float!
+      cvDeposit: number; // Float!
+      cvLoan: number; // Float!
       id: number; // Int!
+      sell: number; // Float!
+      vDeposit: number; // Float!
+      vLoan: number; // Float!
     }
     setNegotiateMmk: { // args
       deposit: number; // Float!

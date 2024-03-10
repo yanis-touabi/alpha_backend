@@ -214,7 +214,9 @@ const CorporateMutation = extendType({
     t.field('addForwardCorporateDeal', {
       type: 'ForwardCorporateDeal', // Assuming you have a ForwardCorporateDeal object type defined
       args: {
-        price: nonNull(floatArg()),
+        spot: nonNull(floatArg()),
+        deposit: nonNull(floatArg()),
+        loan: nonNull(floatArg()),
         corporateId: nonNull(intArg()),
       },
       resolve: async (_, args, context) => {
@@ -236,7 +238,9 @@ const CorporateMutation = extendType({
         // Use Prisma to create a new ForwardCorporateDeal record
         await context.prisma.forwardCorporateDeal.create({
           data: {
-            price: args.price,
+            spot: args.spot,
+            deposit: args.deposit,
+            loan: args.loan,
             dealerId: dealerId,
             corporateId: args.corporateId,
           },

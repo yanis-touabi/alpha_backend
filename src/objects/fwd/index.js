@@ -1,4 +1,5 @@
 const { objectType } = require('nexus')
+const { forward_formula } = require('../../utils/types')
 
 // ****************************** FWD TABLES ******************************
 // ******************************   START    ******************************
@@ -245,8 +246,39 @@ const NegotiateForward = objectType({
   definition(t) {
     t.int('id')
     t.float('amount')
-    t.float('ask')
-    t.float('bid')
+    t.float('buy')
+    t.float('sell')
+    // t.float('ask', {
+    //   resolve: async (parent, _, context) => {
+    //     const tenor = await context.prisma.Tenor.findUnique({
+    //       where: { id: parent.tenorId },
+    //     })
+    //     console.log(tenor)
+    //     return forward_formula({
+    //       spot: parent.sell,
+    //       base: parent.vDeposit,
+    //       quote: parent.cvloan,
+    //       days: tenor.tenor,
+    //     })
+    //   },
+    // })
+    // t.float('bid', {
+    //   resolve: async (parent, _, context) => {
+    //     const tenor = await context.prisma.Tenor.findUnique({
+    //       where: { id: parent.tenorId },
+    //     })
+    //     return forward_formula({
+    //       spot: parent.buy,
+    //       base: parent.vLoan,
+    //       quote: parent.cvDeposit,
+    //       days: tenor.tenor,
+    //     })
+    //   },
+    // })
+    t.float('vDeposit')
+    t.float('vLoan')
+    t.float('cvDeposit')
+    t.float('cvLoan')
     t.int('notify')
     t.boolean('finished')
     t.int('recipientId')
@@ -288,6 +320,14 @@ const NegotiateForward = objectType({
       resolve: (parent, _, context) => {
         return context.prisma.Tenor.findUnique({
           where: { id: parent.tenorId },
+        })
+      },
+    })
+    t.field('currency', {
+      type: 'Currency',
+      resolve: (parent, _, context) => {
+        return context.prisma.currency.findUnique({
+          where: { id: parent.currencyId },
         })
       },
     })
@@ -369,7 +409,9 @@ const ForwardCorporateDeal = objectType({
   name: 'ForwardCorporateDeal',
   definition(t) {
     t.int('id')
-    t.float('price')
+    t.float('spot')
+    t.float('deposit')
+    t.float('loan')
     t.int('dealerId')
     t.int('corporateId')
 
@@ -797,6 +839,9 @@ const FwdBestDealers = objectType({
     t.float('amount')
     t.boolean('finished')
     t.int('transactionId')
+    t.float('spot')
+    t.float('deposit')
+    t.float('loan')
     t.float('price')
     t.int('dealerId')
     t.field('time', { type: 'DateTime' })
@@ -873,6 +918,12 @@ const FwdBlotter = objectType({
   definition(t) {
     t.nonNull.int('id')
     t.boolean('action')
+    t.float('cvDeposit')
+    t.float('cvLoan')
+    t.float('vDeposit')
+    t.float('vLoan')
+    t.float('buy')
+    t.float('sell')
     t.float('bid')
     t.float('ask')
     t.float('amount')

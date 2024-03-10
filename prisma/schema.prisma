@@ -604,8 +604,12 @@ model DirectForward {
 model NegotiateForward {
   id            Int     @id @default(autoincrement())
   amount        Float
-  ask           Float   @default(0)
-  bid           Float   @default(0)
+  buy           Float   @default(0)
+  sell          Float   @default(0)
+  vDeposit      Float   @default(0)
+  vLoan         Float   @default(0)
+  cvDeposit     Float   @default(0)
+  cvLoan        Float   @default(0)
   currencyId    Int
   notify        Int?
   finished      Boolean @default(false)
@@ -638,7 +642,9 @@ model ForwardCorporate {
 
 model ForwardCorporateDeal {
   id          Int   @id @default(autoincrement())
-  price       Float
+  spot        Float @default(0)
+  deposit     Float @default(0)
+  loan        Float @default(0)
   dealerId    Int
   corporateId Int
 

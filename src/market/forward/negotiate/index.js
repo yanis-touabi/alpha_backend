@@ -39,8 +39,12 @@ const NegotiateForwardQuery = extendType({
               OR: [
                 {
                   senderId: userSessionId,
-                  ask: 0,
-                  bid: 0,
+                  buy: 0,
+                  sell: 0,
+                  vDeposit: 0,
+                  cvDeposit: 0,
+                  vLoan: 0,
+                  cvLoan: 0,
                 },
                 {
                   recipientId: userSessionId,
@@ -91,7 +95,6 @@ const NegotiateForwardMutation = extendType({
         // Create a new Transaction
         const transaction = await context.prisma.fwdTransaction.create()
 
-        console.log(recipientId)
         // Create a new NegotiateForward
         const createdNegotiateForward =
           await context.prisma.negotiateForward.create({
@@ -119,22 +122,37 @@ const NegotiateForwardMutation = extendType({
               },
             })
 
-          if (isdealaccepted.ask == 0 && isdealaccepted.bid == 0) {
+          if (
+            isdealaccepted.buy == 0 &&
+            isdealaccepted.sell == 0 &&
+            isdealaccepted.vDeposit == 0 &&
+            isdealaccepted.cvDeposit == 0 &&
+            isdealaccepted.vLoan == 0 &&
+            isdealaccepted.cvLoan == 0
+          ) {
             const rate = await context.prisma.fwdLastQuotation.findFirst({
               where: {
                 tenorId: args.tenorId,
-                userSessionId: senderId,
+                userSessionId: createdNegotiateForward.senderId,
                 currencyId: args.currencyId,
               },
               select: {
-                ask: true,
-                bid: true,
+                buy: true,
+                sell: true,
+                vDeposit: true,
+                vLoan: true,
+                cvDeposit: true,
+                cvLoan: true,
               },
             })
             const newNego = await context.prisma.negotiateForward.update({
               data: {
-                ask: rate.ask,
-                bid: rate.bid,
+                buy: rate.buy,
+                sell: rate.sell,
+                vDeposit: rate.vDeposit,
+                vLoan: rate.vLoan,
+                cvDeposit: rate.cvDeposit,
+                cvLoan: rate.cvLoan,
               },
               where: {
                 id: isdealaccepted.id,
@@ -155,8 +173,12 @@ const NegotiateForwardMutation = extendType({
       type: 'NegotiateForward',
       args: {
         id: nonNull(intArg()), // You should pass the ID of the negotiation to update
-        ask: nonNull(floatArg()),
-        bid: nonNull(floatArg()),
+        buy: nonNull(floatArg()),
+        sell: nonNull(floatArg()),
+        vDeposit: nonNull(floatArg()),
+        vLoan: nonNull(floatArg()),
+        cvDeposit: nonNull(floatArg()),
+        cvLoan: nonNull(floatArg()),
       },
       resolve: async (_, args, context) => {
         // Check if the negotiation exists
@@ -175,15 +197,27 @@ const NegotiateForwardMutation = extendType({
               ' not found or finished',
           )
         }
-        if (existingNegotiation.ask == 0 && existingNegotiation.bid == 0) {
+
+        if (
+          existingNegotiation.buy == 0 &&
+          existingNegotiation.sell == 0 &&
+          existingNegotiation.vDeposit == 0 &&
+          existingNegotiation.vLoan == 0 &&
+          existingNegotiation.cvDeposit == 0 &&
+          existingNegotiation.cvLoan == 0
+        ) {
           // Update the negotiation with finished: true
           const newNego = await context.prisma.negotiateForward.update({
             where: {
               id: args.id,
             },
             data: {
-              ask: args.ask,
-              bid: args.bid,
+              buy: args.buy,
+              sell: args.sell,
+              vDeposit: args.vDeposit,
+              vLoan: args.vLoan,
+              cvDeposit: args.cvDeposit,
+              cvLoan: args.cvLoan,
             },
           })
 
