@@ -1027,7 +1027,7 @@ view FwdBestDealers {
   price         Float
   dealerId      Int
   time          DateTime
-  type          String
+  type          Boolean
   tenorId       Int
   currencyId    Int
   sessionId     Int
@@ -1215,24 +1215,24 @@ view FwdRealBestMarket {
 }
 
 view FairValue {
-  id             Int   @unique
-  sessionId      Int
-  ask            Float
-  sell           Float
-  buy            Float
-  bid            Float
-  tenorId        Int
-  currencyId     Int
-  defaultDeposit Float
-  counterLoan    Float
-  counterDeposit Float
-  defaultLoan    Float
-  defDepoId      Int
-  cvLoanId       Int
-  cvDepoId       Int
-  defLoanId      Int
-  spotAskId      Int
-  spotBidId      Int
+  id          Int   @unique
+  sessionId   Int
+  ask         Float
+  sell        Float
+  buy         Float
+  bid         Float
+  tenorId     Int
+  currencyId  Int
+  vDeposit    Float
+  cvLoan      Float
+  cvDeposit   Float
+  vLoan       Float
+  vDepositId  Int
+  cvLoanId    Int
+  cvDepositId Int
+  vLoanId     Int
+  spotAskId   Int
+  spotBidId   Int
 }
 
 view RealForwardRate {
@@ -1292,6 +1292,40 @@ view FwdBlotterHedge {
   isSpot            Boolean
   hedgedId          Int?
   userSessionId     Int?
+}
+
+view FwdHedged {
+  id                Int      @unique
+  action            Boolean
+  buy               Float
+  sell              Float
+  vDeposit          Float
+  vLoan             Float
+  cvDeposit         Float
+  cvLoan            Float
+  bid               Float
+  ask               Float
+  amount            Float
+  recipientId       Int
+  fullnameRecipient String
+  senderId          Int
+  fullnameSender    String
+  tenorId           Int
+  tenor             Int
+  finished          Boolean
+  market            String
+  currencyId        Int
+  currency          String
+  time              DateTime
+  sessionId         Int
+  isHedged          Boolean
+  isDeposit         Boolean
+  isLoan            Boolean
+  isSpot            Boolean
+  deposit           Float?
+  loan              Float?
+  spot              Float?
+  hedgedId          Int?
 }
 
 /// ******************************* SWAP VIEWS *******************************///

@@ -108,7 +108,7 @@ const NegotiateForwardMutation = extendType({
             },
           })
 
-        context.pubsub.publish('FORWARD_NEGOTIATE', {
+        context.pubsub.publish('FWD_NEGOTIATE', {
           data: createdNegotiateForward,
           id: createdNegotiateForward.senderId,
         })
@@ -158,7 +158,7 @@ const NegotiateForwardMutation = extendType({
                 id: isdealaccepted.id,
               },
             })
-            context.pubsub.publish('FORWARD_NEGOTIATE', {
+            context.pubsub.publish('FWD_NEGOTIATE', {
               negotiateForwardAdded: newNego,
               id: createdNegotiateForward.recipientId,
             })
@@ -180,6 +180,7 @@ const NegotiateForwardMutation = extendType({
         cvDeposit: nonNull(floatArg()),
         cvLoan: nonNull(floatArg()),
       },
+
       resolve: async (_, args, context) => {
         // Check if the negotiation exists
         const existingNegotiation =
@@ -222,7 +223,7 @@ const NegotiateForwardMutation = extendType({
           })
 
           context.pubsub.publish('FWD_NEGOTIATE', {
-            negotiateForwardAdded: newNego,
+            data: newNego,
             id: newNego.recipientId,
           })
           return newNego

@@ -275,21 +275,21 @@ export interface NexusGenObjects {
     ask?: number | null; // Float
     bid?: number | null; // Float
     buy?: number | null; // Float
-    counterDeposit?: number | null; // Float
-    counterLoan?: number | null; // Float
     currencyId: number; // Int!
-    cvDepoId?: number | null; // Int
+    cvDeposit?: number | null; // Float
+    cvDepositId?: number | null; // Int
+    cvLoan?: number | null; // Float
     cvLoanId?: number | null; // Int
-    defDepoId?: number | null; // Int
-    defLoanId?: number | null; // Int
-    defaultDeposit?: number | null; // Float
-    defaultLoan?: number | null; // Float
     id: number; // Int!
     sell?: number | null; // Float
     sessionId: number; // Int!
     spotAskId?: number | null; // Int
     spotBidId?: number | null; // Int
     tenorId: number; // Int!
+    vDeposit?: number | null; // Float
+    vDepositId?: number | null; // Int
+    vLoan?: number | null; // Float
+    vLoanId?: number | null; // Int
   }
   File: { // root type
     url?: NexusGenScalars['Upload'] | null; // Upload
@@ -320,6 +320,7 @@ export interface NexusGenObjects {
     id?: number | null; // Int
     loan?: number | null; // Float
     price?: number | null; // Float
+    sessionId?: number | null; // Int
     spot?: number | null; // Float
     tenorId?: number | null; // Int
     time?: NexusGenScalars['DateTime'] | null; // DateTime
@@ -1408,15 +1409,11 @@ export interface NexusGenFieldTypes {
     ask: number | null; // Float
     bid: number | null; // Float
     buy: number | null; // Float
-    counterDeposit: number | null; // Float
-    counterLoan: number | null; // Float
     currencyId: number; // Int!
-    cvDepoId: number | null; // Int
+    cvDeposit: number | null; // Float
+    cvDepositId: number | null; // Int
+    cvLoan: number | null; // Float
     cvLoanId: number | null; // Int
-    defDepoId: number | null; // Int
-    defLoanId: number | null; // Int
-    defaultDeposit: number | null; // Float
-    defaultLoan: number | null; // Float
     id: number; // Int!
     sell: number | null; // Float
     sessionId: number; // Int!
@@ -1424,6 +1421,10 @@ export interface NexusGenFieldTypes {
     spotBidId: number | null; // Int
     tenor: NexusGenRootTypes['Tenor']; // Tenor!
     tenorId: number; // Int!
+    vDeposit: number | null; // Float
+    vDepositId: number | null; // Int
+    vLoan: number | null; // Float
+    vLoanId: number | null; // Int
   }
   File: { // field return type
     url: NexusGenScalars['Upload'] | null; // Upload
@@ -1463,6 +1464,7 @@ export interface NexusGenFieldTypes {
     id: number | null; // Int
     loan: number | null; // Float
     price: number | null; // Float
+    sessionId: number | null; // Int
     spot: number | null; // Float
     tenor: NexusGenRootTypes['Tenor'] | null; // Tenor
     tenorId: number | null; // Int
@@ -2892,15 +2894,11 @@ export interface NexusGenFieldTypeNames {
     ask: 'Float'
     bid: 'Float'
     buy: 'Float'
-    counterDeposit: 'Float'
-    counterLoan: 'Float'
     currencyId: 'Int'
-    cvDepoId: 'Int'
+    cvDeposit: 'Float'
+    cvDepositId: 'Int'
+    cvLoan: 'Float'
     cvLoanId: 'Int'
-    defDepoId: 'Int'
-    defLoanId: 'Int'
-    defaultDeposit: 'Float'
-    defaultLoan: 'Float'
     id: 'Int'
     sell: 'Float'
     sessionId: 'Int'
@@ -2908,6 +2906,10 @@ export interface NexusGenFieldTypeNames {
     spotBidId: 'Int'
     tenor: 'Tenor'
     tenorId: 'Int'
+    vDeposit: 'Float'
+    vDepositId: 'Int'
+    vLoan: 'Float'
+    vLoanId: 'Int'
   }
   File: { // field return type name
     url: 'Upload'
@@ -2947,6 +2949,7 @@ export interface NexusGenFieldTypeNames {
     id: 'Int'
     loan: 'Float'
     price: 'Float'
+    sessionId: 'Int'
     spot: 'Float'
     tenor: 'Tenor'
     tenorId: 'Int'

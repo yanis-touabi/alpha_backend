@@ -89,7 +89,6 @@ const Query = extendType({
             id: 'asc',
           },
         })
-        console.log(value)
         return value
       },
     })

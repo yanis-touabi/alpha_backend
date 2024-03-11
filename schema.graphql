@@ -190,15 +190,11 @@ type FairValue {
   ask: Float
   bid: Float
   buy: Float
-  counterDeposit: Float
-  counterLoan: Float
   currencyId: Int!
-  cvDepoId: Int
+  cvDeposit: Float
+  cvDepositId: Int
+  cvLoan: Float
   cvLoanId: Int
-  defDepoId: Int
-  defLoanId: Int
-  defaultDeposit: Float
-  defaultLoan: Float
   id: Int!
   sell: Float
   sessionId: Int!
@@ -206,6 +202,10 @@ type FairValue {
   spotBidId: Int
   tenor: Tenor!
   tenorId: Int!
+  vDeposit: Float
+  vDepositId: Int
+  vLoan: Float
+  vLoanId: Int
 }
 
 type File {
@@ -249,6 +249,7 @@ type FwdBestDealers {
   id: Int
   loan: Float
   price: Float
+  sessionId: Int
   spot: Float
   tenor: Tenor
   tenorId: Int

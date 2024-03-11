@@ -124,38 +124,9 @@ const CorporateMutation = extendType({
       },
       resolve: async (_, args, context) => {
         // Create a new Transaction
-        const sessionRate = await context.prisma.fwdLastSessionRate.findFirst({
-          where: {
-            currencyId: args.currencyId,
-            tenorId: args.tenorId,
-            sessionId: args.sessionId,
-          },
-        })
-
-        // Create a new Transaction
-        let askId = null
-        let bidId = null
-        const bestMarket = await context.prisma.fwdBestMarketRate.findMany({
-          where: {
-            sessionId: args.sessionId,
-            currencyId: args.currencyId,
-            tenorId: args.tenorId,
-          },
-        })
-        bestMarket.map((v) => {
-          if (v.type) {
-            bidId = v.id
-          } else {
-            askId = v.id
-          }
-        })
-
-        // Create a new Transaction
         const transaction = await context.prisma.fwdTransaction.create({
           data: {
             type: args.type,
-            bestFwdRateAskId: askId,
-            bestFwdRateBidId: bidId,
           },
         })
 
@@ -173,7 +144,6 @@ const CorporateMutation = extendType({
         const createdForward = await context.prisma.fwdBestDealers.findUnique({
           where: {
             id: createdForwardCorporate.id,
-            id: 0,
           },
         })
         context.pubsub.publish('FWD_CORPORATE', {
