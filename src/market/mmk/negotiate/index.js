@@ -183,8 +183,8 @@ const NegotiateMmkMutation = extendType({
           // Return a new GraphQLError to create a GraphQL error
           return new GraphQLError(
             'Negotiation element with id: ' +
-            args.id +
-            ' not found or finished',
+              args.id +
+              ' not found or finished',
           )
         }
         if (existingNegotiation.deposit == 0 && existingNegotiation.loan == 0) {
@@ -240,8 +240,8 @@ const NegotiateMmkMutation = extendType({
           // Return a new GraphQLError to create a GraphQL error
           return new GraphQLError(
             'Negotiation element with id: ' +
-            args.id +
-            ' not found or finished',
+              args.id +
+              ' not found or finished',
           )
         }
 
@@ -295,7 +295,7 @@ const NegotiateMmkMutation = extendType({
           amount: MmkBlotter.amount,
           currencyId: MmkBlotter.currencyId,
           tenorId: MmkBlotter.tenorId,
-          market: .7,
+          market: 0.7,
         })
         return MmkBlotter
       },

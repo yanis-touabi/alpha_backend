@@ -2166,7 +2166,7 @@ export interface NexusGenFieldTypes {
     acceptNegotiateMmk: NexusGenRootTypes['MmkBlotter'] | null; // MmkBlotter
     acceptNegotiateSpot: NexusGenRootTypes['SpotBlotter'] | null; // SpotBlotter
     addCheckPoint: NexusGenRootTypes['CustomCount']; // CustomCount!
-    addForwardCorporateDeal: NexusGenRootTypes['ForwardCorporateDeal'] | null; // ForwardCorporateDeal
+    addFwdCorporateDeal: NexusGenRootTypes['FwdBestDealers'] | null; // FwdBestDealers
     addFwdDirectTransaction: NexusGenRootTypes['FwdBlotter'] | null; // FwdBlotter
     addFwdHedge: NexusGenRootTypes['Hedged'] | null; // Hedged
     addManyFwdHedge: Array<NexusGenRootTypes['Hedged'] | null> | null; // [Hedged]
@@ -2188,9 +2188,9 @@ export interface NexusGenFieldTypes {
     createAdmin: NexusGenRootTypes['UserAdmin']; // UserAdmin!
     createChat: NexusGenRootTypes['Chat']; // Chat!
     createCurrency: NexusGenRootTypes['Currency']; // Currency!
-    createForwardCorporate: NexusGenRootTypes['ForwardCorporate'] | null; // ForwardCorporate
+    createFwdCorporate: NexusGenRootTypes['FwdBestDealers'] | null; // FwdBestDealers
     createGraph: NexusGenRootTypes['Graph']; // Graph!
-    createMmkCorporate: NexusGenRootTypes['SpotBestDealers'] | null; // SpotBestDealers
+    createMmkCorporate: NexusGenRootTypes['MmkBestDealers'] | null; // MmkBestDealers
     createNews: NexusGenRootTypes['News']; // News!
     createSpotCorporate: NexusGenRootTypes['SpotBestDealers'] | null; // SpotBestDealers
     createUserSession: NexusGenRootTypes['UserSession']; // UserSession!
@@ -3650,7 +3650,7 @@ export interface NexusGenFieldTypeNames {
     acceptNegotiateMmk: 'MmkBlotter'
     acceptNegotiateSpot: 'SpotBlotter'
     addCheckPoint: 'CustomCount'
-    addForwardCorporateDeal: 'ForwardCorporateDeal'
+    addFwdCorporateDeal: 'FwdBestDealers'
     addFwdDirectTransaction: 'FwdBlotter'
     addFwdHedge: 'Hedged'
     addManyFwdHedge: 'Hedged'
@@ -3672,9 +3672,9 @@ export interface NexusGenFieldTypeNames {
     createAdmin: 'UserAdmin'
     createChat: 'Chat'
     createCurrency: 'Currency'
-    createForwardCorporate: 'ForwardCorporate'
+    createFwdCorporate: 'FwdBestDealers'
     createGraph: 'Graph'
-    createMmkCorporate: 'SpotBestDealers'
+    createMmkCorporate: 'MmkBestDealers'
     createNews: 'News'
     createSpotCorporate: 'SpotBestDealers'
     createUserSession: 'UserSession'
@@ -4267,7 +4267,7 @@ export interface NexusGenArgTypes {
       id: number; // Int!
       value?: number | null; // Float
     }
-    addForwardCorporateDeal: { // args
+    addFwdCorporateDeal: { // args
       corporateId: number; // Int!
       deposit: number; // Float!
       loan: number; // Float!
@@ -4368,7 +4368,7 @@ export interface NexusGenArgTypes {
     createCurrency: { // args
       name: string; // String!
     }
-    createForwardCorporate: { // args
+    createFwdCorporate: { // args
       amount: number; // Int!
       currencyId: number; // Int!
       sessionId: number; // Int!

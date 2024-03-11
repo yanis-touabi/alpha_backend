@@ -1039,7 +1039,7 @@ type Mutation {
   acceptNegotiateMmk(id: Int!, type: Boolean!): MmkBlotter
   acceptNegotiateSpot(id: Int!, type: Boolean!): SpotBlotter
   addCheckPoint(date: DateTime, id: Int!, value: Float): CustomCount!
-  addForwardCorporateDeal(corporateId: Int!, deposit: Float!, loan: Float!, spot: Float!): ForwardCorporateDeal
+  addFwdCorporateDeal(corporateId: Int!, deposit: Float!, loan: Float!, spot: Float!): FwdBestDealers
   addFwdDirectTransaction(fwdRateId: Int!, type: Boolean!): FwdBlotter
   addFwdHedge(data: HedgeValue): Hedged
   addManyFwdHedge(data: [HedgeValue]): [Hedged]
@@ -1061,9 +1061,9 @@ type Mutation {
   createAdmin(data: AdminCreateInput!): UserAdmin!
   createChat(msg: String, recipientId: Int!): Chat!
   createCurrency(name: String!): Currency!
-  createForwardCorporate(amount: Int!, currencyId: Int!, sessionId: Int!, tenorId: Int!, type: Boolean!): ForwardCorporate
+  createFwdCorporate(amount: Int!, currencyId: Int!, sessionId: Int!, tenorId: Int!, type: Boolean!): FwdBestDealers
   createGraph(gid: Int!, sid: Int!): Graph!
-  createMmkCorporate(amount: Int!, currencyId: Int!, sessionId: Int!, tenorId: Int!, type: Boolean!): SpotBestDealers
+  createMmkCorporate(amount: Int!, currencyId: Int!, sessionId: Int!, tenorId: Int!, type: Boolean!): MmkBestDealers
   createNews(name: String!, sid: Int!): News!
   createSpotCorporate(amount: Int!, currencyId: Int!, sessionId: Int!, type: Boolean!): SpotBestDealers
   createUserSession(code: String!, id: Int!, session: String!): UserSession!

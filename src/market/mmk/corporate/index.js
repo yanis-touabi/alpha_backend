@@ -40,6 +40,7 @@ const corporateQuery = extendType({
         return phoneCalls
       },
     })
+
     /**
      * Retrieves a list of completed Corporate Mmk transactions.
      * @param {boolean} [transactionType] - Filter by transaction type.
@@ -49,7 +50,6 @@ const corporateQuery = extendType({
      * @name loadUserMmkCorporateDeal
      * @function
      */
-
     t.nonNull.list.nonNull.field('loadMmkCalls', {
       type: 'MmkBestDealers',
       resolve: async (_, args, context) => {
@@ -105,7 +105,7 @@ const CorporateMutation = extendType({
      * @function
      */
     t.field('createMmkCorporate', {
-      type: 'SpotBestDealers', // Assuming you have a MmkCorporate object type defined
+      type: 'MmkBestDealers', // Assuming you have a MmkCorporate object type defined
       args: {
         amount: nonNull(intArg()),
         tenorId: nonNull(intArg()),
@@ -223,6 +223,7 @@ const CorporateMutation = extendType({
         return createdMmk
       },
     })
+
     /**
      * Creates a new deal for a corporate mmk transaction.
      *

@@ -40,6 +40,7 @@ const corporateQuery = extendType({
         return phoneCalls
       },
     })
+
     /**
      * Retrieves a list of completed Corporate Fwd transactions.
      * @param {boolean} [transactionType] - Filter by transaction type.
@@ -49,7 +50,6 @@ const corporateQuery = extendType({
      * @name loadUserFwdCorporateDeal
      * @function
      */
-
     t.nonNull.list.nonNull.field('loadFwdCalls', {
       type: 'FwdBestDealers',
       resolve: async (_, args, context) => {
@@ -63,6 +63,7 @@ const corporateQuery = extendType({
         return phoneCalls
       },
     })
+
     /**
      * Retrieves a list of completed Corporate Forward transactions.
      * @param {boolean} [transactionType] - Filter by transaction type.
@@ -112,8 +113,8 @@ const CorporateMutation = extendType({
      * @name addCorporateForward
      * @function
      */
-    t.field('createForwardCorporate', {
-      type: 'ForwardCorporate', // Assuming you have a ForwardCorporate object type defined
+    t.field('createFwdCorporate', {
+      type: 'FwdBestDealers',
       args: {
         amount: nonNull(intArg()),
         tenorId: nonNull(intArg()),
@@ -123,9 +124,38 @@ const CorporateMutation = extendType({
       },
       resolve: async (_, args, context) => {
         // Create a new Transaction
+        const sessionRate = await context.prisma.fwdLastSessionRate.findFirst({
+          where: {
+            currencyId: args.currencyId,
+            tenorId: args.tenorId,
+            sessionId: args.sessionId,
+          },
+        })
+
+        // Create a new Transaction
+        let askId = null
+        let bidId = null
+        const bestMarket = await context.prisma.fwdBestMarketRate.findMany({
+          where: {
+            sessionId: args.sessionId,
+            currencyId: args.currencyId,
+            tenorId: args.tenorId,
+          },
+        })
+        bestMarket.map((v) => {
+          if (v.type) {
+            bidId = v.id
+          } else {
+            askId = v.id
+          }
+        })
+
+        // Create a new Transaction
         const transaction = await context.prisma.fwdTransaction.create({
           data: {
             type: args.type,
+            bestFwdRateAskId: askId,
+            bestFwdRateBidId: bidId,
           },
         })
 
@@ -148,6 +178,7 @@ const CorporateMutation = extendType({
         })
         context.pubsub.publish('FWD_CORPORATE', {
           data: createdForward,
+          id: 0,
         })
 
         const delayInMilliseconds = 180000 // 60 seconds
@@ -197,9 +228,10 @@ const CorporateMutation = extendType({
           }
         }, delayInMilliseconds)
 
-        return createdForwardCorporate
+        return createdForward
       },
     })
+
     /**
      * Creates a new deal for a corporate forward transaction.
      *
@@ -211,8 +243,8 @@ const CorporateMutation = extendType({
      * @name addCorporateDealForward
      * @function
      */
-    t.field('addForwardCorporateDeal', {
-      type: 'ForwardCorporateDeal', // Assuming you have a ForwardCorporateDeal object type defined
+    t.field('addFwdCorporateDeal', {
+      type: 'FwdBestDealers', // Assuming you have a ForwardCorporateDeal object type defined
       args: {
         spot: nonNull(floatArg()),
         deposit: nonNull(floatArg()),
