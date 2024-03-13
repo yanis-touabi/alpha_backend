@@ -374,9 +374,6 @@ const Subscription = subscriptionType({
     })
     t.nonNull.list.field('subscribeFwdBestMatketRate', {
       type: 'FwdBestMarketRate',
-      args: {
-        currencyId: nonNull(intArg()),
-      },
       subscribe: (payload, args, ctx) => {
         const session = getSocketSession(ctx)
         return pipe(

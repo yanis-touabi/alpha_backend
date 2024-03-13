@@ -24,7 +24,7 @@ const {
 const { GraphQLError } = require('graphql')
 const { getSession } = require('../utils')
 
-const getAccessExpiry = () => dayjs().add(10, "m").toDate()
+const getAccessExpiry = () => dayjs().add(10, 'm').toDate()
 const getRefreshExpiry = () => dayjs().add(30, 'd').toDate()
 
 const Query = extendType({
@@ -32,7 +32,6 @@ const Query = extendType({
 
   /** Admin Function */
   definition(t) {
-
     t.nonNull.list.nonNull.field('allUsers', {
       type: 'User',
       resolve: async (_, args, context) => {
@@ -81,11 +80,11 @@ const Query = extendType({
         const userId = getUserId(context)
         const data = await context.prisma.userSession.findUnique({
           where: {
-            id: userId
+            id: userId,
           },
           select: {
-            sessionId: true
-          }
+            sessionId: true,
+          },
         })
         return context.prisma.userSession.findMany({
           where: {
@@ -129,56 +128,63 @@ const Query = extendType({
       resolve: (parent, args, context) => {
         const userId = getUserId(context)
 
-
         // console.log(userId, "ok")
-        IsSubscribed({
-          userId: userId
-        }, context.prisma).then((data) => {
-
+        IsSubscribed(
+          {
+            userId: userId,
+          },
+          context.prisma,
+        ).then((data) => {
           if (data) {
-            context.prisma.userSession.findUnique({
-              where: {
-                id: userId
-              },
-              select: {
-                sessionId: true
-              }
-            }).then((item) => {
-              context.prisma.socketToken.create({
-                data: {
-                  token: context.req.headers.authorization,
-                  sessionId: item.sessionId,
-                  userId: userId
-                }
-              }).then(() => {
-                context.prisma.userSession.update({
-                  data: {
-                    isLoggedIn: true,
-                  },
-                  where: {
-                    id: userId,
-                  },
-                }).then(() => {
-                  context.pubsub.publish("bestmarket");
-                  context.pubsub.publish("bestmarketsession");
-                  context.pubsub.publish("updatemarket");
-                  context.pubsub.publish("admintraders");
-                })
-              }).catch((e) => {
-                // console.log(e)
+            context.prisma.userSession
+              .findUnique({
+                where: {
+                  id: userId,
+                },
+                select: {
+                  sessionId: true,
+                },
               })
-            })
-          }
-          else {
-            context.pubsub.publish("bestmarket");
-            context.pubsub.publish("bestmarketsession");
-            context.pubsub.publish("updatemarket");
-            context.pubsub.publish("admintraders");
+              .then((item) => {
+                context.prisma.socketToken
+                  .create({
+                    data: {
+                      token: context.req.headers.authorization,
+                      sessionId: item.sessionId,
+                      userId: userId,
+                    },
+                  })
+                  .then(() => {
+                    context.prisma.userSession
+                      .update({
+                        data: {
+                          isLoggedIn: true,
+                        },
+                        where: {
+                          id: userId,
+                        },
+                      })
+                      .then(() => {
+                        context.pubsub.publish('bestmarket')
+                        context.pubsub.publish('bestmarketsession')
+                        context.pubsub.publish('updatemarket')
+                        context.pubsub.publish('admintraders')
+                      })
+                  })
+                  .catch((e) => {
+                    // console.log(e)
+                  })
+              })
+          } else {
+            context.pubsub.publish('bestmarket')
+            context.pubsub.publish('bestmarketsession')
+            context.pubsub.publish('updatemarket')
+            context.pubsub.publish('admintraders')
           }
         })
 
         return {
-          id: userId
+          id: userId,
         }
       },
     })
@@ -188,17 +194,20 @@ const Query = extendType({
         const userId = getUserId(context)
         const session = await context.prisma.userSession.findUnique({
           where: {
-            id: userId
+            id: userId,
           },
           select: {
             id: true,
-            session: true
-          }
+            session: true,
+          },
         })
-        // console.log(session)  
-        if (dayjs().diff(dayjs(session.session.starting).startOf("d"), "d") > session.session.interval) {
+        // console.log(session)
+        if (
+          dayjs().diff(dayjs(session.session.starting).startOf('d'), 'd') >
+          session.session.interval
+        ) {
           return {
-            id: -1
+            id: -1,
           }
         }
         return session
@@ -233,7 +242,6 @@ const Query = extendType({
         return value
       },
     })
-
   },
 })
 
@@ -287,56 +295,62 @@ const Mutation = extendType({
 
         const userSession = await context.prisma.userSession.findUnique({
           where: {
-            id: id ?? 0
-          }
+            id: id ?? 0,
+          },
         })
         if (userSession?.login) {
           const value = await context.prisma.socketToken.findFirst({
             where: {
               OR: [
                 {
-                  userId: id ?? 0
+                  userId: id ?? 0,
                 },
                 {
-                  token: context.req.headers.authorization
-                }
-              ]
-            }
+                  token: context.req.headers.authorization,
+                },
+              ],
+            },
           })
           if (value === null) {
-            context.prisma.socketToken.create({
-              data: {
-                token: context.req.headers.authorization,
-                sessionId: session.id,
-                userId: id
-              }
-            }).then(() => {
-              context.prisma.userSession.update({
+            context.prisma.socketToken
+              .create({
                 data: {
-                  isLoggedIn: true,
+                  token: context.req.headers.authorization,
+                  sessionId: session.id,
+                  userId: id,
                 },
-                where: {
-                  id: id,
-                },
-              }).then(() => {
-                context.pubsub.publish("bestmarket");
-                context.pubsub.publish("updatemarket");
-                context.pubsub.publish("bestmarketsession");
-                context.pubsub.publish("admintraders");
-              }).catch((e) => {
+              })
+              .then(() => {
+                context.prisma.userSession
+                  .update({
+                    data: {
+                      isLoggedIn: true,
+                    },
+                    where: {
+                      id: id,
+                    },
+                  })
+                  .then(() => {
+                    context.pubsub.publish('bestmarket')
+                    context.pubsub.publish('updatemarket')
+                    context.pubsub.publish('bestmarketsession')
+                    context.pubsub.publish('admintraders')
+                  })
+                  .catch((e) => {
+                    console.log(context.req.headers.authorization, value, id)
+                  })
+              })
+              .catch((e) => {
                 console.log(context.req.headers.authorization, value, id)
               })
-            }).catch((e) => {
-              console.log(context.req.headers.authorization, value, id)
-            })
           } else {
             await context.prisma.socketToken.update({
               where: {
-                userId: id
+                userId: id,
               },
               data: {
-                time: dayjs().format()
-              }
+                time: dayjs().format(),
+              },
             })
           }
         }
@@ -374,13 +388,11 @@ const Mutation = extendType({
       type: 'Token',
       resolve: async (_parent, args, context) => {
         const userId = getUserId(context)
-        // console.log(userId)
-        //
-        //
+
         await context.prisma.userSession.update({
           data: {
             isLoggedIn: false,
-            login: false
+            login: false,
           },
           where: {
             id: userId,
@@ -392,22 +404,23 @@ const Mutation = extendType({
             id: tokenId,
           },
         })
-        context.prisma.socketToken.delete({
-          where: {
-            userId: userId
-          }
-        }).then((e) => {
-          context.pubsub.publish('bestmarket')
-          context.pubsub.publish("updatemarket");
-          context.pubsub.publish("admintraders");
-          context.pubsub.publish("bestmarketsession");
-        }
-        )
-          .catch(e => {
+        context.prisma.socketToken
+          .delete({
+            where: {
+              userId: userId,
+            },
+          })
+          .then((e) => {
             context.pubsub.publish('bestmarket')
-            context.pubsub.publish("updatemarket");
-            context.pubsub.publish("admintraders");
-            context.pubsub.publish("bestmarketsession");
+            context.pubsub.publish('updatemarket')
+            context.pubsub.publish('admintraders')
+            context.pubsub.publish('bestmarketsession')
+          })
+          .catch((e) => {
+            context.pubsub.publish('bestmarket')
+            context.pubsub.publish('updatemarket')
+            context.pubsub.publish('admintraders')
+            context.pubsub.publish('bestmarketsession')
           })
         return value
       },
@@ -429,10 +442,10 @@ const Mutation = extendType({
           select: {
             markets: {
               select: {
-                market: true
-              }
-            }
-          }
+                market: true,
+              },
+            },
+          },
         })
         if (sessionId == null) {
           return new GraphQLError('Session Not valid')
@@ -503,30 +516,30 @@ const Mutation = extendType({
         //     userId: userSession.id
         //   }
         // }).then(() => {
-        context.prisma.socketToken.create({
-          data: {
-            token: value.accessToken,
-            sessionId: sessionId.id,
-            userId: userSession.id
-          }
-        }).then(e => {
-          context.pubsub.publish("bestmarket");
-          context.pubsub.publish("updatemarket");
-          context.pubsub.publish("admintraders");
-          context.pubsub.publish("bestmarketsession");
-        }).catch(e => {
-          context.pubsub.publish('bestmarket')
-          context.pubsub.publish("updatemarket");
-          context.pubsub.publish("admintraders");
-          context.pubsub.publish("bestmarketsession");
-        })
+        context.prisma.socketToken
+          .create({
+            data: {
+              token: value.accessToken,
+              sessionId: sessionId.id,
+              userId: userSession.id,
+            },
+          })
+          .then((e) => {
+            context.pubsub.publish('bestmarket')
+            context.pubsub.publish('updatemarket')
+            context.pubsub.publish('admintraders')
+            context.pubsub.publish('bestmarketsession')
+          })
+          .catch((e) => {
+            context.pubsub.publish('bestmarket')
+            context.pubsub.publish('updatemarket')
+            context.pubsub.publish('admintraders')
+            context.pubsub.publish('bestmarketsession')
+          })
         // })
         return value
       },
     })
-
-
-
     t.nonNull.field('signInUserCheck', {
       type: 'UserSessionLogin',
       args: {
@@ -544,18 +557,26 @@ const Mutation = extendType({
           include: {
             markets: {
               include: {
-                market: true
-              }
-            }
-          }
+                market: true,
+              },
+            },
+          },
         })
         if (sessionId == null) {
           return new GraphQLError('Session Not valid')
         }
-        if (dayjs().endOf("day").diff(dayjs(sessionId.starting).startOf("day")) < 0) {
+        if (
+          dayjs().endOf('day').diff(dayjs(sessionId.starting).startOf('day')) <
+          0
+        ) {
           return new GraphQLError('Session Not Started Yet')
         }
-        if (dayjs().endOf("day").diff(dayjs(sessionId.starting).startOf("day"), 'd') > sessionId.interval) {
+        if (
+          dayjs()
+            .endOf('day')
+            .diff(dayjs(sessionId.starting).startOf('day'), 'd') >
+          sessionId.interval
+        ) {
           return new GraphQLError('Session is over')
         }
 
@@ -612,7 +633,7 @@ const Mutation = extendType({
             prisma: context.prisma,
             userSessionId: userSession.id,
             sessionId: sessionId.id,
-            markets: sessionId.markets.map((v) => v.market)
+            markets: sessionId.markets.map((v) => v.market),
           })
         }
         return userSession
@@ -622,40 +643,51 @@ const Mutation = extendType({
       type: 'AuthPayload',
       resolve: async (_parent, args, context) => {
         try {
+          console.log('rani hna')
           const id = getUserIdRefresh(context)
-          let user = context.prisma.userSession.findUnique({
-            data: {
+          let user = await context.prisma.userSession.findUnique({
+            where: {
               id: id,
+            },
+            include: {
+              session: true,
+              user: true,
             },
           })
           if (!user) {
             return new GraphQLError('Somthing wrong please login')
           }
           const value = await handeleSigin(user, context.prisma)
-          context.prisma.socketToken.delete({
-            where: {
-              userId: user.id
-            }
-          }).then(() => {
-            context.prisma.socketToken.create({
-              data: {
-                token: value.accessToken,
-                sessionId: user.sessionId,
-                userId: user.id
-              }
-            }).then(e => {
-              context.pubsub.publish("bestmarket");
-              context.pubsub.publish("updatemarket");
-              context.pubsub.publish("admintraders");
-              context.pubsub.publish("bestmarketsession");
-            }).catch(e => {
-              context.pubsub.publish('bestmarket')
-              context.pubsub.publish("updatemarket");
-              context.pubsub.publish("admintraders");
-              context.pubsub.publish("bestmarketsession");
+          context.prisma.socketToken
+            .delete({
+              where: {
+                userId: user.id,
+              },
             })
-          })
+            .then(() => {
+              context.prisma.socketToken
+                .create({
+                  data: {
+                    token: value.accessToken,
+                    sessionId: user.sessionId,
+                    userId: user.id,
+                  },
+                })
+                .then((e) => {
+                  context.pubsub.publish('bestmarket')
+                  context.pubsub.publish('updatemarket')
+                  context.pubsub.publish('admintraders')
+                  context.pubsub.publish('bestmarketsession')
+                })
+                .catch((e) => {
+                  context.pubsub.publish('bestmarket')
+                  context.pubsub.publish('updatemarket')
+                  context.pubsub.publish('admintraders')
+                  context.pubsub.publish('bestmarketsession')
+                })
+            })
           // context.pubsub.publish('updatemarket')
+          console.log(value)
           return value
         } catch (error) {
           return new GraphQLError('Somthing wrong please login')
@@ -682,15 +714,15 @@ async function handeleSigin(user, prisma) {
     user.id,
     user,
     user?.user?.email,
-    user.session.id
-  );
+    user.session.id,
+  )
 
   const { accessToken } = getJwtAccessToken(
     user.id,
     user,
     user?.session,
-    user?.user?.email
-  );
+    user?.user?.email,
+  )
   try {
     const value = await prisma.userSession.update({
       data: {
@@ -698,9 +730,9 @@ async function handeleSigin(user, prisma) {
         login: true,
         user: {
           update: {
-            lastLogin: dayjs().format()
-          }
-        }
+            lastLogin: dayjs().format(),
+          },
+        },
       },
       where: {
         id: user.id,
@@ -726,27 +758,27 @@ async function handeleSigin(user, prisma) {
       accessTokenExpires: getAccessExpiry(),
       user,
     }
-  } catch (error) { }
+  } catch (error) {}
 }
 
 function getJwtRefreshToken(sub, email) {
-  const payload = { sub, email };
+  const payload = { sub, email }
   const refreshToken = sign(payload, REFRECH_SECRET, {
-    expiresIn: "30 days",
-  });
+    expiresIn: '30 days',
+  })
   return {
     refreshToken,
-  };
+  }
 }
 const initGame = async ({ prisma, markets = [], userSessionId, sessionId }) => {
   const data = []
   for (let i = 0; i < markets.length; i++) {
-    const v = markets[i];
+    const v = markets[i]
     if (v.id == 1) {
       const rate = await prisma.spotLastSessionRate.findMany({
         where: {
-          sessionId: sessionId
-        }
+          sessionId: sessionId,
+        },
       })
       let item = rate.map((v, i) => ({
         avgBuy: v.rate,
@@ -754,43 +786,47 @@ const initGame = async ({ prisma, markets = [], userSessionId, sessionId }) => {
         currencyId: v.currencyId,
         userSessionId: userSessionId,
       }))
-      data.push(prisma.spotUserScore.createMany({
-        data: item
-      }))
-    }
-    else if (v.id == 2) {
+      data.push(
+        prisma.spotUserScore.createMany({
+          data: item,
+        }),
+      )
+    } else if (v.id == 2) {
       const rate = await prisma.fwdLastSessionRate.findMany({
         where: {
-          sessionId: sessionId
-        }
+          sessionId: sessionId,
+        },
       })
       let item = rate.map((v, i) => ({
         avgAsk: v.rate,
         avgBid: v.rate,
         currencyId: v.currencyId,
         userSessionId: userSessionId,
-        tenorId: v.tenorId
+        tenorId: v.tenorId,
       }))
-      data.push(prisma.fwdUserScore.createMany({
-        data: item
-      }))
-    }
-    else if (v.id == 3) {
+      data.push(
+        prisma.fwdUserScore.createMany({
+          data: item,
+        }),
+      )
+    } else if (v.id == 3) {
       const rate = await prisma.mmkLastSessionRate.findMany({
         where: {
-          sessionId: sessionId
-        }
+          sessionId: sessionId,
+        },
       })
       let item = rate.map((v, i) => ({
         avgLoan: v.rate,
         avgDeposit: v.rate,
         currencyId: v.currencyId,
         userSessionId: userSessionId,
-        tenorId: v.tenorId
+        tenorId: v.tenorId,
       }))
-      data.push(prisma.mmkUserScore.createMany({
-        data: item
-      }))
+      data.push(
+        prisma.mmkUserScore.createMany({
+          data: item,
+        }),
+      )
     }
   }
   if (data.length > 0) {
@@ -803,7 +839,7 @@ function getJwtAccessToken(
   // session,
   email,
   type = 0,
-  isSecondFactorAuthenticated = false
+  isSecondFactorAuthenticated = false,
 ) {
   const payload = {
     sub,
@@ -812,24 +848,23 @@ function getJwtAccessToken(
     // session,
     type,
     isSecondFactorAuthenticated,
-  };
+  }
   const accessToken = sign(payload, APP_SECRET, {
-    expiresIn: "1d",
-  });
+    expiresIn: '1d',
+  })
   return {
     accessToken,
-  };
+  }
 }
 
 const IsSubscribed = async ({ userId }, prisma) => {
   const value = await prisma.socketToken.findUnique({
     where: {
-      userId: userId ?? 0
-    }
+      userId: userId ?? 0,
+    },
   })
   return value == undefined
 }
-
 
 module.exports = {
   UserCreateInput,

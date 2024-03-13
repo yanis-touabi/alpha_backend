@@ -222,7 +222,7 @@ const HedgedMutation = extendType({
             data: {
               type: true,
               sessionMmkRateId: sessionMmkRate?.id,
-              bestMmkRateDepositId: fairValue.defDepoId,
+              bestMmkRateDepositId: fairValue.vDepoId,
               bestMmkRateLoanId: fairValue.cvLoanId,
             },
           })
@@ -236,7 +236,7 @@ const HedgedMutation = extendType({
               type: false,
               sessionMmkRateId: sessionMmkRate.id,
               bestMmkRateDepositId: fairValue.cvDepoId,
-              bestMmkRateLoanId: fairValue.defLoanId,
+              bestMmkRateLoanId: fairValue.vLoanId,
             },
           })
           value.mmkTransactionLoanId = mmkLoanTransaction.id
@@ -296,7 +296,6 @@ const HedgedMutation = extendType({
           const mmkBlotterDeposit = await context.prisma.mmkBlotter.findUnique({
             where: {
               id: mmkDepositTransaction.id,
-              market: 'HEDGED_DEPOSIT',
             },
           })
 
@@ -333,7 +332,6 @@ const HedgedMutation = extendType({
           const mmkBlotterLoan = await context.prisma.mmkBlotter.findUnique({
             where: {
               id: mmkLoanTransaction.id,
-              market: 'HEDGED_LOAN',
             },
           })
 
@@ -362,7 +360,6 @@ const HedgedMutation = extendType({
           //   market: 1,
           // })
         }
-        console.log(newHedged)
         return newHedged
       },
     })
@@ -479,7 +476,7 @@ const HedgedMutation = extendType({
               data: {
                 type: true,
                 sessionMmkRateId: sessionMmkRate?.id,
-                bestMmkRateDepositId: fairValue.defDepoId,
+                bestMmkRateDepositId: fairValue.vDepositId,
                 bestMmkRateLoanId: fairValue.cvLoanId,
               },
             })
@@ -492,8 +489,8 @@ const HedgedMutation = extendType({
               data: {
                 type: false,
                 sessionMmkRateId: sessionMmkRate.id,
-                bestMmkRateDepositId: fairValue.cvDepoId,
-                bestMmkRateLoanId: fairValue.defLoanId,
+                bestMmkRateDepositId: fairValue.cvDepositId,
+                bestMmkRateLoanId: fairValue.vLoanId,
               },
             })
             value.mmkTransactionLoanId = mmkLoanTransaction.id

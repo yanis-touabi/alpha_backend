@@ -378,12 +378,8 @@ const updateMmkScore = async ({
   market,
 }) => {
   const queries = []
-  console.log('list users', usersId)
   for (let i = 0; i < usersId.length; i++) {
     const user = usersId[i]
-    console.log(user)
-    console.log(currencyId)
-    console.log(tenorId)
     const data = await prisma.mmkUserScore.findUnique({
       where: {
         userSessionId_currencyId_tenorId: {

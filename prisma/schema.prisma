@@ -1297,14 +1297,14 @@ view FwdBlotterHedge {
 view FwdHedged {
   id                Int      @unique
   action            Boolean
-  buy               Float
-  sell              Float
-  vDeposit          Float
-  vLoan             Float
-  cvDeposit         Float
-  cvLoan            Float
-  bid               Float
-  ask               Float
+  buy               Float?
+  sell              Float?
+  vDeposit          Float?
+  vLoan             Float?
+  cvDeposit         Float?
+  cvLoan            Float?
+  bid               Float?
+  ask               Float?
   amount            Float
   recipientId       Int
   fullnameRecipient String
@@ -1466,7 +1466,7 @@ view MmkBlotter {
   senderId          Int?
   recipientId       Int?
   fullnameRecipient String
-  fullnameSender    String
+  fullnameSender    String?
   time              DateTime
   loan              Float?
   deposit           Float?
@@ -1560,16 +1560,19 @@ view MmkMarketRate {
 }
 
 view MmkPosition {
-  id            Int   @unique
-  userSessionId Int
-  currencyId    Int
-  tenorId       Int
-  sessionId     Int
-  staticPnl     Float
-  dynamicPnl    Float
-  position      Float
-  avgLoan       Float
-  avgDeposit    Float
+  id             Int   @unique
+  userSessionId  Int
+  currencyId     Int
+  tenorId        Int
+  sessionId      Int
+  staticPnl      Float
+  dynamicPnl     Float
+  position       Float
+  realStaticPnl  Float
+  realDynamicPnl Float
+  realPosition   Float
+  avgLoan        Float
+  avgDeposit     Float
 }
 
 view MmkRank {

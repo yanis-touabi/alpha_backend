@@ -931,8 +931,6 @@ const MmkBestDealers = objectType({
   },
 })
 
-
-
 /**
  * Represents Mmk Blotter in GraphQL.
  * @typedef {object} MmkBlotter
@@ -1310,6 +1308,9 @@ const MmkPosition = objectType({
     t.float('staticPnl')
     t.float('dynamicPnl')
     t.float('position')
+    t.float('realStaticPnl')
+    t.float('realDynamicPnl')
+    t.float('realPosition')
     t.float('avgLoan')
     t.float('avgDeposit')
   },

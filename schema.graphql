@@ -900,6 +900,9 @@ type MmkPosition {
   dynamicPnl: Float
   id: Int!
   position: Float
+  realDynamicPnl: Float
+  realPosition: Float
+  realStaticPnl: Float
   sessionId: Int
   staticPnl: Float
   tenor: Tenor
@@ -1657,7 +1660,7 @@ input SpreadInput {
 type Subscription {
   subscribeCloseSession: SessionCloseRate
   subscribeFairValue(currencyId: Int!): [FairValue]!
-  subscribeFwdBestMatketRate(currencyId: Int!): [FwdBestMarketRate]!
+  subscribeFwdBestMatketRate: [FwdBestMarketRate]!
   subscribeFwdBlotter: FwdBlotter
   subscribeFwdCorporate: FwdBestDealers
   subscribeFwdNegotiate: NegotiateForward

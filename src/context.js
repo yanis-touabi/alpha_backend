@@ -289,7 +289,7 @@ const xprisma = prisma.$extends({
               },
             },
           })
-          subscriptions.push(bestFwdRate)
+          if (bestFwdRate) subscriptions.push(bestFwdRate)
         }
 
         if (bestFwdRateAsk) {
@@ -301,7 +301,7 @@ const xprisma = prisma.$extends({
               },
             },
           })
-          subscriptions.push(bestFwdRate)
+          if (bestFwdRate) subscriptions.push(bestFwdRate)
         }
 
         if (subscriptions.length > 0) {

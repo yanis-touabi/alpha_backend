@@ -811,6 +811,9 @@ export interface NexusGenObjects {
     dynamicPnl?: number | null; // Float
     id: number; // Int!
     position?: number | null; // Float
+    realDynamicPnl?: number | null; // Float
+    realPosition?: number | null; // Float
+    realStaticPnl?: number | null; // Float
     sessionId?: number | null; // Int
     staticPnl?: number | null; // Float
     tenorId?: number | null; // Int
@@ -2038,6 +2041,9 @@ export interface NexusGenFieldTypes {
     dynamicPnl: number | null; // Float
     id: number; // Int!
     position: number | null; // Float
+    realDynamicPnl: number | null; // Float
+    realPosition: number | null; // Float
+    realStaticPnl: number | null; // Float
     sessionId: number | null; // Int
     staticPnl: number | null; // Float
     tenor: NexusGenRootTypes['Tenor'] | null; // Tenor
@@ -3523,6 +3529,9 @@ export interface NexusGenFieldTypeNames {
     dynamicPnl: 'Float'
     id: 'Int'
     position: 'Float'
+    realDynamicPnl: 'Float'
+    realPosition: 'Float'
+    realStaticPnl: 'Float'
     sessionId: 'Int'
     staticPnl: 'Float'
     tenor: 'Tenor'
@@ -4635,9 +4644,6 @@ export interface NexusGenArgTypes {
   }
   Subscription: {
     subscribeFairValue: { // args
-      currencyId: number; // Int!
-    }
-    subscribeFwdBestMatketRate: { // args
       currencyId: number; // Int!
     }
     subscribeFwdRate: { // args
