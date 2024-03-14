@@ -46,7 +46,29 @@ HedgedQuery = extendType({
      * @function
      */
     t.list.field('loadHedge', {
-      type: 'LoadHedge',
+      type: 'FwdBlotter',
+      resolve: async (_, args, context) => {
+        // get the userSeesionId of the user
+        const userSessionId = getUserSessionId(context)
+        if (!userSessionId) {
+          return new GraphQLError('invalid Token')
+        }
+        const loadHedge = await context.prisma.fwdHedged.findMany({
+          where: {
+            recipientId: userSessionId,
+            isHedged: false,
+          },
+          orderBy: {
+            id: 'desc',
+          },
+        })
+
+        return loadHedge
+      },
+    })
+
+    t.list.field('loadSpotHedge', {
+      type: 'SpotBlotter',
       resolve: async (_, args, context) => {
         // get the userSeesionId of the user
         const userSessionId = getUserSessionId(context)
@@ -54,17 +76,40 @@ HedgedQuery = extendType({
           return new GraphQLError('invalid Token')
         }
 
-        const loadHedge = await context.prisma.fwdBlotterHedge.findMany({
+        const loadSpotHedge = await context.prisma.spotBlotter.findMany({
           where: {
-            userSessionId: userSessionId,
-            isHedged: false,
+            OR: [{ recipientId: userSessionId }, { senderId: userSessionId }],
+            market: 'HEDGED',
           },
           orderBy: {
-            transactionId: 'desc',
+            id: 'desc',
           },
         })
 
-        return loadHedge
+        return loadSpotHedge
+      },
+    })
+
+    t.list.field('loadMmkHedge', {
+      type: 'MmkBlotter',
+      resolve: async (_, args, context) => {
+        // get the userSeesionId of the user
+        const userSessionId = getUserSessionId(context)
+        if (!userSessionId) {
+          return new GraphQLError('invalid Token')
+        }
+
+        const loadMmkHedge = await context.prisma.mmkBlotter.findMany({
+          where: {
+            OR: [{ recipientId: userSessionId }, { senderId: userSessionId }],
+            AND: [{ market: 'HEDGED_DEPOSIT' }, { market: 'HEDGED_LOAN' }],
+          },
+          orderBy: {
+            id: 'desc',
+          },
+        })
+
+        return loadMmkHedge
       },
     })
 

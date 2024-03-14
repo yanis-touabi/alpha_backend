@@ -1218,10 +1218,11 @@ type Query {
   loadFwdUserRate(currencyId: Int): [FwdMarketRate!]!
   loadFwdUserRateById(userSessionId: Int): [FwdMarketRate!]!
   loadGraphNewValues(gid: Int!, id: Int!, skip: Int!): [GraphData!]!
-  loadHedge: [LoadHedge]
+  loadHedge: [FwdBlotter]
   loadMmkBestMarket(currencyId: Int!): [MmkBestMarketRate!]!
   loadMmkBlotter: [MmkBlotter!]!
   loadMmkCalls: [MmkBestDealers!]!
+  loadMmkHedge: [MmkBlotter]
   loadMmkMarketRate(currencyId: Int!, tenorId: Int!): [MmkMarketRate!]!
   loadMmkMarketRateBySession(currencyId: Int, sessionId: Int, tenorId: Int): [MmkMarketRate!]!
   loadMmkSessionCorporate(sessionId: Int): [MmkBlotter]
@@ -1235,6 +1236,7 @@ type Query {
   loadSpotBestMarket: [SpotBestMarketRate!]!
   loadSpotBlotter: [SpotBlotter!]!
   loadSpotCalls: [SpotBestDealers!]!
+  loadSpotHedge: [SpotBlotter]
   loadSpotMarketRate(currencyId: Int!): [SpotMarketRate!]!
   loadSpotMarketRateBySession(currencyId: Int, sessionId: Int): [SpotMarketRate!]!
   loadSpotSessionCorporate(sessionId: Int): [SpotBlotter!]!

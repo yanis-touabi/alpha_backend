@@ -100,10 +100,37 @@ const NegotiateMmkMutation = extendType({
           return new GraphQLError('SessionRate element not found')
         }
 
+        let loan = null
+        let deposit = null
+        const best = await context.prisma.mmkBestMarketRate.findMany({
+          where: {
+            currencyId: args.currencyId,
+            sessionId: session.id,
+            tenorId: args.tenorId,
+          },
+        })
+        if (best.length == 2) {
+          if (best[0].type) {
+            loan = best[1]
+            deposit = best[0]
+          } else {
+            loan = best[0]
+            deposit = best[1]
+          }
+        } else if (best.length == 1) {
+          if (best[0].type) {
+            deposit = best[0]
+          } else {
+            loan = best[0]
+          }
+        }
+
         // Create a new Transaction
         const transaction = await context.prisma.mmkTransaction.create({
           data: {
             sessionMmkRateId: sessionRate.id, // Use the sessionRateId obtained from the previous step
+            bestMmkRateLoanId: loan.id,
+            bestMmkRateDepositId: deposit.id,
           },
         })
 

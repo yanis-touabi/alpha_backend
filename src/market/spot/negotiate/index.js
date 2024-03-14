@@ -99,10 +99,37 @@ const NegotiateSpotMutation = extendType({
           return new GraphQLError('SessionRate element not found')
         }
 
+        let sell = null
+        let buy = null
+        const best = await context.prisma.spotBestMarketRate.findMany({
+          where: {
+            currencyId: args.currencyId,
+            sessionId: session.id,
+          },
+        })
+
+        if (best.length == 2) {
+          if (best[0].type) {
+            buy = best[1]
+            sell = best[0]
+          } else {
+            buy = best[0]
+            sell = best[1]
+          }
+        } else if (best.length == 1) {
+          if (best[0].type) {
+            sell = best[0]
+          } else {
+            buy = best[0]
+          }
+        }
+
         // Create a new Transaction
         const transaction = await context.prisma.SpotTransaction.create({
           data: {
             sessionRateId: sessionRate.id, // Use the sessionRateId obtained from the previous step
+            bestSpotRateAskId: buy.id,
+            bestSpotRateBidId: sell.id,
           },
         })
 
@@ -179,8 +206,8 @@ const NegotiateSpotMutation = extendType({
           // Return a new GraphQLError to create a GraphQL error
           return new GraphQLError(
             'Negotiation element with id: ' +
-            args.id +
-            ' not found or finished',
+              args.id +
+              ' not found or finished',
           )
         }
         if (existingNegotiation.sell == 0 && existingNegotiation.buy == 0) {
@@ -236,8 +263,8 @@ const NegotiateSpotMutation = extendType({
           // Return a new GraphQLError to create a GraphQL error
           return new GraphQLError(
             'Negotiation element with id: ' +
-            args.id +
-            ' not found or finished',
+              args.id +
+              ' not found or finished',
           )
         }
 
@@ -266,7 +293,6 @@ const NegotiateSpotMutation = extendType({
           },
         })
 
-
         // set a publish function here
         context.pubsub.publish('SPOT_BLOTTER', {
           data: SpotBlotter,
@@ -274,17 +300,20 @@ const NegotiateSpotMutation = extendType({
         })
         await updateSpotScore({
           prisma: context.prisma,
-          usersId: [{
-            id: SpotBlotter.senderId,
-            type: !SpotBlotter.action
-          }, {
-            id: SpotBlotter.recipientId,
-            type: SpotBlotter.action
-          }],
+          usersId: [
+            {
+              id: SpotBlotter.senderId,
+              type: !SpotBlotter.action,
+            },
+            {
+              id: SpotBlotter.recipientId,
+              type: SpotBlotter.action,
+            },
+          ],
           price: SpotBlotter.action ? SpotBlotter.sell : SpotBlotter.buy,
           amount: SpotBlotter.amount,
           currencyId: SpotBlotter.currencyId,
-          market: 0.7
+          market: 0.7,
         })
 
         return SpotBlotter

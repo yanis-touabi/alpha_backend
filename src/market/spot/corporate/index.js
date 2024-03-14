@@ -28,33 +28,42 @@ const Mutation = extendType({
         const sessionRate = await context.prisma.spotLastSessionRate.findFirst({
           where: {
             currencyId: args.currencyId,
-            sessionId: args.sessionId
+            sessionId: args.sessionId,
           },
         })
 
         // Create a new Transaction
-        let askId = null
-        let bidId = null
-        const bestMarket = await context.prisma.spotBestMarketRate.findMany({
+        let buy = null
+        let sell = null
+        const best = await context.prisma.spotBestMarketRate.findMany({
           where: {
             sessionId: args.sessionId,
-            currencyId: args.currencyId
-          }
+            currencyId: args.currencyId,
+          },
         })
-        bestMarket.map((v) => {
-          if (v.type) {
-            bidId = v.id
+
+        if (best.length == 2) {
+          if (best[0].type) {
+            buy = best[1]
+            sell = best[0]
+          } else {
+            buy = best[0]
+            sell = best[1]
           }
-          else {
-            askId = v.id
+        } else if (best.length == 1) {
+          if (best[0].type) {
+            sell = best[0]
+          } else {
+            buy = best[0]
           }
-        })
+        }
+
         const transaction = await context.prisma.spotTransaction.create({
           data: {
             type: args.type,
             sessionRateId: sessionRate.id, // Use the sessionRateId obtained from the previous step
-            bestSpotRateAskId: askId,
-            bestSpotRateBidId: bidId
+            bestSpotRateAskId: buy.id,
+            bestSpotRateBidId: sell.id,
           },
         })
         // Use Prisma to create a new SpotCorporate record
@@ -68,12 +77,12 @@ const Mutation = extendType({
 
         const createdSpot = await context.prisma.spotBestDealers.findUnique({
           where: {
-            id: createdSpotCorporate.id
+            id: createdSpotCorporate.id,
           },
         })
         context.pubsub.publish('SPOT_CORPORATE', {
           data: createdSpot,
-          id: 0
+          id: 0,
         })
 
         const delayInMilliseconds = 180000 // 60 seconds
@@ -95,21 +104,23 @@ const Mutation = extendType({
           context.pubsub.publish('SPOT_CORPORATE', {
             data: {
               ...createdSpot,
-              finished: true
+              finished: true,
             },
-            id: 0
+            id: 0,
           })
           if (blotter) {
             await updateSpotScore({
               prisma: context.prisma,
-              usersId: [{
-                id: blotter.recipientId,
-                type: blotter.action
-              }],
+              usersId: [
+                {
+                  id: blotter.recipientId,
+                  type: blotter.action,
+                },
+              ],
               price: blotter.action ? blotter.sell : blotter.buy,
               amount: blotter.amount,
               currencyId: blotter.currencyId,
-              market: 1
+              market: 1,
             })
             context.pubsub.publish('SPOT_BLOTTER', {
               data: blotter,
@@ -117,7 +128,6 @@ const Mutation = extendType({
             })
           }
         }, delayInMilliseconds)
-
 
         return createdSpotCorporate
       },
@@ -134,12 +144,11 @@ const Mutation = extendType({
         const dealerId = getUserId(context)
 
         // Use Prisma to query the SpotCorporate record with the provided corporateId
-        const spotCorporate =
-          await context.prisma.spotCorporate.findUnique({
-            where: {
-              id: args.corporateId,
-            },
-          })
+        const spotCorporate = await context.prisma.spotCorporate.findUnique({
+          where: {
+            id: args.corporateId,
+          },
+        })
         if (spotCorporate.finished) {
           // Return a new GraphQLError to create a GraphQL error
           return new GraphQLError('This Corporate is finished')
@@ -154,19 +163,16 @@ const Mutation = extendType({
           },
         })
 
-        const createdSpot =
-          await context.prisma.spotBestDealers.findFirst({
-            where: {
-              id: args.corporateId,
-            }
-          })
-
-
+        const createdSpot = await context.prisma.spotBestDealers.findFirst({
+          where: {
+            id: args.corporateId,
+          },
+        })
 
         if (createdSpot.dealerId == dealerId) {
           context.pubsub.publish('SPOT_CORPORATE', {
             data: createdSpot,
-            id: dealerId
+            id: dealerId,
           })
         }
 
@@ -202,15 +208,15 @@ const Query = extendType({
         const phoneCalls = await context.prisma.spotBestDealers.findMany({
           where: {
             sessionId: session.id,
-            finished: false
-          }
+            finished: false,
+          },
         })
         return phoneCalls
         // console.log(value)
       },
     })
     t.nonNull.list.nonNull.field('loadSpotUserCorporate', {
-      type: "SpotBlotter",
+      type: 'SpotBlotter',
       resolve: async (_, args, context) => {
         const userSessionId = getUserId(context)
         const value = await context.prisma.spotBlotter.findMany({

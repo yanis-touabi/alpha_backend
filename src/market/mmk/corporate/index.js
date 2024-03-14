@@ -124,31 +124,43 @@ const CorporateMutation = extendType({
         })
 
         // Create a new Transaction
-        let askId = null
-        let bidId = null
-        const bestMarket = await context.prisma.mmkBestMarketRate.findMany({
+        let loan = null
+        let deposit = null
+
+        const best = await context.prisma.mmkBestMarketRate.findMany({
           where: {
             sessionId: args.sessionId,
             currencyId: args.currencyId,
             tenorId: args.tenorId,
           },
         })
-        bestMarket.map((v) => {
-          if (v.type) {
-            bidId = v.id
-          } else {
-            askId = v.id
-          }
-        })
 
+        if (best.length == 2) {
+          if (best[0].type) {
+            loan = best[1]
+            deposit = best[0]
+          } else {
+            loan = best[0]
+            deposit = best[1]
+          }
+        } else if (best.length == 1) {
+          if (best[0].type) {
+            deposit = best[0]
+          } else {
+            loan = best[0]
+          }
+        }
+
+        // Create a new Transaction
         const transaction = await context.prisma.mmkTransaction.create({
           data: {
             type: args.type,
             sessionMmkRateId: sessionRate.id, // Use the sessionRateId obtained from the previous step
-            bestMmkRateLoanId: askId,
-            bestMmkRateDepositId: bidId,
+            bestMmkRateLoanId: loan.id,
+            bestMmkRateDepositId: deposit.id,
           },
         })
+
         // Use Prisma to create a new MmkCorporate record
         const createdMmkCorporate = await context.prisma.mmkCorporate.create({
           data: {

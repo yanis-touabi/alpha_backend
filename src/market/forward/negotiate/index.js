@@ -92,8 +92,38 @@ const NegotiateForwardMutation = extendType({
         // get the session
         let session = getSession(context)
 
+        let ask = null
+        let bid = null
+        const best = await context.prisma.fwdBestMarketRate.findMany({
+          where: {
+            currencyId: args.currencyId,
+            sessionId: session.id,
+            tenorId: args.tenorId,
+          },
+        })
+        if (best.length == 2) {
+          if (best[0].type) {
+            ask = best[1]
+            bid = best[0]
+          } else {
+            ask = best[0]
+            bid = best[1]
+          }
+        } else if (best.length == 1) {
+          if (best[0].type) {
+            bid = best[0]
+          } else {
+            ask = best[0]
+          }
+        }
+
         // Create a new Transaction
-        const transaction = await context.prisma.fwdTransaction.create()
+        const transaction = await context.prisma.fwdTransaction.create({
+          data: {
+            bestFwdRateAskId: ask?.id,
+            bestFwdRateBidId: bid?.id,
+          },
+        })
 
         // Create a new NegotiateForward
         const createdNegotiateForward =

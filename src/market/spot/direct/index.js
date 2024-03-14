@@ -40,21 +40,22 @@ const DirectSpotQuery = extendType({
           return new GraphQLError('invalid Token')
         }
 
-        const loadDirectBlotterSpot =
-          await context.prisma.SpotBlotter.findMany({
+        const loadDirectBlotterSpot = await context.prisma.SpotBlotter.findMany(
+          {
             where: {
               OR: [
                 {
-                  senderId: userSessionId
+                  senderId: userSessionId,
                 },
                 {
-                  recipientId: userSessionId
-                }
+                  recipientId: userSessionId,
+                },
               ],
               market: 'DIRECT',
               action: args.action,
             },
-          })
+          },
+        )
 
         return loadDirectBlotterSpot
       },
@@ -104,11 +105,39 @@ const SpotMutation = extendType({
           return new GraphQLError('SessionRate element not found')
         }
 
+        let sell = null
+        let buy = null
+
+        const best = await context.prisma.spotBestMarketRate.findMany({
+          where: {
+            currencyId: args.currencyId,
+            sessionId: session.id,
+          },
+        })
+
+        if (best.length == 2) {
+          if (best[0].type) {
+            buy = best[1]
+            sell = best[0]
+          } else {
+            buy = best[0]
+            sell = best[1]
+          }
+        } else if (best.length == 1) {
+          if (best[0].type) {
+            sell = best[0]
+          } else {
+            buy = best[0]
+          }
+        }
+
         // Create a new Transaction
         const transaction = await context.prisma.spotTransaction.create({
           data: {
             type: args.type,
             sessionRateId: sessionRate.id, // Use the sessionRateId obtained from the previous step
+            bestSpotRateAskId: buy.id,
+            bestSpotRateBidId: sell.id,
           },
         })
 
@@ -133,17 +162,20 @@ const SpotMutation = extendType({
         })
         await updateSpotScore({
           prisma: context.prisma,
-          usersId: [{
-            id: SpotBlotter.senderId,
-            type: !SpotBlotter.action
-          }, {
-            id: SpotBlotter.recipientId,
-            type: SpotBlotter.action
-          }],
+          usersId: [
+            {
+              id: SpotBlotter.senderId,
+              type: !SpotBlotter.action,
+            },
+            {
+              id: SpotBlotter.recipientId,
+              type: SpotBlotter.action,
+            },
+          ],
           price: SpotBlotter.action ? SpotBlotter.sell : SpotBlotter.buy,
           amount: SpotBlotter.amount,
           currencyId: SpotBlotter.currencyId,
-          market: 0.5
+          market: 0.5,
         })
         return SpotBlotter
       },

@@ -2336,10 +2336,11 @@ export interface NexusGenFieldTypes {
     loadFwdUserRate: NexusGenRootTypes['FwdMarketRate'][]; // [FwdMarketRate!]!
     loadFwdUserRateById: NexusGenRootTypes['FwdMarketRate'][]; // [FwdMarketRate!]!
     loadGraphNewValues: NexusGenRootTypes['GraphData'][]; // [GraphData!]!
-    loadHedge: Array<NexusGenRootTypes['LoadHedge'] | null> | null; // [LoadHedge]
+    loadHedge: Array<NexusGenRootTypes['FwdBlotter'] | null> | null; // [FwdBlotter]
     loadMmkBestMarket: NexusGenRootTypes['MmkBestMarketRate'][]; // [MmkBestMarketRate!]!
     loadMmkBlotter: NexusGenRootTypes['MmkBlotter'][]; // [MmkBlotter!]!
     loadMmkCalls: NexusGenRootTypes['MmkBestDealers'][]; // [MmkBestDealers!]!
+    loadMmkHedge: Array<NexusGenRootTypes['MmkBlotter'] | null> | null; // [MmkBlotter]
     loadMmkMarketRate: NexusGenRootTypes['MmkMarketRate'][]; // [MmkMarketRate!]!
     loadMmkMarketRateBySession: NexusGenRootTypes['MmkMarketRate'][]; // [MmkMarketRate!]!
     loadMmkSessionCorporate: Array<NexusGenRootTypes['MmkBlotter'] | null> | null; // [MmkBlotter]
@@ -2353,6 +2354,7 @@ export interface NexusGenFieldTypes {
     loadSpotBestMarket: NexusGenRootTypes['SpotBestMarketRate'][]; // [SpotBestMarketRate!]!
     loadSpotBlotter: NexusGenRootTypes['SpotBlotter'][]; // [SpotBlotter!]!
     loadSpotCalls: NexusGenRootTypes['SpotBestDealers'][]; // [SpotBestDealers!]!
+    loadSpotHedge: Array<NexusGenRootTypes['SpotBlotter'] | null> | null; // [SpotBlotter]
     loadSpotMarketRate: NexusGenRootTypes['SpotMarketRate'][]; // [SpotMarketRate!]!
     loadSpotMarketRateBySession: NexusGenRootTypes['SpotMarketRate'][]; // [SpotMarketRate!]!
     loadSpotSessionCorporate: NexusGenRootTypes['SpotBlotter'][]; // [SpotBlotter!]!
@@ -3824,10 +3826,11 @@ export interface NexusGenFieldTypeNames {
     loadFwdUserRate: 'FwdMarketRate'
     loadFwdUserRateById: 'FwdMarketRate'
     loadGraphNewValues: 'GraphData'
-    loadHedge: 'LoadHedge'
+    loadHedge: 'FwdBlotter'
     loadMmkBestMarket: 'MmkBestMarketRate'
     loadMmkBlotter: 'MmkBlotter'
     loadMmkCalls: 'MmkBestDealers'
+    loadMmkHedge: 'MmkBlotter'
     loadMmkMarketRate: 'MmkMarketRate'
     loadMmkMarketRateBySession: 'MmkMarketRate'
     loadMmkSessionCorporate: 'MmkBlotter'
@@ -3841,6 +3844,7 @@ export interface NexusGenFieldTypeNames {
     loadSpotBestMarket: 'SpotBestMarketRate'
     loadSpotBlotter: 'SpotBlotter'
     loadSpotCalls: 'SpotBestDealers'
+    loadSpotHedge: 'SpotBlotter'
     loadSpotMarketRate: 'SpotMarketRate'
     loadSpotMarketRateBySession: 'SpotMarketRate'
     loadSpotSessionCorporate: 'SpotBlotter'
