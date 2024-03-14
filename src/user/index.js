@@ -643,7 +643,6 @@ const Mutation = extendType({
       type: 'AuthPayload',
       resolve: async (_parent, args, context) => {
         try {
-          console.log('rani hna')
           const id = getUserIdRefresh(context)
           let user = await context.prisma.userSession.findUnique({
             where: {
@@ -659,35 +658,39 @@ const Mutation = extendType({
           }
           const value = await handeleSigin(user, context.prisma)
           context.prisma.socketToken
-            .delete({
+            .findUnique({
               where: {
                 userId: user.id,
               },
             })
-            .then(() => {
-              context.prisma.socketToken
-                .create({
-                  data: {
-                    token: value.accessToken,
-                    sessionId: user.sessionId,
-                    userId: user.id,
+            .then((existingToken) => {
+              if (existingToken) {
+                return context.prisma.socketToken.delete({
+                  where: {
+                    id: existingToken.id,
                   },
                 })
-                .then((e) => {
-                  context.pubsub.publish('bestmarket')
-                  context.pubsub.publish('updatemarket')
-                  context.pubsub.publish('admintraders')
-                  context.pubsub.publish('bestmarketsession')
-                })
-                .catch((e) => {
-                  context.pubsub.publish('bestmarket')
-                  context.pubsub.publish('updatemarket')
-                  context.pubsub.publish('admintraders')
-                  context.pubsub.publish('bestmarketsession')
-                })
+              }
+            })
+            .then(() => {
+              return context.prisma.socketToken.create({
+                data: {
+                  token: value.accessToken,
+                  sessionId: user.sessionId,
+                  userId: user.id,
+                },
+              })
+            })
+            .then((newToken) => {
+              context.pubsub.publish('bestmarket')
+              context.pubsub.publish('updatemarket')
+              context.pubsub.publish('admintraders')
+              context.pubsub.publish('bestmarketsession')
+            })
+            .catch((error) => {
+              console.error('Error:', error)
             })
           // context.pubsub.publish('updatemarket')
-          console.log(value)
           return value
         } catch (error) {
           return new GraphQLError('Somthing wrong please login')

@@ -570,7 +570,7 @@ const xprisma = prisma.$extends({
               mmkRateId: result.id,
             },
           })
-        } else if (lastMinQotationAsk.id != lastMinAskId.id) {
+        } else if (lastMinQotationAsk?.id != lastMinAskId.id) {
           bestFwdRateAsk = await prisma.bestMmkRate.create({
             data: {
               type: false,
