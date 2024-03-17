@@ -834,6 +834,7 @@ view SpotTransactionRate {
 
 view SpotBestMarketRate {
   id            Int      @unique
+  bestSpotId    Int
   buy           Float
   sell          Float
   currencyId    Int

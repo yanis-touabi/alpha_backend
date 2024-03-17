@@ -1,5 +1,12 @@
 const { withFilter } = require('graphql-subscriptions')
-const { subscriptionType, intArg, nonNull } = require('nexus')
+const {
+  subscriptionType,
+  extendType,
+  objectType,
+  intArg,
+  unionType,
+  nonNull,
+} = require('nexus')
 const { getSocketUserId } = require('../auth/jwt')
 const { getSocketSession, getSocketUserSessionId } = require('../utils')
 const { pipe, map, filter } = require('graphql-yoga')
@@ -22,7 +29,7 @@ const Subscription = subscriptionType({
             return (
               payload.sessionId == session.id &&
               payload.userSessionId != userId &&
-              args.currencyId == payload.currencyId
+              payload.currencyId == args.currencyId
             )
           }),
         )
@@ -141,21 +148,6 @@ const Subscription = subscriptionType({
       },
     })
 
-    t.boolean('subscribeSpotRate', {
-      subscribe: (payload, args, ctx) => {
-        const session = getSocketSession(ctx)
-        return pipe(
-          ctx.pubsub.asyncIterator('SPOT_RATE'),
-          map((payload) => payload.data),
-          filter((payload) => {
-            return payload.sessionId == session.id
-          }),
-        )
-      },
-      resolve: (payload) => {
-        return payload
-      },
-    })
     //END SPOT
 
     //MMK
@@ -327,21 +319,6 @@ const Subscription = subscriptionType({
         return payload.data
       },
     })
-    t.field('subscribeNews', {
-      type: 'News',
-      subscribe: (payload, args, ctx) => {
-        const session = getSocketSession(ctx)
-        return pipe(
-          ctx.pubsub.asyncIterator('ADD_NEWS_SESSION'),
-          filter((payload) => {
-            return payload.sessionId == session.id
-          }),
-        )
-      },
-      resolve: (payload) => {
-        return payload
-      },
-    })
 
     // Begin Code
     // Fwd Subscriptions
@@ -372,6 +349,7 @@ const Subscription = subscriptionType({
         return payload
       },
     })
+
     t.nonNull.list.field('subscribeFwdBestMatketRate', {
       type: 'FwdBestMarketRate',
       subscribe: (payload, args, ctx) => {
@@ -464,6 +442,136 @@ const Subscription = subscriptionType({
     })
 
     // End Code
+
+    // ****************************** News Subscription ************************************************* //
+
+    t.field('subscribeNews', {
+      type: 'News',
+      subscribe: (payload, args, ctx) => {
+        const session = getSocketSession(ctx)
+        return pipe(
+          ctx.pubsub.asyncIterator('ADD_NEWS_SESSION'),
+          filter((payload) => {
+            return payload.sessionId == session.id
+          }),
+        )
+      },
+      resolve: (payload) => {
+        return payload
+      },
+    })
+
+    // ****************************** Admin Subscriptions *********************************************** //
+
+    t.field('subscribeAdminBlotter', {
+      type: 'BlotterType',
+      args: {
+        sessionId: nonNull(intArg()),
+        marketId: nonNull(intArg()),
+      },
+      subscribe: (payload, args, ctx) => {
+        return pipe(
+          ctx.pubsub.asyncIterator('ADMIN_BLOTTER'),
+          filter((payload) => {
+            return (
+              payload.data.sessionId == args.sessionId &&
+              payload.marketId == args.marketId
+            )
+          }),
+        )
+      },
+      resolve: (payload) => {
+        return payload
+      },
+    })
+
+    t.field('subscribeAdminBestMarket', {
+      type: 'BestMarketType',
+      args: {
+        sessionId: nonNull(intArg()),
+        marketId: nonNull(intArg()),
+      },
+      subscribe: (payload, args, ctx) => {
+        return pipe(
+          ctx.pubsub.asyncIterator('ADMIN_BEST_MARKET'),
+          filter((payload) => {
+            return (
+              payload.data.sessionId == args.sessionId &&
+              payload.marketId == args.marketId
+            )
+          }),
+        )
+      },
+      resolve: (payload) => {
+        return payload
+      },
+    })
+
+    t.field('subscribeAdminMarketRate', {
+      type: 'MarketRateType',
+      args: {
+        sessionId: nonNull(intArg()),
+        marketId: nonNull(intArg()),
+      },
+      subscribe: (payload, args, ctx) => {
+        return pipe(
+          ctx.pubsub.asyncIterator('ADMIN_MARKET_RATE'),
+          filter((payload) => {
+            return (
+              payload.data.sessionId == args.sessionId &&
+              payload.marketId == args.marketId
+            )
+          }),
+        )
+      },
+      resolve: (payload) => {
+        return payload
+      },
+    })
+
+    t.field('subscribeAdminCalls', {
+      type: 'BestDealers',
+      args: {
+        sessionId: nonNull(intArg()),
+        marketId: nonNull(intArg()),
+      },
+      subscribe: (payload, args, ctx) => {
+        return pipe(
+          ctx.pubsub.asyncIterator('ADMIN_CALLS'),
+          filter((payload) => {
+            return (
+              payload.data.sessionId == args.sessionId &&
+              payload.marketId == args.marketId
+            )
+          }),
+        )
+      },
+      resolve: (payload) => {
+        return payload
+      },
+    })
+
+    t.field('subscribeAdminTraders', {
+      type: 'TraderType',
+      args: {
+        sessionId: nonNull(intArg()),
+        marketId: nonNull(intArg()),
+      },
+      subscribe: (payload, args, ctx) => {
+        return pipe(
+          ctx.pubsub.asyncIterator('ADMIN_TRADERS'),
+          filter((payload) => {
+            return (
+              payload.data.sessionId == args.sessionId &&
+              payload.marketId == args.marketId
+            )
+          }),
+        )
+      },
+      resolve: (payload) => {
+        return payload
+      },
+    })
   },
 })
 

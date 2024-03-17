@@ -129,8 +129,8 @@ const NegotiateMmkMutation = extendType({
         const transaction = await context.prisma.mmkTransaction.create({
           data: {
             sessionMmkRateId: sessionRate.id, // Use the sessionRateId obtained from the previous step
-            bestMmkRateLoanId: loan.id,
-            bestMmkRateDepositId: deposit.id,
+            bestMmkRateLoanId: loan.bestMmkId,
+            bestMmkRateDepositId: deposit.bestMmkId,
           },
         })
 
@@ -304,6 +304,11 @@ const NegotiateMmkMutation = extendType({
         context.pubsub.publish('MMK_BLOTTER', {
           data: MmkBlotter,
           senderId: MmkBlotter.senderId,
+        })
+
+        context.pubsub.publish('ADMIN_BLOTTER', {
+          data: MmkBlotter,
+          marketId: 3,
         })
 
         await updateMmkScore({

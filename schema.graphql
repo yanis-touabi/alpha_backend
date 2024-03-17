@@ -63,6 +63,8 @@ type AuthPayloadV2 {
   user: User
 }
 
+union BestDealers = FwdBestDealers | MmkBestDealers | SpotBestDealers
+
 type BestFwdRate {
   fwdRate: FwdRate
   fwdRateId: Int
@@ -646,6 +648,7 @@ type Hedged {
   spotTransactionId: Int
   transactionId: Int
   userSessionId: Int
+  warnings: [String]
 }
 
 input InputMmkRate {
@@ -1660,6 +1663,11 @@ input SpreadInput {
 }
 
 type Subscription {
+  subscribeAdminBestMarket(marketId: Int!, sessionId: Int!): BestMarketType
+  subscribeAdminBlotter(marketId: Int!, sessionId: Int!): BlotterType
+  subscribeAdminCalls(marketId: Int!, sessionId: Int!): BestDealers
+  subscribeAdminMarketRate(marketId: Int!, sessionId: Int!): MarketRateType
+  subscribeAdminTraders(marketId: Int!, sessionId: Int!): TraderType
   subscribeCloseSession: SessionCloseRate
   subscribeFairValue(currencyId: Int!): [FairValue]!
   subscribeFwdBestMatketRate: [FwdBestMarketRate]!
@@ -1680,7 +1688,7 @@ type Subscription {
   subscribeSpotBlotter: SpotBlotter
   subscribeSpotCorporate: SpotBestDealers
   subscribeSpotNegotiate: NegotiateSpot
-  subscribeSpotRate: Boolean
+  subscribeSpotRate(currencyId: Int!): SpotMarketRate
 }
 
 type SuperUser {

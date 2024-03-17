@@ -50,7 +50,7 @@ const schemaWithoutPermissions = makeSchema({
     ],
   },
 })
-// const schema = applyMiddleware(schemaWithoutPermissions, permissions)
+const schema = applyMiddleware(schemaWithoutPermissions, permissions)
 module.exports = {
   schema: schemaWithoutPermissions,
 }

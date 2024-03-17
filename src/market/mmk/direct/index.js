@@ -136,8 +136,8 @@ const MmkMutation = extendType({
           data: {
             type: args.type,
             sessionMmkRateId: sessionRate.id, // Use the sessionRateId obtained from the previous step
-            bestMmkRateLoanId: loan.id,
-            bestMmkRateDepositId: deposit.id,
+            bestMmkRateLoanId: loan.bestMmkId,
+            bestMmkRateDepositId: deposit.bestMmkId,
           },
         })
 
@@ -160,6 +160,12 @@ const MmkMutation = extendType({
           data: MmkBlotter,
           senderId: MmkBlotter.senderId,
         })
+
+        context.pubsub.publish('ADMIN_BLOTTER', {
+          data: MmkBlotter,
+          marketId: 3,
+        })
+
         await updateMmkScore({
           prisma: context.prisma,
           usersId: [

@@ -1,50 +1,352 @@
-const { rule, shield, allow } = require('graphql-shield')
-const { getUserId } = require('./jwt')
+const { rule, shield, allow, and, or, deny, not } = require('graphql-shield')
+const { getUserId, getRealUserId, getSessionId } = require('./jwt')
+
+// Begin change
 
 const rules = {
-  isAuthenticatedUser: rule()(async (_parent, _args, context) => {
-    const userId = getUserId(context)
-    // 
-    const userSession = await context.prisma.userSession.findUnique({
+  isUser: rule({ cache: 'contextual' })(async (parent, args, context) => {
+    const userId = getRealUserId(context)
+    const user = await context.prisma.user.findUnique({
       where: {
         id: userId,
       },
     })
-    return Boolean(userId)
+    return user ? true : false
   }),
-  isAdmin: rule()(async (_parent, args, context) => {
-    const userId = getUserId(context)
-    const author = await context.prisma.user.findUnique({
+
+  isAdmin: rule({ cache: 'contextual' })(async (parent, args, context) => {
+    const userId = getRealUserId(context)
+    const isAdmin = await context.prisma.admin.findUnique({
       where: {
-        id: userId,
+        userId: userId,
       },
     })
-    return author.role === false
+    return isAdmin ? true : false
   }),
+
+  isSuperUser: rule({ cache: 'contextual' })(async (parent, args, context) => {
+    const userId = getRealUserId(context)
+    const isAdmin = await context.prisma.admin.findUnique({
+      where: {
+        userId: userId,
+      },
+    })
+    if (!isAdmin) {
+      return false
+    }
+    isSuperUser = await context.prisma.superUser.findFirst({
+      where: {
+        adminId: isAdmin.id,
+      },
+    })
+    return isSuperUser ? true : false
+  }),
+
+  isSessionOwner: rule({ cache: 'contextual' })(
+    async (parent, args, context) => {
+      const userId = getRealUserId(context)
+      const session = getSessionId(context)
+
+      const isAdmin = await context.prisma.admin.findUnique({
+        where: {
+          userId: userId,
+        },
+      })
+
+      if (!isAdmin) {
+        return false
+      }
+
+      const isSessionOwner = await context.prisma.adminSession.findUnique({
+        where: {
+          id: isAdmin.id,
+          sessionId: session.id,
+        },
+      })
+
+      return isSessionOwner ? true : false
+    },
+  ),
+
+  isBanned: rule({ cache: 'contextual' })(async (parent, args, context) => {
+    const userId = getRealUserId(context)
+    const isBanned = await context.prisma.user.findUnique({
+      where: {
+        id: userId,
+        baned: true,
+      },
+    })
+    return isBanned ? true : false
+  }),
+
+  isAuthenticatedUser: rule({ cache: 'contextual' })(
+    async (_parent, _args, context) => {
+      const userId = getRealUserId(context)
+      const sessionId = getSessionId(context)
+      const userSession = await context.prisma.userSession.findFirst({
+        where: {
+          userId: userId,
+          sessionId: sessionId,
+          isBaned: false,
+        },
+      })
+      return userSession ? true : false
+    },
+  ),
+
+  isAdminCreate: rule({ cache: 'contextual' })(
+    async (_parent, _args, context) => {
+      const userId = getRealUserId(context)
+      const isAdminCreate = await context.prisma.admin.findUnique({
+        where: {
+          userId: userId,
+          permissionLevel: 2,
+        },
+      })
+      return isAdminCreate ? true : false
+    },
+  ),
+
+  isSessionPauseOrClose: rule({ cache: 'contextual' })(
+    async (_parent, _args, context) => {
+      const sessionId = getSessionId(context)
+      const sessionConfig = await context.prisma.sessionConfig.findFirst({
+        where: {
+          sessionId: sessionId,
+        },
+      })
+      if (sessionConfig.pause || sessionConfig.close) {
+        return true
+      } else {
+        return false
+      }
+    },
+  ),
 }
 
-const permissions = shield(
-  {
-    Query: {
-      '*': rules.isAuthenticatedUser,
-      meAdmin: allow,
-      me: allow,
-    },
-    Mutation: {
-      '*': rules.isAuthenticatedUser,
-      refrech: allow,
-      LoginAdmin: allow,
-      loginCheck: allow,
-      login: allow,
-      signup: allow,
-      refrechAdmin: allow,
-    },
+const permissions = shield({
+  // User table fields restrictions
+  User: {
+    id: or(rules.isUser),
+    fullname: or(rules.isUser),
+    email: or(rules.isUser),
+    phone: or(rules.isUser),
+    pass: deny,
+    role: or(rules.isUser),
+    created: or(rules.isUser),
+    lastLogin: or(rules.isUser),
+    userSession: or(rules.isAuthenticatedUser),
   },
-  {
-    allowExternalErrors: true,
+  // Admin table fields restrictions
+  Admin: {
+    id: or(rules.isAdmin, rules.isSuperUser),
+    isAdminLogged: or(rules.isAdmin, rules.isSuperUser),
+    permissionLevel: or(rules.isAdmin, rules.isSuperUser),
+    userId: or(rules.isAdmin, rules.isSuperUser),
   },
-)
+  // User Admin tbale fields restrictions
+  UserAdmin: {
+    id: or(rules.isAdmin, rules.isSuperUser),
+    fullname: or(rules.isAdmin, rules.isSuperUser),
+    email: or(rules.isAdmin, rules.isSuperUser),
+    phone: or(rules.isAdmin, rules.isSuperUser),
+    pass: or(rules.isAdmin, rules.isSuperUser),
+    role: or(rules.isAdmin, rules.isSuperUser),
+    created: or(rules.isAdmin, rules.isSuperUser),
+    lastLogin: or(rules.isAdmin, rules.isSuperUser),
+    admin: or(rules.isAdmin, rules.isSuperUser),
+    sessions: or(rules.isAdmin, rules.isSuperUser),
+  },
+  // AdminSession table fields restrictions
+  AdminSession: {
+    id: or(rules.isSessionOwner, rules.isSuperUser),
+    session: or(rules.isSessionOwner, rules.isSuperUser),
+    admin: or(rules.isSessionOwner, rules.isSuperUser),
+  },
+  // Session table fields restrictions
+  Session: {
+    id: or(rules.isSessionOwner, rules.isSuperUser),
+    name: and(rules.isUser),
+    code: or(rules.isSessionOwner, rules.isSuperUser),
+    numComp: or(
+      rules.isAuthenticatedUser,
+      rules.isSessionOwner,
+      rules.isSuperUser,
+    ),
+    startedPos: or(
+      rules.isAuthenticatedUser,
+      rules.isSessionOwner,
+      rules.isSuperUser,
+    ),
+    limit: or(
+      rules.isAuthenticatedUser,
+      rules.isSessionOwner,
+      rules.isSuperUser,
+    ),
+    direct: or(
+      rules.isAuthenticatedUser,
+      rules.isSessionOwner,
+      rules.isSuperUser,
+    ),
+    starting: or(
+      rules.isAuthenticatedUser,
+      rules.isSessionOwner,
+      rules.isSuperUser,
+    ),
+    interval: or(
+      rules.isAuthenticatedUser,
+      rules.isSessionOwner,
+      rules.isSuperUser,
+    ),
+    defaultCurrencyId: or(
+      rules.isAuthenticatedUser,
+      rules.isSessionOwner,
+      rules.isSuperUser,
+    ),
+    news: or(
+      rules.isAuthenticatedUser,
+      rules.isSessionOwner,
+      rules.isSuperUser,
+    ),
+    currency: or(
+      rules.isAuthenticatedUser,
+      rules.isSessionOwner,
+      rules.isSuperUser,
+    ),
+    config: or(
+      rules.isAuthenticatedUser,
+      rules.isSessionOwner,
+      rules.isSuperUser,
+    ),
+    spread: or(
+      rules.isAuthenticatedUser,
+      rules.isSessionOwner,
+      rules.isSuperUser,
+    ),
+    graph: or(
+      rules.isAuthenticatedUser,
+      rules.isSessionOwner,
+      rules.isSuperUser,
+    ),
+    sessionRate: or(
+      rules.isAuthenticatedUser,
+      rules.isSessionOwner,
+      rules.isSuperUser,
+    ),
+    sessionMmkRate: or(
+      rules.isAuthenticatedUser,
+      rules.isSessionOwner,
+      rules.isSuperUser,
+    ),
+  },
+  // userSession table fields restrictions
+  UserSession: {
+    id: or(rules.isAuthenticatedUser, rules.isSessionOwner, rules.isSuperUser),
+    isLoggedIn: or(
+      rules.isAuthenticatedUser,
+      rules.isSessionOwner,
+      rules.isSuperUser,
+    ),
+    session: or(
+      rules.isAuthenticatedUser,
+      rules.isSessionOwner,
+      rules.isSuperUser,
+    ),
+    userId: or(
+      rules.isAuthenticatedUser,
+      rules.isSessionOwner,
+      rules.isSuperUser,
+    ),
+    rate: or(
+      rules.isAuthenticatedUser,
+      rules.isSessionOwner,
+      rules.isSuperUser,
+    ),
+  },
+  // SessionConfig table fields restrictions
+  SessionConfig: {
+    id: or(rules.isSessionOwner, rules.isSuperUser),
+    pause: or(rules.isSessionOwner, rules.isSuperUser),
+    closed: or(rules.isSessionOwner, rules.isSuperUser),
+  },
+  // SessionRate table fields restrictions
+  SessionRate: {
+    id: or(rules.isAuthenticatedUser, rules.isAdmin),
+    rate: or(rules.isAuthenticatedUser, rules.isAdmin),
+    state: or(rules.isAuthenticatedUser, rules.isAdmin),
+    sessionId: or(rules.isAuthenticatedUser, rules.isAdmin),
+    currencyId: or(rules.isAuthenticatedUser, rules.isAdmin),
+    currency: or(rules.isAuthenticatedUser, rules.isAdmin),
+  },
+
+  Query: {
+    '*': or(
+      and(rules.isAuthenticatedUser, not(rules.isSessionPauseOrClose)),
+      rules.isAdmin,
+    ),
+    // Admin
+    meAdmin: rules.isAdmin,
+    allAdmins: rules.isSuperUser,
+    // session
+    sessionCheck: allow,
+    rateBySession: or(rules.isSessionOwner, rules.isSuperUser),
+    // userSession
+    usersBySession: or(rules.isSessionOwner, rules.isSuperUser),
+    // SessionCurrencies: or(rules.isSessionOwner, rules.isSuperUser),
+    // user
+    allUsers: rules.isAdmin,
+    me: and(or(rules.isUser, rules.isAdmin), not(rules.isBanned)),
+    usersById: rules.isSuperUser,
+    // Calls
+    allCalls: or(rules.isSessionOwner, rules.isSuperUser),
+    // transaction
+    allTransactions: or(rules.isSessionOwner, rules.isSuperUser),
+  },
+  Mutation: {
+    '*': or(and(rules.isAuthenticatedUser, not(rules.isBanned)), rules.isAdmin),
+    // Admin
+    loginAdmin: allow,
+    logoutAdmin: rules.isAdmin,
+    refrechAdmin: rules.isAdmin,
+    CreateAdmin: rules.isSuperUser,
+    modifyAdmin: rules.isSuperUser,
+    // Session
+    addSession: or(rules.isAdminCreate, rules.isSuperUser),
+    addSessionCurrency: or(rules.isSessionOwner, rules.isSuperUser),
+    addSessionMmkRate: or(rules.isSessionOwner, rules.isSuperUser),
+    addSessionRate: or(rules.isSessionOwner, rules.isSuperUser),
+    pauseSession: or(rules.isSessionOwner, rules.isSuperUser),
+    closeSession: or(rules.isSessionOwner, rules.isSuperUser),
+    loadSessions: rules.superUser,
+    // News
+    createNews: or(rules.isSessionOwner, rules.isSuperUser),
+    // Spead
+    updateSpread: or(rules.isSessionOwner, rules.isSuperUser),
+    // Graph & Config
+    createGraph: or(rules.isSessionOwner, rules.isSuperUser),
+    removeGraph: or(rules.isSessionOwner, rules.isSuperUser),
+    // Currency
+    createCurrency: or(rules.isSessionOwner, rules.isSuperUser),
+    // User
+    signInUser: allow,
+    signInUserCheck: allow,
+    signOutUser: allow,
+    signUpUser: allow,
+    refrechUserToken: allow,
+    updateUser: rules.isUser,
+    // userSession
+    createUserSession: rules.isUser,
+    // Forward Corporate
+    createForwardCorporate: or(rules.isSessionOwner, rules.isSuperUser),
+    // spot Corporate
+    createSpotCorporate: or(rules.isSessionOwner, rules.isSuperUser),
+    // Mmk Corporate
+    createMmkCorporate: or(rules.isSessionOwner, rules.isSuperUser),
+  },
+})
 
 module.exports = {
   permissions: permissions,
 }
+
+// End Change

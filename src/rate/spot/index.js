@@ -13,7 +13,7 @@ const Mutation = extendType({
   type: 'Mutation',
   definition(t) {
     t.nonNull.field('addUserSpotRate', {
-      type: "SpotMarketRate",
+      type: 'SpotMarketRate',
       args: {
         data: nonNull(
           arg({
@@ -32,8 +32,8 @@ const Mutation = extendType({
 
         value = await context.prisma.spotMarketRate.findFirst({
           where: {
-            id: value.id
-          }
+            id: value.id,
+          },
         })
         // context.prisma.realForwardRate
         //   .findMany({
@@ -52,8 +52,14 @@ const Mutation = extendType({
         //     })
         //   )
         context.pubsub.publish('SPOT_MARKET', {
-          data: value
+          data: value,
         })
+
+        context.pubsub.publish('ADMIN_MARKET_RATE', {
+          data: value,
+          marketId: 1,
+        })
+
         // context.pubsub.publish('bestmarket')
         // context.pubsub.publish('admintraders')
         // context.pubsub.publish('bestmarketsession')
@@ -75,8 +81,8 @@ const Mutation = extendType({
             sessionId: args.sid,
           },
         })
-        context.pubsub.publish("SPOT_RATE", {
-          data: value
+        context.pubsub.publish('SPOT_RATE', {
+          data: value,
         })
         return value
       },
@@ -114,7 +120,7 @@ const Query = extendType({
       },
     })
     t.nonNull.list.nonNull.field('loadUserSpotPosition', {
-      type: "SpotPosition",
+      type: 'SpotPosition',
       resolve: async (_, args, context) => {
         const userId = getUserId(context)
         if (userId) {
@@ -129,16 +135,16 @@ const Query = extendType({
       },
     })
     t.field('loadUserSpotPositionByCurrency', {
-      type: "SpotPosition",
+      type: 'SpotPosition',
       args: {
-        currencyId: intArg()
+        currencyId: intArg(),
       },
       resolve: async (_, args, context) => {
         const userId = getUserId(context)
         const item = await context.prisma.spotPosition.findFirst({
           where: {
             userSessionId: userId,
-            currencyId: args.currencyId
+            currencyId: args.currencyId,
           },
         })
         return item
@@ -148,14 +154,14 @@ const Query = extendType({
     t.nonNull.list.nonNull.field('loadSpotUserRateById', {
       type: 'SpotMarketRate',
       args: {
-        userSessionId: intArg()
+        userSessionId: intArg(),
       },
       resolve: async (_, args, context) => {
         const session = getSession(context)
         const value = await context.prisma.spotMarketRate.findMany({
           where: {
             userSessionId: args.userSessionId,
-            sessionId: session.id
+            sessionId: session.id,
           },
         })
         return value
@@ -165,7 +171,7 @@ const Query = extendType({
     t.nonNull.list.nonNull.field('loadSpotMarketRate', {
       type: 'SpotMarketRate',
       args: {
-        currencyId: nonNull(intArg())
+        currencyId: nonNull(intArg()),
       },
       resolve: async (_, args, context) => {
         const userId = getUserId(context)
@@ -177,7 +183,7 @@ const Query = extendType({
             NOT: {
               userSessionId: userId,
             },
-          }
+          },
         })
         return value
       },
@@ -187,21 +193,21 @@ const Query = extendType({
       type: 'SpotMarketRate',
       args: {
         sessionId: intArg(),
-        currencyId: intArg()
+        currencyId: intArg(),
       },
       resolve: async (_, args, context) => {
         const value = await context.prisma.SpotMarketRate.findMany({
           where: {
             sessionId: args.sessionId,
             currencyId: args.currencyId,
-          }
+          },
         })
         return value
       },
     })
 
     t.nonNull.list.nonNull.field('loadSpotBestMarket', {
-      type: "SpotBestMarketRate",
+      type: 'SpotBestMarketRate',
       resolve: async (_, args, context) => {
         const session = getSession(context)
         const value = await context.prisma.spotBestMarketRate.findMany({

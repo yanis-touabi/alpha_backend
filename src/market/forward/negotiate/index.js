@@ -321,6 +321,11 @@ const NegotiateForwardMutation = extendType({
           senderId: fwdBlotter.senderId,
         })
 
+        context.pubsub.publish('ADMIN_BLOTTER', {
+          data: fwdBlotter,
+          marketId: 2,
+        })
+
         await updateFwdScore({
           prisma: context.prisma,
           usersId: [

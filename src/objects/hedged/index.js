@@ -19,6 +19,7 @@ const Hedged = objectType({
     t.int('transactionId')
     t.int('userSessionId')
     t.int('spotTransactionId')
+    t.list.string('warnings')
     t.field('date', { type: 'DateTime' })
   },
 })

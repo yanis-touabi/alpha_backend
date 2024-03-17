@@ -160,6 +160,11 @@ const xprisma = prisma.$extends({
         if (subscriptions.length > 0) {
           pubsub.publish('SPOT_BEST_MARKET', { data: subscriptions })
 
+          pubsub.publish('ADMIN_BEST_MARKET', {
+            data: subscriptions,
+            marketId: 1,
+          })
+
           const fairValue = await prisma.fairValue.findMany({
             where: {
               sessionId: userSession.sessionId,
@@ -306,6 +311,11 @@ const xprisma = prisma.$extends({
 
         if (subscriptions.length > 0) {
           pubsub.publish('FWD_BEST_MARKET', { data: subscriptions })
+
+          pubsub.publish('ADMIN_BEST_MARKET', {
+            data: subscriptions,
+            marketId: 2,
+          })
         }
 
         return result
@@ -601,6 +611,11 @@ const xprisma = prisma.$extends({
         }
         if (subscriptions.length > 0) {
           pubsub.publish('MMK_BEST_MARKET', { data: subscriptions })
+
+          pubsub.publish('ADMIN_BEST_MARKET', {
+            data: subscriptions,
+            marketId: 3,
+          })
 
           const fairValue = await prisma.fairValue.findFirst({
             where: {

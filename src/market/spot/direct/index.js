@@ -136,8 +136,8 @@ const SpotMutation = extendType({
           data: {
             type: args.type,
             sessionRateId: sessionRate.id, // Use the sessionRateId obtained from the previous step
-            bestSpotRateAskId: buy.id,
-            bestSpotRateBidId: sell.id,
+            bestSpotRateAskId: buy.bestSpotId,
+            bestSpotRateBidId: sell.bestSpotId,
           },
         })
 
@@ -160,6 +160,12 @@ const SpotMutation = extendType({
           data: SpotBlotter,
           senderId: SpotBlotter.senderId,
         })
+
+        context.pubsub.publish('ADMIN_BLOTTER', {
+          data: SpotBlotter,
+          marketId: 1,
+        })
+
         await updateSpotScore({
           prisma: context.prisma,
           usersId: [

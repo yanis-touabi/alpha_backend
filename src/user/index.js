@@ -24,7 +24,7 @@ const {
 const { GraphQLError } = require('graphql')
 const { getSession } = require('../utils')
 
-const getAccessExpiry = () => dayjs().add(10, 'm').toDate()
+const getAccessExpiry = () => dayjs().add(1, 'd').toDate()
 const getRefreshExpiry = () => dayjs().add(30, 'd').toDate()
 
 const Query = extendType({
@@ -653,44 +653,77 @@ const Mutation = extendType({
               user: true,
             },
           })
+          console.log('user --> ', user)
           if (!user) {
             return new GraphQLError('Somthing wrong please login')
           }
           const value = await handeleSigin(user, context.prisma)
-          context.prisma.socketToken
-            .findUnique({
+          // await context.prisma.socketToken
+          //   .findUnique({
+          //     where: {
+          //       userId: user.id,
+          //     },
+          //   })
+          //   .then((existingToken) => {
+          //     if (existingToken) {
+          //       context.prisma.socketToken.delete({
+          //         where: {
+          //           id: existingToken.id,
+          //         },
+          //       })
+          //     }
+          //   })
+          //   .then(() => {
+          //     context.prisma.socketToken.create({
+          //       data: {
+          //         token: value.accessToken,
+          //         sessionId: user.sessionId,
+          //         userId: user.id,
+          //       },
+          //     })
+          //   })
+          //   .then((newToken) => {
+          //     context.pubsub.publish('bestmarket')
+          //     context.pubsub.publish('updatemarket')
+          //     context.pubsub.publish('admintraders')
+          //     context.pubsub.publish('bestmarketsession')
+          //   })
+          //   .catch((error) => {
+          //     console.error('Error:', error)
+          //   })
+          // context.pubsub.publish('updatemarket')
+          try {
+            const existingToken = await context.prisma.socketToken.findUnique({
               where: {
                 userId: user.id,
               },
             })
-            .then((existingToken) => {
-              if (existingToken) {
-                return context.prisma.socketToken.delete({
-                  where: {
-                    id: existingToken.id,
-                  },
-                })
-              }
-            })
-            .then(() => {
-              return context.prisma.socketToken.create({
-                data: {
-                  token: value.accessToken,
-                  sessionId: user.sessionId,
+            console.log(existingToken, user.id)
+
+            if (existingToken) {
+              console.log('rani hna')
+              await context.prisma.socketToken.delete({
+                where: {
                   userId: user.id,
                 },
               })
+            }
+            const newToken = await context.prisma.socketToken.create({
+              data: {
+                token: value.accessToken,
+                sessionId: user.sessionId,
+                userId: user.id,
+              },
             })
-            .then((newToken) => {
-              context.pubsub.publish('bestmarket')
-              context.pubsub.publish('updatemarket')
-              context.pubsub.publish('admintraders')
-              context.pubsub.publish('bestmarketsession')
-            })
-            .catch((error) => {
-              console.error('Error:', error)
-            })
-          // context.pubsub.publish('updatemarket')
+
+            context.pubsub.publish('bestmarket')
+            context.pubsub.publish('updatemarket')
+            context.pubsub.publish('admintraders')
+            context.pubsub.publish('bestmarketsession')
+          } catch (error) {
+            console.error('Error:', error)
+          }
+
           return value
         } catch (error) {
           return new GraphQLError('Somthing wrong please login')

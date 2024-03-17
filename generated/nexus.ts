@@ -630,6 +630,7 @@ export interface NexusGenObjects {
     spotTransactionId?: number | null; // Int
     transactionId?: number | null; // Int
     userSessionId?: number | null; // Int
+    warnings?: Array<string | null> | null; // [String]
   }
   LoadHedge: { // root type
     action?: boolean | null; // Boolean
@@ -1273,6 +1274,7 @@ export interface NexusGenInterfaces {
 }
 
 export interface NexusGenUnions {
+  BestDealers: NexusGenRootTypes['FwdBestDealers'] | NexusGenRootTypes['MmkBestDealers'] | NexusGenRootTypes['SpotBestDealers'];
   BestMarketType: NexusGenRootTypes['FwdBestMarketRate'] | NexusGenRootTypes['MmkBestMarketRate'] | NexusGenRootTypes['SpotBestMarketRate'];
   BlotterType: NexusGenRootTypes['FwdBlotter'] | NexusGenRootTypes['MmkBlotter'] | NexusGenRootTypes['SpotBlotter'];
   ConfigType: NexusGenRootTypes['SessionConfig'] | NexusGenRootTypes['Spread'];
@@ -1826,6 +1828,7 @@ export interface NexusGenFieldTypes {
     spotTransactionId: number | null; // Int
     transactionId: number | null; // Int
     userSessionId: number | null; // Int
+    warnings: Array<string | null> | null; // [String]
   }
   LoadHedge: { // field return type
     action: boolean | null; // Boolean
@@ -2678,6 +2681,11 @@ export interface NexusGenFieldTypes {
     value: string | null; // String
   }
   Subscription: { // field return type
+    subscribeAdminBestMarket: NexusGenRootTypes['BestMarketType'] | null; // BestMarketType
+    subscribeAdminBlotter: NexusGenRootTypes['BlotterType'] | null; // BlotterType
+    subscribeAdminCalls: NexusGenRootTypes['BestDealers'] | null; // BestDealers
+    subscribeAdminMarketRate: NexusGenRootTypes['MarketRateType'] | null; // MarketRateType
+    subscribeAdminTraders: NexusGenRootTypes['TraderType'] | null; // TraderType
     subscribeCloseSession: NexusGenRootTypes['SessionCloseRate'] | null; // SessionCloseRate
     subscribeFairValue: Array<NexusGenRootTypes['FairValue'] | null>; // [FairValue]!
     subscribeFwdBestMatketRate: Array<NexusGenRootTypes['FwdBestMarketRate'] | null>; // [FwdBestMarketRate]!
@@ -2698,7 +2706,7 @@ export interface NexusGenFieldTypes {
     subscribeSpotBlotter: NexusGenRootTypes['SpotBlotter'] | null; // SpotBlotter
     subscribeSpotCorporate: NexusGenRootTypes['SpotBestDealers'] | null; // SpotBestDealers
     subscribeSpotNegotiate: NexusGenRootTypes['NegotiateSpot'] | null; // NegotiateSpot
-    subscribeSpotRate: boolean | null; // Boolean
+    subscribeSpotRate: NexusGenRootTypes['SpotMarketRate'] | null; // SpotMarketRate
   }
   SuperUser: { // field return type
     admin: NexusGenRootTypes['Admin'] | null; // Admin
@@ -3316,6 +3324,7 @@ export interface NexusGenFieldTypeNames {
     spotTransactionId: 'Int'
     transactionId: 'Int'
     userSessionId: 'Int'
+    warnings: 'String'
   }
   LoadHedge: { // field return type name
     action: 'Boolean'
@@ -4168,6 +4177,11 @@ export interface NexusGenFieldTypeNames {
     value: 'String'
   }
   Subscription: { // field return type name
+    subscribeAdminBestMarket: 'BestMarketType'
+    subscribeAdminBlotter: 'BlotterType'
+    subscribeAdminCalls: 'BestDealers'
+    subscribeAdminMarketRate: 'MarketRateType'
+    subscribeAdminTraders: 'TraderType'
     subscribeCloseSession: 'SessionCloseRate'
     subscribeFairValue: 'FairValue'
     subscribeFwdBestMatketRate: 'FwdBestMarketRate'
@@ -4188,7 +4202,7 @@ export interface NexusGenFieldTypeNames {
     subscribeSpotBlotter: 'SpotBlotter'
     subscribeSpotCorporate: 'SpotBestDealers'
     subscribeSpotNegotiate: 'NegotiateSpot'
-    subscribeSpotRate: 'Boolean'
+    subscribeSpotRate: 'SpotMarketRate'
   }
   SuperUser: { // field return type name
     admin: 'Admin'
@@ -4647,6 +4661,26 @@ export interface NexusGenArgTypes {
     }
   }
   Subscription: {
+    subscribeAdminBestMarket: { // args
+      marketId: number; // Int!
+      sessionId: number; // Int!
+    }
+    subscribeAdminBlotter: { // args
+      marketId: number; // Int!
+      sessionId: number; // Int!
+    }
+    subscribeAdminCalls: { // args
+      marketId: number; // Int!
+      sessionId: number; // Int!
+    }
+    subscribeAdminMarketRate: { // args
+      marketId: number; // Int!
+      sessionId: number; // Int!
+    }
+    subscribeAdminTraders: { // args
+      marketId: number; // Int!
+      sessionId: number; // Int!
+    }
     subscribeFairValue: { // args
       currencyId: number; // Int!
     }
@@ -4661,10 +4695,14 @@ export interface NexusGenArgTypes {
       currencyId: number; // Int!
       tenorId: number; // Int!
     }
+    subscribeSpotRate: { // args
+      currencyId: number; // Int!
+    }
   }
 }
 
 export interface NexusGenAbstractTypeMembers {
+  BestDealers: "FwdBestDealers" | "MmkBestDealers" | "SpotBestDealers"
   BestMarketType: "FwdBestMarketRate" | "MmkBestMarketRate" | "SpotBestMarketRate"
   BlotterType: "FwdBlotter" | "MmkBlotter" | "SpotBlotter"
   ConfigType: "SessionConfig" | "Spread"
@@ -4689,7 +4727,7 @@ export type NexusGenUnionNames = keyof NexusGenUnions;
 
 export type NexusGenObjectsUsingAbstractStrategyIsTypeOf = never;
 
-export type NexusGenAbstractsUsingStrategyResolveType = "BestMarketType" | "BlotterType" | "ConfigType" | "MarketRateType" | "TraderType";
+export type NexusGenAbstractsUsingStrategyResolveType = "BestDealers" | "BestMarketType" | "BlotterType" | "ConfigType" | "MarketRateType" | "TraderType";
 
 export type NexusGenFeaturesConfig = {
   abstractTypeStrategies: {

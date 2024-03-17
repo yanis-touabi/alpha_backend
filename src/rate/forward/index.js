@@ -226,6 +226,11 @@ const FwdRateMutation = extendType({
           data: fwdRateInserted,
         })
 
+        context.pubsub.publish('ADMIN_MARKET_RATE', {
+          data: fwdRateInserted,
+          marketId: 2,
+        })
+
         let loadFairValue = await context.prisma.fairValue.findMany({
           where: {
             sessionId: session.id,

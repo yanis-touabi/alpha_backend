@@ -241,6 +241,12 @@ const MmkRateMutation = extendType({
         context.pubsub.publish('MMK_MARKET', {
           data: value,
         })
+
+        context.pubsub.publish('ADMIN_MARKET_RATE', {
+          data: value,
+          marketId: 3,
+        })
+
         return value
       },
     }),

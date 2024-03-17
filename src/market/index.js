@@ -367,6 +367,22 @@ const BlotterType = unionType({
   },
 })
 
+const BestDealers = unionType({
+  name: 'BestDealers',
+  definition(t) {
+    t.members('SpotBestDealers', 'FwdBestDealers', 'MmkBestDealers')
+  },
+  resolveType: (v) => {
+    switch (v.marketType) {
+      case 1:
+        return 'SpotBestDealers'
+      case 2:
+        return 'FwdBestDealers'
+    }
+    return 'MmkBestDealers'
+  },
+})
+
 const TraderType = unionType({
   name: 'TraderType',
   definition(t) {
@@ -441,6 +457,26 @@ const MmkBlotter = extendType({
     t.int('marketType', { resolve: () => 3 })
   },
 })
+
+const SpotBestDealers = extendType({
+  type: 'SpotBestDealers',
+  definition(t) {
+    t.int('marketType', { resolve: () => 1 })
+  },
+})
+const MmkBestDealers = extendType({
+  type: 'MmkBestDealers',
+  definition(t) {
+    t.int('marketType', { resolve: () => 2 })
+  },
+})
+
+const FwdBestDealers = extendType({
+  type: 'FwdBestDealers',
+  definition(t) {
+    t.int('marketType', { resolve: () => 3 })
+  },
+})
 // const SpotCorporate = extendType({
 //     type: 'SpotCorporate',
 //     definition(t) {
@@ -482,6 +518,7 @@ module.exports = {
   // Swap,
   MarketRateType,
   TraderType,
+  BestDealers,
   Mmk,
   Query,
   Market,

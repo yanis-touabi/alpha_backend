@@ -62,8 +62,8 @@ const Mutation = extendType({
           data: {
             type: args.type,
             sessionRateId: sessionRate.id, // Use the sessionRateId obtained from the previous step
-            bestSpotRateAskId: buy.id,
-            bestSpotRateBidId: sell.id,
+            bestSpotRateAskId: buy.bestSpotId,
+            bestSpotRateBidId: sell.bestSpotId,
           },
         })
         // Use Prisma to create a new SpotCorporate record
@@ -83,6 +83,11 @@ const Mutation = extendType({
         context.pubsub.publish('SPOT_CORPORATE', {
           data: createdSpot,
           id: 0,
+        })
+
+        context.pubsub.publish('ADMIN_CALLS', {
+          data: createdSpot,
+          marketId: 1,
         })
 
         const delayInMilliseconds = 180000 // 60 seconds
@@ -126,6 +131,11 @@ const Mutation = extendType({
               data: blotter,
               senderId: blotter.recipientId,
             })
+
+            context.pubsub.publish('ADMIN_BLOTTER', {
+              data: blotter,
+              marketId: 1,
+            })
           }
         }, delayInMilliseconds)
 
@@ -167,6 +177,11 @@ const Mutation = extendType({
           where: {
             id: args.corporateId,
           },
+        })
+
+        context.pubsub.publish('ADMIN_CALLS', {
+          data: createdSpot,
+          marketId: 1,
         })
 
         if (createdSpot.dealerId == dealerId) {

@@ -102,7 +102,7 @@ HedgedQuery = extendType({
         const loadMmkHedge = await context.prisma.mmkBlotter.findMany({
           where: {
             OR: [{ recipientId: userSessionId }, { senderId: userSessionId }],
-            AND: [{ market: 'HEDGED_DEPOSIT' }, { market: 'HEDGED_LOAN' }],
+            OR: [{ market: 'HEDGED_DEPOSIT' }, { market: 'HEDGED_LOAN' }],
           },
           orderBy: {
             id: 'desc',
@@ -229,6 +229,7 @@ const HedgedMutation = extendType({
         var spotTransaction
         var mmkDepositTransaction
         var mmkLoanTransaction
+        var insertionErrors = []
 
         // get best for each market qnd take into qccount the number of required queries
         // check spot
@@ -240,16 +241,23 @@ const HedgedMutation = extendType({
                 sessionId: blotter.sessionId,
               },
             })
-          spotTransaction = await context.prisma.spotTransaction.create({
-            data: {
-              type: !type,
-              sessionRateId: sessionRate.id,
-              bestSpotRateAskId: fairValue.spotAskId,
-              bestSpotRateBidId: fairValue.spotBidId,
-            },
-          })
 
-          value.spotTransactionId = spotTransaction.id
+          if (fairValue.spotAskId && fairValue.spotBidId) {
+            spotTransaction = await context.prisma.spotTransaction.create({
+              data: {
+                type: !type,
+                sessionRateId: sessionRate.id,
+                bestSpotRateAskId: fairValue.spotAskId,
+                bestSpotRateBidId: fairValue.spotBidId,
+              },
+            })
+
+            value.spotTransactionId = spotTransaction.id
+          } else {
+            insertionErrors.push(
+              'can not do the spot transaction because no user available in spot market',
+            )
+          }
         }
         let sessionMmkRate
         if (item.isLoan || item.isDeposit) {
@@ -263,28 +271,40 @@ const HedgedMutation = extendType({
         }
 
         if (item.isDeposit && !HedgedRecipient?.mmkTransactionDepositId) {
-          mmkDepositTransaction = await context.prisma.mmkTransaction.create({
-            data: {
-              type: true,
-              sessionMmkRateId: sessionMmkRate?.id,
-              bestMmkRateDepositId: fairValue.vDepoId,
-              bestMmkRateLoanId: fairValue.cvLoanId,
-            },
-          })
+          if (fairValue.cvDepositId && fairValue.vLoanId) {
+            mmkDepositTransaction = await context.prisma.mmkTransaction.create({
+              data: {
+                type: true,
+                sessionMmkRateId: sessionMmkRate?.id,
+                bestMmkRateDepositId: fairValue.vDepositId,
+                bestMmkRateLoanId: fairValue.cvLoanId,
+              },
+            })
 
-          value.mmkTransactionDepositId = mmkDepositTransaction.id
+            value.mmkTransactionDepositId = mmkDepositTransaction.id
+          } else {
+            insertionErrors.push(
+              'can not do the mmk transaction because no user available in mmk market',
+            )
+          }
         }
 
         if (item.isLoan && !HedgedRecipient?.mmkTransactionLoanId) {
-          mmkLoanTransaction = await context.prisma.mmkTransaction.create({
-            data: {
-              type: false,
-              sessionMmkRateId: sessionMmkRate.id,
-              bestMmkRateDepositId: fairValue.cvDepoId,
-              bestMmkRateLoanId: fairValue.vLoanId,
-            },
-          })
-          value.mmkTransactionLoanId = mmkLoanTransaction.id
+          if (fairValue.cvDepositId && fairValue.vLoanId) {
+            mmkLoanTransaction = await context.prisma.mmkTransaction.create({
+              data: {
+                type: false,
+                sessionMmkRateId: sessionMmkRate.id,
+                bestMmkRateDepositId: fairValue.cvDepositId,
+                bestMmkRateLoanId: fairValue.vLoanId,
+              },
+            })
+            value.mmkTransactionLoanId = mmkLoanTransaction.id
+          } else {
+            insertionErrors.push(
+              'can not do the mmk transaction because no user available in mmk market',
+            )
+          }
         }
 
         // insert new field into hedged table
@@ -314,23 +334,23 @@ const HedgedMutation = extendType({
             data: spotBlotter,
             senderId: spotBlotter.senderId,
           })
-          // await updateSpotScore({
-          //   prisma: context.prisma,
-          //   usersId: [
-          //     {
-          //       id: spotBlotter.senderId,
-          //       type: !spotBlotter.action,
-          //     },
-          //     {
-          //       id: spotBlotter.recipientId,
-          //       type: spotBlotter.action,
-          //     },
-          //   ],
-          //   price: spotBlotter.action ? spotBlotter.sell : spotBlotter.buy,
-          //   amount: spotBlotter.amount,
-          //   currencyId: spotBlotter.currencyId,
-          //   market: 1,
-          // })
+          await updateSpotScore({
+            prisma: context.prisma,
+            usersId: [
+              {
+                id: spotBlotter.senderId,
+                type: !spotBlotter.action,
+              },
+              {
+                id: spotBlotter.recipientId,
+                type: spotBlotter.action,
+              },
+            ],
+            price: spotBlotter.action ? spotBlotter.sell : spotBlotter.buy,
+            amount: spotBlotter.amount,
+            currencyId: spotBlotter.currencyId,
+            market: 1,
+          })
         }
 
         if (
@@ -348,26 +368,26 @@ const HedgedMutation = extendType({
             data: mmkBlotterDeposit,
             senderId: mmkBlotterDeposit.senderId,
           })
-          // await updateMmkScore({
-          //   prisma: context.prisma,
-          //   usersId: [
-          //     {
-          //       id: mmkBlotterDeposit.senderId,
-          //       type: !mmkBlotterDeposit.action,
-          //     },
-          //     {
-          //       id: mmkBlotterDeposit.recipientId,
-          //       type: mmkBlotterDeposit.action,
-          //     },
-          //   ],
-          //   price: mmkBlotterDeposit.action
-          //     ? mmkBlotterDeposit.deposit
-          //     : mmkBlotterDeposit.loan,
-          //   amount: mmkBlotterDeposit.amount,
-          //   currencyId: mmkBlotterDeposit.currencyId,
-          //   tenorId: mmkBlotterDeposit.tenorId,
-          //   market: 1,
-          // })
+          await updateMmkScore({
+            prisma: context.prisma,
+            usersId: [
+              {
+                id: mmkBlotterDeposit.senderId,
+                type: !mmkBlotterDeposit.action,
+              },
+              {
+                id: mmkBlotterDeposit.recipientId,
+                type: mmkBlotterDeposit.action,
+              },
+            ],
+            price: mmkBlotterDeposit.action
+              ? mmkBlotterDeposit.deposit
+              : mmkBlotterDeposit.loan,
+            amount: mmkBlotterDeposit.amount,
+            currencyId: mmkBlotterDeposit.currencyId,
+            tenorId: mmkBlotterDeposit.tenorId,
+            market: 1,
+          })
         }
         if (
           item.isLoan &&
@@ -384,28 +404,29 @@ const HedgedMutation = extendType({
             data: mmkBlotterLoan,
             senderId: mmkBlotterLoan.senderId,
           })
-          // await updateMmkScore({
-          //   prisma: context.prisma,
-          //   usersId: [
-          //     {
-          //       id: mmkBlotterLoan.senderId,
-          //       type: !mmkBlotterLoan.action,
-          //     },
-          //     {
-          //       id: mmkBlotterLoan.recipientId,
-          //       type: mmkBlotterLoan.action,
-          //     },
-          //   ],
-          //   price: mmkBlotterLoan.action
-          //     ? mmkBlotterLoan.deposit
-          //     : mmkBlotterLoan.loan,
-          //   amount: mmkBlotterLoan.amount,
-          //   currencyId: mmkBlotterLoan.currencyId,
-          //   tenorId: mmkBlotterLoan.tenorId,
-          //   market: 1,
-          // })
+          await updateMmkScore({
+            prisma: context.prisma,
+            usersId: [
+              {
+                id: mmkBlotterLoan.senderId,
+                type: !mmkBlotterLoan.action,
+              },
+              {
+                id: mmkBlotterLoan.recipientId,
+                type: mmkBlotterLoan.action,
+              },
+            ],
+            price: mmkBlotterLoan.action
+              ? mmkBlotterLoan.deposit
+              : mmkBlotterLoan.loan,
+            amount: mmkBlotterLoan.amount,
+            currencyId: mmkBlotterLoan.currencyId,
+            tenorId: mmkBlotterLoan.tenorId,
+            market: 1,
+          })
         }
-        return newHedged
+
+        return { ...newHedged, warnings: insertionErrors }
       },
     })
 
@@ -565,23 +586,23 @@ const HedgedMutation = extendType({
                 id: spotTransaction?.id,
               },
             })
-            // await updateSpotScore({
-            //   prisma: context.prisma,
-            //   usersId: [
-            //     {
-            //       id: spotBlotter.senderId,
-            //       type: !spotBlotter.action,
-            //     },
-            //     {
-            //       id: spotBlotter.recipientId,
-            //       type: spotBlotter.action,
-            //     },
-            //   ],
-            //   price: spotBlotter.action ? spotBlotter.sell : spotBlotter.buy,
-            //   amount: spotBlotter.amount,
-            //   currencyId: spotBlotter.currencyId,
-            //   market: 1,
-            // })
+            await updateSpotScore({
+              prisma: context.prisma,
+              usersId: [
+                {
+                  id: spotBlotter.senderId,
+                  type: !spotBlotter.action,
+                },
+                {
+                  id: spotBlotter.recipientId,
+                  type: spotBlotter.action,
+                },
+              ],
+              price: spotBlotter.action ? spotBlotter.sell : spotBlotter.buy,
+              amount: spotBlotter.amount,
+              currencyId: spotBlotter.currencyId,
+              market: 1,
+            })
           }
           if (
             isDeposit &&
@@ -596,26 +617,26 @@ const HedgedMutation = extendType({
                 },
               })
             mmkBlotters.push(mmkBlotterDeposit)
-            // await updateMmkScore({
-            //   prisma: context.prisma,
-            //   usersId: [
-            //     {
-            //       id: mmkBlotterDeposit.senderId,
-            //       type: !mmkBlotterDeposit.action,
-            //     },
-            //     {
-            //       id: mmkBlotterDeposit.recipientId,
-            //       type: mmkBlotterDeposit.action,
-            //     },
-            //   ],
-            //   price: mmkBlotterDeposit.action
-            //     ? mmkBlotterDeposit.deposit
-            //     : mmkBlotterDeposit.loan,
-            //   amount: mmkBlotterDeposit.amount,
-            //   currencyId: mmkBlotterDeposit.currencyId,
-            //   tenorId: mmkBlotterDeposit.tenorId,
-            //   market: 1,
-            // })
+            await updateMmkScore({
+              prisma: context.prisma,
+              usersId: [
+                {
+                  id: mmkBlotterDeposit.senderId,
+                  type: !mmkBlotterDeposit.action,
+                },
+                {
+                  id: mmkBlotterDeposit.recipientId,
+                  type: mmkBlotterDeposit.action,
+                },
+              ],
+              price: mmkBlotterDeposit.action
+                ? mmkBlotterDeposit.deposit
+                : mmkBlotterDeposit.loan,
+              amount: mmkBlotterDeposit.amount,
+              currencyId: mmkBlotterDeposit.currencyId,
+              tenorId: mmkBlotterDeposit.tenorId,
+              market: 1,
+            })
           }
           if (
             isLoan &&
@@ -629,26 +650,26 @@ const HedgedMutation = extendType({
               },
             })
             mmkBlotters.push(mmkBlotterLoan)
-            // await updateMmkScore({
-            //   prisma: context.prisma,
-            //   usersId: [
-            //     {
-            //       id: mmkBlotterLoan.senderId,
-            //       type: !mmkBlotterLoan.action,
-            //     },
-            //     {
-            //       id: mmkBlotterLoan.recipientId,
-            //       type: mmkBlotterLoan.action,
-            //     },
-            //   ],
-            //   price: mmkBlotterLoan.action
-            //     ? mmkBlotterLoan.deposit
-            //     : mmkBlotterLoan.loan,
-            //   amount: mmkBlotterLoan.amount,
-            //   currencyId: mmkBlotterLoan.currencyId,
-            //   tenorId: mmkBlotterLoan.tenorId,
-            //   market: 1,
-            // })
+            await updateMmkScore({
+              prisma: context.prisma,
+              usersId: [
+                {
+                  id: mmkBlotterLoan.senderId,
+                  type: !mmkBlotterLoan.action,
+                },
+                {
+                  id: mmkBlotterLoan.recipientId,
+                  type: mmkBlotterLoan.action,
+                },
+              ],
+              price: mmkBlotterLoan.action
+                ? mmkBlotterLoan.deposit
+                : mmkBlotterLoan.loan,
+              amount: mmkBlotterLoan.amount,
+              currencyId: mmkBlotterLoan.currencyId,
+              tenorId: mmkBlotterLoan.tenorId,
+              market: 1,
+            })
           }
 
           context.pubsub.publish('LIST_SPOT_BLOTTER', {
