@@ -1,5 +1,4 @@
 const { objectType } = require('nexus')
-const { forward_formula } = require('../../utils/types')
 
 // ****************************** FWD TABLES ******************************
 // ******************************   START    ******************************

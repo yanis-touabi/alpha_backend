@@ -1,16 +1,18 @@
 const { makeSchema } = require('nexus')
 const { applyMiddleware } = require('graphql-middleware')
 
+const adminAuth = require('./admin/auth')
+const adminSession = require('./admin/session')
+const userAuth = require('./user/auth')
+const userSession = require('./user/auth')
+const Session = require('./session')
+const input = require('./input')
 const Types = require('./utils/types')
 const Graph = require('./graph')
 const Currency = require('./currency')
 const News = require('./news')
-const Session = require('./session')
 const Spread = require('./spread')
-const User = require('./user')
-const Admin = require('./admin')
 const Object = require('./objects')
-const UserSession = require('./usersession')
 const Rate = require('./rate')
 const Transaction = require('./transactions')
 const Market = require('./market')
@@ -22,15 +24,17 @@ const schemaWithoutPermissions = makeSchema({
   types: [
     Types.DateTime,
     Types.Upload,
-    Admin,
+    adminAuth,
+    adminSession,
+    userAuth,
+    Session,
+    userSession,
     Object,
+    input,
     Graph,
     Currency,
     News,
-    Session,
     Spread,
-    User,
-    UserSession,
     Rate,
     Transaction,
     Market,
@@ -50,7 +54,7 @@ const schemaWithoutPermissions = makeSchema({
     ],
   },
 })
-const schema = applyMiddleware(schemaWithoutPermissions, permissions)
+// const schema = applyMiddleware(schemaWithoutPermissions, permissions)
 module.exports = {
   schema: schemaWithoutPermissions,
 }

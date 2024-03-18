@@ -1,4 +1,4 @@
-const { verify, sign } = require('jsonwebtoken')
+const { verify } = require('jsonwebtoken')
 
 const APP_SECRET = 'appsecret321'
 const REFRECH_SECRET = 'alfaRefrech'

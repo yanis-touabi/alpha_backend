@@ -1,13 +1,5 @@
-const {
-  extendType,
-  intArg,
-  floatArg,
-  nonNull,
-  list,
-  inputObjectType,
-  arg,
-} = require('nexus')
-const { getSession, getUserSessionId } = require('../../utils/index.js')
+const { extendType, intArg, floatArg, nonNull, list, arg } = require('nexus')
+const { getSession } = require('../../utils/index.js')
 const { GraphQLError } = require('graphql')
 const { getUserId } = require('../../auth/jwt.js')
 
@@ -271,17 +263,8 @@ const MmkRateMutation = extendType({
       })
   },
 })
-const InputMmkRate = inputObjectType({
-  name: 'InputMmkRate',
-  definition(t) {
-    t.float('rate')
-    t.int('sessionId')
-    t.int('currencyId')
-    t.int('tenorId')
-  },
-})
+
 module.exports = {
   mmkRateQuery,
   MmkRateMutation,
-  InputMmkRate,
 }

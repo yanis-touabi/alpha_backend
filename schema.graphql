@@ -250,6 +250,7 @@ type FwdBestDealers {
   finished: Boolean
   id: Int
   loan: Float
+  marketType: Int
   price: Float
   sessionId: Int
   spot: Float
@@ -708,6 +709,7 @@ type MmkBestDealers {
   dealerId: Int
   finished: Boolean
   id: Int
+  marketType: Int
   price: Float
   sessionId: Int
   sessionRateId: Int
@@ -1073,10 +1075,9 @@ type Mutation {
   createMmkCorporate(amount: Int!, currencyId: Int!, sessionId: Int!, tenorId: Int!, type: Boolean!): MmkBestDealers
   createNews(name: String!, sid: Int!): News!
   createSpotCorporate(amount: Int!, currencyId: Int!, sessionId: Int!, type: Boolean!): SpotBestDealers
-  createUserSession(code: String!, id: Int!, session: String!): UserSession!
   heartbreak: Boolean
   isClosedSession(id: Int!): SessionConfig!
-  loadSession: Session
+  loadSessionById: Session
   loginAdmin(email: String!, password: String!): AuthAdminPayload
   logoutAdmin: Token
   modifyAdmin(data: AdminModifyInput!, id: Int!, permissionLevel: Int, sessions: [Int]): Admin
@@ -1261,9 +1262,7 @@ type Query {
   meAdmin: UserAdminWithType
   rateBySession(currencyId: Int, id: Int, marketId: Int, tenorId: Int): [MarketRateType!]!
   sessionCheck: UserSession!
-  sessionCurrencies: UserSession!
   usersById(id: Int): User
-  usersBySession(id: Int): [UserSession!]!
 }
 
 input RateInput {
@@ -1452,6 +1451,7 @@ type SpotBestDealers {
   dealerId: Int
   finished: Boolean
   id: Int
+  marketType: Int
   price: Float
   sessionId: Int
   sessionRateId: Int

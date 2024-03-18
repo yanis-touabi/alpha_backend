@@ -5,14 +5,7 @@ var utc = require('dayjs/plugin/utc')
 //dayjs.extend(utc)
 
 const { sign } = require('jsonwebtoken')
-const {
-  inputObjectType,
-  arg,
-  intArg,
-  nonNull,
-  stringArg,
-  extendType,
-} = require('nexus')
+const { arg, intArg, nonNull, stringArg, extendType } = require('nexus')
 
 const {
   APP_SECRET,
@@ -20,9 +13,9 @@ const {
   REFRECH_SECRET,
   getUserType,
   getUserIdRefresh,
-} = require('../auth/jwt')
+} = require('../../auth/jwt')
 const { GraphQLError } = require('graphql')
-const { getSession } = require('../utils')
+const { getSession } = require('../../utils')
 
 const getAccessExpiry = () => dayjs().add(1, 'd').toDate()
 const getRefreshExpiry = () => dayjs().add(30, 'd').toDate()
@@ -74,6 +67,7 @@ const Query = extendType({
         }
       },
     })
+
     t.nonNull.list.nonNull.field('allOnlineUsers', {
       type: 'UserSession',
       resolve: async (_, args, context) => {
@@ -188,6 +182,7 @@ const Query = extendType({
         }
       },
     })
+
     t.nonNull.field('sessionCheck', {
       type: 'UserSession',
       resolve: async (parent, args, context) => {
@@ -228,6 +223,7 @@ const Query = extendType({
         return value
       },
     })
+
     t.field('usersById', {
       type: 'User',
       args: {
@@ -733,16 +729,6 @@ const Mutation = extendType({
   },
 })
 
-const UserCreateInput = inputObjectType({
-  name: 'UserCreateInput',
-  definition(t) {
-    t.string('fullname')
-    t.string('email')
-    t.string('pass')
-    t.int('phone')
-  },
-})
-
 //SignIn
 
 async function handeleSigin(user, prisma) {
@@ -892,7 +878,6 @@ function getJwtAccessToken(
     accessToken,
   }
 }
-
 const IsSubscribed = async ({ userId }, prisma) => {
   const value = await prisma.socketToken.findUnique({
     where: {
@@ -903,7 +888,6 @@ const IsSubscribed = async ({ userId }, prisma) => {
 }
 
 module.exports = {
-  UserCreateInput,
   getJwtRefreshToken,
   getJwtAccessToken,
   Mutation,

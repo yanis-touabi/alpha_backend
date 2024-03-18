@@ -4,24 +4,15 @@ var utc = require('dayjs/plugin/utc')
 //dayjs.extend(utc)
 
 const { sign } = require('jsonwebtoken')
-const {
-  inputObjectType,
-  arg,
-  intArg,
-  nonNull,
-  stringArg,
-  extendType,
-  list,
-  objectType,
-} = require('nexus')
+const { arg, intArg, nonNull, stringArg, extendType, list } = require('nexus')
 const {
   APP_SECRET,
   getUserId,
   REFRECH_SECRET,
   getUserType,
   getUserIdRefresh,
-} = require('../auth/jwt')
-const { getJwtAccessToken, getJwtRefreshToken } = require('../user')
+} = require('../../auth/jwt')
+const { getJwtAccessToken, getJwtRefreshToken } = require('../../user/auth')
 const { GraphQLError } = require('graphql')
 
 const getAccessExpiry = () => dayjs().add(1, 'd').toDate()
@@ -92,12 +83,12 @@ const Mutation = extendType({
             },
           })
           return value
-        }
-        catch (e) {
+        } catch (e) {
           return null
         }
       },
     })
+
     t.field('loginAdmin', {
       type: 'AuthAdminPayload',
       args: {
@@ -141,6 +132,7 @@ const Mutation = extendType({
         return value
       },
     })
+
     t.field('refrechAdmin', {
       type: 'AuthAdminPayload',
       resolve: async (_parent, args, context) => {
@@ -151,15 +143,14 @@ const Mutation = extendType({
               id: id,
             },
             include: {
-              user: true
-            }
+              user: true,
+            },
           })
           const type = await context.prisma.superUser.findUnique({
             where: {
               adminId: admin.id,
             },
           })
-
 
           const value = await handeleAdminSigin(
             admin,
@@ -255,7 +246,12 @@ async function handeleAdminSigin(user, prisma, type) {
     user.user.id,
     user?.user?.email,
   )
-  const { accessToken } = getJwtAccessToken(user.id, user, user?.user?.email, type)
+  const { accessToken } = getJwtAccessToken(
+    user.id,
+    user,
+    user?.user?.email,
+    type,
+  )
   try {
     await prisma.admin.update({
       data: {
@@ -285,45 +281,10 @@ async function handeleAdminSigin(user, prisma, type) {
       accessTokenExpires: getAccessExpiry(),
       user,
     }
-  } catch (error) { }
+  } catch (error) {}
 }
-
-// const AdminCreateInput = inputObjectType({
-//   name: 'AdminCreateInput',
-//   definition(t) {
-//     t.string('fullname')
-//     t.string('email')
-//     t.string('pass')
-//     t.int('phone')
-//     t.int('permissionLevel')
-//     t.field('created', { type: 'DateTime' })
-//     t.field('lastLogin', { type: 'DateTime' })
-//   },
-// })
-
-// const AdminModifyInput = inputObjectType({
-//   name: 'AdminModifyInput',
-//   definition(t) {
-//     t.string('fullname')
-//     t.string('email')
-//     t.string('pass')
-//     t.int('phone')
-//     t.int('permissionLevel')
-//   },
-// })
-
-// const UserAdminWithType = objectType({
-//   name: 'UserAdminWithType',
-//   definition(t) {
-//     t.field('value', { type: 'UserAdmin' })
-//     t.int('type')
-//   },
-// })
 
 module.exports = {
   Mutation,
-  // UserAdminWithType,
-  // AdminModifyInput,
-  // AdminCreateInput,
   Query,
 }

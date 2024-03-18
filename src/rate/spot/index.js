@@ -1,12 +1,5 @@
-const {
-  nonNull,
-  extendType,
-  inputObjectType,
-  arg,
-  intArg,
-  floatArg,
-} = require('nexus')
-const { getUserId, getUserInformation } = require('../../auth/jwt')
+const { nonNull, extendType, arg, intArg, floatArg } = require('nexus')
+const { getUserId } = require('../../auth/jwt')
 const { getSession } = require('../../utils')
 
 const Mutation = extendType({
@@ -224,13 +217,4 @@ const Query = extendType({
   },
 })
 
-const RateInput = inputObjectType({
-  name: 'RateInput',
-  definition(t) {
-    t.float('buy')
-    t.float('sell')
-    t.int('currencyId')
-  },
-})
-
-module.exports = { Mutation, RateInput, Query }
+module.exports = { Mutation, Query }

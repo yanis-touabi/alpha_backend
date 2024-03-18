@@ -1,5 +1,5 @@
 const { rule, shield, allow, and, or, deny, not } = require('graphql-shield')
-const { getUserId, getRealUserId, getSessionId } = require('./jwt')
+const { getRealUserId, getSessionId } = require('./jwt')
 
 // Begin change
 

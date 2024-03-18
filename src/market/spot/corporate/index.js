@@ -1,12 +1,4 @@
-const {
-  extendType,
-  nonNull,
-  intArg,
-  arg,
-  floatArg,
-  subscriptionType,
-  booleanArg,
-} = require('nexus')
+const { extendType, nonNull, intArg, floatArg, booleanArg } = require('nexus')
 const { getUserId } = require('../../../auth/jwt')
 const { GraphQLError } = require('graphql')
 const { getSession } = require('../../../utils/index.js')

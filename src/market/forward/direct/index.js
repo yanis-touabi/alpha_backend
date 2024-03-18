@@ -1,6 +1,4 @@
 const { extendType, intArg, booleanArg, floatArg, nonNull } = require('nexus')
-const TRANSACTION_TYPES = process.env.TRANSACTION_TYPES
-const { GraphQLError } = require('graphql')
 const { getUserSessionId, getSession } = require('../../../utils/index.js')
 const { updateFwdScore } = require('../../../utils/types.js')
 

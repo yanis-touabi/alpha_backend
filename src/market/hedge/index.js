@@ -1,34 +1,9 @@
-const {
-  inputObjectType,
-  extendType,
-  intArg,
-  booleanArg,
-  nonNull,
-  arg,
-  list,
-} = require('nexus')
+const { extendType, arg, list } = require('nexus')
 const { prisma } = require('../../context.js')
 const { GraphQLError } = require('graphql')
-const { getSession, getUserSessionId } = require('../../utils/index.js')
+const { getUserSessionId } = require('../../utils/index.js')
 const { updateSpotScore, updateMmkScore } = require('../../utils/types.js')
 
-const TableFieldsInput = inputObjectType({
-  name: 'TableFieldsInput',
-  definition(t) {
-    t.nonNull.boolean('isDeposit')
-    t.nonNull.boolean('isLoan')
-    t.nonNull.boolean('isSpot')
-  },
-})
-
-const HedgeValue = inputObjectType({
-  name: 'HedgeValue',
-  definition(t) {
-    t.nonNull.field('data', { type: TableFieldsInput })
-    t.nonNull.int('transactionId')
-    t.nonNull.boolean('type')
-  },
-})
 /**
  * @namespace HedgedQuery
  */
@@ -183,7 +158,7 @@ const HedgedMutation = extendType({
      */
     t.field('addFwdHedge', {
       type: 'Hedged',
-      args: { data: arg({ type: HedgeValue }) },
+      args: { data: arg({ type: 'HedgeValue' }) },
       resolve: async (_, args, context) => {
         args = args.data
         // get details about the transaction from the blotter
@@ -445,7 +420,7 @@ const HedgedMutation = extendType({
     t.list.field('addManyFwdHedge', {
       type: 'Hedged',
       args: {
-        data: arg({ type: list(HedgeValue) }),
+        data: arg({ type: list('HedgeValue') }),
       },
       resolve: async (_, args, context) => {
         args = args.data.map((obj) => {
@@ -920,6 +895,4 @@ const HedgedMutation = extendType({
 module.exports = {
   HedgedQuery,
   HedgedMutation,
-  HedgeValue,
-  TableFieldsInput,
 }

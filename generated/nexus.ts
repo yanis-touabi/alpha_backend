@@ -1468,6 +1468,7 @@ export interface NexusGenFieldTypes {
     finished: boolean | null; // Boolean
     id: number | null; // Int
     loan: number | null; // Float
+    marketType: number | null; // Int
     price: number | null; // Float
     sessionId: number | null; // Int
     spot: number | null; // Float
@@ -1867,6 +1868,7 @@ export interface NexusGenFieldTypes {
     dealerId: number | null; // Int
     finished: boolean | null; // Boolean
     id: number | null; // Int
+    marketType: number | null; // Int
     price: number | null; // Float
     sessionId: number | null; // Int
     sessionRateId: number | null; // Int
@@ -2204,10 +2206,9 @@ export interface NexusGenFieldTypes {
     createMmkCorporate: NexusGenRootTypes['MmkBestDealers'] | null; // MmkBestDealers
     createNews: NexusGenRootTypes['News']; // News!
     createSpotCorporate: NexusGenRootTypes['SpotBestDealers'] | null; // SpotBestDealers
-    createUserSession: NexusGenRootTypes['UserSession']; // UserSession!
     heartbreak: boolean | null; // Boolean
     isClosedSession: NexusGenRootTypes['SessionConfig']; // SessionConfig!
-    loadSession: NexusGenRootTypes['Session'] | null; // Session
+    loadSessionById: NexusGenRootTypes['Session'] | null; // Session
     loginAdmin: NexusGenRootTypes['AuthAdminPayload'] | null; // AuthAdminPayload
     logoutAdmin: NexusGenRootTypes['Token'] | null; // Token
     modifyAdmin: NexusGenRootTypes['Admin'] | null; // Admin
@@ -2379,9 +2380,7 @@ export interface NexusGenFieldTypes {
     meAdmin: NexusGenRootTypes['UserAdminWithType'] | null; // UserAdminWithType
     rateBySession: NexusGenRootTypes['MarketRateType'][]; // [MarketRateType!]!
     sessionCheck: NexusGenRootTypes['UserSession']; // UserSession!
-    sessionCurrencies: NexusGenRootTypes['UserSession']; // UserSession!
     usersById: NexusGenRootTypes['User'] | null; // User
-    usersBySession: NexusGenRootTypes['UserSession'][]; // [UserSession!]!
   }
   RealForwardRate: { // field return type
     id: number; // Int!
@@ -2499,6 +2498,7 @@ export interface NexusGenFieldTypes {
     dealerId: number | null; // Int
     finished: boolean | null; // Boolean
     id: number | null; // Int
+    marketType: number | null; // Int
     price: number | null; // Float
     sessionId: number | null; // Int
     sessionRateId: number | null; // Int
@@ -2964,6 +2964,7 @@ export interface NexusGenFieldTypeNames {
     finished: 'Boolean'
     id: 'Int'
     loan: 'Float'
+    marketType: 'Int'
     price: 'Float'
     sessionId: 'Int'
     spot: 'Float'
@@ -3363,6 +3364,7 @@ export interface NexusGenFieldTypeNames {
     dealerId: 'Int'
     finished: 'Boolean'
     id: 'Int'
+    marketType: 'Int'
     price: 'Float'
     sessionId: 'Int'
     sessionRateId: 'Int'
@@ -3700,10 +3702,9 @@ export interface NexusGenFieldTypeNames {
     createMmkCorporate: 'MmkBestDealers'
     createNews: 'News'
     createSpotCorporate: 'SpotBestDealers'
-    createUserSession: 'UserSession'
     heartbreak: 'Boolean'
     isClosedSession: 'SessionConfig'
-    loadSession: 'Session'
+    loadSessionById: 'Session'
     loginAdmin: 'AuthAdminPayload'
     logoutAdmin: 'Token'
     modifyAdmin: 'Admin'
@@ -3875,9 +3876,7 @@ export interface NexusGenFieldTypeNames {
     meAdmin: 'UserAdminWithType'
     rateBySession: 'MarketRateType'
     sessionCheck: 'UserSession'
-    sessionCurrencies: 'UserSession'
     usersById: 'User'
-    usersBySession: 'UserSession'
   }
   RealForwardRate: { // field return type name
     id: 'Int'
@@ -3995,6 +3994,7 @@ export interface NexusGenFieldTypeNames {
     dealerId: 'Int'
     finished: 'Boolean'
     id: 'Int'
+    marketType: 'Int'
     price: 'Float'
     sessionId: 'Int'
     sessionRateId: 'Int'
@@ -4426,11 +4426,6 @@ export interface NexusGenArgTypes {
       sessionId: number; // Int!
       type: boolean; // Boolean!
     }
-    createUserSession: { // args
-      code: string; // String!
-      id: number; // Int!
-      session: string; // String!
-    }
     isClosedSession: { // args
       id: number; // Int!
     }
@@ -4654,9 +4649,6 @@ export interface NexusGenArgTypes {
       tenorId?: number | null; // Int
     }
     usersById: { // args
-      id?: number | null; // Int
-    }
-    usersBySession: { // args
       id?: number | null; // Int
     }
   }

@@ -1,14 +1,6 @@
-const { withFilter } = require('graphql-subscriptions')
-const {
-  subscriptionType,
-  extendType,
-  objectType,
-  intArg,
-  unionType,
-  nonNull,
-} = require('nexus')
+const { subscriptionType, intArg, nonNull } = require('nexus')
 const { getSocketUserId } = require('../auth/jwt')
-const { getSocketSession, getSocketUserSessionId } = require('../utils')
+const { getSocketSession } = require('../utils')
 const { pipe, map, filter } = require('graphql-yoga')
 
 const Subscription = subscriptionType({

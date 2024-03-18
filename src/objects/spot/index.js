@@ -780,7 +780,6 @@ const SpotRank = objectType({
   },
 })
 
-
 const SpotPosition = objectType({
   name: 'SpotPosition',
   definition(t) {

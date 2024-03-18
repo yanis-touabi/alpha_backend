@@ -1,10 +1,4 @@
-const {
-  inputObjectType,
-  extendType,
-  intArg,
-  nonNull,
-  stringArg,
-} = require('nexus')
+const { extendType, intArg, nonNull, stringArg } = require('nexus')
 const { getUserId } = require('../auth/jwt')
 
 const Mutation = extendType({
@@ -55,12 +49,4 @@ const Query = extendType({
   },
 })
 
-const NewsCreateInput = inputObjectType({
-  name: 'NewsCreateInput',
-  definition(t) {
-    t.string('detail')
-    t.field('date', { type: 'DateTime' })
-  },
-})
-
-module.exports = { NewsCreateInput, Mutation, Query }
+module.exports = { Mutation, Query }
