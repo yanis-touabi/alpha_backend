@@ -274,12 +274,12 @@ type FwdBestMarketRate {
   email: String
   fullname: String
   fwdRate: FwdRate
-  id: Int
+  id: Int!
   lastLogin: DateTime
   market: Int
   session: Session
   sessionId: Int
-  tenor: Int
+  tenor: Tenor
   tenorId: Int
   type: Boolean
   userId: Int
@@ -591,6 +591,7 @@ type FxSessionCurrency {
 
 type Graph {
   data: Graphs!
+  graph: GraphItem!
   graphsId: Int
   id: Int!
   session: Session!
@@ -628,6 +629,11 @@ type GraphDataTest {
   id: Int!
   isFinal: Boolean
   value: Float
+}
+
+type GraphItem {
+  id: Int!
+  title: String
 }
 
 type Graphs {
@@ -724,6 +730,7 @@ type MmkBestMarketRate {
   bestMmkRateHistoryId: Int
   currency: Currency
   currencyId: Int
+  currencyName: String
   deposit: Float
   fullname: String
   id: Int!
@@ -732,7 +739,7 @@ type MmkBestMarketRate {
   mmkRateId: Int
   session: Session
   sessionId: Int
-  tenor: Int
+  tenor: Tenor
   tenorId: Int
   type: Boolean
   userSession: UserSession

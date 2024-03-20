@@ -72,6 +72,7 @@ const Query = extendType({
               id: 'desc',
             },
           })
+
           return value.map((v) => ({
             ...v,
             market: 3,
@@ -102,7 +103,7 @@ const Query = extendType({
               }))
             }
             case 2: {
-              const value = await context.prisma.fwdbestMarketRate.findMany({
+              const value = await context.prisma.fwdBestMarketRate.findMany({
                 where: {
                   sessionId: args.id,
                   tenorId: args.tenorId,
@@ -245,7 +246,6 @@ const Query = extendType({
         marketId: nonNull(intArg()),
       },
       resolve: async (_, args, context) => {
-        console.log(args)
         switch (args.marketId) {
           case 1: {
             const value = await context.prisma.userSession.findMany({

@@ -156,8 +156,8 @@ const CorporateMutation = extendType({
           data: {
             type: args.type,
             sessionMmkRateId: sessionRate.id, // Use the sessionRateId obtained from the previous step
-            bestMmkRateLoanId: loan.bestMmkId,
-            bestMmkRateDepositId: deposit.bestMmkId,
+            bestMmkRateLoanId: loan?.bestMmkId,
+            bestMmkRateDepositId: deposit?.bestMmkId,
           },
         })
 
@@ -213,26 +213,25 @@ const CorporateMutation = extendType({
               data: blotter,
               marketId: 3,
             })
+            await updateMmkScore({
+              prisma: context.prisma,
+              usersId: [
+                {
+                  id: blotter.recipientId,
+                  type: blotter.action,
+                },
+              ],
+              price: blotter.action ? blotter.deposit : blotter.loan,
+              amount: blotter.amount,
+              currencyId: blotter.currencyId,
+              tenorId: blotter.tenorId,
+              market: 1,
+            })
+            context.pubsub.publish('SPOT_BLOTTER', {
+              data: blotter,
+              senderId: blotter.recipientId,
+            })
           }
-
-          await updateMmkScore({
-            prisma: context.prisma,
-            usersId: [
-              {
-                id: blotter.recipientId,
-                type: blotter.action,
-              },
-            ],
-            price: blotter.action ? blotter.deposit : blotter.loan,
-            amount: blotter.amount,
-            currencyId: blotter.currencyId,
-            tenorId: blotter.tenorId,
-            market: 1,
-          })
-          context.pubsub.publish('SPOT_BLOTTER', {
-            data: blotter,
-            senderId: blotter.recipientId,
-          })
         }, delayInMilliseconds)
 
         return createdMmk

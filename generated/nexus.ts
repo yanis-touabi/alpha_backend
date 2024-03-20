@@ -337,11 +337,10 @@ export interface NexusGenObjects {
     currencyName?: string | null; // String
     email?: string | null; // String
     fullname?: string | null; // String
-    id?: number | null; // Int
+    id: number; // Int!
     lastLogin?: NexusGenScalars['DateTime'] | null; // DateTime
     market?: number | null; // Int
     sessionId?: number | null; // Int
-    tenor?: number | null; // Int
     tenorId?: number | null; // Int
     type?: boolean | null; // Boolean
     userId?: number | null; // Int
@@ -618,6 +617,10 @@ export interface NexusGenObjects {
     isFinal?: boolean | null; // Boolean
     value?: number | null; // Float
   }
+  GraphItem: { // root type
+    id: number; // Int!
+    title?: string | null; // String
+  }
   Graphs: { // root type
     id: number; // Int!
     title?: string | null; // String
@@ -677,13 +680,13 @@ export interface NexusGenObjects {
   MmkBestMarketRate: { // root type
     bestMmkRateHistoryId?: number | null; // Int
     currencyId?: number | null; // Int
+    currencyName?: string | null; // String
     deposit?: number | null; // Float
     fullname?: string | null; // String
     id: number; // Int!
     loan?: number | null; // Float
     mmkRateId?: number | null; // Int
     sessionId?: number | null; // Int
-    tenor?: number | null; // Int
     tenorId?: number | null; // Int
     type?: boolean | null; // Boolean
     userSessionId?: number | null; // Int
@@ -1491,12 +1494,12 @@ export interface NexusGenFieldTypes {
     email: string | null; // String
     fullname: string | null; // String
     fwdRate: NexusGenRootTypes['FwdRate'] | null; // FwdRate
-    id: number | null; // Int
+    id: number; // Int!
     lastLogin: NexusGenScalars['DateTime'] | null; // DateTime
     market: number | null; // Int
     session: NexusGenRootTypes['Session'] | null; // Session
     sessionId: number | null; // Int
-    tenor: number | null; // Int
+    tenor: NexusGenRootTypes['Tenor'] | null; // Tenor
     tenorId: number | null; // Int
     type: boolean | null; // Boolean
     userId: number | null; // Int
@@ -1789,6 +1792,7 @@ export interface NexusGenFieldTypes {
   }
   Graph: { // field return type
     data: NexusGenRootTypes['Graphs']; // Graphs!
+    graph: NexusGenRootTypes['GraphItem']; // GraphItem!
     graphsId: number | null; // Int
     id: number; // Int!
     session: NexusGenRootTypes['Session']; // Session!
@@ -1816,6 +1820,10 @@ export interface NexusGenFieldTypes {
     id: number; // Int!
     isFinal: boolean | null; // Boolean
     value: number | null; // Float
+  }
+  GraphItem: { // field return type
+    id: number; // Int!
+    title: string | null; // String
   }
   Graphs: { // field return type
     id: number; // Int!
@@ -1882,6 +1890,7 @@ export interface NexusGenFieldTypes {
     bestMmkRateHistoryId: number | null; // Int
     currency: NexusGenRootTypes['Currency'] | null; // Currency
     currencyId: number | null; // Int
+    currencyName: string | null; // String
     deposit: number | null; // Float
     fullname: string | null; // String
     id: number; // Int!
@@ -1890,7 +1899,7 @@ export interface NexusGenFieldTypes {
     mmkRateId: number | null; // Int
     session: NexusGenRootTypes['Session'] | null; // Session
     sessionId: number | null; // Int
-    tenor: number | null; // Int
+    tenor: NexusGenRootTypes['Tenor'] | null; // Tenor
     tenorId: number | null; // Int
     type: boolean | null; // Boolean
     userSession: NexusGenRootTypes['UserSession'] | null; // UserSession
@@ -2992,7 +3001,7 @@ export interface NexusGenFieldTypeNames {
     market: 'Int'
     session: 'Session'
     sessionId: 'Int'
-    tenor: 'Int'
+    tenor: 'Tenor'
     tenorId: 'Int'
     type: 'Boolean'
     userId: 'Int'
@@ -3285,6 +3294,7 @@ export interface NexusGenFieldTypeNames {
   }
   Graph: { // field return type name
     data: 'Graphs'
+    graph: 'GraphItem'
     graphsId: 'Int'
     id: 'Int'
     session: 'Session'
@@ -3312,6 +3322,10 @@ export interface NexusGenFieldTypeNames {
     id: 'Int'
     isFinal: 'Boolean'
     value: 'Float'
+  }
+  GraphItem: { // field return type name
+    id: 'Int'
+    title: 'String'
   }
   Graphs: { // field return type name
     id: 'Int'
@@ -3378,6 +3392,7 @@ export interface NexusGenFieldTypeNames {
     bestMmkRateHistoryId: 'Int'
     currency: 'Currency'
     currencyId: 'Int'
+    currencyName: 'String'
     deposit: 'Float'
     fullname: 'String'
     id: 'Int'
@@ -3386,7 +3401,7 @@ export interface NexusGenFieldTypeNames {
     mmkRateId: 'Int'
     session: 'Session'
     sessionId: 'Int'
-    tenor: 'Int'
+    tenor: 'Tenor'
     tenorId: 'Int'
     type: 'Boolean'
     userSession: 'UserSession'

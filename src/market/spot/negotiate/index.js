@@ -128,8 +128,8 @@ const NegotiateSpotMutation = extendType({
         const transaction = await context.prisma.SpotTransaction.create({
           data: {
             sessionRateId: sessionRate.id, // Use the sessionRateId obtained from the previous step
-            bestSpotRateAskId: buy.bestSpotId,
-            bestSpotRateBidId: sell.bestSpotId,
+            bestSpotRateAskId: buy?.bestSpotId,
+            bestSpotRateBidId: sell?.bestSpotId,
           },
         })
 
@@ -206,8 +206,8 @@ const NegotiateSpotMutation = extendType({
           // Return a new GraphQLError to create a GraphQL error
           return new GraphQLError(
             'Negotiation element with id: ' +
-              args.id +
-              ' not found or finished',
+            args.id +
+            ' not found or finished',
           )
         }
         if (existingNegotiation.sell == 0 && existingNegotiation.buy == 0) {
@@ -263,8 +263,8 @@ const NegotiateSpotMutation = extendType({
           // Return a new GraphQLError to create a GraphQL error
           return new GraphQLError(
             'Negotiation element with id: ' +
-              args.id +
-              ' not found or finished',
+            args.id +
+            ' not found or finished',
           )
         }
 

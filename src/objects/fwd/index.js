@@ -706,7 +706,7 @@ const FwdLastQuotation = objectType({
 const FwdBestMarketRate = objectType({
   name: 'FwdBestMarketRate',
   definition(t) {
-    t.int('id')
+    t.nonNull.int('id')
     t.int('bestFwdId')
     t.float('bid')
     t.float('ask')
@@ -721,10 +721,8 @@ const FwdBestMarketRate = objectType({
     t.int('tenorId')
     t.int('sessionId')
     t.string('currencyName')
-    t.string('tenor')
     t.string('fullname')
     t.int('market')
-    t.int('tenor')
     t.field('fwdRate', {
       type: 'FwdRate',
       resolve: (parent, _, context) => {
@@ -751,7 +749,14 @@ const FwdBestMarketRate = objectType({
         })
       },
     })
-
+    t.field('tenor', {
+      type: 'Tenor',
+      resolve: (parent, _, context) => {
+        return context.prisma.tenor.findUnique({
+          where: { id: parent.tenorId },
+        })
+      },
+    })
     t.field('session', {
       type: 'Session',
       resolve: (parent, _, context) => {

@@ -585,11 +585,17 @@ const MmkBestMarketRate = objectType({
     t.int('currencyId')
     t.int('userSessionId')
     t.boolean('type')
-    t.string('currency')
+    t.string('currencyName')
     t.string('fullname')
-    t.int('tenor')
     t.int('market')
-
+    t.field('tenor', {
+      type: 'Tenor',
+      resolve: (parent, _, context) => {
+        return context.prisma.tenor.findUnique({
+          where: { id: parent.tenorId },
+        })
+      },
+    })
     t.field('currency', {
       type: 'Currency',
       resolve: (parent, _, context) => {

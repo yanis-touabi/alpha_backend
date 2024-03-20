@@ -53,7 +53,7 @@ const Mutation = extendType({
         }
         start = dayjs(start.dateIndex)
         var sessiondate = dayjs(data.starting).startOf("d")
-        sessiondate = sessiondate.diff(start, 'd')
+        sessiondate = sessiondate.diff(start, 'd') + 1
         var val = dayjs(args.date).subtract(sessiondate, 'd').format()
         var prev = dayjs(args.date).subtract(sessiondate, 'd').subtract(5, "minute").format()
         var aftert = dayjs(args.date).subtract(sessiondate, 'd').add(1, "minute").format()
@@ -846,7 +846,6 @@ const Query = extendType({
           })
           return itemVal
         } catch (e) {
-          // console.log(e)
           return []
         }
       },

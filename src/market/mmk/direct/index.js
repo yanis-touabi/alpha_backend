@@ -128,8 +128,8 @@ const MmkMutation = extendType({
           data: {
             type: args.type,
             sessionMmkRateId: sessionRate.id, // Use the sessionRateId obtained from the previous step
-            bestMmkRateLoanId: loan.bestMmkId,
-            bestMmkRateDepositId: deposit.bestMmkId,
+            bestMmkRateLoanId: loan?.bestMmkId,
+            bestMmkRateDepositId: deposit?.bestMmkId,
           },
         })
 

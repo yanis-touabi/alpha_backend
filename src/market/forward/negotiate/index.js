@@ -220,8 +220,8 @@ const NegotiateForwardMutation = extendType({
           // Return a new GraphQLError to create a GraphQL error
           return new GraphQLError(
             'Negotiation element with id: ' +
-              args.id +
-              ' not found or finished',
+            args.id +
+            ' not found or finished',
           )
         }
 

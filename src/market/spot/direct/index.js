@@ -128,8 +128,8 @@ const SpotMutation = extendType({
           data: {
             type: args.type,
             sessionRateId: sessionRate.id, // Use the sessionRateId obtained from the previous step
-            bestSpotRateAskId: buy.bestSpotId,
-            bestSpotRateBidId: sell.bestSpotId,
+            bestSpotRateAskId: buy?.bestSpotId,
+            bestSpotRateBidId: sell?.bestSpotId,
           },
         })
 

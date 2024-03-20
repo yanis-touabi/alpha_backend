@@ -248,17 +248,17 @@ const MmkRateMutation = extendType({
           data: list(arg({ type: 'InputMmkRate' })),
         },
         resolve: async (_, args, context) => {
-          return context.prisma.sessionMmkRate.createMany({
+          if (args.length > 0) {
+            return new GraphQLError("Invalid Input")
+          }
+          await context.prisma.sessionMmkRate.createMany({
             data: args.data,
           })
-          // return context.prisma.mmkLastSessionRate.findMany({
-          //   where: {
-          //     rate: args.rate,
-          //     currencyId: args.currencyId,
-          //     sessionId: args.sessionId,
-          //     tenorId: args.tenorId
-          //   },
-          // })
+          return context.prisma.mmkLastSessionRate.findMany({
+            where: {
+              sessionId: args[0].sessionId,
+            },
+          })
         },
       })
   },

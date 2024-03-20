@@ -129,8 +129,8 @@ const NegotiateMmkMutation = extendType({
         const transaction = await context.prisma.mmkTransaction.create({
           data: {
             sessionMmkRateId: sessionRate.id, // Use the sessionRateId obtained from the previous step
-            bestMmkRateLoanId: loan.bestMmkId,
-            bestMmkRateDepositId: deposit.bestMmkId,
+            bestMmkRateLoanId: loan?.bestMmkId,
+            bestMmkRateDepositId: deposit?.bestMmkId,
           },
         })
 
@@ -210,8 +210,8 @@ const NegotiateMmkMutation = extendType({
           // Return a new GraphQLError to create a GraphQL error
           return new GraphQLError(
             'Negotiation element with id: ' +
-              args.id +
-              ' not found or finished',
+            args.id +
+            ' not found or finished',
           )
         }
         if (existingNegotiation.deposit == 0 && existingNegotiation.loan == 0) {
@@ -267,8 +267,8 @@ const NegotiateMmkMutation = extendType({
           // Return a new GraphQLError to create a GraphQL error
           return new GraphQLError(
             'Negotiation element with id: ' +
-              args.id +
-              ' not found or finished',
+            args.id +
+            ' not found or finished',
           )
         }
 

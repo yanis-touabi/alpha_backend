@@ -333,11 +333,9 @@ const Mutation = extendType({
                     context.pubsub.publish('admintraders')
                   })
                   .catch((e) => {
-                    console.log(context.req.headers.authorization, value, id)
                   })
               })
               .catch((e) => {
-                console.log(context.req.headers.authorization, value, id)
               })
           } else {
             await context.prisma.socketToken.update({
@@ -649,7 +647,6 @@ const Mutation = extendType({
               user: true,
             },
           })
-          console.log('user --> ', user)
           if (!user) {
             return new GraphQLError('Somthing wrong please login')
           }
@@ -694,10 +691,8 @@ const Mutation = extendType({
                 userId: user.id,
               },
             })
-            console.log(existingToken, user.id)
 
             if (existingToken) {
-              console.log('rani hna')
               await context.prisma.socketToken.delete({
                 where: {
                   userId: user.id,
@@ -780,7 +775,7 @@ async function handeleSigin(user, prisma) {
       accessTokenExpires: getAccessExpiry(),
       user,
     }
-  } catch (error) {}
+  } catch (error) { }
 }
 
 function getJwtRefreshToken(sub, email) {

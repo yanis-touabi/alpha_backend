@@ -837,6 +837,14 @@ const AlfaGraph = objectType({
     t.string('title')
   },
 })
+//UPDATE GRAPH ITEM
+const GraphItem = objectType({
+  name: 'GraphItem',
+  definition(t) {
+    t.nonNull.int('id')
+    t.string('title')
+  }
+})
 
 const Graph = objectType({
   name: 'Graph',
@@ -850,6 +858,14 @@ const Graph = objectType({
       resolve: (parent, _, context) => {
         return context.prisma.session.findFirst({
           where: { id: parent.sessionId },
+        })
+      },
+    })
+    t.nonNull.field('graph', {
+      type: 'GraphItem',
+      resolve: (parent, _, context) => {
+        return context.prisma.graphs.findFirst({
+          where: { id: parent.graphsId },
         })
       },
     })
@@ -884,6 +900,7 @@ const Graph = objectType({
     })
   },
 })
+//END UPDATE
 
 const News = objectType({
   name: 'News',
@@ -1193,6 +1210,7 @@ module.exports = {
   CustomSessionItems,
   Count,
   AuthPayloadV2,
+  GraphItem,
   MinMax,
   SpotTrader,
   MmkTrader,

@@ -54,8 +54,8 @@ const Mutation = extendType({
           data: {
             type: args.type,
             sessionRateId: sessionRate.id, // Use the sessionRateId obtained from the previous step
-            bestSpotRateAskId: buy.bestSpotId,
-            bestSpotRateBidId: sell.bestSpotId,
+            bestSpotRateAskId: buy?.bestSpotId,
+            bestSpotRateBidId: sell?.bestSpotId,
           },
         })
         // Use Prisma to create a new SpotCorporate record
