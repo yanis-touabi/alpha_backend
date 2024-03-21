@@ -143,12 +143,8 @@ const CorporateMutation = extendType({
             loan = best[0]
             deposit = best[1]
           }
-        } else if (best.length == 1) {
-          if (best[0].type) {
-            deposit = best[0]
-          } else {
-            loan = best[0]
-          }
+        } else {
+          return new GraphQLError('You cant do this transaction')
         }
 
         // Create a new Transaction
@@ -285,9 +281,13 @@ const CorporateMutation = extendType({
           },
         })
 
+        const data = await context.prisma.mmkBlotter.findFirst({
+          where: {
+            id: createdMmk.transactionId,
+          },
+        })
         context.pubsub.publish('ADMIN_CALLS', {
-          data: createdMmk,
-          marketId: 3,
+          data: { ...data, marketType: 3 },
         })
 
         if (createdMmk.dealerId == dealerId) {

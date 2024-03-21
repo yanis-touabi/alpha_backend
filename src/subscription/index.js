@@ -464,10 +464,11 @@ const Subscription = subscriptionType({
       subscribe: (payload, args, ctx) => {
         return pipe(
           ctx.pubsub.asyncIterator('ADMIN_BLOTTER'),
+          map(payload => payload.data),
           filter((payload) => {
             return (
-              payload.data.sessionId == args.sessionId &&
-              payload.marketId == args.marketId
+              payload.sessionId == args.sessionId &&
+              payload.marketType == args.marketId
             )
           }),
         )
@@ -476,20 +477,22 @@ const Subscription = subscriptionType({
         return payload
       },
     })
-
-    t.field('subscribeAdminBestMarket', {
+    t.list.field('subscribeAdminBestMarket', {
       type: 'BestMarketType',
       args: {
         sessionId: nonNull(intArg()),
+        tenorId: nonNull(intArg()),
         marketId: nonNull(intArg()),
       },
       subscribe: (payload, args, ctx) => {
         return pipe(
           ctx.pubsub.asyncIterator('ADMIN_BEST_MARKET'),
+          map(payload => payload.data),
           filter((payload) => {
             return (
-              payload.data.sessionId == args.sessionId &&
-              payload.marketId == args.marketId
+              payload[0].sessionId == args.sessionId &&
+              payload[0].market == args.marketId &&
+              (payload[0].tenorId == args.tenorId || args.tenorId == 0)
             )
           }),
         )
@@ -504,14 +507,19 @@ const Subscription = subscriptionType({
       args: {
         sessionId: nonNull(intArg()),
         marketId: nonNull(intArg()),
+        tenorId: nonNull(intArg()),
+        currencyId: nonNull(intArg()),
       },
       subscribe: (payload, args, ctx) => {
         return pipe(
           ctx.pubsub.asyncIterator('ADMIN_MARKET_RATE'),
+          map(payload => payload.data),
           filter((payload) => {
             return (
-              payload.data.sessionId == args.sessionId &&
-              payload.marketId == args.marketId
+              payload.sessionId == args.sessionId &&
+              payload.market == args.marketId &&
+              (payload.tenorId == args.tenorId || args.tenorId == 0) &&
+              payload.currencyId == args.currencyId
             )
           }),
         )
@@ -522,7 +530,7 @@ const Subscription = subscriptionType({
     })
 
     t.field('subscribeAdminCalls', {
-      type: 'BestDealers',
+      type: 'BlotterType',
       args: {
         sessionId: nonNull(intArg()),
         marketId: nonNull(intArg()),
@@ -530,10 +538,11 @@ const Subscription = subscriptionType({
       subscribe: (payload, args, ctx) => {
         return pipe(
           ctx.pubsub.asyncIterator('ADMIN_CALLS'),
+          map(payload => payload.data),
           filter((payload) => {
             return (
-              payload.data.sessionId == args.sessionId &&
-              payload.marketId == args.marketId
+              payload.sessionId == args.sessionId &&
+              payload.marketType == args.marketId
             )
           }),
         )

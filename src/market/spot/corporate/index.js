@@ -42,12 +42,8 @@ const Mutation = extendType({
             buy = best[0]
             sell = best[1]
           }
-        } else if (best.length == 1) {
-          if (best[0].type) {
-            sell = best[0]
-          } else {
-            buy = best[0]
-          }
+        } else {
+          return new GraphQLError('You cant do this transaction')
         }
 
         const transaction = await context.prisma.spotTransaction.create({
@@ -77,10 +73,6 @@ const Mutation = extendType({
           id: 0,
         })
 
-        context.pubsub.publish('ADMIN_CALLS', {
-          data: createdSpot,
-          marketId: 1,
-        })
 
         const delayInMilliseconds = 180000 // 60 seconds
 
@@ -171,9 +163,13 @@ const Mutation = extendType({
           },
         })
 
+        const data = await context.prisma.spotBlotter.findFirst({
+          where: {
+            id: createdSpot.transactionId,
+          },
+        })
         context.pubsub.publish('ADMIN_CALLS', {
-          data: createdSpot,
-          marketId: 1,
+          data: { ...data, marketType: 2 },
         })
 
         if (createdSpot.dealerId == dealerId) {

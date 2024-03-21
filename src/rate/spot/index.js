@@ -49,8 +49,7 @@ const Mutation = extendType({
         })
 
         context.pubsub.publish('ADMIN_MARKET_RATE', {
-          data: value,
-          marketId: 1,
+          data: { ...value, market: 1 },
         })
 
         // context.pubsub.publish('bestmarket')

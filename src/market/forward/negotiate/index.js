@@ -105,12 +105,8 @@ const NegotiateForwardMutation = extendType({
             ask = best[0]
             bid = best[1]
           }
-        } else if (best.length == 1) {
-          if (best[0].type) {
-            bid = best[0]
-          } else {
-            ask = best[0]
-          }
+        } else {
+          return new GraphQLError('You cant do this transaction')
         }
 
         // Create a new Transaction

@@ -40,7 +40,6 @@ const yoga = createYoga({
   },
 })
 
-// app.use('/graphql', yoga);
 
 const httpServer = createServer(yoga)
 
@@ -128,7 +127,7 @@ useServer(
       if (errors.length) return errors
       return args
     },
-    onDisconnect: (ctx, code, reason) => {},
+    onDisconnect: (ctx, code, reason) => { },
   },
   wsServer,
   10_000,

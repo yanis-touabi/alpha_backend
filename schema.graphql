@@ -1082,6 +1082,7 @@ type Mutation {
   createMmkCorporate(amount: Int!, currencyId: Int!, sessionId: Int!, tenorId: Int!, type: Boolean!): MmkBestDealers
   createNews(name: String!, sid: Int!): News!
   createSpotCorporate(amount: Int!, currencyId: Int!, sessionId: Int!, type: Boolean!): SpotBestDealers
+  createUserSession(code: String!, id: Int!, session: String!): UserSession!
   heartbreak: Boolean
   isClosedSession(id: Int!): SessionConfig!
   loadSessionById: Session
@@ -1242,6 +1243,8 @@ type Query {
   loadMmkUserRank: Int
   loadMmkUserRate(currencyId: Int): [MmkMarketRate!]!
   loadMmkUserRateById(userSessionId: Int): [MmkMarketRate!]!
+  loadMySession: Session
+  loadMySessions: [UserSession!]!
   loadSession(id: Int): Session
   loadSessions: [Session!]!
   loadSpotBestMarket: [SpotBestMarketRate!]!
@@ -1269,7 +1272,11 @@ type Query {
   meAdmin: UserAdminWithType
   rateBySession(currencyId: Int, id: Int, marketId: Int, tenorId: Int): [MarketRateType!]!
   sessionCheck: UserSession!
+  sessionCurrencies: UserSession!
+  userCalls(id: Int!, marketId: Int!): [BlotterType!]!
+  userTransactions(id: Int!, marketId: Int!): [BlotterType!]!
   usersById(id: Int): User
+  usersBySession(id: Int): [UserSession!]!
 }
 
 input RateInput {
@@ -1670,10 +1677,10 @@ input SpreadInput {
 }
 
 type Subscription {
-  subscribeAdminBestMarket(marketId: Int!, sessionId: Int!): BestMarketType
+  subscribeAdminBestMarket(marketId: Int!, sessionId: Int!, tenorId: Int!): [BestMarketType]
   subscribeAdminBlotter(marketId: Int!, sessionId: Int!): BlotterType
-  subscribeAdminCalls(marketId: Int!, sessionId: Int!): BestDealers
-  subscribeAdminMarketRate(marketId: Int!, sessionId: Int!): MarketRateType
+  subscribeAdminCalls(marketId: Int!, sessionId: Int!): BlotterType
+  subscribeAdminMarketRate(currencyId: Int!, marketId: Int!, sessionId: Int!, tenorId: Int!): MarketRateType
   subscribeAdminTraders(marketId: Int!, sessionId: Int!): TraderType
   subscribeCloseSession: SessionCloseRate
   subscribeFairValue(currencyId: Int!): [FairValue]!

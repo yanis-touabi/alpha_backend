@@ -1,6 +1,6 @@
 const { extendType, arg, list } = require('nexus')
 const { prisma } = require('../../context.js')
-const { GraphQLError } = require('graphql')
+const { GraphQLError, graphql } = require('graphql')
 const { getUserSessionId } = require('../../utils/index.js')
 const { updateSpotScore, updateMmkScore } = require('../../utils/types.js')
 
@@ -175,7 +175,9 @@ const HedgedMutation = extendType({
             sessionId: blotter.sessionId,
           },
         })
-
+        if (!fairValue) {
+          return new GraphQLError("you cant do this transaction")
+        }
         // initializa the value
         let value = {
           transactionId: args.transactionId,
@@ -228,10 +230,6 @@ const HedgedMutation = extendType({
             })
 
             value.spotTransactionId = spotTransaction.id
-          } else {
-            insertionErrors.push(
-              'can not do the spot transaction because no user available in spot market',
-            )
           }
         }
         let sessionMmkRate
@@ -257,10 +255,6 @@ const HedgedMutation = extendType({
             })
 
             value.mmkTransactionDepositId = mmkDepositTransaction.id
-          } else {
-            insertionErrors.push(
-              'can not do the mmk transaction because no user available in mmk market',
-            )
           }
         }
 
@@ -275,10 +269,6 @@ const HedgedMutation = extendType({
               },
             })
             value.mmkTransactionLoanId = mmkLoanTransaction.id
-          } else {
-            insertionErrors.push(
-              'can not do the mmk transaction because no user available in mmk market',
-            )
           }
         }
 
@@ -331,7 +321,7 @@ const HedgedMutation = extendType({
         if (
           item.isDeposit &&
           HedgedRecipient?.mmkTransactionDepositId !==
-            newHedged?.mmkTransactionDepositId
+          newHedged?.mmkTransactionDepositId
         ) {
           const mmkBlotterDeposit = await context.prisma.mmkBlotter.findUnique({
             where: {
@@ -367,7 +357,7 @@ const HedgedMutation = extendType({
         if (
           item.isLoan &&
           HedgedRecipient?.mmkTransactionLoanId !==
-            newHedged?.mmkTransactionLoanId
+          newHedged?.mmkTransactionLoanId
         ) {
           const mmkBlotterLoan = await context.prisma.mmkBlotter.findUnique({
             where: {
@@ -401,7 +391,7 @@ const HedgedMutation = extendType({
           })
         }
 
-        return { ...newHedged, warnings: insertionErrors }
+        return newHedged
       },
     })
 
@@ -434,7 +424,6 @@ const HedgedMutation = extendType({
         const newHedgedRecords = []
         const spotBlotters = []
         const mmkBlotters = []
-
         for (let i = 0; i < args.length; i++) {
           const transactionId = args[i].transactionId
           let type = args[i].type
@@ -460,7 +449,9 @@ const HedgedMutation = extendType({
               sessionId: blotter.sessionId,
             },
           })
-
+          if (!fairValue) {
+            return new GraphQLError("you cant do this transaction")
+          }
           let value = {
             transactionId: transactionId,
           }
@@ -582,7 +573,7 @@ const HedgedMutation = extendType({
           if (
             isDeposit &&
             HedgedRecipient?.mmkTransactionDepositId !==
-              newHedged?.mmkTransactionDepositId
+            newHedged?.mmkTransactionDepositId
           ) {
             const mmkBlotterDeposit =
               await context.prisma.mmkBlotter.findUnique({
@@ -616,7 +607,7 @@ const HedgedMutation = extendType({
           if (
             isLoan &&
             HedgedRecipient?.mmkTransactionLoanId !==
-              newHedged?.mmkTransactionLoanId
+            newHedged?.mmkTransactionLoanId
           ) {
             const mmkBlotterLoan = await context.prisma.mmkBlotter.findUnique({
               where: {

@@ -220,8 +220,7 @@ const FwdRateMutation = extendType({
         })
 
         context.pubsub.publish('ADMIN_MARKET_RATE', {
-          data: fwdRateInserted,
-          marketId: 2,
+          data: { ...fwdRateInserted, market: 2 },
         })
 
         let loadFairValue = await context.prisma.fairValue.findMany({
