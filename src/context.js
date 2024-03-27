@@ -161,7 +161,7 @@ const xprisma = prisma.$extends({
           pubsub.publish('SPOT_BEST_MARKET', { data: subscriptions })
 
           pubsub.publish('ADMIN_BEST_MARKET', {
-            data: subscriptions.map(v => ({ ...v, market: 1 })),
+            data: subscriptions.map((v) => ({ ...v, market: 1 })),
           })
 
           const fairValue = await prisma.fairValue.findMany({
@@ -179,6 +179,8 @@ const xprisma = prisma.$extends({
     fwdRate: {
       async create({ model, operation, args, query }) {
         const result = await query(args)
+
+        args = args.data
 
         let bestFwdRateBid = null
         let bestFwdRateAsk = null
@@ -312,7 +314,8 @@ const xprisma = prisma.$extends({
           pubsub.publish('FWD_BEST_MARKET', { data: subscriptions })
 
           pubsub.publish('ADMIN_BEST_MARKET', {
-            data: subscriptions.map(v => ({ ...v, market: 2 })),
+            data: subscriptions,
+            marketId: 2,
           })
         }
 
@@ -611,7 +614,7 @@ const xprisma = prisma.$extends({
           pubsub.publish('MMK_BEST_MARKET', { data: subscriptions })
 
           pubsub.publish('ADMIN_BEST_MARKET', {
-            data: subscriptions.map(v => ({ ...v, market: 3 })),
+            data: subscriptions.map((v) => ({ ...v, market: 3 })),
           })
 
           const fairValue = await prisma.fairValue.findFirst({

@@ -53,7 +53,6 @@ const Query = objectType({
   },
 })
 
-
 module.exports = {
   Query,
 }

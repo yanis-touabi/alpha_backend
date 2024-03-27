@@ -119,7 +119,7 @@ const fwdMutation = extendType({
         // fetch the recipient id
         const recipientId = getUserSessionId(context)
 
-        const rate = await context.prisma.fwdMarketRate.findMany({
+        const rate = await context.prisma.fwdMarketRate.findFirst({
           where: {
             id: args.fwdRateId,
           },
@@ -134,6 +134,7 @@ const fwdMutation = extendType({
             tenorId: rate.tenorId,
           },
         })
+
         if (best.length == 2) {
           if (best[0].type) {
             ask = best[1]
@@ -142,9 +143,16 @@ const fwdMutation = extendType({
             ask = best[0]
             bid = best[1]
           }
+        } else if (best.length == 1) {
+          if (best[0].type) {
+            bid = best[0]
+          } else {
+            ask = best[0]
+          }
         } else {
           return new GraphQLError('You cant do this transaction')
         }
+
         // Create a new Transaction
         const transaction = await context.prisma.fwdTransaction.create({
           data: {
@@ -169,6 +177,7 @@ const fwdMutation = extendType({
             id: createdDirectForward.transactionId,
           },
         })
+
         // send subscription
         context.pubsub.publish('FWD_BLOTTER', {
           data: fwdBlotter,

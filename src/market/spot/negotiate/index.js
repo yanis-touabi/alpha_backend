@@ -116,6 +116,12 @@ const NegotiateSpotMutation = extendType({
             buy = best[0]
             sell = best[1]
           }
+        } else if (best.length == 1) {
+          if (best[0].type) {
+            sell = best[0]
+          } else {
+            buy = best[0]
+          }
         } else {
           return new GraphQLError('You cant do this transaction')
         }
@@ -202,8 +208,8 @@ const NegotiateSpotMutation = extendType({
           // Return a new GraphQLError to create a GraphQL error
           return new GraphQLError(
             'Negotiation element with id: ' +
-            args.id +
-            ' not found or finished',
+              args.id +
+              ' not found or finished',
           )
         }
         if (existingNegotiation.sell == 0 && existingNegotiation.buy == 0) {
@@ -259,8 +265,8 @@ const NegotiateSpotMutation = extendType({
           // Return a new GraphQLError to create a GraphQL error
           return new GraphQLError(
             'Negotiation element with id: ' +
-            args.id +
-            ' not found or finished',
+              args.id +
+              ' not found or finished',
           )
         }
 

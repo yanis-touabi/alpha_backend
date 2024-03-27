@@ -176,7 +176,7 @@ const HedgedMutation = extendType({
           },
         })
         if (!fairValue) {
-          return new GraphQLError("you cant do this transaction")
+          return new GraphQLError('you cant do this transaction')
         }
         // initializa the value
         let value = {
@@ -321,7 +321,7 @@ const HedgedMutation = extendType({
         if (
           item.isDeposit &&
           HedgedRecipient?.mmkTransactionDepositId !==
-          newHedged?.mmkTransactionDepositId
+            newHedged?.mmkTransactionDepositId
         ) {
           const mmkBlotterDeposit = await context.prisma.mmkBlotter.findUnique({
             where: {
@@ -357,7 +357,7 @@ const HedgedMutation = extendType({
         if (
           item.isLoan &&
           HedgedRecipient?.mmkTransactionLoanId !==
-          newHedged?.mmkTransactionLoanId
+            newHedged?.mmkTransactionLoanId
         ) {
           const mmkBlotterLoan = await context.prisma.mmkBlotter.findUnique({
             where: {
@@ -450,7 +450,7 @@ const HedgedMutation = extendType({
             },
           })
           if (!fairValue) {
-            return new GraphQLError("you cant do this transaction")
+            return new GraphQLError('you cant do this transaction')
           }
           let value = {
             transactionId: transactionId,
@@ -573,7 +573,7 @@ const HedgedMutation = extendType({
           if (
             isDeposit &&
             HedgedRecipient?.mmkTransactionDepositId !==
-            newHedged?.mmkTransactionDepositId
+              newHedged?.mmkTransactionDepositId
           ) {
             const mmkBlotterDeposit =
               await context.prisma.mmkBlotter.findUnique({
@@ -607,7 +607,7 @@ const HedgedMutation = extendType({
           if (
             isLoan &&
             HedgedRecipient?.mmkTransactionLoanId !==
-            newHedged?.mmkTransactionLoanId
+              newHedged?.mmkTransactionLoanId
           ) {
             const mmkBlotterLoan = await context.prisma.mmkBlotter.findUnique({
               where: {

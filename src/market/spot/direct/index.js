@@ -115,6 +115,12 @@ const SpotMutation = extendType({
             buy = best[0]
             sell = best[1]
           }
+        } else if (best.length == 1) {
+          if (best[0].type) {
+            sell = best[0]
+          } else {
+            buy = best[0]
+          }
         } else {
           return new GraphQLError('You cant do this transaction')
         }

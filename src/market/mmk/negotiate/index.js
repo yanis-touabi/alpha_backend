@@ -109,6 +109,7 @@ const NegotiateMmkMutation = extendType({
             tenorId: args.tenorId,
           },
         })
+
         if (best.length == 2) {
           if (best[0].type) {
             loan = best[1]
@@ -116,6 +117,12 @@ const NegotiateMmkMutation = extendType({
           } else {
             loan = best[0]
             deposit = best[1]
+          }
+        } else if (best.length == 1) {
+          if (best[0].type) {
+            deposit = best[0]
+          } else {
+            loan = best[0]
           }
         } else {
           return new GraphQLError('You cant do this transaction')
@@ -206,8 +213,8 @@ const NegotiateMmkMutation = extendType({
           // Return a new GraphQLError to create a GraphQL error
           return new GraphQLError(
             'Negotiation element with id: ' +
-            args.id +
-            ' not found or finished',
+              args.id +
+              ' not found or finished',
           )
         }
         if (existingNegotiation.deposit == 0 && existingNegotiation.loan == 0) {
@@ -263,8 +270,8 @@ const NegotiateMmkMutation = extendType({
           // Return a new GraphQLError to create a GraphQL error
           return new GraphQLError(
             'Negotiation element with id: ' +
-            args.id +
-            ' not found or finished',
+              args.id +
+              ' not found or finished',
           )
         }
 
