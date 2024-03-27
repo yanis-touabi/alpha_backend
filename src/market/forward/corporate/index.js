@@ -132,6 +132,7 @@ const CorporateMutation = extendType({
             tenorId: args.tenorId,
           },
         })
+
         if (best.length == 2) {
           if (best[0].type) {
             ask = best[1]
@@ -140,7 +141,14 @@ const CorporateMutation = extendType({
             ask = best[0]
             bid = best[1]
           }
+        } else if (best.length == 1) {
+          if (best[0].type) {
+            bid = best[0]
+          } else {
+            ask = best[0]
+          }
         } else {
+          console.log('rani hna')
           return new GraphQLError('You cant do this transaction')
         }
 
