@@ -364,8 +364,8 @@ const updateSpotScore = async ({
         }),
       )
     }
-    await prisma.$transaction(queries)
   }
+  await prisma.$transaction(queries)
 }
 
 const updateMmkScore = async ({

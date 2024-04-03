@@ -159,7 +159,7 @@ main().then(() => {
         startedPos: 1400,
         limit: 120000,
         direct: 120000,
-        starting: '2024-03-26T10:34:54.683Z',
+        starting: '2024-04-03T10:34:54.683Z',
         interval: 7,
         defaultCurrencyId: 1,
         config: {

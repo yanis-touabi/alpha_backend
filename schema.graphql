@@ -17,9 +17,11 @@ input AdminCreateInput {
   email: String
   fullname: String
   lastLogin: DateTime
+  maxSessions: Int
   pass: String
   permissionLevel: Int
   phone: Int
+  sessions: [Int]
 }
 
 input AdminModifyInput {
