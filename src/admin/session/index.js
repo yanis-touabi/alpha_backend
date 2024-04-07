@@ -1,6 +1,7 @@
 const { objectType, nonNull, intArg, arg, list } = require('nexus')
 const { DateTime } = require('../../utils/types')
 const { getUserType, getUserId } = require('../../auth/jwt')
+const { GraphQLError } = require('graphql')
 
 const Query = objectType({
   name: 'Query',
@@ -53,6 +54,35 @@ const Query = objectType({
   },
 })
 
+const Mutation = objectType({
+  name: 'Mutation',
+  definition(t) {
+    t.nonNull.field('editDirectAmount', {
+      type: 'Session',
+      args: {
+        sessionId: nonNull(intArg()),
+        directAmount: nonNull(intArg()),
+      },
+      resolve: async (_, args, context) => {
+        console.log('rani hna')
+        const session = await context.prisma.session.update({
+          where: {
+            id: args.sessionId,
+          },
+          data: {
+            direct: args.directAmount,
+          },
+        })
+        if (!session)
+          return new GraphQLError(`Could not find session with id: ${args.sid}`)
+
+        return session
+      },
+    })
+  },
+})
+
 module.exports = {
   Query,
+  Mutation,
 }

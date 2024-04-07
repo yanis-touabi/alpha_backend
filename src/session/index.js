@@ -38,6 +38,17 @@ const Query = extendType({
         return context.prisma.tenor.findMany()
       },
     })
+    t.nonNull.list.nonNull.field('getSessionRate', {
+      type: 'SessionRate',
+      args: {
+        sessionId: intArg(),
+      },
+      resolve: (_, args, context) => {
+        return context.prisma.sessionRate.findMany({
+          where: { sessionId: args.sessionId },
+        })
+      },
+    })
   },
 })
 
@@ -205,6 +216,7 @@ const Mutation = extendType({
         id: nonNull(intArg()),
       },
       resolve: async (_, args, context) => {
+        console.log(args)
         let sessionRate, sessionMmkRate
         try {
           const config = await context.prisma.sessionConfig.findFirst({
