@@ -22,7 +22,6 @@ const Mutation = extendType({
             userSessionId: user,
           },
         })
-
         value = await context.prisma.spotMarketRate.findFirst({
           where: {
             id: value.id,
@@ -45,7 +44,7 @@ const Mutation = extendType({
         //     })
         //   )
         context.pubsub.publish('SPOT_MARKET', {
-          data: value,
+          data: { value },
         })
 
         context.pubsub.publish('ADMIN_MARKET_RATE', {

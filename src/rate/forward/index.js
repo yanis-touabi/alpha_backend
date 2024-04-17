@@ -209,7 +209,7 @@ const FwdRateMutation = extendType({
 
         const newFwdRate = await context.prisma.fwdRate.create({ data })
 
-        const fwdRateInserted = await context.prisma.fwdRateView.findUnique({
+        const fwdRateInserted = await context.prisma.fwdMarketRate.findUnique({
           where: {
             id: newFwdRate.id,
           },

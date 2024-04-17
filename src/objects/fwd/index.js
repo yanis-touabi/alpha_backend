@@ -624,6 +624,7 @@ const FwdMarketRate = objectType({
     t.float('vDeposit')
     t.float('cvLoan')
     t.float('vLoan')
+    t.boolean('type')
     t.float('buy')
     t.float('sell')
     t.int('currencyId')

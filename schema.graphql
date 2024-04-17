@@ -442,6 +442,7 @@ type FwdMarketRate {
   sessionId: Int
   tenor: Int
   tenorId: Int
+  type: Boolean
   userId: Int
   userSessionId: Int
   vDeposit: Float
@@ -901,6 +902,7 @@ type MmkMarketRate {
   sessionId: Int
   tenor: Int
   tenorId: Int
+  type: Boolean
   userId: Int
   userSessionId: Int
 }
@@ -1575,6 +1577,7 @@ type SpotMarketRate {
   market: Int
   sell: Float
   sessionId: Int
+  type: Boolean
   userId: Int
   userSessionId: Int
 }

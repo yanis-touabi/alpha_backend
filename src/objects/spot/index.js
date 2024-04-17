@@ -457,6 +457,7 @@ const MarketRate = objectType({
     t.int('userId')
     t.int('sessionId')
     t.string('fullname')
+    t.boolean('type')
     // t.int("email")
     // t.int("baned")
     // t.int("created")

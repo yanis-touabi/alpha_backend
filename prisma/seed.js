@@ -1,4 +1,5 @@
 const { PrismaClient } = require('@prisma/client')
+const dayjs = require('dayjs')
 
 const prisma = new PrismaClient()
 
@@ -159,7 +160,7 @@ main().then(() => {
         startedPos: 1400,
         limit: 120000,
         direct: 120000,
-        starting: '2024-02-27T10:34:54.683Z',
+        starting: dayjs().format(),
         interval: 7,
         defaultCurrencyId: 1,
         config: {
