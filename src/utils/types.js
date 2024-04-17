@@ -364,8 +364,8 @@ const updateSpotScore = async ({
         }),
       )
     }
-    await prisma.$transaction(queries)
   }
+  await prisma.$transaction(queries)
 }
 
 const updateMmkScore = async ({
@@ -467,7 +467,7 @@ const updateFwdScore = async ({
               increment: 1,
             },
             amount: data.amount - amount,
-            avgBid: (data.avgBid * data.bidCount + price) / (data.bidCount + 1),
+            avgAsk: (data.avgAsk * data.askCount + price) / (data.askCount + 1),
             staticPnl: data.staticPnl + pnl,
           },
         }),
@@ -485,7 +485,7 @@ const updateFwdScore = async ({
               increment: 1,
             },
             amount: data.amount + amount,
-            avgAsk: (data.avgAsk * data.askCount + price) / (data.askCount + 1),
+            avgBid: (data.avgBid * data.bidCount + price) / (data.bidCount + 1),
             staticPnl: data.staticPnl + pnl,
           },
         }),

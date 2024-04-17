@@ -107,6 +107,7 @@ const MmkMutation = extendType({
             tenorId: args.tenorId,
           },
         })
+
         if (best.length == 2) {
           if (best[0].type) {
             loan = best[1]
@@ -114,6 +115,12 @@ const MmkMutation = extendType({
           } else {
             loan = best[0]
             deposit = best[1]
+          }
+        } else if (best.length == 1) {
+          if (best[0].type) {
+            deposit = best[0]
+          } else {
+            loan = best[0]
           }
         } else {
           return new GraphQLError('You cant do this transaction')

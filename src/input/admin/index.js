@@ -10,6 +10,8 @@ const AdminCreateInput = inputObjectType({
     t.string('pass')
     t.int('phone')
     t.int('permissionLevel')
+    t.list.int('sessions')
+    t.int('maxSessions')
     t.field('created', { type: 'DateTime' })
     t.field('lastLogin', { type: 'DateTime' })
   },

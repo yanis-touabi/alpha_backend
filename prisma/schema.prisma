@@ -1038,8 +1038,8 @@ view FwdBestDealers {
 view FwdBlotter {
   id                Int      @unique
   action            Boolean
-  bid               Float
-  ask               Float
+  bid               Float?
+  ask               Float?
   amount            Float
   recipientId       Int
   fullnameRecipient String

@@ -1,10 +1,11 @@
 const { extendType, nonNull, intArg, arg } = require('nexus')
 const { getSession } = require('../utils')
+const { GraphQLError } = require('graphql')
+const { getUserId } = require('../auth/jwt')
 
 const Query = extendType({
   type: 'Query',
   definition(t) {
-
     t.field('loadSession', {
       type: 'Session',
       args: {
@@ -37,13 +38,23 @@ const Query = extendType({
         return context.prisma.tenor.findMany()
       },
     })
+    t.nonNull.list.nonNull.field('getSessionRate', {
+      type: 'SessionRate',
+      args: {
+        sessionId: intArg(),
+      },
+      resolve: (_, args, context) => {
+        return context.prisma.sessionRate.findMany({
+          where: { sessionId: args.sessionId },
+        })
+      },
+    })
   },
 })
 
 const Mutation = extendType({
   type: 'Mutation',
   definition(t) {
-
     t.field('addSession', {
       type: 'Session',
       args: {
@@ -54,12 +65,32 @@ const Mutation = extendType({
         ),
       },
       resolve: async (_, args, context) => {
+        // Begin change
         try {
-          return await context.prisma.session.create({
+          const checkSessionCreation = await customSessionValidation(context) // Check for validation errors
+          if (checkSessionCreation instanceof GraphQLError) {
+            return checkSessionCreation
+          }
+          const { adminId, type } = checkSessionCreation
+
+          const sessionCreated = await context.prisma.session.create({
             data: args.data,
           })
+
+          const adminSession = await context.prisma.adminSession.create({
+            data: {
+              sessionId: sessionCreated.id,
+              adminId: adminId,
+              type: type,
+            },
+          })
+
+          if (!adminSession) {
+            return new GraphQLError('Could not create the admin Session')
+          }
+
+          return sessionCreated
         } catch (e) {
-          console.log(e.meta)
           return new GraphQLError(e)
         }
         return new GraphQLError('Please Use different Name')
@@ -185,6 +216,7 @@ const Mutation = extendType({
         id: nonNull(intArg()),
       },
       resolve: async (_, args, context) => {
+        console.log(args)
         let sessionRate, sessionMmkRate
         try {
           const config = await context.prisma.sessionConfig.findFirst({
@@ -351,6 +383,55 @@ const Mutation = extendType({
     })
   },
 })
+
+// Begin Change
+async function customSessionValidation(context) {
+  // get the userId
+  const adminId = getUserId(context)
+
+  // Check if the user is an admin
+  const isAdmin = await context.prisma.admin.findFirst({
+    where: {
+      id: adminId,
+    },
+    select: {
+      maxSession: true,
+    },
+  })
+
+  const isSuperUser = await context.prisma.superUser.findFirst({
+    where: {
+      adminId: adminId,
+    },
+    select: {
+      maxSession: true,
+    },
+  })
+
+  const adminSessionCount = await context.prisma.adminSession.count({
+    where: {
+      adminId: adminId,
+      type: true,
+    },
+  })
+
+  // check if the admin is a super user
+  if (isSuperUser) {
+    if (adminSessionCount <= isSuperUser.maxSession) {
+      return { adminId: adminId, type: true }
+    }
+  }
+
+  // check if the admin is an admin that has permission to create
+  if (isAdmin) {
+    if (adminSessionCount <= isAdmin.maxSession) {
+      return { adminId: adminId, type: true }
+    }
+  }
+
+  return new GraphQLError('you consume all your sessions')
+}
+// End Change
 
 module.exports = {
   Query,

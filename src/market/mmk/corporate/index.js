@@ -143,6 +143,12 @@ const CorporateMutation = extendType({
             loan = best[0]
             deposit = best[1]
           }
+        } else if (best.length == 1) {
+          if (best[0].type) {
+            deposit = best[0]
+          } else {
+            loan = best[0]
+          }
         } else {
           return new GraphQLError('You cant do this transaction')
         }
@@ -177,7 +183,7 @@ const CorporateMutation = extendType({
           id: 0,
         })
 
-        const delayInMilliseconds = 180000 // 60 seconds
+        const delayInMilliseconds = 20000 // 60 seconds
 
         setTimeout(async () => {
           // Update the "finished" field to true after the delay

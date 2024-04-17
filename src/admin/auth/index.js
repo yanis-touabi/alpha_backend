@@ -173,8 +173,8 @@ const Mutation = extendType({
           }),
         ),
       },
-      resolve: (_, args, context) => {
-        return context.prisma.user.create({
+      resolve: async (_, args, context) => {
+        const admin = await context.prisma.user.create({
           data: {
             fullname: args.data.fullname,
             email: args.data.email,
@@ -184,10 +184,30 @@ const Mutation = extendType({
             admin: {
               create: {
                 permissionLevel: args.data.permissionLevel,
+                maxSession: args.data.maxSessions,
               },
             },
           },
+          include: {
+            admin: true, // Include the admin relation in the result
+          },
         })
+
+        const data = []
+
+        for (const sessionId of args.data.sessions) {
+          data.push({
+            sessionId: sessionId,
+            adminId: admin.admin.id,
+          })
+        }
+
+        if (data.length > 0) {
+          await context.prisma.adminSession.createMany({
+            data: data,
+          })
+        }
+        return admin
       },
     })
 

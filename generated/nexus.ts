@@ -33,9 +33,11 @@ export interface NexusGenInputs {
     email?: string | null; // String
     fullname?: string | null; // String
     lastLogin?: NexusGenScalars['DateTime'] | null; // DateTime
+    maxSessions?: number | null; // Int
     pass?: string | null; // String
     permissionLevel?: number | null; // Int
     phone?: number | null; // Int
+    sessions?: Array<number | null> | null; // [Int]
   }
   AdminModifyInput: { // input type
     email?: string | null; // String

@@ -56,6 +56,9 @@ const mmkRateQuery = extendType({
           where: {
             userSessionId: userId,
           },
+          orderBy: {
+            tenorId: 'asc',
+          },
         })
         return item
       },
@@ -144,6 +147,7 @@ const mmkRateQuery = extendType({
         const value = await context.prisma.mmkBestMarketRate.findMany({
           where: {
             sessionId: session.id,
+            currencyId: args.currencyId,
           },
           orderBy: {
             id: 'desc',
@@ -236,7 +240,6 @@ const MmkRateMutation = extendType({
 
         context.pubsub.publish('ADMIN_MARKET_RATE', {
           data: { ...value, market: 3 },
-
         })
 
         return value
@@ -249,7 +252,7 @@ const MmkRateMutation = extendType({
         },
         resolve: async (_, args, context) => {
           if (args.length > 0) {
-            return new GraphQLError("Invalid Input")
+            return new GraphQLError('Invalid Input')
           }
           await context.prisma.sessionMmkRate.createMany({
             data: args.data,

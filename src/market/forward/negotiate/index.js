@@ -97,6 +97,7 @@ const NegotiateForwardMutation = extendType({
             tenorId: args.tenorId,
           },
         })
+
         if (best.length == 2) {
           if (best[0].type) {
             ask = best[1]
@@ -104,6 +105,12 @@ const NegotiateForwardMutation = extendType({
           } else {
             ask = best[0]
             bid = best[1]
+          }
+        } else if (best.length == 1) {
+          if (best[0].type) {
+            bid = best[0]
+          } else {
+            ask = best[0]
           }
         } else {
           return new GraphQLError('You cant do this transaction')
@@ -216,8 +223,8 @@ const NegotiateForwardMutation = extendType({
           // Return a new GraphQLError to create a GraphQL error
           return new GraphQLError(
             'Negotiation element with id: ' +
-            args.id +
-            ' not found or finished',
+              args.id +
+              ' not found or finished',
           )
         }
 

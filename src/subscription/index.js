@@ -464,7 +464,7 @@ const Subscription = subscriptionType({
       subscribe: (payload, args, ctx) => {
         return pipe(
           ctx.pubsub.asyncIterator('ADMIN_BLOTTER'),
-          map(payload => payload.data),
+          map((payload) => payload.data),
           filter((payload) => {
             return (
               payload.sessionId == args.sessionId &&
@@ -487,7 +487,7 @@ const Subscription = subscriptionType({
       subscribe: (payload, args, ctx) => {
         return pipe(
           ctx.pubsub.asyncIterator('ADMIN_BEST_MARKET'),
-          map(payload => payload.data),
+          map((payload) => payload.data),
           filter((payload) => {
             return (
               payload[0].sessionId == args.sessionId &&
@@ -513,7 +513,7 @@ const Subscription = subscriptionType({
       subscribe: (payload, args, ctx) => {
         return pipe(
           ctx.pubsub.asyncIterator('ADMIN_MARKET_RATE'),
-          map(payload => payload.data),
+          map((payload) => payload.data),
           filter((payload) => {
             return (
               payload.sessionId == args.sessionId &&
@@ -538,7 +538,7 @@ const Subscription = subscriptionType({
       subscribe: (payload, args, ctx) => {
         return pipe(
           ctx.pubsub.asyncIterator('ADMIN_CALLS'),
-          map(payload => payload.data),
+          map((payload) => payload.data),
           filter((payload) => {
             return (
               payload.sessionId == args.sessionId &&

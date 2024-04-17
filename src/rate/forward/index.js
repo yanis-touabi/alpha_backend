@@ -56,6 +56,9 @@ const FwdRateQuery = extendType({
           where: {
             userSessionId: userId,
           },
+          orderBy: {
+            tenorId: 'asc',
+          },
         })
         return item
       },
