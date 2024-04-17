@@ -2202,7 +2202,7 @@ export interface NexusGenFieldTypes {
     addSession: NexusGenRootTypes['Session'] | null; // Session
     addSessionCurrency: NexusGenRootTypes['SessionRate']; // SessionRate!
     addSessionMmkRate: NexusGenRootTypes['SessionMmkRate'][]; // [SessionMmkRate!]!
-    addSessionRate: NexusGenRootTypes['SessionRate']; // SessionRate!
+    addSessionRate: boolean | null; // Boolean
     addSpotCorporateDeal: NexusGenRootTypes['SpotBestDealers'] | null; // SpotBestDealers
     addSpotDirectTransaction: NexusGenRootTypes['SpotBlotter'] | null; // SpotBlotter
     addUserFwdRate: NexusGenRootTypes['FwdRate'] | null; // FwdRate
@@ -2218,6 +2218,7 @@ export interface NexusGenFieldTypes {
     createNews: NexusGenRootTypes['News']; // News!
     createSpotCorporate: NexusGenRootTypes['SpotBestDealers'] | null; // SpotBestDealers
     createUserSession: NexusGenRootTypes['UserSession']; // UserSession!
+    editDirectAmount: NexusGenRootTypes['Session']; // Session!
     heartbreak: boolean | null; // Boolean
     isClosedSession: NexusGenRootTypes['SessionConfig']; // SessionConfig!
     loadSessionById: NexusGenRootTypes['Session'] | null; // Session
@@ -2329,6 +2330,7 @@ export interface NexusGenFieldTypes {
     getFxsessionCurrencies: NexusGenRootTypes['FxSessionCurrency'][]; // [FxSessionCurrency!]!
     getMarket: NexusGenRootTypes['Market'][]; // [Market!]!
     getMmksessionCurrencies: NexusGenRootTypes['MmkSessionCurrency'][]; // [MmkSessionCurrency!]!
+    getSessionRate: NexusGenRootTypes['SessionRate'][]; // [SessionRate!]!
     getTenors: NexusGenRootTypes['Tenor'][]; // [Tenor!]!
     graphById: NexusGenRootTypes['GraphData'][]; // [GraphData!]!
     graphByIdFinal: NexusGenRootTypes['GraphData'][]; // [GraphData!]!
@@ -3711,7 +3713,7 @@ export interface NexusGenFieldTypeNames {
     addSession: 'Session'
     addSessionCurrency: 'SessionRate'
     addSessionMmkRate: 'SessionMmkRate'
-    addSessionRate: 'SessionRate'
+    addSessionRate: 'Boolean'
     addSpotCorporateDeal: 'SpotBestDealers'
     addSpotDirectTransaction: 'SpotBlotter'
     addUserFwdRate: 'FwdRate'
@@ -3727,6 +3729,7 @@ export interface NexusGenFieldTypeNames {
     createNews: 'News'
     createSpotCorporate: 'SpotBestDealers'
     createUserSession: 'UserSession'
+    editDirectAmount: 'Session'
     heartbreak: 'Boolean'
     isClosedSession: 'SessionConfig'
     loadSessionById: 'Session'
@@ -3838,6 +3841,7 @@ export interface NexusGenFieldTypeNames {
     getFxsessionCurrencies: 'FxSessionCurrency'
     getMarket: 'Market'
     getMmksessionCurrencies: 'MmkSessionCurrency'
+    getSessionRate: 'SessionRate'
     getTenors: 'Tenor'
     graphById: 'GraphData'
     graphByIdFinal: 'GraphData'
@@ -4383,8 +4387,8 @@ export interface NexusGenArgTypes {
       data?: Array<NexusGenInputs['InputMmkRate'] | null> | null; // [InputMmkRate]
     }
     addSessionRate: { // args
-      cid: number; // Int!
-      rate: number; // Float!
+      currentMarket: number; // Int!
+      data?: Array<NexusGenInputs['SessionRateInput'] | null> | null; // [SessionRateInput]
       sid: number; // Int!
     }
     addSpotCorporateDeal: { // args
@@ -4461,6 +4465,10 @@ export interface NexusGenArgTypes {
       code: string; // String!
       id: number; // Int!
       session: string; // String!
+    }
+    editDirectAmount: { // args
+      directAmount: number; // Int!
+      sessionId: number; // Int!
     }
     isClosedSession: { // args
       id: number; // Int!
@@ -4549,6 +4557,9 @@ export interface NexusGenArgTypes {
     }
     getMmksessionCurrencies: { // args
       id?: number | null; // Int
+    }
+    getSessionRate: { // args
+      sessionId?: number | null; // Int
     }
     graphById: { // args
       gid: number; // Int!

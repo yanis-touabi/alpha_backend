@@ -167,7 +167,7 @@ main().then(() => {
         },
         spread: {
           create: {
-            value: 1200,
+            value: 1,
           },
         },
         sessionRate: {

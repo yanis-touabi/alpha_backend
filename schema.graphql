@@ -1069,7 +1069,7 @@ type Mutation {
   addSession(data: SessionCreateInput!): Session
   addSessionCurrency(cid: Int!, sid: Int!, value: Float!): SessionRate!
   addSessionMmkRate(data: [InputMmkRate]): [SessionMmkRate!]!
-  addSessionRate(cid: Int!, rate: Float!, sid: Int!): SessionRate!
+  addSessionRate(currentMarket: Int!, data: [SessionRateInput], sid: Int!): Boolean
   addSpotCorporateDeal(corporateId: Int!, price: Float!): SpotBestDealers
   addSpotDirectTransaction(currencyId: Int!, spotRateId: Int!, type: Boolean!): SpotBlotter
   addUserFwdRate(buy: Float!, currencyId: Int!, cvDeposit: Float!, cvLoan: Float!, sell: Float!, tenorId: Int!, vDeposit: Float!, vLoan: Float!): FwdRate
@@ -1085,6 +1085,7 @@ type Mutation {
   createNews(name: String!, sid: Int!): News!
   createSpotCorporate(amount: Int!, currencyId: Int!, sessionId: Int!, type: Boolean!): SpotBestDealers
   createUserSession(code: String!, id: Int!, session: String!): UserSession!
+  editDirectAmount(directAmount: Int!, sessionId: Int!): Session!
   heartbreak: Boolean
   isClosedSession(id: Int!): SessionConfig!
   loadSessionById: Session
@@ -1209,6 +1210,7 @@ type Query {
   getFxsessionCurrencies(id: Int): [FxSessionCurrency!]!
   getMarket: [Market!]!
   getMmksessionCurrencies(id: Int): [MmkSessionCurrency!]!
+  getSessionRate(sessionId: Int): [SessionRate!]!
   getTenors: [Tenor!]!
   graphById(gid: Int!, id: Int!): [GraphData!]!
   graphByIdFinal(gid: Int!, id: Int!, sid: Int!): [GraphData!]!

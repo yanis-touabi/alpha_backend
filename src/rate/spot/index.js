@@ -58,27 +58,6 @@ const Mutation = extendType({
         return value
       },
     })
-    t.nonNull.field('addSessionRate', {
-      type: 'SessionRate',
-      args: {
-        rate: nonNull(floatArg()),
-        sid: nonNull(intArg()),
-        cid: nonNull(intArg()),
-      },
-      resolve: async (_, args, context) => {
-        const value = await context.prisma.sessionRate.create({
-          data: {
-            rate: args.rate,
-            currencyId: args.cid,
-            sessionId: args.sid,
-          },
-        })
-        context.pubsub.publish('SPOT_RATE', {
-          data: value,
-        })
-        return value
-      },
-    })
   },
 })
 

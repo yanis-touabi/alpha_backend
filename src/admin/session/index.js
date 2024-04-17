@@ -1,4 +1,12 @@
-const { objectType, nonNull, intArg, arg, list } = require('nexus')
+const {
+  objectType,
+  nonNull,
+  intArg,
+  arg,
+  list,
+  floatArg,
+  stringArg,
+} = require('nexus')
 const { DateTime } = require('../../utils/types')
 const { getUserType, getUserId } = require('../../auth/jwt')
 const { GraphQLError } = require('graphql')
@@ -79,8 +87,173 @@ const Mutation = objectType({
         return session
       },
     })
+
+    t.field('addSessionRate', {
+      type: 'Boolean',
+      args: {
+        data: list(arg({ type: 'SessionRateInput' })),
+        sid: nonNull(intArg()),
+        currentMarket: nonNull(intArg()),
+      },
+      resolve: async (_, args, context) => {
+        const data = args.data
+        const userId = getUserId(context)
+
+        // check if he is an admin
+        const admin = await context.prisma.admin.findUnique({
+          where: {
+            userId: userId,
+          },
+        })
+
+        if (!admin) {
+          return new GraphQLError(
+            'you do not have a permission to add a session rate',
+          )
+        }
+
+        // get the Session
+        const sessionId = await context.prisma.session.findFirst({
+          where: {
+            id: args.sid,
+          },
+          include: {
+            markets: {
+              include: {
+                market: true,
+              },
+            },
+          },
+        })
+
+        // get the UserSession that are inside the Session
+        const userSessions = await context.prisma.userSession.findMany({
+          where: {
+            sessionId: args.sid,
+            isLoggedIn: true,
+          },
+        })
+
+        const list_userSession = []
+
+        userSessions.map(async (userSession) => {
+          list_userSession.push(userSession.id)
+        })
+
+        let value = null
+
+        for (let i = 0; i < data.length; i++) {
+          const currencyId = data[i].currencyId
+          const rate = data[i].rate
+          if (args.currentMarket == 1 || args.currentMarket == 2) {
+            value = await context.prisma.sessionRate.create({
+              data: {
+                rate: rate,
+                currencyId: currencyId,
+                sessionId: args.sid,
+              },
+            })
+          }
+          if (args.currentMarket == 3 || args.currentMarket == 2) {
+            const data = []
+            const tenors = await context.prisma.tenor.findMany({})
+            let item = tenors.map((tenor, i) => ({
+              rate: rate,
+              currencyId: currencyId,
+              sessionId: args.sid,
+              tenorId: tenor.id,
+            }))
+
+            value = await context.prisma.sessionMmkRate.createMany({
+              data: item,
+            })
+          }
+
+          await initGame({
+            prisma: context.prisma,
+            userSessionsId: list_userSession,
+            sessionId: args.sid,
+            currencyId: currencyId,
+            market: args.currentMarket,
+          })
+        }
+        return value ? true : false
+      },
+    })
   },
 })
+
+const initGame = async ({
+  prisma,
+  market,
+  userSessionsId = [],
+  sessionId,
+  currencyId,
+}) => {
+  const data = []
+  if (market == 1) {
+    const rate = await prisma.spotLastSessionRate.findMany({
+      where: {
+        sessionId: sessionId,
+        currencyId: currencyId,
+      },
+    })
+    let item = userSessionsId.map((userSessionId, i) => ({
+      avgSell: rate[0].rate,
+      avgBuy: rate[0].rate,
+      currencyId: currencyId,
+      userSessionId: userSessionId,
+    }))
+    data.push(
+      prisma.spotUserScore.createMany({
+        data: item,
+      }),
+    )
+  } else if (market == 3) {
+    const rate = await prisma.mmkLastSessionRate.findMany({
+      where: {
+        sessionId: sessionId,
+        currencyId: currencyId,
+      },
+    })
+    const item = rate.flatMap((rateObj) =>
+      userSessionsId.map((userSessionId) => ({
+        avgLoan: rateObj.rate,
+        avgDeposit: rateObj.rate,
+        currencyId: currencyId,
+        userSessionId: userSessionId,
+      })),
+    )
+    data.push(
+      prisma.mmkUserScore.createMany({
+        data: item,
+      }),
+    )
+  } else if (market == 2) {
+    const rate = await prisma.fwdLastSessionRate.findMany({
+      where: {
+        sessionId: sessionId,
+        currencyId: currencyId,
+      },
+    })
+    const item = rate.flatMap((rateObj) =>
+      userSessionsId.map((userSessionId) => ({
+        avgBid: rateObj.rate,
+        avgAsk: rateObj.rate,
+        currencyId: currencyId,
+        userSessionId: userSessionId,
+      })),
+    )
+    data.push(
+      prisma.fwdUserScore.createMany({
+        data: item,
+      }),
+    )
+  }
+  if (data.length > 0) {
+    await prisma.$transaction(data)
+  }
+}
 
 module.exports = {
   Query,
