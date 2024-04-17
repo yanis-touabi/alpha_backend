@@ -728,6 +728,7 @@ const MmkMarketRate = objectType({
     t.int('userSessionId')
     t.int('userId')
     t.string('email')
+    t.boolean('type')
     t.boolean('baned')
     t.field('created', { type: 'DateTime' })
     t.field('lastLogin', { type: 'DateTime' })

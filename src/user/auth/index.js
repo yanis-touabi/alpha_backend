@@ -326,11 +326,37 @@ const Mutation = extendType({
                       id: id,
                     },
                   })
-                  .then(() => {
-                    context.pubsub.publish('bestmarket')
-                    context.pubsub.publish('updatemarket')
-                    context.pubsub.publish('bestmarketsession')
-                    context.pubsub.publish('admintraders')
+                  .then(async (e) => {
+                    let values0 = await context.prisma.spotMarketRate.findMany({
+                      where: {
+                        userSessionId: userSession.id,
+                      },
+                    })
+                    let values1 = await context.prisma.fwdMarketRate.findMany({
+                      where: {
+                        userSessionId: userSession.id,
+                      },
+                    })
+                    let values2 = await context.prisma.mmkMarketRate.findMany({
+                      where: {
+                        userSessionId: userSession.id,
+                      },
+                    })
+                    values0.map(v => {
+                      context.pubsub.publish('SPOT_MARKET', {
+                        data: { ...v },
+                      })
+                    })
+                    values1.map(v => {
+                      context.pubsub.publish('FWD_MARKET', {
+                        data: { ...v },
+                      })
+                    })
+                    values2.map(v => {
+                      context.pubsub.publish('MMK_MARKET', {
+                        data: { ...v },
+                      })
+                    })
                   })
                   .catch((e) => {
                   })
@@ -382,7 +408,6 @@ const Mutation = extendType({
       type: 'Token',
       resolve: async (_parent, args, context) => {
         const userId = getUserId(context)
-
         await context.prisma.userSession.update({
           data: {
             isLoggedIn: false,
@@ -398,6 +423,21 @@ const Mutation = extendType({
             id: tokenId,
           },
         })
+        let values0 = await context.prisma.spotMarketRate.findMany({
+          where: {
+            userSessionId: userId,
+          },
+        })
+        let values1 = await context.prisma.fwdMarketRate.findMany({
+          where: {
+            userSessionId: userId,
+          },
+        })
+        let values2 = await context.prisma.mmkMarketRate.findMany({
+          where: {
+            userSessionId: userId,
+          },
+        })
         context.prisma.socketToken
           .delete({
             where: {
@@ -405,16 +445,23 @@ const Mutation = extendType({
             },
           })
           .then((e) => {
-            context.pubsub.publish('bestmarket')
-            context.pubsub.publish('updatemarket')
-            context.pubsub.publish('admintraders')
-            context.pubsub.publish('bestmarketsession')
+            values0.map(v => {
+              context.pubsub.publish('SPOT_MARKET', {
+                data: { ...v, type: true },
+              })
+            })
+            values1.map(v => {
+              context.pubsub.publish('FWD_MARKET', {
+                data: { ...v, type: true },
+              })
+            })
+            values2.map(v => {
+              context.pubsub.publish('MMK_MARKET', {
+                data: { ...v, type: true },
+              })
+            })
           })
           .catch((e) => {
-            context.pubsub.publish('bestmarket')
-            context.pubsub.publish('updatemarket')
-            context.pubsub.publish('admintraders')
-            context.pubsub.publish('bestmarketsession')
           })
         return value
       },
@@ -510,6 +557,7 @@ const Mutation = extendType({
         //     userId: userSession.id
         //   }
         // }).then(() => {
+
         context.prisma.socketToken
           .create({
             data: {
@@ -518,17 +566,39 @@ const Mutation = extendType({
               userId: userSession.id,
             },
           })
-          .then((e) => {
-            context.pubsub.publish('bestmarket')
-            context.pubsub.publish('updatemarket')
-            context.pubsub.publish('admintraders')
-            context.pubsub.publish('bestmarketsession')
+          .then(async (e) => {
+            let values0 = await context.prisma.spotMarketRate.findMany({
+              where: {
+                userSessionId: userSession.id,
+              },
+            })
+            let values1 = await context.prisma.fwdMarketRate.findMany({
+              where: {
+                userSessionId: userSession.id,
+              },
+            })
+            let values2 = await context.prisma.mmkMarketRate.findMany({
+              where: {
+                userSessionId: userSession.id,
+              },
+            })
+            values0.map(v => {
+              context.pubsub.publish('SPOT_MARKET', {
+                data: { ...v },
+              })
+            })
+            values1.map(v => {
+              context.pubsub.publish('FWD_MARKET', {
+                data: { ...v },
+              })
+            })
+            values2.map(v => {
+              context.pubsub.publish('MMK_MARKET', {
+                data: { ...v },
+              })
+            })
           })
           .catch((e) => {
-            context.pubsub.publish('bestmarket')
-            context.pubsub.publish('updatemarket')
-            context.pubsub.publish('admintraders')
-            context.pubsub.publish('bestmarketsession')
           })
         // })
         return value

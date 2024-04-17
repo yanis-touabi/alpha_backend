@@ -157,8 +157,8 @@ const fwdMutation = extendType({
         const transaction = await context.prisma.fwdTransaction.create({
           data: {
             type: args.type,
-            bestFwdRateAskId: ask?.id,
-            bestFwdRateBidId: bid?.id,
+            bestFwdRateAskId: ask?.bestFwdId,
+            bestFwdRateBidId: bid?.bestFwdId,
           },
         })
 

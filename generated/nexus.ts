@@ -480,6 +480,7 @@ export interface NexusGenObjects {
     sessionId?: number | null; // Int
     tenor?: number | null; // Int
     tenorId?: number | null; // Int
+    type?: boolean | null; // Boolean
     userId?: number | null; // Int
     userSessionId?: number | null; // Int
     vDeposit?: number | null; // Float
@@ -807,6 +808,7 @@ export interface NexusGenObjects {
     sessionId?: number | null; // Int
     tenor?: number | null; // Int
     tenorId?: number | null; // Int
+    type?: boolean | null; // Boolean
     userId?: number | null; // Int
     userSessionId?: number | null; // Int
   }
@@ -1149,6 +1151,7 @@ export interface NexusGenObjects {
     lastLogin?: NexusGenScalars['DateTime'] | null; // DateTime
     sell?: number | null; // Float
     sessionId?: number | null; // Int
+    type?: boolean | null; // Boolean
     userId?: number | null; // Int
     userSessionId?: number | null; // Int
   }
@@ -1656,6 +1659,7 @@ export interface NexusGenFieldTypes {
     sessionId: number | null; // Int
     tenor: number | null; // Int
     tenorId: number | null; // Int
+    type: boolean | null; // Boolean
     userId: number | null; // Int
     userSessionId: number | null; // Int
     vDeposit: number | null; // Float
@@ -2047,6 +2051,7 @@ export interface NexusGenFieldTypes {
     sessionId: number | null; // Int
     tenor: number | null; // Int
     tenorId: number | null; // Int
+    type: boolean | null; // Boolean
     userId: number | null; // Int
     userSessionId: number | null; // Int
   }
@@ -2616,6 +2621,7 @@ export interface NexusGenFieldTypes {
     market: number | null; // Int
     sell: number | null; // Float
     sessionId: number | null; // Int
+    type: boolean | null; // Boolean
     userId: number | null; // Int
     userSessionId: number | null; // Int
   }
@@ -3167,6 +3173,7 @@ export interface NexusGenFieldTypeNames {
     sessionId: 'Int'
     tenor: 'Int'
     tenorId: 'Int'
+    type: 'Boolean'
     userId: 'Int'
     userSessionId: 'Int'
     vDeposit: 'Float'
@@ -3558,6 +3565,7 @@ export interface NexusGenFieldTypeNames {
     sessionId: 'Int'
     tenor: 'Int'
     tenorId: 'Int'
+    type: 'Boolean'
     userId: 'Int'
     userSessionId: 'Int'
   }
@@ -4127,6 +4135,7 @@ export interface NexusGenFieldTypeNames {
     market: 'Int'
     sell: 'Float'
     sessionId: 'Int'
+    type: 'Boolean'
     userId: 'Int'
     userSessionId: 'Int'
   }
