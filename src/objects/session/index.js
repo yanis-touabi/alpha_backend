@@ -843,7 +843,7 @@ const GraphItem = objectType({
   definition(t) {
     t.nonNull.int('id')
     t.string('title')
-  }
+  },
 })
 
 const Graph = objectType({
@@ -916,6 +916,8 @@ const Spread = objectType({
   definition(t) {
     t.nonNull.int('id')
     t.string('value')
+    t.int('sessionId')
+    t.field('date', { type: 'DateTime' })
   },
 })
 

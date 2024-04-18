@@ -1221,7 +1221,9 @@ export interface NexusGenObjects {
     type?: boolean | null; // Boolean
   }
   Spread: { // root type
+    date?: NexusGenScalars['DateTime'] | null; // DateTime
     id: number; // Int!
+    sessionId?: number | null; // Int
     value?: string | null; // String
   }
   Subscription: {};
@@ -2223,7 +2225,6 @@ export interface NexusGenFieldTypes {
     createNews: NexusGenRootTypes['News']; // News!
     createSpotCorporate: NexusGenRootTypes['SpotBestDealers'] | null; // SpotBestDealers
     createUserSession: NexusGenRootTypes['UserSession']; // UserSession!
-    editDirectAmount: NexusGenRootTypes['Session']; // Session!
     heartbreak: boolean | null; // Boolean
     isClosedSession: NexusGenRootTypes['SessionConfig']; // SessionConfig!
     loadSessionById: NexusGenRootTypes['Session'] | null; // Session
@@ -2375,6 +2376,7 @@ export interface NexusGenFieldTypes {
     loadMySession: NexusGenRootTypes['Session'] | null; // Session
     loadMySessions: NexusGenRootTypes['UserSession'][]; // [UserSession!]!
     loadSession: NexusGenRootTypes['Session'] | null; // Session
+    loadSessionCurrencies: NexusGenRootTypes['SessionRate'][]; // [SessionRate!]!
     loadSessions: NexusGenRootTypes['Session'][]; // [Session!]!
     loadSpotBestMarket: NexusGenRootTypes['SpotBestMarketRate'][]; // [SpotBestMarketRate!]!
     loadSpotBlotter: NexusGenRootTypes['SpotBlotter'][]; // [SpotBlotter!]!
@@ -2703,7 +2705,9 @@ export interface NexusGenFieldTypes {
     type: boolean | null; // Boolean
   }
   Spread: { // field return type
+    date: NexusGenScalars['DateTime'] | null; // DateTime
     id: number; // Int!
+    sessionId: number | null; // Int
     value: string | null; // String
   }
   Subscription: { // field return type
@@ -2713,6 +2717,7 @@ export interface NexusGenFieldTypes {
     subscribeAdminMarketRate: NexusGenRootTypes['MarketRateType'] | null; // MarketRateType
     subscribeAdminTraders: NexusGenRootTypes['TraderType'] | null; // TraderType
     subscribeCloseSession: NexusGenRootTypes['SessionCloseRate'] | null; // SessionCloseRate
+    subscribeEditSpread: NexusGenRootTypes['Spread']; // Spread!
     subscribeFairValue: Array<NexusGenRootTypes['FairValue'] | null>; // [FairValue]!
     subscribeFwdBestMatketRate: Array<NexusGenRootTypes['FwdBestMarketRate'] | null>; // [FwdBestMarketRate]!
     subscribeFwdBlotter: NexusGenRootTypes['FwdBlotter'] | null; // FwdBlotter
@@ -3737,7 +3742,6 @@ export interface NexusGenFieldTypeNames {
     createNews: 'News'
     createSpotCorporate: 'SpotBestDealers'
     createUserSession: 'UserSession'
-    editDirectAmount: 'Session'
     heartbreak: 'Boolean'
     isClosedSession: 'SessionConfig'
     loadSessionById: 'Session'
@@ -3889,6 +3893,7 @@ export interface NexusGenFieldTypeNames {
     loadMySession: 'Session'
     loadMySessions: 'UserSession'
     loadSession: 'Session'
+    loadSessionCurrencies: 'SessionRate'
     loadSessions: 'Session'
     loadSpotBestMarket: 'SpotBestMarketRate'
     loadSpotBlotter: 'SpotBlotter'
@@ -4217,7 +4222,9 @@ export interface NexusGenFieldTypeNames {
     type: 'Boolean'
   }
   Spread: { // field return type name
+    date: 'DateTime'
     id: 'Int'
+    sessionId: 'Int'
     value: 'String'
   }
   Subscription: { // field return type name
@@ -4227,6 +4234,7 @@ export interface NexusGenFieldTypeNames {
     subscribeAdminMarketRate: 'MarketRateType'
     subscribeAdminTraders: 'TraderType'
     subscribeCloseSession: 'SessionCloseRate'
+    subscribeEditSpread: 'Spread'
     subscribeFairValue: 'FairValue'
     subscribeFwdBestMatketRate: 'FwdBestMarketRate'
     subscribeFwdBlotter: 'FwdBlotter'
@@ -4475,10 +4483,6 @@ export interface NexusGenArgTypes {
       id: number; // Int!
       session: string; // String!
     }
-    editDirectAmount: { // args
-      directAmount: number; // Int!
-      sessionId: number; // Int!
-    }
     isClosedSession: { // args
       id: number; // Int!
     }
@@ -4670,6 +4674,9 @@ export interface NexusGenArgTypes {
     }
     loadSession: { // args
       id?: number | null; // Int
+    }
+    loadSessionCurrencies: { // args
+      sessionId: number; // Int!
     }
     loadSpotMarketRate: { // args
       currencyId: number; // Int!

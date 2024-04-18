@@ -12,17 +12,19 @@ const { getUserSessionId, getSession } = require('../../../utils/index.js')
 const { updateMmkScore } = require('../../../utils/types.js')
 
 /**
- * @namespace CorporateMmk
+ * @namespace CorporateMmkQuery
  */
 
 const corporateQuery = extendType({
   type: 'Query',
   definition(t) {
     /**
-     * Retrieves a list of all completed phone call transactions in the corporate context.
-     * @returns {MmkCorporate[]} List of completed phone call transactions.
-     * @memberOf CorporateMmk
-     * @name BlotterMmk
+     * Retrieves a list of completed phone call transactions in the corporate context for a specific session.
+     * @param {object} args - The input arguments for the query.
+     * @param {int} args.sessionId - The ID of the session to filter by.
+     * @returns {MmkBlotter[]} List of completed phone call transactions for the specified session in the corporate context.
+     * @memberOf CorporateMmkQuery
+     * @name loadMmkSessionCorporate
      * @function
      */
     t.list.field('loadMmkSessionCorporate', {
@@ -42,12 +44,10 @@ const corporateQuery = extendType({
     })
 
     /**
-     * Retrieves a list of completed Corporate Mmk transactions.
-     * @param {boolean} [transactionType] - Filter by transaction type.
-     * @returns {BlotterMmk[]} List of completed Corporate Mmk transactions.
-     * @throws {GraphQLError} Throws an error if the user session is invalid.
-     * @memberOf CorporateMmk
-     * @name loadUserMmkCorporateDeal
+     * Retrieves a list of ongoing phone call transactions in the MMK context.
+     * @returns {MmkBestDealers[]} List of ongoing phone call transactions.
+     * @memberOf CorporateMmkQuery
+     * @name loadMmkCalls
      * @function
      */
     t.nonNull.list.nonNull.field('loadMmkCalls', {
@@ -64,6 +64,16 @@ const corporateQuery = extendType({
       },
     })
 
+    /**
+     * Retrieves a list of completed MMK corporate transactions for a specific user.
+     * @param {object} args - The input arguments for the query.
+     * @param {boolean} args.action - The type of transaction to filter (optional).
+     * @returns {MmkBlotter[]} List of completed MMK corporate transactions.
+     * @throws {GraphQLError} Throws an error if the user session is invalid.
+     * @memberOf CorporateMmkQuery
+     * @name loadMmkUserCorporate
+     * @function
+     */
     t.list.field('loadMmkUserCorporate', {
       type: 'MmkBlotter',
       args: {
@@ -89,6 +99,10 @@ const corporateQuery = extendType({
   },
 })
 
+/**
+ * @namespace CorporateMmkMutation
+ */
+
 const CorporateMutation = extendType({
   type: 'Mutation',
   definition(t) {
@@ -98,9 +112,10 @@ const CorporateMutation = extendType({
      * @param {int} args.amount - The amount of the mmk transaction.
      * @param {int} args.tenorId - The ID of the tenor.
      * @param {int} args.currencyId - The ID of the currency.
+     * @param {int} args.sessionId - The ID of the session.
      * @param {boolean} args.type - The type of the transaction (true = SELL, false = BUY).
      * @returns {MmkCorporate} The newly created corporate mmk transaction.
-     * @memberOf CorporateMmk
+     * @memberOf CorporateMmkMutation
      * @name addCorporateMmk
      * @function
      */
@@ -247,7 +262,7 @@ const CorporateMutation = extendType({
      * @param {int} args.corporateId - The ID of the corporate mmk transaction.
      *
      * @returns {MmkCorporateDeal} The newly created corporate mmk deal.
-     * @memberOf CorporateMmk
+     * @memberOf CorporateMmkMutation
      * @name addCorporateDealMmk
      * @function
      */

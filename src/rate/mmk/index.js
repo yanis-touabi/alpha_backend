@@ -11,12 +11,12 @@ const mmkRateQuery = extendType({
   type: 'Query',
   definition(t) {
     /**
-     * Load MMK rate.
-     * @param {int} args.currencyId - The ID of the session currency.
-     * @param {int} tenorId - The ID of the tenor.
-     * @returns {Array} - A list of MMK rate.
+     * Load MMK rate for the current user and specified currency.
+     * @param {object} args - The input arguments for retrieving MMK rates.
+     * @param {number} args.currencyId - The ID of the currency.
+     * @returns {MmkMarketRate[]} List of MMK rates for the specified currency and user.
      * @memberOf mmkRateQuery
-     * @name loadLastMmkUsersRate
+     * @name loadMmkUserRate
      * @function
      */
     t.nonNull.list.nonNull.field('loadMmkUserRate', {
@@ -34,6 +34,13 @@ const mmkRateQuery = extendType({
         })
       },
     })
+    /**
+     * Load MMK user rank.
+     * @returns {number} The rank of the current user.
+     * @memberOf mmkRateQuery
+     * @name loadMmkUserRank
+     * @function
+     */
     t.int('loadMmkUserRank', {
       resolve: async (_, args, context) => {
         const userId = getUserId(context)
@@ -48,6 +55,13 @@ const mmkRateQuery = extendType({
         return item?.rank ?? 0
       },
     })
+    /**
+     * Load MMK user positions.
+     * @returns {MmkPosition[]} List of MMK positions for the current user.
+     * @memberOf mmkRateQuery
+     * @name loadUserMmkPosition
+     * @function
+     */
     t.nonNull.list.nonNull.field('loadUserMmkPosition', {
       type: 'MmkPosition',
       resolve: async (_, args, context) => {
@@ -63,6 +77,16 @@ const mmkRateQuery = extendType({
         return item
       },
     })
+    /**
+     * Load MMK user position by currency and tenor.
+     * @param {object} args - The input arguments for retrieving MMK positions.
+     * @param {number} args.currencyId - The ID of the currency.
+     * @param {number} args.tenorId - The ID of the tenor.
+     * @returns {MmkPosition} The MMK position for the current user, currency, and tenor.
+     * @memberOf mmkRateQuery
+     * @name loadUserMmkPositionByTenor
+     * @function
+     */
     t.nonNull.field('loadUserMmkPositionByTenor', {
       type: 'MmkPosition',
       args: {
@@ -81,6 +105,15 @@ const mmkRateQuery = extendType({
         return item
       },
     })
+    /**
+     * Load MMK market rates by user session ID.
+     * @param {object} args - The input arguments for retrieving MMK rates.
+     * @param {number} args.userSessionId - The ID of the user session.
+     * @returns {MmkMarketRate[]} List of MMK rates for the specified user session.
+     * @memberOf mmkRateQuery
+     * @name loadMmkUserRateById
+     * @function
+     */
     t.nonNull.list.nonNull.field('loadMmkUserRateById', {
       type: 'MmkMarketRate',
       args: {
@@ -97,6 +130,16 @@ const mmkRateQuery = extendType({
         return value
       },
     })
+    /**
+     * Load MMK market rates by currency and tenor.
+     * @param {object} args - The input arguments for retrieving MMK rates.
+     * @param {number} args.currencyId - The ID of the currency.
+     * @param {number} args.tenorId - The ID of the tenor.
+     * @returns {MmkMarketRate[]} List of MMK rates for the specified currency and tenor.
+     * @memberOf mmkRateQuery
+     * @name loadMmkMarketRate
+     * @function
+     */
     t.nonNull.list.nonNull.field('loadMmkMarketRate', {
       type: 'MmkMarketRate',
       args: {
@@ -119,6 +162,17 @@ const mmkRateQuery = extendType({
         return value
       },
     })
+    /**
+     * Load MMK market rates by session, currency, and tenor.
+     * @param {object} args - The input arguments for retrieving MMK rates.
+     * @param {number} args.sessionId - The ID of the session.
+     * @param {number} args.currencyId - The ID of the currency.
+     * @param {number} args.tenorId - The ID of the tenor.
+     * @returns {MmkMarketRate[]} List of MMK rates for the specified session, currency, and tenor.
+     * @memberOf mmkRateQuery
+     * @name loadMmkMarketRateBySession
+     * @function
+     */
     t.nonNull.list.nonNull.field('loadMmkMarketRateBySession', {
       type: 'MmkMarketRate',
       args: {
@@ -137,6 +191,15 @@ const mmkRateQuery = extendType({
         return value
       },
     })
+    /**
+     * Load MMK best market rates by currency.
+     * @param {object} args - The input arguments for retrieving MMK rates.
+     * @param {number} args.currencyId - The ID of the currency.
+     * @returns {MmkBestMarketRate[]} List of MMK best market rates for the specified currency.
+     * @memberOf mmkRateQuery
+     * @name loadMmkBestMarket
+     * @function
+     */
     t.nonNull.list.nonNull.field('loadMmkBestMarket', {
       type: 'MmkBestMarketRate',
       args: {
@@ -168,13 +231,14 @@ const MmkRateMutation = extendType({
   definition(t) {
     /**
      * Add MMK user rate.
-     * @param {float} args.deposit - The deposit rate value.
-     * @param {float} args.loan - The loan rate value.
-     * @param {int} args.tenorId - The ID of the tenor.
-     * @param {int} args.currencyId - The ID of the session currency.
-     * @returns {object} - The created MMK user rate.
+     * @param {object} args - The input arguments for adding the MMK user rate.
+     * @param {number} args.deposit - The deposit rate value.
+     * @param {number} args.loan - The loan rate value.
+     * @param {number} args.tenorId - The ID of the tenor.
+     * @param {number} args.currencyId - The ID of the session currency.
+     * @returns {MmkRate} The created MMK user rate.
      * @memberOf MmkRateMutation
-     * @name addMmkUserRate
+     * @name addUserMmkRate
      * @function
      */
     t.field('addUserMmkRate', {
@@ -245,6 +309,15 @@ const MmkRateMutation = extendType({
         return value
       },
     }),
+      /**
+       * Add MMK rates for a session.
+       * @param {object} args - The input arguments for adding MMK rates for a session.
+       * @param {InputMmkRate[]} args.data - The list of MMK rate data to add.
+       * @returns {SessionMmkRate[]} The list of added session MMK rates.
+       * @memberOf MmkRateMutation
+       * @name addSessionMmkRate
+       * @function
+       */
       t.nonNull.list.nonNull.field('addSessionMmkRate', {
         type: 'SessionMmkRate',
         args: {

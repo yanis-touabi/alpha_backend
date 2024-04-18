@@ -19,10 +19,12 @@ const corporateQuery = extendType({
   type: 'Query',
   definition(t) {
     /**
-     * Retrieves a list of all completed phone call transactions in the corporate context.
-     * @returns {ForwardCorporate[]} List of completed phone call transactions.
+     * Retrieves a list of all completed forward transactions in the corporate context.
+     * @param {object} args - The input arguments for the query.
+     * @param {int} args.sessionId - The ID of the session to filter transactions.
+     * @returns {FwdBlotter[]} List of completed forward transactions.
      * @memberOf CorporateForward
-     * @name BlotterForward
+     * @name loadFwdSessionCorporate
      * @function
      */
     t.list.field('loadFwdSessionCorporate', {
@@ -42,12 +44,10 @@ const corporateQuery = extendType({
     })
 
     /**
-     * Retrieves a list of completed Corporate Fwd transactions.
-     * @param {boolean} [transactionType] - Filter by transaction type.
-     * @returns {BlotterFwd[]} List of completed Corporate Fwd transactions.
-     * @throws {GraphQLError} Throws an error if the user session is invalid.
-     * @memberOf CorporateFwd
-     * @name loadUserFwdCorporateDeal
+     * Retrieves a list of active forward dealer calls for the current session.
+     * @returns {FwdBestDealers[]} List of active forward dealer calls.
+     * @memberOf CorporateForward
+     * @name loadFwdCalls
      * @function
      */
     t.nonNull.list.nonNull.field('loadFwdCalls', {
@@ -107,10 +107,11 @@ const CorporateMutation = extendType({
      * @param {int} args.amount - The amount of the forward transaction.
      * @param {int} args.tenorId - The ID of the tenor.
      * @param {int} args.currencyId - The ID of the currency.
+     * @param {int} args.sessionId - The ID of the session.
      * @param {boolean} args.type - The type of the transaction (true = SELL, false = BUY).
      * @returns {ForwardCorporate} The newly created corporate forward transaction.
      * @memberOf CorporateForward
-     * @name addCorporateForward
+     * @name createFwdCorporate
      * @function
      */
     t.field('createFwdCorporate', {
@@ -148,7 +149,6 @@ const CorporateMutation = extendType({
             ask = best[0]
           }
         } else {
-          console.log('rani hna')
           return new GraphQLError('You cant do this transaction')
         }
 
@@ -243,13 +243,13 @@ const CorporateMutation = extendType({
 
     /**
      * Creates a new deal for a corporate forward transaction.
-     *
-     * @param {float} args.price - The price of the deal.
-     * @param {int} args.corporateId - The ID of the corporate forward transaction.
-     *
-     * @returns {ForwardCorporateDeal} The newly created corporate forward deal.
+     * @param {object} args - The input arguments for adding the deal.
+     * @param {float} args.spot - The spot value for the deal.
+     * @param {float} args.deposit - The deposit value for the deal.
+     * @param {float} args.loan - The loan value for the deal.
+     * @param {int} args.corporateId - The ID of the corporate entity for the deal.
      * @memberOf CorporateForward
-     * @name addCorporateDealForward
+     * @name addFwdCorporateDeal
      * @function
      */
     t.field('addFwdCorporateDeal', {

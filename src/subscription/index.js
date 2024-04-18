@@ -573,6 +573,23 @@ const Subscription = subscriptionType({
         return payload
       },
     })
+
+    t.nonNull.field('subscribeEditSpread', {
+      type: 'Spread',
+      subscribe: (payload, args, ctx) => {
+        const session = getSocketSession(ctx)
+        return pipe(
+          ctx.pubsub.asyncIterator('EDIT_SPREAD'),
+          map((payload) => payload.data),
+          filter((payload) => {
+            return payload.sessionId == session.id
+          }),
+        )
+      },
+      resolve: (payload) => {
+        return payload
+      },
+    })
   },
 })
 

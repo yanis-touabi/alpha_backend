@@ -1087,7 +1087,6 @@ type Mutation {
   createNews(name: String!, sid: Int!): News!
   createSpotCorporate(amount: Int!, currencyId: Int!, sessionId: Int!, type: Boolean!): SpotBestDealers
   createUserSession(code: String!, id: Int!, session: String!): UserSession!
-  editDirectAmount(directAmount: Int!, sessionId: Int!): Session!
   heartbreak: Boolean
   isClosedSession(id: Int!): SessionConfig!
   loadSessionById: Session
@@ -1252,6 +1251,7 @@ type Query {
   loadMySession: Session
   loadMySessions: [UserSession!]!
   loadSession(id: Int): Session
+  loadSessionCurrencies(sessionId: Int!): [SessionRate!]!
   loadSessions: [Session!]!
   loadSpotBestMarket: [SpotBestMarketRate!]!
   loadSpotBlotter: [SpotBlotter!]!
@@ -1671,7 +1671,9 @@ type SpotTransactionRate {
 }
 
 type Spread {
+  date: DateTime
   id: Int!
+  sessionId: Int
   value: String
 }
 
@@ -1690,6 +1692,7 @@ type Subscription {
   subscribeAdminMarketRate(currencyId: Int!, marketId: Int!, sessionId: Int!, tenorId: Int!): MarketRateType
   subscribeAdminTraders(marketId: Int!, sessionId: Int!): TraderType
   subscribeCloseSession: SessionCloseRate
+  subscribeEditSpread: Spread!
   subscribeFairValue(currencyId: Int!): [FairValue]!
   subscribeFwdBestMatketRate: [FwdBestMarketRate]!
   subscribeFwdBlotter: FwdBlotter

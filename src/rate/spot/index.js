@@ -2,9 +2,22 @@ const { nonNull, extendType, arg, intArg, floatArg } = require('nexus')
 const { getUserId } = require('../../auth/jwt')
 const { getSession } = require('../../utils')
 
+/**
+ * @namespace SpotRate
+ */
+
 const Mutation = extendType({
   type: 'Mutation',
   definition(t) {
+    /**
+     * Adds a new spot market rate for the current user.
+     * @param {object} args - The input arguments for adding a spot market rate.
+     * @param {RateInput} args.data - The data for the new spot market rate.
+     * @returns {SpotMarketRate} The newly created spot market rate.
+     * @memberOf SpotRate
+     * @name addUserSpotRate
+     * @function
+     */
     t.nonNull.field('addUserSpotRate', {
       type: 'SpotMarketRate',
       args: {
@@ -63,6 +76,13 @@ const Mutation = extendType({
 const Query = extendType({
   type: 'Query',
   definition(t) {
+    /**
+     * Retrieves a list of spot market rates for the current user.
+     * @returns {SpotMarketRate[]} List of spot market rates for the current user.
+     * @memberOf SpotRate
+     * @name loadSpotUserRate
+     * @function
+     */
     t.nonNull.list.nonNull.field('loadSpotUserRate', {
       type: 'SpotMarketRate',
       resolve: async (_, args, context) => {
@@ -75,6 +95,13 @@ const Query = extendType({
         return value
       },
     })
+    /**
+     * Retrieves the spot market rate rank for the current user.
+     * @returns {number} The spot market rate rank for the current user.
+     * @memberOf SpotRate
+     * @name loadSpotUserRank
+     * @function
+     */
     t.int('loadSpotUserRank', {
       resolve: async (_, args, context) => {
         const userId = getUserId(context)
@@ -89,6 +116,13 @@ const Query = extendType({
         return item?.rank ?? 0
       },
     })
+    /**
+     * Retrieves a list of spot positions for the current user.
+     * @returns {SpotPosition[]} List of spot positions for the current user.
+     * @memberOf SpotRate
+     * @name loadUserSpotPosition
+     * @function
+     */
     t.nonNull.list.nonNull.field('loadUserSpotPosition', {
       type: 'SpotPosition',
       resolve: async (_, args, context) => {
@@ -104,6 +138,15 @@ const Query = extendType({
         return []
       },
     })
+    /**
+     * Retrieves the spot position for the current user and specified currency.
+     * @param {object} args - The input arguments for retrieving the spot position.
+     * @param {number} args.currencyId - The ID of the currency.
+     * @returns {SpotPosition} The spot position for the current user and specified currency.
+     * @memberOf SpotRate
+     * @name loadUserSpotPositionByCurrency
+     * @function
+     */
     t.field('loadUserSpotPositionByCurrency', {
       type: 'SpotPosition',
       args: {
@@ -121,6 +164,15 @@ const Query = extendType({
       },
     })
 
+    /**
+     * Retrieves a list of spot market rates for a specific user session ID.
+     * @param {object} args - The input arguments for retrieving spot market rates.
+     * @param {number} args.userSessionId - The ID of the user session.
+     * @returns {SpotMarketRate[]} List of spot market rates for the specified user session ID.
+     * @memberOf SpotRate
+     * @name loadSpotUserRateById
+     * @function
+     */
     t.nonNull.list.nonNull.field('loadSpotUserRateById', {
       type: 'SpotMarketRate',
       args: {
@@ -138,6 +190,15 @@ const Query = extendType({
       },
     })
 
+    /**
+     * Retrieves a list of spot market rates for a specific currency, excluding the current user.
+     * @param {object} args - The input arguments for retrieving spot market rates.
+     * @param {number} args.currencyId - The ID of the currency.
+     * @returns {SpotMarketRate[]} List of spot market rates for the specified currency.
+     * @memberOf SpotRate
+     * @name loadSpotMarketRate
+     * @function
+     */
     t.nonNull.list.nonNull.field('loadSpotMarketRate', {
       type: 'SpotMarketRate',
       args: {
@@ -159,6 +220,16 @@ const Query = extendType({
       },
     })
 
+    /**
+     * Retrieves a list of spot market rates for a specific session and currency.
+     * @param {object} args - The input arguments for retrieving spot market rates.
+     * @param {number} args.sessionId - The ID of the session.
+     * @param {number} args.currencyId - The ID of the currency.
+     * @returns {SpotMarketRate[]} List of spot market rates for the specified session and currency.
+     * @memberOf SpotRate
+     * @name loadSpotMarketRateBySession
+     * @function
+     */
     t.nonNull.list.nonNull.field('loadSpotMarketRateBySession', {
       type: 'SpotMarketRate',
       args: {
@@ -176,6 +247,13 @@ const Query = extendType({
       },
     })
 
+    /**
+     * Retrieves a list of best spot market rates for the current session.
+     * @returns {SpotBestMarketRate[]} List of best spot market rates for the current session.
+     * @memberOf SpotRate
+     * @name loadSpotBestMarket
+     * @function
+     */
     t.nonNull.list.nonNull.field('loadSpotBestMarket', {
       type: 'SpotBestMarketRate',
       resolve: async (_, args, context) => {

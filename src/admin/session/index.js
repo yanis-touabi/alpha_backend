@@ -11,9 +11,22 @@ const { DateTime } = require('../../utils/types')
 const { getUserType, getUserId } = require('../../auth/jwt')
 const { GraphQLError } = require('graphql')
 
+/**
+ * @namespace SessionQueries
+ */
+
 const Query = objectType({
   name: 'Query',
   definition(t) {
+    /**
+     * Loads a list of sessions based on the user type.
+     * For superusers, it returns all sessions with detailed information.
+     * For admin users, it returns sessions associated with the admin user.
+     * @returns {Session[]} The list of sessions.
+     * @memberOf SessionQueries
+     * @name loadSessions
+     * @function
+     */
     t.nonNull.list.nonNull.field('loadSessions', {
       type: 'Session',
       resolve: async (_, args, context) => {
@@ -62,32 +75,46 @@ const Query = objectType({
   },
 })
 
+/**
+ * @namespace SessionMutations
+ */
+
 const Mutation = objectType({
   name: 'Mutation',
   definition(t) {
-    t.nonNull.field('editDirectAmount', {
-      type: 'Session',
-      args: {
-        sessionId: nonNull(intArg()),
-        directAmount: nonNull(intArg()),
-      },
-      resolve: async (_, args, context) => {
-        console.log('rani hna')
-        const session = await context.prisma.session.update({
-          where: {
-            id: args.sessionId,
-          },
-          data: {
-            direct: args.directAmount,
-          },
-        })
-        if (!session)
-          return new GraphQLError(`Could not find session with id: ${args.sid}`)
+    // t.nonNull.field('editDirectAmount', {
+    //   type: 'Session',
+    //   args: {
+    //     sessionId: nonNull(intArg()),
+    //     directAmount: nonNull(intArg()),
+    //   },
+    //   resolve: async (_, args, context) => {
+    //     console.log('rani hna')
+    //     const session = await context.prisma.session.update({
+    //       where: {
+    //         id: args.sessionId,
+    //       },
+    //       data: {
+    //         direct: args.directAmount,
+    //       },
+    //     })
+    //     if (!session)
+    //       return new GraphQLError(`Could not find session with id: ${args.sid}`)
 
-        return session
-      },
-    })
+    //     return session
+    //   },
+    // })
 
+    /**
+     * Adds session rates for currencies and tenors to a session.
+     * @param {SessionRateInput[]} args.data - The list of session rate inputs.
+     * @param {number} args.sid - The ID of the session.
+     * @param {number} args.currentMarket - The ID of the current market.
+     * @returns {Boolean} True if the session rates were added successfully, false otherwise.
+     * @memberOf SessionMutations
+     * @name addSessionRate
+     * @function
+     */
     t.field('addSessionRate', {
       type: 'Boolean',
       args: {

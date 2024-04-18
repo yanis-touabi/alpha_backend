@@ -3,6 +3,10 @@ const dayjs = require('dayjs')
 var utc = require('dayjs/plugin/utc')
 //dayjs.extend(utc)
 
+/**
+ * @namespace AdminQueries
+ */
+
 const { sign } = require('jsonwebtoken')
 const { arg, intArg, nonNull, stringArg, extendType, list } = require('nexus')
 const {
@@ -21,6 +25,13 @@ const getRefreshExpiry = () => dayjs().add(20, 'd').toDate()
 const Query = extendType({
   type: 'Query',
   definition(t) {
+    /**
+     * Retrieves information about the currently authenticated admin user.
+     * @returns {UserAdminWithType|null} Information about the admin user, or null if not authenticated.
+     * @memberOf AdminQueries
+     * @name meAdmin
+     * @function
+     */
     t.nullable.field('meAdmin', {
       type: 'UserAdminWithType',
       resolve: async (parent, args, context) => {
@@ -39,6 +50,13 @@ const Query = extendType({
         }
       },
     })
+    /**
+     * Retrieves a list of all non-superuser admin users.
+     * @returns {UserAdmin[]} List of non-superuser admin users.
+     * @memberOf AdminQueries
+     * @name allAdmins
+     * @function
+     */
     t.nonNull.list.nonNull.field('allAdmins', {
       type: 'UserAdmin',
       resolve: async (_, args, context) => {
@@ -56,10 +74,21 @@ const Query = extendType({
   },
 })
 
+/**
+ * @namespace AdminMutations
+ */
+
 const Mutation = extendType({
   type: 'Mutation',
   definition(t) {
     //Admin
+    /**
+     * Logs out the admin user by updating the 'isAdminLogged' status to false and deleting the token used for authentication.
+     * @returns {Token|null} The deleted token if successful, or null if an error occurs.
+     * @memberOf AdminMutations
+     * @name logoutAdmin
+     * @function
+     */
     t.field('logoutAdmin', {
       type: 'Token',
       resolve: async (_parent, args, context) => {
@@ -89,6 +118,15 @@ const Mutation = extendType({
       },
     })
 
+    /**
+     * Logs in an admin user by checking the provided email and password, and returns an authentication token if successful.
+     * @param {string} args.email - The email of the admin user.
+     * @param {string} args.password - The password of the admin user.
+     * @returns {AuthAdminPayload} The authentication payload containing the token and user information.
+     * @memberOf AdminMutations
+     * @name loginAdmin
+     * @function
+     */
     t.field('loginAdmin', {
       type: 'AuthAdminPayload',
       args: {
@@ -133,6 +171,13 @@ const Mutation = extendType({
       },
     })
 
+    /**
+     * Refreshes the authentication token for the currently logged-in admin user.
+     * @returns {AuthAdminPayload} The refreshed authentication payload containing the new token and user information.
+     * @memberOf AdminMutations
+     * @name refreshAdmin
+     * @function
+     */
     t.field('refrechAdmin', {
       type: 'AuthAdminPayload',
       resolve: async (_parent, args, context) => {
@@ -164,6 +209,14 @@ const Mutation = extendType({
       },
     })
 
+    /**
+     * Creates a new admin user with the provided data.
+     * @param {AdminCreateInput} args.data - The data for creating the new admin user.
+     * @returns {UserAdmin} The newly created admin user.
+     * @memberOf AdminMutations
+     * @name createAdmin
+     * @function
+     */
     t.nonNull.field('createAdmin', {
       type: 'UserAdmin',
       args: {
@@ -211,6 +264,17 @@ const Mutation = extendType({
       },
     })
 
+    /**
+     * Modifies an existing admin user with the provided data.
+     * @param {AdminModifyInput} args.data - The data for modifying the existing admin user.
+     * @param {int} args.permissionLevel - The new permission level for the admin user.
+     * @param {list[]} args.sessions - The list of session IDs for the admin user.
+     * @param {int} args.id - The ID of the admin user to modify.
+     * @returns {Admin} The modified admin user.
+     * @memberOf AdminMutations
+     * @name modifyAdmin
+     * @function
+     */
     t.field('modifyAdmin', {
       type: 'Admin',
       args: {

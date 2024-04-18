@@ -65,12 +65,10 @@ const NegotiateSpotMutation = extendType({
     /**
      * Add a negotiated SPOT transaction.
      * @param {float} args.amount - The amount for the negotiated SPOT transaction.
-     * @param {int} args.recipientId - The ID of the recipient.
      * @param {int} args.senderId - The ID of the sender.
-     * @param {int} args.tenorId - The ID of the tenor.
-     * @param {int} args.sessionCurrencyId - The ID of the session currency.
-     * @param {boolean} args.type - The type of the transaction (true for sell, false for buy).
+     * @param {int} args.currencyId - The ID of the currency.
      * @returns {object} - The created negotiated SPOT transaction.
+     * @throws {GraphQLError} Throws an error if the session rate element is not found.
      * @memberOf NegotiateSpotMutation
      * @name addNegotiateSpot
      * @function
@@ -188,6 +186,17 @@ const NegotiateSpotMutation = extendType({
       },
     })
 
+    /**
+     * Update the sell and buy rates for a negotiated SPOT transaction.
+     * @param {int} args.id - The ID of the negotiation to update.
+     * @param {float} args.sell - The new sell rate for the negotiation.
+     * @param {float} args.buy - The new buy rate for the negotiation.
+     * @returns {NegotiateSpot} - The updated negotiated SPOT transaction.
+     * @throws {GraphQLError} Throws an error if the negotiation element is not found or has already been completed.
+     * @memberOf NegotiateSpotMutation
+     * @name setNegotiateSpot
+     * @function
+     */
     t.field('setNegotiateSpot', {
       type: 'NegotiateSpot',
       args: {
@@ -237,11 +246,13 @@ const NegotiateSpotMutation = extendType({
     })
 
     /**
-     * Accept a negotiated SPOT transaction.
-     * @param {int} args.id - The ID of the negotiation to update.
-     * @returns {object} - The updated negotiated SPOT transaction.
+     * Accepts a negotiated SPOT transaction and updates its status.
+     * @param {int} args.id - The ID of the negotiation to accept.
+     * @param {boolean} args.type - The type of the transaction (true for sell, false for buy).
+     * @returns {SpotBlotter} - The updated negotiated SPOT transaction.
+     * @throws {GraphQLError} Throws an error if the negotiation element is not found or has already been completed.
      * @memberOf NegotiateSpotMutation
-     * @name accept
+     * @name acceptNegotiateSpot
      * @function
      */
     t.field('acceptNegotiateSpot', {

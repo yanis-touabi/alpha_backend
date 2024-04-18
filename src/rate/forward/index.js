@@ -11,12 +11,12 @@ const FwdRateQuery = extendType({
   type: 'Query',
   definition(t) {
     /**
-     * Load MMK rate.
-     * @param {int} args.currencyId - The ID of the session currency.
-     * @param {int} tenorId - The ID of the tenor.
-     * @returns {Array} - A list of MMK rate.
-     * @memberOf fwdRateQuery
-     * @name loadLastFwdUsersRate
+     * Load Fwd user rate.
+     * @param {object} args - The input arguments for loading the Fwd user rate.
+     * @param {number} args.currencyId - The ID of the session currency.
+     * @returns {FwdMarketRate[]} - A list of Fwd user rates.
+     * @memberOf Rate
+     * @name loadFwdUserRate
      * @function
      */
     t.nonNull.list.nonNull.field('loadFwdUserRate', {
@@ -34,6 +34,13 @@ const FwdRateQuery = extendType({
         })
       },
     })
+    /**
+     * Load Fwd user rank.
+     * @returns {number} - The Fwd user rank.
+     * @memberOf Rate
+     * @name loadFwdUserRank
+     * @function
+     */
     t.int('loadFwdUserRank', {
       resolve: async (_, args, context) => {
         const userId = getUserId(context)
@@ -48,6 +55,13 @@ const FwdRateQuery = extendType({
         return item?.rank ?? 0
       },
     })
+    /**
+     * Load user Fwd position.
+     * @returns {FwdPosition[]} - A list of user Fwd positions.
+     * @memberOf Rate
+     * @name loadUserFwdPosition
+     * @function
+     */
     t.nonNull.list.nonNull.field('loadUserFwdPosition', {
       type: 'FwdPosition',
       resolve: async (_, args, context) => {
@@ -63,6 +77,16 @@ const FwdRateQuery = extendType({
         return item
       },
     })
+    /**
+     * Load user Fwd position by tenor.
+     * @param {object} args - The input arguments for loading user Fwd position by tenor.
+     * @param {number} args.currencyId - The ID of the currency.
+     * @param {number} args.tenorId - The ID of the tenor.
+     * @returns {FwdPosition[]} - A list of user Fwd positions by tenor.
+     * @memberOf Rate
+     * @name loadUserFwdPositionByTenor
+     * @function
+     */
     t.nonNull.list.nonNull.field('loadUserFwdPositionByTenor', {
       type: 'FwdPosition',
       args: {
@@ -81,6 +105,15 @@ const FwdRateQuery = extendType({
         return item
       },
     })
+    /**
+     * Load Fwd user rate by ID.
+     * @param {object} args - The input arguments for loading Fwd user rate by ID.
+     * @param {number} args.userSessionId - The ID of the user session.
+     * @returns {FwdMarketRate[]} - A list of Fwd user rates by ID.
+     * @memberOf Rate
+     * @name loadFwdUserRateById
+     * @function
+     */
     t.nonNull.list.nonNull.field('loadFwdUserRateById', {
       type: 'FwdMarketRate',
       args: {
@@ -97,6 +130,16 @@ const FwdRateQuery = extendType({
         return value
       },
     })
+    /**
+     * Load Fwd market rate.
+     * @param {object} args - The input arguments for loading Fwd market rate.
+     * @param {number} args.currencyId - The ID of the currency.
+     * @param {number} args.tenorId - The ID of the tenor.
+     * @returns {FwdMarketRate[]} - A list of Fwd market rates.
+     * @memberOf Rate
+     * @name loadFwdMarketRate
+     * @function
+     */
     t.nonNull.list.nonNull.field('loadFwdMarketRate', {
       type: 'FwdMarketRate',
       args: {
@@ -119,6 +162,17 @@ const FwdRateQuery = extendType({
         return value
       },
     })
+    /**
+     * Load Fwd market rate by session.
+     * @param {object} args - The input arguments for loading Fwd market rate by session.
+     * @param {number} args.sessionId - The ID of the session.
+     * @param {number} args.currencyId - The ID of the currency.
+     * @param {number} args.tenorId - The ID of the tenor.
+     * @returns {FwdMarketRate[]} - A list of Fwd market rates by session.
+     * @memberOf Rate
+     * @name loadFwdMarketRateBySession
+     * @function
+     */
     t.nonNull.list.nonNull.field('loadFwdMarketRateBySession', {
       type: 'FwdMarketRate',
       args: {
@@ -137,6 +191,15 @@ const FwdRateQuery = extendType({
         return value
       },
     })
+    /**
+     * Load best Fwd market rates.
+     * @param {object} args - The input arguments for loading best Fwd market rates.
+     * @param {number} args.currencyId - The ID of the currency.
+     * @returns {FwdBestMarketRate[]} - A list of best Fwd market rates.
+     * @memberOf Rate
+     * @name loadFwdBestMarket
+     * @function
+     */
     t.nonNull.list.nonNull.field('loadFwdBestMarket', {
       type: 'FwdBestMarketRate',
       args: {
@@ -168,17 +231,17 @@ const FwdRateMutation = extendType({
      * @param {Object} args - Input arguments for adding FwdRate.
      * @param {float} args.buy - The bid amount of the FwdRate.
      * @param {float} args.sell - The ask amount of the FwdRate.
-     * @param {float} args.mmkRatevDeposit - The deposit value for MmkUserRate value.
-     * @param {float} args.mmkRatevLoan - The loan value for MmkUserRate value.
-     * @param {float} args.mmkRatecvDeposit - The counter value for deposit in MmkUserRate counter value.
-     * @param {float} args.mmkRatecvLoan - The counter value for loan in MmkUserRate counter value.
+     * @param {float} args.vDeposit - The deposit value for MmkUserRate value.
+     * @param {float} args.vLoan - The loan value for MmkUserRate value.
+     * @param {float} args.cvDeposit - The counter value for deposit in MmkUserRate counter value.
+     * @param {float} args.cvLoan - The counter value for loan in MmkUserRate counter value.
      * @param {int} args.tenorId - The tenorId of the FwdRate.
      * @param {int} args.currencyCvId - The currencyId for Mmk rate conter value.
      *
      * @returns {FwdRateView | null} The new FwdRate added or null if no insertion is performed.
      *
      * @memberOf Rate
-     * @name addFwdRate
+     * @name addUserFwdRate
      * @function
      */
     t.field('addUserFwdRate', {

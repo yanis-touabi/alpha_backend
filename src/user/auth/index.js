@@ -20,11 +20,23 @@ const { getSession } = require('../../utils')
 const getAccessExpiry = () => dayjs().add(1, 'd').toDate()
 const getRefreshExpiry = () => dayjs().add(30, 'd').toDate()
 
+/**
+ * @namespace UserAuthQuery
+ */
+
 const Query = extendType({
   type: 'Query',
 
   /** Admin Function */
   definition(t) {
+    /**
+     * Retrieve all users.
+     *
+     * @returns {User[]} - A list of all users.
+     * @memberOf UserAuthQuery
+     * @name allUsers
+     * @function
+     */
     t.nonNull.list.nonNull.field('allUsers', {
       type: 'User',
       resolve: async (_, args, context) => {
@@ -68,6 +80,14 @@ const Query = extendType({
       },
     })
 
+    /**
+     * Retrieve all online users.
+     *
+     * @returns {UserSession[]} - A list of all online users.
+     * @memberOf UserAuthQuery
+     * @name allOnlineUsers
+     * @function
+     */
     t.nonNull.list.nonNull.field('allOnlineUsers', {
       type: 'UserSession',
       resolve: async (_, args, context) => {
@@ -98,6 +118,14 @@ const Query = extendType({
       },
     })
 
+    /**
+     * Retrieve information about the current user.
+     *
+     * @returns {UserSession} - Information about the current user.
+     * @memberOf UserAuthQuery
+     * @name me
+     * @function
+     */
     t.nullable.field('me', {
       type: 'UserSession',
       resolve: async (parent, args, context) => {
@@ -117,6 +145,14 @@ const Query = extendType({
       },
     })
 
+    /**
+     * Check user subscription status.
+     *
+     * @returns {UserSession} - User subscription status.
+     * @memberOf UserAuthQuery
+     * @name check
+     * @function
+     */
     t.nullable.field('check', {
       type: 'UserSession',
       resolve: (parent, args, context) => {
@@ -183,6 +219,14 @@ const Query = extendType({
       },
     })
 
+    /**
+     * Check session status for the current user.
+     *
+     * @returns {UserSession} - Session status for the current user.
+     * @memberOf UserAuthQuery
+     * @name sessionCheck
+     * @function
+     */
     t.nonNull.field('sessionCheck', {
       type: 'UserSession',
       resolve: async (parent, args, context) => {
@@ -209,21 +253,16 @@ const Query = extendType({
       },
     })
 
-    t.field('usersById', {
-      type: 'User',
-      args: {
-        id: intArg(),
-      },
-      resolve: async (_, args, context) => {
-        const value = await context.prisma.user.findFirst({
-          where: {
-            id: args.id,
-          },
-        })
-        return value
-      },
-    })
-
+    /**
+     * Retrieve user by ID.
+     *
+     * @param {Object} args - Input arguments for retrieving user by ID.
+     * @param {number} args.id - The ID of the user.
+     * @returns {User} - The user with the specified ID.
+     * @memberOf UserAuthQuery
+     * @name usersById
+     * @function
+     */
     t.field('usersById', {
       type: 'User',
       args: {
@@ -241,9 +280,23 @@ const Query = extendType({
   },
 })
 
+/**
+ * @namespace UserAuthMutation
+ */
+
 const Mutation = extendType({
   type: 'Mutation',
   definition(t) {
+    /**
+     * Update user information.
+     *
+     * @param {Object} args - Input arguments for updating user information.
+     * @param {UserCreateInput} args.data - The new user information.
+     * @returns {AuthPayload} - The updated user information.
+     * @memberOf UserAuthMutation
+     * @name updateUser
+     * @function
+     */
     t.field('updateUser', {
       type: 'AuthPayload',
       args: {
@@ -281,6 +334,15 @@ const Mutation = extendType({
         }
       },
     })
+
+    /**
+     * Perform user heartbreak action.
+     *
+     * @returns {boolean} - Indicates if the heartbreak action was successful.
+     * @memberOf UserAuthMutation
+     * @name heartbreak
+     * @function
+     */
     t.boolean('heartbreak', {
       resolve: async (_parent, args, context) => {
         const id = getUserId(context)
@@ -342,27 +404,36 @@ const Mutation = extendType({
                         userSessionId: userSession.id,
                       },
                     })
-                    values0.map(v => {
+                    let isBest =
+                      await context.prisma.spotBestMarketRate.findMany({
+                        where: {
+                          userSessionId: userSession.id,
+                        },
+                      })
+                    values0.map((v) => {
                       context.pubsub.publish('SPOT_MARKET', {
                         data: { ...v },
                       })
                     })
-                    values1.map(v => {
+                    values1.map((v) => {
                       context.pubsub.publish('FWD_MARKET', {
                         data: { ...v },
                       })
                     })
-                    values2.map(v => {
+                    values2.map((v) => {
                       context.pubsub.publish('MMK_MARKET', {
                         data: { ...v },
                       })
                     })
+                    if (isBest.length > 0) {
+                      context.pubsub.publish('SPOT_BEST_MARKET', {
+                        data: isBest,
+                      })
+                    }
                   })
-                  .catch((e) => {
-                  })
+                  .catch((e) => {})
               })
-              .catch((e) => {
-              })
+              .catch((e) => {})
           } else {
             await context.prisma.socketToken.update({
               where: {
@@ -377,6 +448,17 @@ const Mutation = extendType({
         return true
       },
     })
+
+    /**
+     * Sign up a new user.
+     *
+     * @param {Object} args - Input arguments for signing up a new user.
+     * @param {UserCreateInput} args.data - The new user's information.
+     * @returns {User} - The newly signed-up user.
+     * @memberOf UserAuthMutation
+     * @name signUpUser
+     * @function
+     */
     t.field('signUpUser', {
       type: 'User',
       args: {
@@ -404,6 +486,15 @@ const Mutation = extendType({
         }
       },
     })
+
+    /**
+     * Sign out a user.
+     *
+     * @returns {Token} - The token of the signed-out user.
+     * @memberOf UserAuthMutation
+     * @name signOutUser
+     * @function
+     */
     t.field('signOutUser', {
       type: 'Token',
       resolve: async (_parent, args, context) => {
@@ -438,6 +529,14 @@ const Mutation = extendType({
             userSessionId: userId,
           },
         })
+
+        // check if the user that is going to log out is in the best matket
+        const isBest = await context.prisma.spotBestMarketRate.findFirst({
+          where: {
+            userSessionId: userId,
+          },
+        })
+
         context.prisma.socketToken
           .delete({
             where: {
@@ -445,27 +544,56 @@ const Mutation = extendType({
             },
           })
           .then((e) => {
-            values0.map(v => {
+            values0.map((v) => {
               context.pubsub.publish('SPOT_MARKET', {
                 data: { ...v, type: true },
               })
             })
-            values1.map(v => {
+            values1.map((v) => {
               context.pubsub.publish('FWD_MARKET', {
                 data: { ...v, type: true },
               })
             })
-            values2.map(v => {
+            values2.map((v) => {
               context.pubsub.publish('MMK_MARKET', {
                 data: { ...v, type: true },
               })
             })
           })
-          .catch((e) => {
+          .catch((e) => {})
+
+        if (isBest) {
+          // find the current session
+          const session = getSession(context)
+
+          // get the best market rate from the connected traders in the session
+          const value_best = await context.prisma.spotBestMarketRate.findMany({
+            where: {
+              sessionId: session.id,
+            },
           })
+
+          if (value_best.length > 0) {
+            context.pubsub.publish('SPOT_BEST_MARKET', { data: value_best })
+          }
+        }
         return value
       },
     })
+
+    /**
+     * Sign in a user.
+     *
+     * @param {Object} args - Input arguments for signing in a user.
+     * @param {string} args.email - The user's email.
+     * @param {string} args.password - The user's password.
+     * @param {string} args.session - The session name.
+     * @param {string} args.code - The session code.
+     * @returns {AuthPayload} - The signed-in user's information.
+     * @memberOf UserAuthMutation
+     * @name signInUser
+     * @function
+     */
     t.field('signInUser', {
       type: 'AuthPayload',
       args: {
@@ -582,28 +710,51 @@ const Mutation = extendType({
                 userSessionId: userSession.id,
               },
             })
-            values0.map(v => {
+            let isBest = await context.prisma.spotBestMarketRate.findMany({
+              where: {
+                userSessionId: userSession.id,
+              },
+            })
+            values0.map((v) => {
               context.pubsub.publish('SPOT_MARKET', {
                 data: { ...v },
               })
             })
-            values1.map(v => {
+            values1.map((v) => {
               context.pubsub.publish('FWD_MARKET', {
                 data: { ...v },
               })
             })
-            values2.map(v => {
+            values2.map((v) => {
               context.pubsub.publish('MMK_MARKET', {
                 data: { ...v },
               })
             })
+            if (isBest.length > 0) {
+              context.pubsub.publish('SPOT_BEST_MARKET', {
+                data: isBest,
+              })
+            }
           })
-          .catch((e) => {
-          })
+          .catch((e) => {})
         // })
         return value
       },
     })
+
+    /**
+     * Check if a user can sign in.
+     *
+     * @param {Object} args - Input arguments for checking if a user can sign in.
+     * @param {string} args.email - The user's email.
+     * @param {string} args.password - The user's password.
+     * @param {string} args.session - The session name.
+     * @param {string} args.code - The session code.
+     * @returns {UserSessionLogin} - The user's session login status.
+     * @memberOf UserAuthMutation
+     * @name signInUserCheck
+     * @function
+     */
     t.nonNull.field('signInUserCheck', {
       type: 'UserSessionLogin',
       args: {
@@ -703,6 +854,15 @@ const Mutation = extendType({
         return userSession
       },
     })
+
+    /**
+     * Refresh a user's access token.
+     *
+     * @returns {AuthPayload} - The refreshed access token.
+     * @memberOf UserAuthMutation
+     * @name refrechUserToken
+     * @function
+     */
     t.field('refrechUserToken', {
       type: 'AuthPayload',
       resolve: async (_parent, args, context) => {
@@ -845,7 +1005,7 @@ async function handeleSigin(user, prisma) {
       accessTokenExpires: getAccessExpiry(),
       user,
     }
-  } catch (error) { }
+  } catch (error) {}
 }
 
 function getJwtRefreshToken(sub, email) {

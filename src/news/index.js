@@ -1,9 +1,23 @@
 const { extendType, intArg, nonNull, stringArg } = require('nexus')
 const { getUserId } = require('../auth/jwt')
 
+/**
+ * @namespace News
+ */
+
 const Mutation = extendType({
   type: 'Mutation',
   definition(t) {
+    /**
+     * Creates a new news item with the specified name and session ID.
+     * @param {object} args - The input arguments for creating the news item.
+     * @param {string} args.name - The name or details of the news item.
+     * @param {int} args.sid - The session ID associated with the news item.
+     * @returns {News} The newly created news item.
+     * @memberOf News
+     * @name createNews
+     * @function
+     */
     t.nonNull.field('createNews', {
       type: 'News',
       args: {
@@ -27,6 +41,13 @@ const Mutation = extendType({
 const Query = extendType({
   type: 'Query',
   definition(t) {
+    /**
+     * Retrieves a list of all news items associated with the current user's session.
+     * @returns {News[]} List of news items for the current user's session.
+     * @memberOf News
+     * @name allSessionNews
+     * @function
+     */
     t.nonNull.list.nonNull.field('allSessionNews', {
       type: 'News',
       resolve: async (_, args, context) => {

@@ -193,6 +193,18 @@ const NegotiateMmkMutation = extendType({
       },
     })
 
+    /**
+     * Set the deposit and loan values for a negotiated MMK transaction.
+     * @param {object} args - The input arguments for setting the values.
+     * @param {int} args.id - The ID of the negotiation to update.
+     * @param {float} args.deposit - The deposit amount for the negotiation.
+     * @param {float} args.loan - The loan amount for the negotiation.
+     * @returns {NegotiateMmk} - The updated negotiated MMK transaction.
+     * @throws {GraphQLError} - Throws an error if the negotiation is not found or already finished.
+     * @memberOf NegotiateMmkMutation
+     * @name setNegotiateMmk
+     * @function
+     */
     t.field('setNegotiateMmk', {
       type: 'NegotiateMmk',
       args: {

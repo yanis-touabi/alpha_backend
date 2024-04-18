@@ -7,7 +7,6 @@ const { getUserId } = require('../../../auth/jwt.js')
 /**
  * @namespace NegotiateForward
  */
-
 const NegotiateForwardQuery = extendType({
   type: 'Query',
   definition(t) {
@@ -17,7 +16,7 @@ const NegotiateForwardQuery = extendType({
      * @returns {BlotterForward[]} List of completed Negotiate Forward transactions.
      * @throws {GraphQLError} Throws an error if the user session is invalid.
      * @memberOf NegotiateForward
-     * @name loadUserNegotiateForward
+     * @name loadUserNegotiateFwd
      * @function
      */
     t.list.field('loadUserNegotiateFwd', {
@@ -68,10 +67,9 @@ const NegotiateForwardMutation = extendType({
      * @param {int} args.senderId - The ID of the sender.
      * @param {int} args.tenorId - The ID of the tenor.
      * @param {int} args.currencyId - The ID of the session currency.
-     * @param {boolean} args.type - The type of the negotiation (true = SELL, false = BUY).
      * @returns {NegotiateForward} The newly created negotiation.
      * @memberOf NegotiateForward
-     * @name addNegotiateForward
+     * @name addNegotiateFwd
      * @function
      */
     t.field('addNegotiateFwd', {
@@ -198,6 +196,21 @@ const NegotiateForwardMutation = extendType({
       },
     })
 
+    /**
+     * Update a negotiated forward transaction.
+     * @param {object} args - The input arguments for the mutation.
+     * @param {int} args.id - The ID of the negotiation to update.
+     * @param {float} args.buy - The buy value for the negotiated forward transaction.
+     * @param {float} args.sell - The sell value for the negotiated forward transaction.
+     * @param {float} args.vDeposit - The vDeposit value for the negotiated forward transaction.
+     * @param {float} args.vLoan - The vLoan value for the negotiated forward transaction.
+     * @param {float} args.cvDeposit - The cvDeposit value for the negotiated forward transaction.
+     * @param {float} args.cvLoan - The cvLoan value for the negotiated forward transaction.
+     * @returns {object} - The updated negotiated forward transaction.
+     * @memberOf NegotiateForwardMutation
+     * @name setNegotiateFwd
+     * @function
+     */
     t.field('setNegotiateFwd', {
       type: 'NegotiateForward',
       args: {
@@ -265,13 +278,14 @@ const NegotiateForwardMutation = extendType({
     })
 
     /**
-     * Accepts a negotiation for a forward transaction, marking it as finished.
-     *
-     * @param {int} args.id - The ID of the negotiation to accept.
-     * @memberOf NegotiateForward
-     * @name acceptNegotiateForward
+     * Accept a negotiated forward transaction.
+     * @param {object} args - The input arguments for the mutation.
+     * @param {int} args.id - The ID of the negotiation to update.
+     * @param {boolean} args.type - The type of the transaction (true for sell, false for buy).
+     * @returns {object} - The updated forward transaction.
+     * @memberOf NegotiateForwardMutation
+     * @name acceptNegotiateFwd
      * @function
-     * @returns {NegotiateForward} The updated negotiation with finished: true.
      */
     t.field('acceptNegotiateFwd', {
       type: 'FwdBlotter',

@@ -12,7 +12,7 @@ const fwdQuery = extendType({
   definition(t) {
     /**
      * Retrieves a list of completed Direct Forward transactions.
-     * @param {boolean} [transactionType] - Filter by transaction type.
+     * @param {boolean} args.action - Filter by transaction type.
      * @returns {fwdBlotter[]} List of completed Direct Forward transactions.
      * @throws {GraphQLError} Throws an error if the user session is invalid.
      * @memberOf DirectFwd
@@ -46,13 +46,15 @@ const fwdQuery = extendType({
         return loadUserDirectFwdBlotter
       },
     })
-    // get fairValue by tenor and type
-    // get the fairValue by currency --> return a list
+
     /**
-     * Retrieves a FairValue object by its ID.
-     * @param {int} currencyId - The ID of the currency associated with the FairValue object.
-     * @param {int} tenorId - The ID of the tenor associated with the FairValue object.
-     * @returns {FairValue | null} The FairValue object, or null if not found.
+     * Retrieves a list of fair values for a specific currency in the current session.
+     * @param {object} args - The input arguments for the query.
+     * @param {int} args.currencyId - The ID of the currency to filter fair values.
+     * @returns {FairValue[]} List of fair values for the specified currency in the current session.
+     * @memberOf DirectFwd
+     * @name loadFairValue
+     * @function
      */
     t.nonNull.list.nonNull.field('loadFairValue', {
       type: 'FairValue',
@@ -70,6 +72,17 @@ const fwdQuery = extendType({
         return fairValue
       },
     })
+
+    /**
+     * Retrieves the fair value for a specific currency and tenor in the current session.
+     * @param {object} args - The input arguments for the query.
+     * @param {int} args.tenorId - The ID of the tenor to filter fair values.
+     * @param {int} args.currencyId - The ID of the currency to filter fair values.
+     * @returns {FairValue} The fair value for the specified currency and tenor in the current session.
+     * @memberOf DirectFwd
+     * @name loadFairValueByTenor
+     * @function
+     */
     t.field('loadFairValueByTenor', {
       type: 'FairValue',
       args: {
@@ -97,16 +110,14 @@ const fwdMutation = extendType({
     /**
      * Adds a new Direct Forward transaction to the system.
      *
-     * @param {object} args - The input arguments for creating a Direct Forward transaction.
      * @param {boolean} args.type - The type of the Direct Forward transaction (true = SELL, false = BUY).
-     * @param {float} args.amount - The amount associated with the Direct Forward transaction.
      * @param {int} args.ForwardRateId - The ID of the Forward Rate associated with the transaction.
      *
-     * @returns {DirectForward} The newly created Direct Forward transaction.
+     * @returns {FwdBlotter} The newly created Direct Forward transaction.
      * @throws {GraphQLError} Throws an error if the ForwardRateView or SessionRate is not found.
      *
      * @memberOf DirectFwd
-     * @name addDirectForward
+     * @name addFwdDirectTransaction
      * @function
      */
     t.field('addFwdDirectTransaction', {

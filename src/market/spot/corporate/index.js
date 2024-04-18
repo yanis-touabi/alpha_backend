@@ -4,9 +4,25 @@ const { GraphQLError } = require('graphql')
 const { getSession } = require('../../../utils/index.js')
 const { updateSpotScore } = require('../../../utils/types.js')
 
+/**
+ * @namespace SpotMutation
+ */
+
 const Mutation = extendType({
   type: 'Mutation',
   definition(t) {
+    /**
+     * Creates a new corporate SPOT transaction with the provided data.
+     * @param {int} args.amount - The amount for the corporate SPOT transaction.
+     * @param {int} args.currencyId - The ID of the currency for the transaction.
+     * @param {boolean} args.type - The type of the transaction (true for sell, false for buy).
+     * @param {int} args.sessionId - The ID of the session for the transaction.
+     * @returns {SpotBestDealers} - The created corporate SPOT transaction.
+     * @throws {GraphQLError} Throws an error if the transaction cannot be completed.
+     * @memberOf SpotMutation
+     * @name createSpotCorporate
+     * @function
+     */
     t.field('createSpotCorporate', {
       type: 'SpotBestDealers', // Assuming you have a SpotCorporate object type defined
       args: {
@@ -133,6 +149,16 @@ const Mutation = extendType({
       },
     })
 
+    /**
+     * Adds a corporate SPOT deal with the provided price to an existing corporate SPOT transaction.
+     * @param {float} args.price - The price for the corporate SPOT deal.
+     * @param {int} args.corporateId - The ID of the corporate SPOT transaction to add the deal to.
+     * @returns {SpotBestDealers} - The updated corporate SPOT transaction.
+     * @throws {GraphQLError} Throws an error if the provided corporate transaction is finished or if there are any issues creating the deal.
+     * @memberOf SpotMutation
+     * @name addSpotCorporateDeal
+     * @function
+     */
     t.field('addSpotCorporateDeal', {
       type: 'SpotBestDealers', // Assuming you have a SpotCorporateDeal object type defined
       args: {
@@ -191,9 +217,21 @@ const Mutation = extendType({
   },
 })
 
+/**
+ * @namespace SpotQuery
+ */
+
 const Query = extendType({
   type: 'Query',
   definition(t) {
+    /**
+     * Retrieves a list of corporate SPOT transactions for a specific session.
+     * @param {int} args.sessionId - The ID of the session to filter transactions (optional).
+     * @returns {SpotBlotter[]} List of corporate SPOT transactions for the session.
+     * @memberOf SpotQuery
+     * @name loadSpotSessionCorporate
+     * @function
+     */
     t.nonNull.list.nonNull.field('loadSpotSessionCorporate', {
       type: 'SpotBlotter',
       args: {
@@ -210,6 +248,14 @@ const Query = extendType({
         // console.log(value)
       },
     })
+
+    /**
+     * Retrieves a list of active corporate SPOT transactions for the current session.
+     * @returns {SpotBestDealers[]} List of active corporate SPOT transactions.
+     * @memberOf SpotQuery
+     * @name loadSpotCalls
+     * @function
+     */
     t.nonNull.list.nonNull.field('loadSpotCalls', {
       type: 'SpotBestDealers',
       resolve: async (_, args, context) => {
@@ -224,6 +270,13 @@ const Query = extendType({
         // console.log(value)
       },
     })
+    /**
+     * Retrieves a list of corporate SPOT transactions for a specific user.
+     * @returns {SpotBlotter[]} List of corporate SPOT transactions for the user.
+     * @memberOf SpotQuery
+     * @name loadSpotUserCorporate
+     * @function
+     */
     t.nonNull.list.nonNull.field('loadSpotUserCorporate', {
       type: 'SpotBlotter',
       resolve: async (_, args, context) => {

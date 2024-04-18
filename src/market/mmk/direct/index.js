@@ -18,7 +18,7 @@ const DirectMmkQuery = extendType({
      * @returns {BlotterMmk[]} List of completed Direct Mmk transactions.
      * @throws {GraphQLError} Throws an error if the user session is invalid.
      * @memberOf DirectMmkQuery
-     * @name loadUserDirectMmk
+     * @name loadMmkUserDirect
      * @function
      */
     t.list.field('loadMmkUserDirect', {
@@ -63,10 +63,12 @@ const MmkMutation = extendType({
   definition(t) {
     /**
      * Add a direct MMK transaction.
-     * @param {float} args.amount - The amount for the direct MMK transaction.
+     * @returns {object} args - The created direct MMK transaction.
      * @param {boolean} args.type - The type of the transaction (true for sell, false for buy).
-     * @param {int} args.mmkUserRateId - The ID of the user rate.
-     * @returns {object} - The created direct MMK transaction.
+     * @param {int} args.mmkRateId - The ID of the user rate.
+     * @param {int} args.currencyId - The ID of the currency.
+     * @param {int} args.tenorId - The ID of the tenor.
+     * @returns {MmkBlotter} - The created direct MMK transaction.
      * @memberOf MmkMutation
      * @name addMmkDirectTransaction
      * @function

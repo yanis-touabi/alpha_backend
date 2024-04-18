@@ -3,9 +3,22 @@ const { getSession } = require('../utils')
 const { GraphQLError } = require('graphql')
 const { getUserId } = require('../auth/jwt')
 
+/**
+ * @namespace SessionQuery
+ */
+
 const Query = extendType({
   type: 'Query',
   definition(t) {
+    /**
+     * Load a session by ID.
+     *
+     * @param {number} args.id - The ID of the session to load.
+     * @returns {Session | null} - The loaded session or null if not found.
+     * @memberOf SessionQuery
+     * @name loadSession
+     * @function
+     */
     t.field('loadSession', {
       type: 'Session',
       args: {
@@ -20,6 +33,14 @@ const Query = extendType({
         return value
       },
     })
+    /**
+     * Load the current user's session.
+     *
+     * @returns {Session | null} - The current user's session or null if not found.
+     * @memberOf SessionQuery
+     * @name loadMySession
+     * @function
+     */
     t.field('loadMySession', {
       type: 'Session',
       resolve: async (_, args, context) => {
@@ -32,12 +53,29 @@ const Query = extendType({
         return value
       },
     })
+    /**
+     * Get a list of all tenors.
+     *
+     * @returns {Array<Tenor>} - A list of all tenors.
+     * @memberOf SessionQuery
+     * @name getTenors
+     * @function
+     */
     t.nonNull.list.nonNull.field('getTenors', {
       type: 'Tenor',
       resolve: (_, args, context) => {
         return context.prisma.tenor.findMany()
       },
     })
+    /**
+     * Get session rates by session ID.
+     *
+     * @param {number} args.sessionId - The ID of the session to get rates for.
+     * @returns {Array<SessionRate>} - A list of session rates for the specified session.
+     * @memberOf SessionQuery
+     * @name getSessionRate
+     * @function
+     */
     t.nonNull.list.nonNull.field('getSessionRate', {
       type: 'SessionRate',
       args: {
@@ -52,9 +90,23 @@ const Query = extendType({
   },
 })
 
+/**
+ * @namespace SessionMutation
+ */
+
 const Mutation = extendType({
   type: 'Mutation',
   definition(t) {
+    /**
+     * Add a new session.
+     *
+     * @param {Object} args - Input arguments for adding a session.
+     * @param {SessionCreateInput} args.data - The data for the new session.
+     * @returns {Session | GraphQLError} - The new session added or a validation error if insertion is not performed.
+     * @memberOf SessionMutation
+     * @name addSession
+     * @function
+     */
     t.field('addSession', {
       type: 'Session',
       args: {
@@ -175,7 +227,16 @@ const Mutation = extendType({
         }
       },
     })
-
+    /**
+     * Pause or resume a session.
+     *
+     * @param {Object} args - Input arguments for pausing a session.
+     * @param {number} args.id - The ID of the session to pause.
+     * @returns {boolean} - The new pause state of the session.
+     * @memberOf SessionMutation
+     * @name pauseSession
+     * @function
+     */
     t.nonNull.boolean('pauseSession', {
       args: {
         id: nonNull(intArg()),
@@ -204,7 +265,17 @@ const Mutation = extendType({
         return value.pause
       },
     })
-
+    /**
+     * Close a session.
+     *
+     * @param {Object} args - Input arguments for closing a session.
+     * @param {CloseSessionRate} args.data - The data for closing the session rates.
+     * @param {number} args.id - The ID of the session to close.
+     * @returns {SessionCloseRate | GraphQLError} - The closed session rates or an error if closing fails.
+     * @memberOf SessionMutation
+     * @name closeSession
+     * @function
+     */
     t.nonNull.field('closeSession', {
       type: 'SessionCloseRate',
       args: {
@@ -354,6 +425,14 @@ const Mutation = extendType({
         }
       },
     })
+    /**
+     * Load a session by ID.
+     *
+     * @returns {Session | null} - The loaded session or null if not found.
+     * @memberOf SessionMutation
+     * @name loadSessionById
+     * @function
+     */
     t.field('loadSessionById', {
       type: 'Session',
       resolve: async (_, args, context) => {
@@ -365,7 +444,16 @@ const Mutation = extendType({
         })
       },
     })
-
+    /**
+     * Check if a session is closed.
+     *
+     * @param {Object} args - Input arguments for checking if a session is closed.
+     * @param {number} args.id - The ID of the session to check.
+     * @returns {SessionConfig} - The session configuration indicating if the session is closed.
+     * @memberOf SessionMutation
+     * @name isClosedSession
+     * @function
+     */
     t.nonNull.field('isClosedSession', {
       type: 'SessionConfig',
       args: {
