@@ -31,7 +31,6 @@ const Mutation = extendType({
             value: args.value,
           },
         })
-        console.log(value)
         context.pubsub.publish('EDIT_SPREAD', {
           data: value,
         })

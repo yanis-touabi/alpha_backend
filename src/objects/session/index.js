@@ -588,7 +588,7 @@ const Session = objectType({
       },
     })
     t.nonNull.list.nonNull.field('markets', {
-      type: 'SessionMarket',
+      type: 'MarketSession',
       resolve: (parent, _, context) => {
         return context.prisma.marketSession.findMany({
           where: { sessionId: parent.id || undefined },
@@ -675,6 +675,7 @@ const Currency = objectType({
   name: 'Currency',
   definition(t) {
     t.nonNull.int('id')
+    t.int('marketId')
     t.string('name')
   },
 })
@@ -1158,16 +1159,26 @@ const Market = objectType({
   },
 })
 
-const SessionMarket = objectType({
-  name: 'SessionMarket',
+const MarketSession = objectType({
+  name: 'MarketSession',
   definition(t) {
     t.nonNull.int('id')
     t.int('marketId')
+    t.int('sessionId')
     t.field('market', {
       type: 'Market',
       resolve: async (parent, _, context) => {
         const value = await context.prisma.market.findUnique({
           where: { id: parent.marketId || undefined },
+        })
+        return value
+      },
+    })
+    t.field('session', {
+      type: 'Session',
+      resolve: async (parent, _, context) => {
+        const value = await context.prisma.session.findUnique({
+          where: { id: parent.sessionId || undefined },
         })
         return value
       },
@@ -1220,5 +1231,5 @@ module.exports = {
   ConfigSession,
   SessionCloseRate,
   Market,
-  SessionMarket,
+  MarketSession,
 }

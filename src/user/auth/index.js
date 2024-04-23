@@ -609,6 +609,7 @@ const Mutation = extendType({
             code: code,
           },
           select: {
+            id: true,
             markets: {
               select: {
                 market: true,
@@ -673,12 +674,16 @@ const Mutation = extendType({
         //   })
         // }
 
-        const tokenId = context.req.headers['token-id']
-        context.prisma.token.delete({
-          where: {
-            id: tokenId,
-          },
-        })
+        const tokenId = await context.req.headers['token-id']
+
+        if (tokenId) {
+          await context.prisma.token.delete({
+            where: {
+              id: tokenId,
+            },
+          })
+        }
+
         const value = await handeleSigin(userSession, context.prisma)
         // context.prisma.socketToken.delete({
         //   where: {
@@ -686,7 +691,7 @@ const Mutation = extendType({
         //   }
         // }).then(() => {
 
-        context.prisma.socketToken
+        await context.prisma.socketToken
           .create({
             data: {
               token: value.accessToken,

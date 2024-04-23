@@ -143,7 +143,14 @@ type CorporateWithData {
 
 type Currency {
   id: Int!
+  marketId: Int
   name: String
+}
+
+input CurrencyRateInput {
+  currencyId: Int
+  mmkRate: Float
+  spotRate: Float
 }
 
 type CustomCount {
@@ -706,6 +713,14 @@ input MarketInput {
 
 union MarketRateType = FwdMarketRate | MmkMarketRate | SpotMarketRate
 
+type MarketSession {
+  id: Int!
+  market: Market
+  marketId: Int
+  session: Session
+  sessionId: Int
+}
+
 type MinMax {
   max: Float
   min: Float
@@ -1063,6 +1078,7 @@ type Mutation {
   addFwdDirectTransaction(fwdRateId: Int!, type: Boolean!): FwdBlotter
   addFwdHedge(data: HedgeValue): Hedged
   addManyFwdHedge(data: [HedgeValue]): [Hedged]
+  addMarket(data: [CurrencyRateInput], marketId: Int!, sid: Int!): Boolean
   addMmkCorporateDeal(corporateId: Int!, price: Float!): MmkBestDealers
   addMmkDirectTransaction(currencyId: Int!, mmkRateId: Int!, tenorId: Int!, type: Boolean!): MmkBlotter
   addNegotiateFwd(amount: Float!, currencyId: Int!, senderId: Int!, tenorId: Int!): NegotiateForward
@@ -1071,7 +1087,7 @@ type Mutation {
   addSession(data: SessionCreateInput!): Session
   addSessionCurrency(cid: Int!, sid: Int!, value: Float!): SessionRate!
   addSessionMmkRate(data: [InputMmkRate]): [SessionMmkRate!]!
-  addSessionRate(currentMarket: Int!, data: [SessionRateInput], sid: Int!): Boolean
+  addSessionRate(currentMarket: Int!, data: [CurrencyRateInput], sid: Int!): Boolean
   addSpotCorporateDeal(corporateId: Int!, price: Float!): SpotBestDealers
   addSpotDirectTransaction(currencyId: Int!, spotRateId: Int!, type: Boolean!): SpotBlotter
   addUserFwdRate(buy: Float!, currencyId: Int!, cvDeposit: Float!, cvLoan: Float!, sell: Float!, tenorId: Int!, vDeposit: Float!, vLoan: Float!): FwdRate
@@ -1236,6 +1252,7 @@ type Query {
   loadFwdUserRateById(userSessionId: Int): [FwdMarketRate!]!
   loadGraphNewValues(gid: Int!, id: Int!, skip: Int!): [GraphData!]!
   loadHedge: [FwdBlotter]
+  loadMarketBySessionId(sessionId: Int!): [MarketSession!]!
   loadMmkBestMarket(currencyId: Int!): [MmkBestMarketRate!]!
   loadMmkBlotter: [MmkBlotter!]!
   loadMmkCalls: [MmkBestDealers!]!
@@ -1252,6 +1269,7 @@ type Query {
   loadMySessions: [UserSession!]!
   loadSession(id: Int): Session
   loadSessionCurrencies(sessionId: Int!): [SessionRate!]!
+  loadSessionCurrenciesByMarket(marketId: Int!, sessionId: Int!): [SessionRate]
   loadSessions: [Session!]!
   loadSpotBestMarket: [SpotBestMarketRate!]!
   loadSpotBlotter: [SpotBlotter!]!
@@ -1316,7 +1334,7 @@ type Session {
   id: Int!
   interval: Int
   limit: Int
-  markets: [SessionMarket!]!
+  markets: [MarketSession!]!
   mmkSessionCurrency: [MmkSessionCurrency!]!
   name: String
   news: [News!]!
@@ -1386,12 +1404,6 @@ type SessionFwdRate {
 input SessionItems {
   id: Int
   value: Float
-}
-
-type SessionMarket {
-  id: Int!
-  market: Market
-  marketId: Int
 }
 
 type SessionMmkRate {
@@ -1573,10 +1585,11 @@ type SpotLastQuotation {
 
 type SpotMarketRate {
   buy: Float
+  currency: Currency
   currencyId: Int
   currencyName: String
   fullname: String
-  id: Int!
+  id: Int
   lastLogin: DateTime
   market: Int
   sell: Float
@@ -1686,6 +1699,9 @@ input SpreadInput {
 }
 
 type Subscription {
+  subscribeAddMarket(sessionId: Int!): MarketSession
+  subscribeAddedCurrency: Currency!
+  subscribeAddedGraph(sessionId: Int!): Graph!
   subscribeAdminBestMarket(marketId: Int!, sessionId: Int!, tenorId: Int!): [BestMarketType]
   subscribeAdminBlotter(marketId: Int!, sessionId: Int!): BlotterType
   subscribeAdminCalls(marketId: Int!, sessionId: Int!): BlotterType
@@ -1708,10 +1724,13 @@ type Subscription {
   subscribeMmkRate(currencyId: Int!, tenorId: Int!): MmkMarketRate
   subscribeNews: News
   subscribePauseSession: Boolean
+  subscribeSessionMmkRate: [SessionMmkRate]
+  subscribeSessionRate: SessionRate
   subscribeSpotBestMatketRate: [SpotBestMarketRate]!
   subscribeSpotBlotter: SpotBlotter
   subscribeSpotCorporate: SpotBestDealers
   subscribeSpotNegotiate: NegotiateSpot
+  subscribeSpotPosition: [SpotPosition]
   subscribeSpotRate(currencyId: Int!): SpotMarketRate
 }
 

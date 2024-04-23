@@ -287,7 +287,6 @@ const Mutation = extendType({
         id: nonNull(intArg()),
       },
       resolve: async (_, args, context) => {
-        console.log(args)
         let sessionRate, sessionMmkRate
         try {
           const config = await context.prisma.sessionConfig.findFirst({

@@ -69,6 +69,15 @@ const SessionRateInput = inputObjectType({
   },
 })
 
+const CurrencyRateInput = inputObjectType({
+  name: 'CurrencyRateInput',
+  definition(t) {
+    t.int('currencyId')
+    t.float('spotRate')
+    t.float('mmkRate')
+  },
+})
+
 const SessionRateCreateInput = inputObjectType({
   name: 'SessionRateCreateInput',
   definition(t) {
@@ -448,4 +457,5 @@ module.exports = {
   SpotBestDealers,
   FwdBestDealers,
   MmkBestDealers,
+  CurrencyRateInput,
 }
