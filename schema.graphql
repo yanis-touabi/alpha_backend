@@ -125,6 +125,7 @@ type ConfigData {
 input ConfigInput {
   closed: Boolean
   pause: Boolean
+  playWithLimit: Boolean
 }
 
 type ConfigSession {
@@ -1120,6 +1121,7 @@ type Mutation {
   signInUserCheck(code: String!, email: String!, password: String!, session: String!): UserSessionLogin!
   signOutUser: Token
   signUpUser(data: UserCreateInput!): User
+  updateSessionConfigLimit(amount: Int, sessionId: Int!): Session
   updateSpread(sid: Int!, value: Int!): Spread!
   updateUser(data: UserCreateInput!): AuthPayload
 }
@@ -1270,6 +1272,7 @@ type Query {
   loadSession(id: Int): Session
   loadSessionCurrencies(sessionId: Int!): [SessionRate!]!
   loadSessionCurrenciesByMarket(marketId: Int!, sessionId: Int!): [SessionRate]
+  loadSessionLimitById(sessionId: Int!): Session
   loadSessions: [Session!]!
   loadSpotBestMarket: [SpotBestMarketRate!]!
   loadSpotBlotter: [SpotBlotter!]!
@@ -1360,6 +1363,7 @@ type SessionConfig {
   closed: Boolean
   id: Int!
   pause: Boolean
+  playWithLimit: Boolean
 }
 
 input SessionCreateInput {
@@ -1372,6 +1376,7 @@ input SessionCreateInput {
   markets: MarketCreateInput
   name: String
   numComp: Int
+  positionLimit: Int
   sessionMmkRate: SessionMmkRateCreateInput
   sessionRate: SessionRateCreateInput
   spread: SpreadCreateInput
@@ -1715,6 +1720,7 @@ type Subscription {
   subscribeFwdCorporate: FwdBestDealers
   subscribeFwdNegotiate: NegotiateForward
   subscribeFwdRate(currencyId: Int!, tenorId: Int!): FwdMarketRate
+  subscribeLimitConfig(sessionId: Int!): Session
   subscribeManyMmkBlotter: [MmkBlotter]!
   subscribeManySpotBlotter: [SpotBlotter]!
   subscribeMmkBestMatketRate(currencyId: Int!): [MmkBestMarketRate]!

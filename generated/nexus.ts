@@ -56,6 +56,7 @@ export interface NexusGenInputs {
   ConfigInput: { // input type
     closed?: boolean | null; // Boolean
     pause?: boolean | null; // Boolean
+    playWithLimit?: boolean | null; // Boolean
   }
   CurrencyRateInput: { // input type
     currencyId?: number | null; // Int
@@ -109,6 +110,7 @@ export interface NexusGenInputs {
     markets?: NexusGenInputs['MarketCreateInput'] | null; // MarketCreateInput
     name?: string | null; // String
     numComp?: number | null; // Int
+    positionLimit?: number | null; // Int
     sessionMmkRate?: NexusGenInputs['SessionMmkRateCreateInput'] | null; // SessionMmkRateCreateInput
     sessionRate?: NexusGenInputs['SessionRateCreateInput'] | null; // SessionRateCreateInput
     spread?: NexusGenInputs['SpreadCreateInput'] | null; // SpreadCreateInput
@@ -1020,6 +1022,7 @@ export interface NexusGenObjects {
     closed?: boolean | null; // Boolean
     id: number; // Int!
     pause?: boolean | null; // Boolean
+    playWithLimit?: boolean | null; // Boolean
   }
   SessionFwdRate: { // root type
     currencyId?: number | null; // Int
@@ -2258,6 +2261,7 @@ export interface NexusGenFieldTypes {
     signInUserCheck: NexusGenRootTypes['UserSessionLogin']; // UserSessionLogin!
     signOutUser: NexusGenRootTypes['Token'] | null; // Token
     signUpUser: NexusGenRootTypes['User'] | null; // User
+    updateSessionConfigLimit: NexusGenRootTypes['Session'] | null; // Session
     updateSpread: NexusGenRootTypes['Spread']; // Spread!
     updateUser: NexusGenRootTypes['AuthPayload'] | null; // AuthPayload
   }
@@ -2395,6 +2399,7 @@ export interface NexusGenFieldTypes {
     loadSession: NexusGenRootTypes['Session'] | null; // Session
     loadSessionCurrencies: NexusGenRootTypes['SessionRate'][]; // [SessionRate!]!
     loadSessionCurrenciesByMarket: Array<NexusGenRootTypes['SessionRate'] | null> | null; // [SessionRate]
+    loadSessionLimitById: NexusGenRootTypes['Session'] | null; // Session
     loadSessions: NexusGenRootTypes['Session'][]; // [Session!]!
     loadSpotBestMarket: NexusGenRootTypes['SpotBestMarketRate'][]; // [SpotBestMarketRate!]!
     loadSpotBlotter: NexusGenRootTypes['SpotBlotter'][]; // [SpotBlotter!]!
@@ -2470,6 +2475,7 @@ export interface NexusGenFieldTypes {
     closed: boolean | null; // Boolean
     id: number; // Int!
     pause: boolean | null; // Boolean
+    playWithLimit: boolean | null; // Boolean
   }
   SessionFwdRate: { // field return type
     currency: NexusGenRootTypes['Currency']; // Currency!
@@ -2741,6 +2747,7 @@ export interface NexusGenFieldTypes {
     subscribeFwdCorporate: NexusGenRootTypes['FwdBestDealers'] | null; // FwdBestDealers
     subscribeFwdNegotiate: NexusGenRootTypes['NegotiateForward'] | null; // NegotiateForward
     subscribeFwdRate: NexusGenRootTypes['FwdMarketRate'] | null; // FwdMarketRate
+    subscribeLimitConfig: NexusGenRootTypes['Session'] | null; // Session
     subscribeManyMmkBlotter: Array<NexusGenRootTypes['MmkBlotter'] | null>; // [MmkBlotter]!
     subscribeManySpotBlotter: Array<NexusGenRootTypes['SpotBlotter'] | null>; // [SpotBlotter]!
     subscribeMmkBestMatketRate: Array<NexusGenRootTypes['MmkBestMarketRate'] | null>; // [MmkBestMarketRate]!
@@ -3788,6 +3795,7 @@ export interface NexusGenFieldTypeNames {
     signInUserCheck: 'UserSessionLogin'
     signOutUser: 'Token'
     signUpUser: 'User'
+    updateSessionConfigLimit: 'Session'
     updateSpread: 'Spread'
     updateUser: 'AuthPayload'
   }
@@ -3925,6 +3933,7 @@ export interface NexusGenFieldTypeNames {
     loadSession: 'Session'
     loadSessionCurrencies: 'SessionRate'
     loadSessionCurrenciesByMarket: 'SessionRate'
+    loadSessionLimitById: 'Session'
     loadSessions: 'Session'
     loadSpotBestMarket: 'SpotBestMarketRate'
     loadSpotBlotter: 'SpotBlotter'
@@ -4000,6 +4009,7 @@ export interface NexusGenFieldTypeNames {
     closed: 'Boolean'
     id: 'Int'
     pause: 'Boolean'
+    playWithLimit: 'Boolean'
   }
   SessionFwdRate: { // field return type name
     currency: 'Currency'
@@ -4271,6 +4281,7 @@ export interface NexusGenFieldTypeNames {
     subscribeFwdCorporate: 'FwdBestDealers'
     subscribeFwdNegotiate: 'NegotiateForward'
     subscribeFwdRate: 'FwdMarketRate'
+    subscribeLimitConfig: 'Session'
     subscribeManyMmkBlotter: 'MmkBlotter'
     subscribeManySpotBlotter: 'SpotBlotter'
     subscribeMmkBestMatketRate: 'MmkBestMarketRate'
@@ -4574,6 +4585,10 @@ export interface NexusGenArgTypes {
     signUpUser: { // args
       data: NexusGenInputs['UserCreateInput']; // UserCreateInput!
     }
+    updateSessionConfigLimit: { // args
+      amount?: number | null; // Int
+      sessionId: number; // Int!
+    }
     updateSpread: { // args
       sid: number; // Int!
       value: number; // Int!
@@ -4723,6 +4738,9 @@ export interface NexusGenArgTypes {
       marketId: number; // Int!
       sessionId: number; // Int!
     }
+    loadSessionLimitById: { // args
+      sessionId: number; // Int!
+    }
     loadSpotMarketRate: { // args
       currencyId: number; // Int!
     }
@@ -4807,6 +4825,9 @@ export interface NexusGenArgTypes {
     subscribeFwdRate: { // args
       currencyId: number; // Int!
       tenorId: number; // Int!
+    }
+    subscribeLimitConfig: { // args
+      sessionId: number; // Int!
     }
     subscribeMmkBestMatketRate: { // args
       currencyId: number; // Int!

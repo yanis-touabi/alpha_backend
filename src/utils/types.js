@@ -11,6 +11,7 @@ const { asNexusMethod } = require('nexus')
 const path = require('path')
 const XLSX = require('xlsx')
 const { getUserId } = require('../auth/jwt')
+const { GraphQLError } = require('graphql')
 
 const DateTime = asNexusMethod(DateTimeResolver, 'date')
 const Upload = GraphQLUpload
@@ -587,6 +588,43 @@ const forward_formula = ({ spot, quote, base, days }) => {
   return spot * ((1 + quote * (days / 360)) / (1 + base * (days / 360)))
 }
 
+const checkLimit = async ({
+  prisma,
+  sessionId,
+  userSessionId,
+  currencyId,
+  type,
+  amount,
+}) => {
+  //! optimization might be possible here
+  // get the postion limit for the session
+  const session = await prisma.session.findUnique({
+    where: {
+      id: sessionId,
+    },
+  })
+
+  if (!session.positionLimit) {
+    return GraphQLError(
+      'session position limit is not defined, you are playing without limit',
+    )
+  }
+
+  // get the spot user postion for the userSessionId and the currencyId
+  const data = await prisma.spotPosition.findUnique({
+    where: {
+      userSessionId: userSessionId,
+      currencyId: currencyId,
+    },
+  })
+
+  if (type) {
+    return data.position - amount >= -1 * Math.abs(session.positionLimit)
+  } else {
+    return data.position + amount >= Math.abs(session.positionLimit)
+  }
+}
+
 module.exports = {
   DateTime,
   combineAndUpdateLists,
@@ -604,4 +642,5 @@ module.exports = {
   updateFwdScore,
   updateUsersGame,
   forward_formula,
+  checkLimit,
 }

@@ -229,11 +229,12 @@ model SessionRate {
 }
 
 model SessionConfig {
-  id        Int     @id @default(autoincrement())
-  pause     Boolean @default(false)
-  closed    Boolean @default(false)
-  sessionId Int     @unique
-  session   Session @relation(fields: [sessionId], references: [id])
+  id            Int     @id @default(autoincrement())
+  pause         Boolean @default(false)
+  closed        Boolean @default(false)
+  sessionId     Int     @unique
+  playWithLimit Boolean @default(true)
+  session       Session @relation(fields: [sessionId], references: [id])
 }
 
 model Spread {

@@ -680,6 +680,27 @@ const Subscription = subscriptionType({
       },
     })
 
+    // ************************* SUBSCRIPTION FOR LIMIT *********************
+
+    t.field('subscribeLimitConfig', {
+      type: 'Session',
+      args: {
+        sessionId: nonNull(intArg()),
+      },
+      subscribe: (payload, args, ctx) => {
+        return pipe(
+          ctx.pubsub.asyncIterator('SESSION_CONFIG'),
+          map((payload) => payload.data),
+          filter((payload) => {
+            return payload.sessionId == args.sessionId
+          }),
+        )
+      },
+      resolve: (payload) => {
+        return payload
+      },
+    })
+
     // ************************* GRAPH SUBSCRIPTION *************************
     t.nonNull.field('subscribeAddedGraph', {
       type: 'Graph',

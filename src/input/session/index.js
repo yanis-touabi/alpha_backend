@@ -14,6 +14,7 @@ const SessionCreateInput = inputObjectType({
     t.field('starting', { type: 'DateTime', default: DateTime.value })
     t.int('interval')
     t.int('defaultCurrencyId')
+    t.int('positionLimit')
     t.field('config', {
       type: 'ConfigCreateInput',
     })
@@ -37,6 +38,7 @@ const ConfigInput = inputObjectType({
   definition(t) {
     t.boolean('pause')
     t.boolean('closed')
+    t.boolean('playWithLimit')
   },
 })
 

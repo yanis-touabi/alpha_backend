@@ -463,7 +463,6 @@ const MarketRate = objectType({
     // t.int("created")
     t.field('lastLogin', { type: 'DateTime' })
     t.string('currencyName')
-
     t.field('currency', {
       type: 'Currency',
       resolve: (parent, _, context) => {

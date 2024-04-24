@@ -6,10 +6,12 @@ const {
   list,
   floatArg,
   stringArg,
+  booleanArg,
 } = require('nexus')
 const { DateTime } = require('../../utils/types')
 const { getUserType, getUserId } = require('../../auth/jwt')
 const { GraphQLError } = require('graphql')
+const { Position } = require('../../objects/session')
 
 /**
  * @namespace SessionQueries
@@ -141,6 +143,23 @@ const Query = objectType({
             })
           }
           return currencyIds
+        }
+      },
+    })
+
+    t.field('loadSessionLimitById', {
+      type: 'Session',
+      args: {
+        sessionId: nonNull(intArg()),
+      },
+      resolve: async (_, args, context) => {
+        const userType = getUserType(context)
+        if (userType == 2) {
+          return context.prisma.session.findUnique({
+            where: {
+              id: args.sessionId,
+            },
+          })
         }
       },
     })
@@ -376,6 +395,44 @@ const Mutation = objectType({
         })
 
         return new_market ? true : false
+      },
+    })
+
+    t.field('updateSessionConfigLimit', {
+      type: 'Session',
+      args: {
+        sessionId: nonNull(intArg()),
+        amount: intArg(),
+      },
+      resolve: async (_, args, context) => {
+        const userType = getUserType(context)
+        if (userType == 2) {
+          await context.prisma.sessionConfig.update({
+            where: {
+              sessionId: args.sessionId,
+            },
+            data: {
+              playWithLimit: args.amount ? true : false,
+            },
+          })
+          const session = await context.prisma.session.update({
+            where: {
+              id: args.sessionId,
+            },
+            data: {
+              positionLimit: args.amount ? args.amount : 0,
+            },
+          })
+          console.log('session', session)
+          await context.pubsub.publish('SESSION_CONFIG', {
+            data: session,
+          })
+          return session
+        } else {
+          return new GraphQLError(
+            `You're not allowed to do that thanks for your comprehension`,
+          )
+        }
       },
     })
   },

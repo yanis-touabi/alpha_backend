@@ -40,7 +40,6 @@ const yoga = createYoga({
   },
 })
 
-
 const httpServer = createServer(yoga)
 
 const paths = '/subscriptions'
@@ -127,7 +126,7 @@ useServer(
       if (errors.length) return errors
       return args
     },
-    onDisconnect: (ctx, code, reason) => { },
+    onDisconnect: (ctx, code, reason) => {},
   },
   wsServer,
   10_000,
@@ -141,19 +140,19 @@ const logout = async () => {
   const values = await prisma.socketToken.findMany({
     where: {
       time: {
-        lt: dayjs().subtract(7, "s").format()
-      }
+        lt: dayjs().subtract(7, 's').format(),
+      },
     },
     select: {
       userId: true,
-      time: true
-    }
+      time: true,
+    },
   })
   const unseen = await prisma.socketToken.findMany({
     select: {
       userId: true,
-      time: true
-    }
+      time: true,
+    },
   })
   // console.log(values, dayjs().subtract(10, "s").format())
   await prisma.userSession.updateMany({
@@ -161,35 +160,37 @@ const logout = async () => {
       OR: [
         {
           id: {
-            in: values.map(v => v.userId)
-          }
+            in: values.map((v) => v.userId),
+          },
         },
         {
           NOT: {
             id: {
-              in: unseen.map(v => v.userId)
-            }
-          }
-        }
-      ]
+              in: unseen.map((v) => v.userId),
+            },
+          },
+        },
+      ],
     },
     data: {
-      isLoggedIn: false
-    }
+      isLoggedIn: false,
+    },
   })
-  prisma.socketToken.deleteMany({
-    where: {
-      time: {
-        lt: dayjs().subtract(10, "s").format()
-      }
-    }
-  }).then((e) => {
-    // console.log(e)
-    // pubsub.publish("bestmarket");
-    // pubsub.publish("updatemarket");
-    // pubsub.publish("bestmarketsession");
-    // pubsub.publish("admintraders");
-  })
+  prisma.socketToken
+    .deleteMany({
+      where: {
+        time: {
+          lt: dayjs().subtract(10, 's').format(),
+        },
+      },
+    })
+    .then((e) => {
+      // console.log(e)
+      // pubsub.publish("bestmarket");
+      // pubsub.publish("updatemarket");
+      // pubsub.publish("bestmarketsession");
+      // pubsub.publish("admintraders");
+    })
 }
 const IsSubscribed = async ({ userId }) => {
   const value = await prisma.socketToken.findUnique({

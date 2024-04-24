@@ -686,6 +686,7 @@ const SessionConfig = objectType({
     t.nonNull.int('id')
     t.boolean('pause')
     t.boolean('closed')
+    t.boolean('playWithLimit')
   },
 })
 

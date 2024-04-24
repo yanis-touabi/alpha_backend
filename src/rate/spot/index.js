@@ -40,6 +40,7 @@ const Mutation = extendType({
             id: value.id,
           },
         })
+
         // context.prisma.realForwardRate
         //   .findMany({
         //     where: {
@@ -56,8 +57,9 @@ const Mutation = extendType({
         //       data: e,
         //     })
         //   )
+
         context.pubsub.publish('SPOT_MARKET', {
-          data: { value },
+          data: { ...value },
         })
 
         context.pubsub.publish('ADMIN_MARKET_RATE', {
