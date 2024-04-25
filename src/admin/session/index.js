@@ -423,7 +423,6 @@ const Mutation = objectType({
               positionLimit: args.amount ? args.amount : 0,
             },
           })
-          console.log('session', session)
           await context.pubsub.publish('SESSION_CONFIG', {
             data: session,
           })

@@ -590,28 +590,14 @@ const forward_formula = ({ spot, quote, base, days }) => {
 
 const checkLimit = async ({
   prisma,
-  sessionId,
+  positionLimit,
   userSessionId,
   currencyId,
   type,
   amount,
 }) => {
-  //! optimization might be possible here
-  // get the postion limit for the session
-  const session = await prisma.session.findUnique({
-    where: {
-      id: sessionId,
-    },
-  })
-
-  if (!session.positionLimit) {
-    return GraphQLError(
-      'session position limit is not defined, you are playing without limit',
-    )
-  }
-
   // get the spot user postion for the userSessionId and the currencyId
-  const data = await prisma.spotPosition.findUnique({
+  const data = await prisma.spotPosition.findFirst({
     where: {
       userSessionId: userSessionId,
       currencyId: currencyId,
@@ -619,9 +605,9 @@ const checkLimit = async ({
   })
 
   if (type) {
-    return data.position - amount >= -1 * Math.abs(session.positionLimit)
+    return data.position + amount <= Math.abs(positionLimit)
   } else {
-    return data.position + amount >= Math.abs(session.positionLimit)
+    return data.position - amount >= -1 * Math.abs(positionLimit)
   }
 }
 

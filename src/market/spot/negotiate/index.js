@@ -281,6 +281,29 @@ const NegotiateSpotMutation = extendType({
           )
         }
 
+        // get the session Infos
+        const session_infos = await prisma.session.findUnique({
+          where: {
+            id: session.id,
+          },
+        })
+
+        if (session_infos.positionLimit != 0) {
+          const result = await checkLimit({
+            prisma: context.prisma,
+            positionLimit: session_infos.positionLimit,
+            userSessionId: existingNegotiation.senderId,
+            currencyId: existingNegotiation.currencyId,
+            type: args.type,
+            amount: existingNegotiation.amount,
+          })
+          if (result) {
+            return new GraphQLError(
+              'you cant do this transaction cause the other trader reached his limit',
+            )
+          }
+        }
+
         await context.prisma.spotTransaction.update({
           where: {
             id: existingNegotiation.transactionId,

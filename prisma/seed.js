@@ -163,6 +163,7 @@ main().then(() => {
         starting: dayjs().format(),
         interval: 7,
         defaultCurrencyId: 1,
+        positionLimit: 600000,
         config: {
           create: {},
         },
