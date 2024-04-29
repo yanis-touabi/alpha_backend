@@ -2,7 +2,7 @@ const { extendType, intArg, booleanArg, floatArg, nonNull } = require('nexus')
 const { prisma } = require('../../../context.js')
 const { GraphQLError } = require('graphql')
 const { getSession, getUserSessionId } = require('../../../utils/index.js')
-const { updateSpotScore } = require('../../../utils/types.js')
+const { updateSpotScore, checkLimit } = require('../../../utils/types.js')
 
 /**
  * @namespace NegotiateSpotQuery

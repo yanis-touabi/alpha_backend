@@ -2,7 +2,7 @@ const { intArg, booleanArg, extendType, nonNull } = require('nexus')
 const { prisma } = require('../../../context.js')
 const { getUserSessionId, getSession } = require('../../../utils/index.js')
 const { GraphQLError } = require('graphql')
-const { updateMmkScore } = require('../../../utils/types.js')
+const { updateMmkScore, checkLimit } = require('../../../utils/types.js')
 
 /**
  * @namespace DirectMmkQuery
@@ -85,6 +85,36 @@ const MmkMutation = extendType({
         // fetch the recipient id
         const recipientId = getUserSessionId(context)
         const session = getSession(context)
+
+        // get the session Infos
+        const session_infos = await prisma.session.findUnique({
+          where: {
+            id: session.id,
+          },
+        })
+
+        if (session_infos.positionLimit != 0) {
+          // get the userSeesionId of the user
+          const mmkRate = await context.prisma.mmkRate.findUnique({
+            where: {
+              id: args.mmkRateId,
+            },
+          })
+          const result = await checkMmkLimit({
+            prisma: context.prisma,
+            positionLimit: session_infos.positionLimit,
+            userSessionId: mmkRate.userSessionId,
+            currencyId: args.currencyId,
+            type: args.type,
+            tenorId: args.tenorId,
+            amount: session_infos.direct,
+          })
+          if (!result) {
+            return new GraphQLError(
+              'you cant do this transaction cause the other trader reached his limit',
+            )
+          }
+        }
 
         // Fetch the SessionRate associated with the sessionCurrencyId
         const sessionRate = await context.prisma.mmkLastSessionRate.findFirst({

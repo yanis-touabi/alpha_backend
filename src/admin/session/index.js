@@ -306,9 +306,42 @@ const Mutation = objectType({
             },
           })
 
-          await context.pubsub.publish('SPOT_POSITION', {
-            data: spotPosition,
+          const mmkPosition = await context.prisma.mmkPosition.findMany({
+            where: {
+              sessionId: args.sid,
+              currencyId: currencyId,
+              userSessionId: {
+                in: list_userSession,
+              },
+            },
           })
+
+          const fwdPosition = await context.prisma.fwdPosition.findMany({
+            where: {
+              sessionId: args.sid,
+              currencyId: currencyId,
+              userSessionId: {
+                in: list_userSession,
+              },
+            },
+          })
+
+          if (spotPosition) {
+            await context.pubsub.publish('SPOT_POSITION', {
+              data: spotPosition,
+            })
+          }
+
+          if (mmkPosition) {
+            await context.pubsub.publish('MMK_POSITION', {
+              data: mmkPosition,
+            })
+          }
+          if (fwdPosition) {
+            await context.pubsub.publish('FWD_POSITION', {
+              data: fwdPosition,
+            })
+          }
 
           await context.pubsub.publish('CURRENCY', {
             data: { ...currency, marketId: args.currentMarket },
@@ -446,15 +479,15 @@ const initGame = async ({
 }) => {
   const data = []
   if (market == 1) {
-    const rate = await prisma.spotLastSessionRate.findMany({
+    const rate = await prisma.spotLastSessionRate.findFirst({
       where: {
         sessionId: sessionId,
         currencyId: currencyId,
       },
     })
     let item = userSessionsId.map((userSessionId, i) => ({
-      avgSell: rate[0].rate,
-      avgBuy: rate[0].rate,
+      avgSell: rate.rate,
+      avgBuy: rate.rate,
       currencyId: currencyId,
       userSessionId: userSessionId,
     }))
@@ -476,6 +509,7 @@ const initGame = async ({
         avgDeposit: rateObj.rate,
         currencyId: currencyId,
         userSessionId: userSessionId,
+        tenorId: rateObj.tenorId,
       })),
     )
     data.push(
@@ -496,6 +530,7 @@ const initGame = async ({
         avgAsk: rateObj.rate,
         currencyId: currencyId,
         userSessionId: userSessionId,
+        tenorId: rateObj.tenorId,
       })),
     )
     data.push(

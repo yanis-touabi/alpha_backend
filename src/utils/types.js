@@ -611,6 +611,56 @@ const checkLimit = async ({
   }
 }
 
+const checkMmkLimit = async ({
+  prisma,
+  positionLimit,
+  userSessionId,
+  currencyId,
+  type,
+  tenorId,
+  amount,
+}) => {
+  // get the spot user postion for the userSessionId and the currencyId
+  const data = await prisma.mmkPosition.findFirst({
+    where: {
+      userSessionId: userSessionId,
+      currencyId: currencyId,
+      tenorId: tenorId,
+    },
+  })
+
+  if (type) {
+    return data.position + amount <= Math.abs(positionLimit)
+  } else {
+    return data.position - amount >= -1 * Math.abs(positionLimit)
+  }
+}
+
+const checkFwdLimit = async ({
+  prisma,
+  positionLimit,
+  userSessionId,
+  currencyId,
+  type,
+  tenorId,
+  amount,
+}) => {
+  // get the spot user postion for the userSessionId and the currencyId
+  const data = await prisma.fwdPosition.findFirst({
+    where: {
+      userSessionId: userSessionId,
+      currencyId: currencyId,
+      tenorId: tenorId,
+    },
+  })
+
+  if (type) {
+    return data.position + amount <= Math.abs(positionLimit)
+  } else {
+    return data.position - amount >= -1 * Math.abs(positionLimit)
+  }
+}
+
 module.exports = {
   DateTime,
   combineAndUpdateLists,
@@ -629,4 +679,6 @@ module.exports = {
   updateUsersGame,
   forward_formula,
   checkLimit,
+  checkMmkLimit,
+  checkFwdLimit,
 }

@@ -1,6 +1,6 @@
 const { extendType, intArg, booleanArg, floatArg, nonNull } = require('nexus')
 const { getUserSessionId, getSession } = require('../../../utils/index.js')
-const { updateFwdScore } = require('../../../utils/types.js')
+const { updateFwdScore, checkFwdLimit } = require('../../../utils/types.js')
 const { GraphQLError } = require('graphql')
 
 /**
@@ -135,6 +135,30 @@ const fwdMutation = extendType({
             id: args.fwdRateId,
           },
         })
+
+        // get the session Infos
+        const session_infos = await prisma.session.findUnique({
+          where: {
+            id: rate.sessionId,
+          },
+        })
+
+        if (session_infos.positionLimit != 0) {
+          const result = await checkFwdLimit({
+            prisma: context.prisma,
+            positionLimit: session_infos.positionLimit,
+            userSessionId: rate.userSessionId,
+            currencyId: rate.currencyId,
+            type: args.type,
+            tenorId: rate.tenorId,
+            amount: session_infos.direct,
+          })
+          if (!result) {
+            return new GraphQLError(
+              'you cant do this transaction cause the other trader reached his limit',
+            )
+          }
+        }
 
         let ask = null
         let bid = null

@@ -2746,6 +2746,7 @@ export interface NexusGenFieldTypes {
     subscribeFwdBlotter: NexusGenRootTypes['FwdBlotter'] | null; // FwdBlotter
     subscribeFwdCorporate: NexusGenRootTypes['FwdBestDealers'] | null; // FwdBestDealers
     subscribeFwdNegotiate: NexusGenRootTypes['NegotiateForward'] | null; // NegotiateForward
+    subscribeFwdPosition: Array<NexusGenRootTypes['FwdPosition'] | null> | null; // [FwdPosition]
     subscribeFwdRate: NexusGenRootTypes['FwdMarketRate'] | null; // FwdMarketRate
     subscribeLimitConfig: NexusGenRootTypes['Session'] | null; // Session
     subscribeManyMmkBlotter: Array<NexusGenRootTypes['MmkBlotter'] | null>; // [MmkBlotter]!
@@ -2754,6 +2755,7 @@ export interface NexusGenFieldTypes {
     subscribeMmkBlotter: NexusGenRootTypes['MmkBlotter'] | null; // MmkBlotter
     subscribeMmkCorporate: NexusGenRootTypes['MmkBestDealers'] | null; // MmkBestDealers
     subscribeMmkNegotiate: NexusGenRootTypes['NegotiateMmk'] | null; // NegotiateMmk
+    subscribeMmkPosition: Array<NexusGenRootTypes['MmkPosition'] | null> | null; // [MmkPosition]
     subscribeMmkRate: NexusGenRootTypes['MmkMarketRate'] | null; // MmkMarketRate
     subscribeNews: NexusGenRootTypes['News'] | null; // News
     subscribePauseSession: boolean | null; // Boolean
@@ -4280,6 +4282,7 @@ export interface NexusGenFieldTypeNames {
     subscribeFwdBlotter: 'FwdBlotter'
     subscribeFwdCorporate: 'FwdBestDealers'
     subscribeFwdNegotiate: 'NegotiateForward'
+    subscribeFwdPosition: 'FwdPosition'
     subscribeFwdRate: 'FwdMarketRate'
     subscribeLimitConfig: 'Session'
     subscribeManyMmkBlotter: 'MmkBlotter'
@@ -4288,6 +4291,7 @@ export interface NexusGenFieldTypeNames {
     subscribeMmkBlotter: 'MmkBlotter'
     subscribeMmkCorporate: 'MmkBestDealers'
     subscribeMmkNegotiate: 'NegotiateMmk'
+    subscribeMmkPosition: 'MmkPosition'
     subscribeMmkRate: 'MmkMarketRate'
     subscribeNews: 'News'
     subscribePauseSession: 'Boolean'

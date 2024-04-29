@@ -354,6 +354,25 @@ const Subscription = subscriptionType({
       },
     })
 
+    t.list.field('subscribeMmkPosition', {
+      type: 'MmkPosition',
+      subscribe: (payload, args, ctx) => {
+        const session = getSocketSession(ctx)
+        return pipe(
+          ctx.pubsub.asyncIterator('MMK_POSITION'),
+          map((payload) => {
+            return payload.data
+          }),
+          filter((payload) => {
+            return payload[0].sessionId == session.id
+          }),
+        )
+      },
+      resolve: (payload) => {
+        return payload
+      },
+    })
+
     //END MMK
 
     //SESSION CONFIG
@@ -501,6 +520,25 @@ const Subscription = subscriptionType({
               payload[0].sessionId == session.id &&
               args.currencyId == payload[0].currencyId
             )
+          }),
+        )
+      },
+      resolve: (payload) => {
+        return payload
+      },
+    })
+
+    t.list.field('subscribeFwdPosition', {
+      type: 'FwdPosition',
+      subscribe: (payload, args, ctx) => {
+        const session = getSocketSession(ctx)
+        return pipe(
+          ctx.pubsub.asyncIterator('FWD_POSITION'),
+          map((payload) => {
+            return payload.data
+          }),
+          filter((payload) => {
+            return payload[0].sessionId == session.id
           }),
         )
       },
@@ -692,7 +730,7 @@ const Subscription = subscriptionType({
           ctx.pubsub.asyncIterator('SESSION_CONFIG'),
           map((payload) => payload.data),
           filter((payload) => {
-            return payload.sessionId == args.sessionId
+            return payload.id == args.sessionId
           }),
         )
       },
