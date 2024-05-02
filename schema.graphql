@@ -1607,6 +1607,7 @@ type SpotMarketRate {
 type SpotPosition {
   avgBuy: Float
   avgSell: Float
+  currency: Currency
   currencyId: Int
   dynamicPnl: Float
   id: Int!
@@ -1707,6 +1708,7 @@ type Subscription {
   subscribeAddMarket(sessionId: Int!): MarketSession
   subscribeAddedCurrency: Currency!
   subscribeAddedGraph(sessionId: Int!): Graph!
+  subscribeAddedMarketCurrency(sessionId: Int!): [Currency]!
   subscribeAdminBestMarket(marketId: Int!, sessionId: Int!, tenorId: Int!): [BestMarketType]
   subscribeAdminBlotter(marketId: Int!, sessionId: Int!): BlotterType
   subscribeAdminCalls(marketId: Int!, sessionId: Int!): BlotterType

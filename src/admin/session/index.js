@@ -277,6 +277,13 @@ const Mutation = objectType({
               data: item,
             })
 
+            value = await context.prisma.sessionMmkRate.findMany({
+              where: {
+                sessionId: args.sid,
+                currencyId: currencyId,
+              },
+            })
+
             await context.pubsub.publish('SESSION_MMK_RATE', {
               data: value,
             })
@@ -290,58 +297,55 @@ const Mutation = objectType({
             market: args.currentMarket,
           })
 
-          const currency = await context.prisma.currency.findUnique({
-            where: {
-              id: currencyId,
-            },
-          })
-
-          const spotPosition = await context.prisma.spotPosition.findMany({
-            where: {
-              sessionId: args.sid,
-              currencyId: currencyId,
-              userSessionId: {
-                in: list_userSession,
+          if (args.currentMarket == 1) {
+            const spotPosition = await context.prisma.spotPosition.findMany({
+              where: {
+                sessionId: args.sid,
+                currencyId: currencyId,
+                userSessionId: {
+                  in: list_userSession,
+                },
               },
-            },
-          })
-
-          const mmkPosition = await context.prisma.mmkPosition.findMany({
-            where: {
-              sessionId: args.sid,
-              currencyId: currencyId,
-              userSessionId: {
-                in: list_userSession,
-              },
-            },
-          })
-
-          const fwdPosition = await context.prisma.fwdPosition.findMany({
-            where: {
-              sessionId: args.sid,
-              currencyId: currencyId,
-              userSessionId: {
-                in: list_userSession,
-              },
-            },
-          })
-
-          if (spotPosition) {
+            })
             await context.pubsub.publish('SPOT_POSITION', {
               data: spotPosition,
             })
           }
 
-          if (mmkPosition) {
+          if (args.currentMarket == 3) {
+            const mmkPosition = await context.prisma.mmkPosition.findMany({
+              where: {
+                sessionId: args.sid,
+                currencyId: currencyId,
+                userSessionId: {
+                  in: list_userSession,
+                },
+              },
+            })
             await context.pubsub.publish('MMK_POSITION', {
               data: mmkPosition,
             })
           }
-          if (fwdPosition) {
+          if (args.currentMarket == 2) {
+            const fwdPosition = await context.prisma.fwdPosition.findMany({
+              where: {
+                sessionId: args.sid,
+                currencyId: currencyId,
+                userSessionId: {
+                  in: list_userSession,
+                },
+              },
+            })
             await context.pubsub.publish('FWD_POSITION', {
               data: fwdPosition,
             })
           }
+
+          const currency = await context.prisma.currency.findUnique({
+            where: {
+              id: currencyId,
+            },
+          })
 
           await context.pubsub.publish('CURRENCY', {
             data: { ...currency, marketId: args.currentMarket },
@@ -363,10 +367,16 @@ const Mutation = objectType({
         const data = args.data
 
         // get the userSession that are inside the Session
-        const list_userSession = await context.prisma.userSession.findMany({
+        const userSessions = await context.prisma.userSession.findMany({
           where: {
             sessionId: args.sid,
           },
+        })
+
+        const list_userSession = []
+
+        userSessions.map(async (userSession) => {
+          list_userSession.push(userSession.id)
         })
 
         // add the new market to the session
@@ -417,15 +427,15 @@ const Mutation = objectType({
         }
 
         // get the currencies
-        const currencies = await context.prisma.currency.findMany({})
+        // const currencies = await context.prisma.currency.findMany({})
 
         await context.pubsub.publish('ADD_MARKET', {
           data: new_market,
         })
 
-        await context.pubsub.publish('CURRENCY', {
-          data: currencies,
-        })
+        // await context.pubsub.publish('CURRENCY_MARKET', {
+        //   data: currencies,
+        // })
 
         return new_market ? true : false
       },

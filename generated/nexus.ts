@@ -2650,6 +2650,7 @@ export interface NexusGenFieldTypes {
   SpotPosition: { // field return type
     avgBuy: number | null; // Float
     avgSell: number | null; // Float
+    currency: NexusGenRootTypes['Currency'] | null; // Currency
     currencyId: number | null; // Int
     dynamicPnl: number | null; // Float
     id: number; // Int!
@@ -2734,6 +2735,7 @@ export interface NexusGenFieldTypes {
     subscribeAddMarket: NexusGenRootTypes['MarketSession'] | null; // MarketSession
     subscribeAddedCurrency: NexusGenRootTypes['Currency']; // Currency!
     subscribeAddedGraph: NexusGenRootTypes['Graph']; // Graph!
+    subscribeAddedMarketCurrency: Array<NexusGenRootTypes['Currency'] | null>; // [Currency]!
     subscribeAdminBestMarket: Array<NexusGenRootTypes['BestMarketType'] | null> | null; // [BestMarketType]
     subscribeAdminBlotter: NexusGenRootTypes['BlotterType'] | null; // BlotterType
     subscribeAdminCalls: NexusGenRootTypes['BlotterType'] | null; // BlotterType
@@ -4186,6 +4188,7 @@ export interface NexusGenFieldTypeNames {
   SpotPosition: { // field return type name
     avgBuy: 'Float'
     avgSell: 'Float'
+    currency: 'Currency'
     currencyId: 'Int'
     dynamicPnl: 'Float'
     id: 'Int'
@@ -4270,6 +4273,7 @@ export interface NexusGenFieldTypeNames {
     subscribeAddMarket: 'MarketSession'
     subscribeAddedCurrency: 'Currency'
     subscribeAddedGraph: 'Graph'
+    subscribeAddedMarketCurrency: 'Currency'
     subscribeAdminBestMarket: 'BestMarketType'
     subscribeAdminBlotter: 'BlotterType'
     subscribeAdminCalls: 'BlotterType'
@@ -4798,6 +4802,9 @@ export interface NexusGenArgTypes {
       sessionId: number; // Int!
     }
     subscribeAddedGraph: { // args
+      sessionId: number; // Int!
+    }
+    subscribeAddedMarketCurrency: { // args
       sessionId: number; // Int!
     }
     subscribeAdminBestMarket: { // args

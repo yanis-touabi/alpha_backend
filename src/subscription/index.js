@@ -364,7 +364,7 @@ const Subscription = subscriptionType({
             return payload.data
           }),
           filter((payload) => {
-            return payload[0].sessionId == session.id
+            return payload && payload[0]?.sessionId == session.id
           }),
         )
       },
@@ -711,6 +711,25 @@ const Subscription = subscriptionType({
         return pipe(
           ctx.pubsub.asyncIterator('CURRENCY'),
           map((payload) => payload.data),
+        )
+      },
+      resolve: (payload) => {
+        return payload
+      },
+    })
+
+    t.nonNull.list.field('subscribeAddedMarketCurrency', {
+      type: 'Currency',
+      args: {
+        sessionId: nonNull(intArg()),
+      },
+      subscribe: (payload, args, ctx) => {
+        return pipe(
+          ctx.pubsub.asyncIterator('CURRENCY_MARKET'),
+          map((payload) => payload.data),
+          filter((payload) => {
+            return payload.sessionId == args.sessionId
+          }),
         )
       },
       resolve: (payload) => {

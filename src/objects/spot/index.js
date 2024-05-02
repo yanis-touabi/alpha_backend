@@ -801,6 +801,14 @@ const SpotPosition = objectType({
     t.float('position')
     t.float('avgSell')
     t.float('avgBuy')
+    t.field('currency', {
+      type: 'Currency',
+      resolve: (parent, _, context) => {
+        return context.prisma.currency.findUnique({
+          where: { id: parent.currencyId },
+        })
+      },
+    })
   },
 })
 
