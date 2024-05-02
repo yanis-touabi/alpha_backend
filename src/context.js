@@ -33,10 +33,14 @@ const xprisma = prisma.$extends({
       async create({ model, operation, args, query }) {
         const result = await query(args)
 
+        console.log('result', result)
+
         args = args.data
+
         const userSession = await prisma.userSession.findUnique({
           where: { id: args.userSessionId },
         })
+
         let bestFwdRateBid = null
         let bestFwdRateAsk = null
 
@@ -55,6 +59,7 @@ const xprisma = prisma.$extends({
             sell: 'desc', // Order by 'bid' column in descending order
           },
         })
+        console.log('lastMaxQotationBid', lastMaxQotationBid)
         const lastMaxBidId = await prisma.spotBestMarketRate.findFirst({
           where: {
             type: true,
@@ -69,8 +74,10 @@ const xprisma = prisma.$extends({
             id: 'desc',
           },
         })
+        console.log('lastMaxBidId', lastMaxBidId)
 
         if (!lastMaxBidId) {
+          console.log('rani ajoutite best !!!')
           // Insert a new row into BestFwdRate for max bid
           bestFwdRateBid = await prisma.bestSpotRate.create({
             data: {
@@ -79,6 +86,7 @@ const xprisma = prisma.$extends({
             },
           })
         } else if (lastMaxQotationBid.id != lastMaxBidId.id) {
+          console.log('rani ajoutite best !!!')
           bestFwdRateBid = await prisma.bestSpotRate.create({
             data: {
               type: true,
@@ -173,6 +181,10 @@ const xprisma = prisma.$extends({
 
           pubsub.publish('FAIR_VALUE', { data: fairValue })
         }
+
+        console.log('*******************************************')
+        console.log('*******************************************')
+        console.log('*******************************************')
         return result
       },
     },

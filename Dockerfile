@@ -1,4 +1,4 @@
-FROM node:18-alpine
+FROM node:20-alpine
 
 # Create app directory
 WORKDIR /usr/src/app
@@ -10,15 +10,16 @@ COPY package*.json ./
 
 
 # Install dependencies
-RUN yarn install
+RUN pnpm install
 
 COPY . .
 
 # Expose the port the app runs on
-EXPOSE 5000
+EXPOSE 4000
 
 # Wait for the database to be ready before running Prisma migration
-RUN yarn prisma generate
+RUN pnpm prisma migrate dev
+RUN pnpm prisma generate --schema=./prisma_sqlite/schema.prisma
 
 # Command to run the app
-CMD [ "npm", "run", "dev" ]
+CMD [ "pnpm", "run", "dev" ]
