@@ -1,0 +1,60 @@
+const { makeSchema } = require('nexus')
+const { applyMiddleware } = require('graphql-middleware')
+
+const adminAuth = require('./admin/auth')
+const adminSession = require('./admin/session')
+const userAuth = require('./user/auth')
+const userSession = require('./user/session')
+const Session = require('./session')
+const input = require('./input')
+const Types = require('./utils/types')
+const Graph = require('./graph')
+const Currency = require('./currency')
+const News = require('./news')
+const Spread = require('./spread')
+const Object = require('./objects')
+const Rate = require('./rate')
+const Transaction = require('./transactions')
+const Market = require('./market')
+const Subscription = require('./subscription')
+const { permissions } = require('./auth')
+const Chat = require('./chat')
+
+const schemaWithoutPermissions = makeSchema({
+  types: [
+    Types.DateTime,
+    Types.Upload,
+    adminAuth,
+    adminSession,
+    userAuth,
+    Session,
+    userSession,
+    Object,
+    input,
+    Graph,
+    Currency,
+    News,
+    Spread,
+    Rate,
+    Transaction,
+    Market,
+    Subscription,
+    Chat,
+  ],
+  outputs: {
+    schema: process.cwd() + '/schema.graphql',
+    typegen: process.cwd() + '/generated/nexus.ts',
+  },
+  sourceTypes: {
+    modules: [
+      {
+        module: '@prisma/client',
+        alias: 'prisma',
+      },
+    ],
+  },
+})
+// const schema = applyMiddleware(schemaWithoutPermissions, permissions)
+module.exports = {
+  schema: schemaWithoutPermissions,
+}

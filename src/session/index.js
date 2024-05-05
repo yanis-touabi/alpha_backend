@@ -1,0 +1,526 @@
+const { extendType, nonNull, intArg, arg } = require('nexus')
+const { getSession } = require('../utils')
+const { GraphQLError } = require('graphql')
+const { getUserId } = require('../auth/jwt')
+
+/**
+ * @namespace SessionQuery
+ */
+
+const Query = extendType({
+  type: 'Query',
+  definition(t) {
+    /**
+     * Load a session by ID.
+     *
+     * @param {number} args.id - The ID of the session to load.
+     * @returns {Session | null} - The loaded session or null if not found.
+     * @memberOf SessionQuery
+     * @name loadSession
+     * @function
+     */
+    t.field('loadSession', {
+      type: 'Session',
+      args: {
+        id: intArg(),
+      },
+      resolve: async (_, args, context) => {
+        const value = await context.prisma.session.findFirst({
+          where: {
+            id: args.id,
+          },
+        })
+        return value
+      },
+    })
+    /**
+     * Load the current user's session.
+     *
+     * @returns {Session | null} - The current user's session or null if not found.
+     * @memberOf SessionQuery
+     * @name loadMySession
+     * @function
+     */
+    t.field('loadMySession', {
+      type: 'Session',
+      resolve: async (_, args, context) => {
+        const session = getSession(context)
+        const value = await context.prisma.session.findFirst({
+          where: {
+            id: session.id,
+          },
+        })
+        return value
+      },
+    })
+    /**
+     * Get a list of all tenors.
+     *
+     * @returns {Array<Tenor>} - A list of all tenors.
+     * @memberOf SessionQuery
+     * @name getTenors
+     * @function
+     */
+    t.nonNull.list.nonNull.field('getTenors', {
+      type: 'Tenor',
+      resolve: (_, args, context) => {
+        return context.prisma.tenor.findMany()
+      },
+    })
+    /**
+     * Get session rates by session ID.
+     *
+     * @param {number} args.sessionId - The ID of the session to get rates for.
+     * @returns {Array<SessionRate>} - A list of session rates for the specified session.
+     * @memberOf SessionQuery
+     * @name getSessionRate
+     * @function
+     */
+    t.nonNull.list.nonNull.field('getSessionRate', {
+      type: 'SessionRate',
+      args: {
+        sessionId: intArg(),
+      },
+      resolve: (_, args, context) => {
+        return context.prisma.sessionRate.findMany({
+          where: { sessionId: args.sessionId },
+        })
+      },
+    })
+  },
+})
+
+/**
+ * @namespace SessionMutation
+ */
+
+const Mutation = extendType({
+  type: 'Mutation',
+  definition(t) {
+    /**
+     * Add a new session.
+     *
+     * @param {Object} args - Input arguments for adding a session.
+     * @param {SessionCreateInput} args.data - The data for the new session.
+     * @returns {Session | GraphQLError} - The new session added or a validation error if insertion is not performed.
+     * @memberOf SessionMutation
+     * @name addSession
+     * @function
+     */
+    t.field('addSession', {
+      type: 'Session',
+      args: {
+        data: nonNull(
+          arg({
+            type: 'SessionCreateInput',
+          }),
+        ),
+      },
+      resolve: async (_, args, context) => {
+        // Begin change
+        try {
+          const checkSessionCreation = await customSessionValidation(context) // Check for validation errors
+          if (checkSessionCreation instanceof GraphQLError) {
+            return checkSessionCreation
+          }
+          const { adminId, type } = checkSessionCreation
+
+          const sessionCreated = await context.prisma.session.create({
+            data: args.data,
+          })
+
+          const adminSession = await context.prisma.adminSession.create({
+            data: {
+              sessionId: sessionCreated.id,
+              adminId: adminId,
+              type: type,
+            },
+          })
+
+          if (!adminSession) {
+            return new GraphQLError('Could not create the admin Session')
+          }
+
+          return sessionCreated
+        } catch (e) {
+          return new GraphQLError(e)
+        }
+        return new GraphQLError('Please Use different Name')
+        const { maxSession } = await context.prisma.superUser.findFirst()
+        const { _count } = await context.prisma.session.aggregate({
+          _count: {
+            _all: true,
+          },
+        })
+        //
+        if (_count._all < maxSession) {
+          try {
+            //console.log(args.data.sessionRate)
+            let urlForArray = fileRenamer('alfa_')
+            const tenors = await context.prisma.tenor.findMany()
+            const sessionMmkRate = []
+            args.data.sessionCurrency.map((v) =>
+              tenors.map((val) => {
+                sessionMmkRate.push({
+                  rate: 1,
+                  tenorId: val.id,
+                  currencyId: v.currencyId,
+                })
+              }),
+            )
+            tenors.map((val) => {
+              sessionMmkRate.push({
+                rate: 1,
+                tenorId: val.id,
+                currencyId: args.data.defaultCurrencyId,
+              })
+            })
+            const session = await context.prisma.session.create({
+              data: {
+                name: args.data.name,
+                code: args.data.code,
+                numComp: args.data.numComp,
+                startedPos: args.data.startedPos,
+                limit: args.data.limit,
+                sessionLimit: args.data.sessionLimit,
+                direct: args.data.direct,
+                starting: args.data.starting,
+                interval: args.data.interval,
+                defaultCurrencyId: args.data.defaultCurrencyId,
+                config: {
+                  create: {},
+                },
+                spread: {
+                  create: args.data.spread,
+                },
+                sessionCurrency: {
+                  create: args.data.sessionCurrency,
+                },
+                sessionRate: {
+                  create: args.data.sessionRate,
+                },
+                sessionMmkRate: {
+                  create: sessionMmkRate,
+                },
+                graph: {
+                  create: {
+                    graphsId: args.data.graph,
+                  },
+                },
+              },
+              include: {
+                spread: true,
+                config: true,
+                sessionCurrency: true,
+                graph: true,
+              },
+            })
+            return session
+          } catch (e) {
+            //console.log(e)
+            new GraphQLError('Please Use different Name')
+          }
+        } else {
+          return Promise.reject(
+            new GraphQLError('Not allowed u Reached Max Sessions'),
+          )
+        }
+      },
+    })
+    /**
+     * Pause or resume a session.
+     *
+     * @param {Object} args - Input arguments for pausing a session.
+     * @param {number} args.id - The ID of the session to pause.
+     * @returns {boolean} - The new pause state of the session.
+     * @memberOf SessionMutation
+     * @name pauseSession
+     * @function
+     */
+    t.nonNull.boolean('pauseSession', {
+      args: {
+        id: nonNull(intArg()),
+      },
+      resolve: async (_, args, context) => {
+        const config = await context.prisma.sessionConfig.findFirst({
+          where: {
+            sessionId: args.id,
+          },
+        })
+        const value = await context.prisma.sessionConfig.update({
+          data: {
+            pause: !config.pause,
+          },
+          where: {
+            sessionId: args.id,
+          },
+        })
+
+        // send notification to each trader to tell them that the session has been paused
+        context.pubsub.publish('PAUSE_SESSION', {
+          data: value.pause,
+          sessionId: args.id,
+        })
+
+        return value.pause
+      },
+    })
+    /**
+     * Close a session.
+     *
+     * @param {Object} args - Input arguments for closing a session.
+     * @param {CloseSessionRate} args.data - The data for closing the session rates.
+     * @param {number} args.id - The ID of the session to close.
+     * @returns {SessionCloseRate | GraphQLError} - The closed session rates or an error if closing fails.
+     * @memberOf SessionMutation
+     * @name closeSession
+     * @function
+     */
+    t.nonNull.field('closeSession', {
+      type: 'SessionCloseRate',
+      args: {
+        data: nonNull(
+          arg({
+            type: 'CloseSessionRate',
+          }),
+        ),
+        id: nonNull(intArg()),
+      },
+      resolve: async (_, args, context) => {
+        let sessionRate, sessionMmkRate
+        try {
+          const config = await context.prisma.sessionConfig.findFirst({
+            where: {
+              sessionId: args.id,
+            },
+          })
+
+          const value = await context.prisma.sessionConfig.update({
+            data: {
+              closed: !config.closed,
+            },
+            where: {
+              sessionId: args.id,
+            },
+          })
+
+          // get the spot close session rate and mmk close session rate from the input data
+          const {
+            spotCloseSesisonRate: spotCloseSesisonRates,
+            mmkCloseSessionRate: mmkCloseSessionRates,
+          } = args.data
+
+          // test if the session has the market spot
+          if (spotCloseSesisonRates) {
+            const dataSpotToInsert = []
+
+            // loop over the spot session rate
+            spotCloseSesisonRates.map((spotCloseSessionRate) => {
+              const { currencyId: spotCurrencyId, rate: spotRateId } =
+                spotCloseSessionRate
+
+              // insert each element inside the dataSpotToInsert
+              dataSpotToInsert.push({
+                currencyId: spotCurrencyId,
+                rate: spotRateId,
+                sessionId: args.id,
+                state: 1,
+              })
+            })
+
+            // insert data to session Rate
+            sessionRate = await context.prisma.sessionRate.createMany({
+              data: dataSpotToInsert,
+            })
+          }
+
+          if (mmkCloseSessionRates) {
+            const dataMmkToInsert = []
+            const tenors = await context.prisma.tenor.findMany({
+              orderBy: {
+                tenor: 'asc',
+              },
+            })
+            const first_tenor = tenors.shift()
+            const last_tenor = tenors.pop()
+            // loop over the mmk session rate
+            mmkCloseSessionRates.map(async (mmkCloseSessionRate) => {
+              const {
+                currencyId: mmkCurrencyId,
+                value_1,
+                value_360,
+              } = mmkCloseSessionRate
+
+              dataMmkToInsert.push({
+                currencyId: mmkCurrencyId,
+                rate: value_1,
+                sessionId: args.id,
+                state: 1,
+                tenorId: first_tenor.id,
+              })
+
+              tenors.map((tenor, i) => {
+                dataMmkToInsert.push({
+                  currencyId: mmkCurrencyId,
+                  rate:
+                    dataMmkToInsert[i].rate *
+                    (value_360 / last_tenor.tenor) *
+                    tenor.tenor,
+                  sessionId: args.id,
+                  state: 1,
+                  tenorId: tenor.id,
+                })
+              })
+
+              dataMmkToInsert.push({
+                currencyId: mmkCurrencyId,
+                rate: value_360,
+                sessionId: args.id,
+                state: 1,
+                tenorId: last_tenor.id,
+              })
+            })
+
+            // insert data to session Mmk Rate
+            sessionMmkRate = await context.prisma.sessionMmkRate.createMany({
+              data: dataMmkToInsert,
+            })
+          }
+
+          let spotValue, mmkValue
+
+          if (sessionRate) {
+            // get the spot last session rate
+            spotValue = await context.prisma.spotLastSessionRate.findMany({
+              where: {
+                sessionId: args.id,
+              },
+            })
+          }
+
+          if (sessionMmkRate) {
+            // get the spot last session rate
+            mmkValue = await context.prisma.mmkLastSessionRate.findMany({
+              where: {
+                sessionId: args.id,
+              },
+            })
+          }
+
+          // send notification to each trader to tell them that the session has been paused
+          let data = {
+            closed: value.closed,
+            sessionRate: spotValue ? spotValue : [],
+            sessionMmkRate: mmkValue ? mmkValue : [],
+          }
+          context.pubsub.publish('CLOSE_SESSION', {
+            data: data,
+            id: args.id,
+          })
+
+          return data
+        } catch (e) {
+          return new GraphQLError('something Wrong please try again')
+        }
+      },
+    })
+    /**
+     * Load a session by ID.
+     *
+     * @returns {Session | null} - The loaded session or null if not found.
+     * @memberOf SessionMutation
+     * @name loadSessionById
+     * @function
+     */
+    t.field('loadSessionById', {
+      type: 'Session',
+      resolve: async (_, args, context) => {
+        const session = getSession(context)
+        return context.prisma.session.findUnique({
+          where: {
+            id: session.id,
+          },
+        })
+      },
+    })
+    /**
+     * Check if a session is closed.
+     *
+     * @param {Object} args - Input arguments for checking if a session is closed.
+     * @param {number} args.id - The ID of the session to check.
+     * @returns {SessionConfig} - The session configuration indicating if the session is closed.
+     * @memberOf SessionMutation
+     * @name isClosedSession
+     * @function
+     */
+    t.nonNull.field('isClosedSession', {
+      type: 'SessionConfig',
+      args: {
+        id: nonNull(intArg()),
+      },
+      resolve: (_, args, context) => {
+        return context.prisma.sessionConfig
+          .findUnique({
+            where: {
+              sessionId: args.id,
+            },
+          })
+          .sessionConfig()
+      },
+    })
+  },
+})
+
+// Begin Change
+async function customSessionValidation(context) {
+  // get the userId
+  const adminId = getUserId(context)
+
+  // Check if the user is an admin
+  const isAdmin = await context.prisma.admin.findFirst({
+    where: {
+      id: adminId,
+    },
+    select: {
+      maxSession: true,
+    },
+  })
+
+  const isSuperUser = await context.prisma.superUser.findFirst({
+    where: {
+      adminId: adminId,
+    },
+    select: {
+      maxSession: true,
+    },
+  })
+
+  const adminSessionCount = await context.prisma.adminSession.count({
+    where: {
+      adminId: adminId,
+      type: true,
+    },
+  })
+
+  // check if the admin is a super user
+  if (isSuperUser) {
+    if (adminSessionCount <= isSuperUser.maxSession) {
+      return { adminId: adminId, type: true }
+    }
+  }
+
+  // check if the admin is an admin that has permission to create
+  if (isAdmin) {
+    if (adminSessionCount <= isAdmin.maxSession) {
+      return { adminId: adminId, type: true }
+    }
+  }
+
+  return new GraphQLError('you consume all your sessions')
+}
+// End Change
+
+module.exports = {
+  Query,
+  Mutation,
+}

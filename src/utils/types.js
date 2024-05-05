@@ -1,0 +1,684 @@
+const dayjs = require('dayjs')
+
+var utc = require('dayjs/plugin/utc')
+//dayjs.extend(utc)
+const fs = require('fs')
+
+const { write, writeFile } = require('fs')
+const { DateTimeResolver } = require('graphql-scalars')
+const { GraphQLUpload } = require('graphql-upload-minimal')
+const { asNexusMethod } = require('nexus')
+const path = require('path')
+const XLSX = require('xlsx')
+const { getUserId } = require('../auth/jwt')
+const { GraphQLError } = require('graphql')
+
+const DateTime = asNexusMethod(DateTimeResolver, 'date')
+const Upload = GraphQLUpload
+
+const loadExcel = (url, starting) => {
+  var workbook = XLSX.readFile('public/' + url)
+  var sheet_name_list = workbook.SheetNames
+  var xlData = XLSX.utils.sheet_to_json(workbook.Sheets[sheet_name_list[0]])
+  const value = []
+
+  let date = new Date(starting)
+  let current = new Date()
+  //, ...xlData, ...xlData, ...xlData, ...xlData, ...xlData, ...xlData, ...xlData, ...xlData, ...xlData, ...xlData, ...xlData, ...xlData, ...xlData, ...xlData, ...xlData
+  ;[...xlData].reverse().map((v, i) => {
+    let item = Object.values(v)
+    date = new Date(date.setTime(date.getTime() + 3000))
+    if (current.getTime() > date.getTime()) {
+      value.push({ value: Math.random() * 2, date: date })
+    }
+  })
+  return value.slice(0, 19)
+}
+
+const fileRenamer = (filename) => {
+  const queHoraEs = Date.now()
+  const regex = /[\s_-]/gi
+  const fileTemp = filename.replace(regex, '.')
+  let arrTemp = [fileTemp.split('.')]
+  return `${arrTemp[0]
+    .slice(0, arrTemp[0].length - 1)
+    .join('_')}${queHoraEs}.${arrTemp[0].pop()}`
+}
+
+const loadGraphData = (data, id, starting, interval) => {
+  const values = []
+  const length = data.length
+  const prev = Math.max(
+    dayjs(starting).diff(dayjs(Object.values(data[0])[0]), 'd') - 4,
+    0,
+  )
+  for (let i = 0; i < length; i++) {
+    let item = Object.values(data[i])
+    values.push({
+      referenceId: id,
+      dateIndex: dayjs(item[0] * 26 * 60 * 1000 * 24)
+        .add(prev, 'd')
+        .format(),
+      value: item[1],
+    })
+  }
+  return values
+}
+
+function generateGraph(id, filename, starting, interval) {
+  let wb = XLSX.utils.book_new()
+  wb.SheetNames.push(filename)
+
+  let sheets = [['value']]
+  let values = []
+  let date = dayjs(starting).subtract(4, 'days')
+  let limit = 60 * 24 * (interval + 4 + 1)
+  for (let i = 0; i < limit; i++) {
+    let value = Math.random() + 0.75
+    sheets.push([value])
+    values.push({
+      referenceId: id,
+      dateIndex: date.format(),
+      value: value,
+    })
+    date = date.add(Math.floor(Math.random() * 3), 'm')
+  }
+  let ws = XLSX.utils.aoa_to_sheet(sheets)
+  wb.Sheets[filename] = ws
+  let data = XLSX.write(wb, { bookType: 'xlsx', type: 'buffer' })
+  const pathName = path.join(process.cwd(), `../../public/${filename}`)
+  //
+  writeFile(pathName, data, function (err) {
+    if (err) throw err
+  })
+  return values
+}
+function timeout(ms) {
+  return new Promise((resolve) => setTimeout(resolve, ms))
+}
+
+// Function to write log messages to a file
+function writeToLogFile(message, file = 'logfile.log') {
+  const logFilePath = path.join(`${file}`)
+
+  // Create a timestamp for the log entry
+  const timestamp = new Date().toISOString()
+
+  // Create the log entry with timestamp and message
+  const logEntry = `${timestamp} - ${message}\n`
+
+  // Append the log entry to the log file
+  fs.appendFile(logFilePath, logEntry, (err) => {
+    if (err) {
+      // console.error('Error writing to log file:', err);
+    } else {
+      // console.log('Log entry added to log file:', logEntry);
+    }
+  })
+}
+
+function combineAndUpdateLists(list1, list2) {
+  const combinedList = list1.slice()
+
+  list2.forEach((item2) => {
+    const index = combinedList.findIndex((item1) => item1.id === item2.id)
+    if (index !== -1) {
+      if (item2.isFinal) {
+        combinedList.splice(index, 1)
+      } else {
+        combinedList[index] = item2
+      }
+    } else {
+      if (item2.isFinal) {
+      } else {
+        combinedList.push(item2)
+      }
+      // Add the item if it has a unique ID
+    }
+  })
+
+  return combinedList
+}
+
+const updateRank = async (context, payload) => {
+  const userId = getUserId(context)
+  //console.log(userId)
+  const { sessionId } = await context.prisma.userSession.findUnique({
+    where: {
+      id: userId,
+    },
+  })
+  const usersScore = await context.prisma.userScore.findMany({
+    where: {
+      userSession: {
+        sessionId: sessionId,
+      },
+    },
+    include: {
+      userSession: true,
+      currency: true,
+    },
+  })
+  let scoreData = {}
+  usersScore.map(async (v, i) => {
+    let score = v.position
+
+    if (v.currency.name == payload.currency) {
+      if (v.userSessionId == payload.senderId) {
+        let value = payload.action ? payload.buy : payload.sell
+        let item = payload.action
+          ? v.avgBuy == 0
+            ? value
+            : v.avgBuy
+          : v.avgSell == 0
+          ? value
+          : v.avgSell
+        score += !payload.action
+          ? (value - item) * payload.amount
+          : (item - value) * payload.amount
+        //
+        //     position: score,
+        //     id: v.id,
+        //     avgBuy: ((item + value) / 2)   //v.Sell
+        // })
+        if (payload.action) {
+          context.prisma.userScore
+            .update({
+              where: {
+                id: v.id,
+              },
+              data: {
+                position: score,
+                avgBuy: (item + value) / 2,
+              },
+            })
+            .then((e) => {
+              //
+            })
+        } else {
+          context.prisma.userScore
+            .update({
+              where: {
+                id: v.id,
+              },
+              data: {
+                position: score,
+                avgSell: (item + value) / 2,
+              },
+            })
+            .then((e) => {
+              //
+            })
+        }
+      } else if (v.userSessionId == payload.recipientId) {
+        let value = payload.action ? payload.sell : payload.buy
+        let item = payload.action
+          ? v.avgSell == 0
+            ? value
+            : v.avgSell
+          : v.avgBuy == 0
+          ? value
+          : v.avgBuy
+        score += payload.action
+          ? (value - item) * payload.amount
+          : (item - value) * payload.amount
+        //
+        //     position: score,
+        //     avgSell: ((item + value) / 2)   //v.Sell
+        // })
+        if (payload.action) {
+          context.prisma.userScore
+            .update({
+              where: {
+                id: v.id,
+              },
+              data: {
+                position: score,
+                avgSell: (item + value) / 2, //v.Sell
+              },
+            })
+            .then((e) => {
+              //
+            })
+        } else {
+          context.prisma.userScore
+            .update({
+              where: {
+                id: v.id,
+              },
+              data: {
+                position: score,
+                avgBuy: (item + value) / 2,
+              },
+            })
+            .then((e) => {
+              //
+            })
+        }
+      }
+    }
+    if (scoreData[v.userSessionId]) {
+      scoreData[v.userSessionId] += score
+    } else {
+      scoreData = {
+        ...scoreData,
+        [v.userSessionId]: 0,
+      }
+    }
+  })
+  let data = []
+  for (const [key, value] of Object.entries(scoreData)) {
+    data.push({
+      id: key,
+      value: value,
+    })
+  }
+  data = data.sort((v, v1) => v.value - v1.value)
+  for (let index = 0; index < data.length; index++) {
+    if (data[index].id == userId) {
+      return index + 1
+    }
+  }
+}
+function ExcelDateToJSDate(serial) {
+  var utc_days = Math.floor(serial - 25569)
+  var utc_value = utc_days * 86400
+  var date_info = new Date(utc_value * 1000)
+
+  var fractional_day = serial - Math.floor(serial) + 0.0000001
+
+  var total_seconds = Math.floor(86400 * fractional_day)
+
+  var seconds = total_seconds % 60
+
+  total_seconds -= seconds
+
+  var hours = Math.floor(total_seconds / (60 * 60))
+  var minutes = Math.floor(total_seconds / 60) % 60
+
+  return new Date(
+    date_info.getFullYear(),
+    date_info.getMonth(),
+    date_info.getDate(),
+    hours,
+    minutes,
+    seconds,
+  )
+}
+
+// UPDATE_SPOT_SCORE
+
+const updateSpotScore = async ({
+  prisma,
+  usersId = [],
+  currencyId,
+  price,
+  amount,
+  market,
+}) => {
+  const queries = []
+  for (let i = 0; i < usersId.length; i++) {
+    const user = usersId[i]
+    const data = await prisma.spotUserScore.findUnique({
+      where: {
+        userSessionId_currencyId: {
+          userSessionId: user.id,
+          currencyId: currencyId,
+        },
+      },
+    })
+    if (user.type) {
+      let pnl = (price - data.avgBuy) * amount
+      if (pnl > 0) pnl = pnl * market
+      queries.push(
+        prisma.spotUserScore.update({
+          where: {
+            id: data.id,
+          },
+          data: {
+            sellCount: {
+              increment: 1,
+            },
+            amount: data.amount - amount,
+            avgSell:
+              (data.avgSell * data.sellCount + price) / (data.sellCount + 1),
+            staticPnl: data.staticPnl + pnl,
+          },
+        }),
+      )
+    } else {
+      let pnl = (data.avgSell - price) * amount
+      if (pnl > 0) pnl = pnl * market
+      queries.push(
+        prisma.spotUserScore.update({
+          where: {
+            id: data.id,
+          },
+          data: {
+            buyCount: {
+              increment: 1,
+            },
+            amount: data.amount + amount,
+            avgBuy: (data.avgBuy * data.buyCount + price) / (data.buyCount + 1),
+            staticPnl: data.staticPnl + pnl,
+          },
+        }),
+      )
+    }
+  }
+  await prisma.$transaction(queries)
+}
+
+const updateMmkScore = async ({
+  prisma,
+  usersId = [],
+  currencyId,
+  tenorId,
+  price,
+  amount,
+  market,
+}) => {
+  const queries = []
+  for (let i = 0; i < usersId.length; i++) {
+    const user = usersId[i]
+    const data = await prisma.mmkUserScore.findUnique({
+      where: {
+        userSessionId_currencyId_tenorId: {
+          userSessionId: user.id,
+          currencyId: currencyId,
+          tenorId: tenorId,
+        },
+      },
+    })
+    if (user.type) {
+      let pnl = (price - data.avgLoan) * amount
+      if (pnl > 0) pnl = pnl * market
+      queries.push(
+        prisma.mmkUserScore.update({
+          where: {
+            id: data.id,
+          },
+          data: {
+            depositCount: {
+              increment: 1,
+            },
+            amount: data.amount - amount,
+            avgDeposit:
+              (data.avgDeposit * data.depositCount + price) /
+              (data.depositCount + 1),
+            staticPnl: data.staticPnl + pnl,
+          },
+        }),
+      )
+    } else {
+      let pnl = (data.avgDeposit - price) * amount
+      if (pnl > 0) pnl = pnl * market
+      queries.push(
+        prisma.mmkUserScore.update({
+          where: {
+            id: data.id,
+          },
+          data: {
+            loanCount: {
+              increment: 1,
+            },
+            amount: data.amount + amount,
+            avgLoan:
+              (data.avgLoan * data.loanCount + price) / (data.loanCount + 1),
+            staticPnl: data.staticPnl + pnl,
+          },
+        }),
+      )
+    }
+    await prisma.$transaction(queries)
+  }
+}
+
+const updateFwdScore = async ({
+  prisma,
+  usersId = [],
+  currencyId,
+  tenorId,
+  price,
+  amount,
+  market,
+}) => {
+  const queries = []
+  for (let i = 0; i < usersId.length; i++) {
+    const user = usersId[i]
+    const data = await prisma.fwdUserScore.findUnique({
+      where: {
+        userSessionId_currencyId_tenorId: {
+          userSessionId: user.id,
+          currencyId: currencyId,
+          tenorId: tenorId,
+        },
+      },
+    })
+    if (user.type) {
+      let pnl = (price - data.avgAsk) * amount
+      if (pnl > 0) pnl = pnl * market
+      queries.push(
+        prisma.fwdUserScore.update({
+          where: {
+            id: data.id,
+          },
+          data: {
+            bidCount: {
+              increment: 1,
+            },
+            amount: data.amount - amount,
+            avgAsk: (data.avgAsk * data.askCount + price) / (data.askCount + 1),
+            staticPnl: data.staticPnl + pnl,
+          },
+        }),
+      )
+    } else {
+      let pnl = (data.avgBid - price) * amount
+      if (pnl > 0) pnl = pnl * market
+      queries.push(
+        prisma.fwdUserScore.update({
+          where: {
+            id: data.id,
+          },
+          data: {
+            askCount: {
+              increment: 1,
+            },
+            amount: data.amount + amount,
+            avgBid: (data.avgBid * data.bidCount + price) / (data.bidCount + 1),
+            staticPnl: data.staticPnl + pnl,
+          },
+        }),
+      )
+    }
+    await prisma.$transaction(queries)
+  }
+}
+
+const updateUsersGame = async ({ prisma, sessionId, marketId, currencyId }) => {
+  const userSessionIds = (
+    await prisma.userSession.findMany({
+      where: {
+        sessionId: sessionId,
+      },
+      select: {
+        sessionId: true,
+      },
+    })
+  ).map((v) => v.sessionId)
+  const data = []
+  if (marketId == 1) {
+    const rate = await prisma.spotLastSessionRate.findMany({
+      where: {
+        sessionId: sessionId,
+        currencyId: currencyId,
+      },
+    })
+    let item = []
+    userSessionIds.map((userSessionId) => {
+      rate.map((v, i) => {
+        item.push({
+          avgBuy: v.rate,
+          avgSell: v.rate,
+          currencyId: v.currencyId,
+          userSessionId: userSessionId,
+        })
+      })
+    })
+    data.push(
+      prisma.spotUserScore.createMany({
+        data: item,
+      }),
+    )
+  } else if (marketId == 2) {
+    const rate = await prisma.fwdLastSessionRate.findMany({
+      where: {
+        sessionId: sessionId,
+        currencyId: currencyId,
+      },
+    })
+    let item = []
+    userSessionIds.map((userSessionId) => {
+      rate.map((v, i) => {
+        item.push({
+          avgAsk: v.rate,
+          avgBid: v.rate,
+          currencyId: v.currencyId,
+          userSessionId: userSessionId,
+          tenorId: v.tenorId,
+        })
+      })
+    })
+    data.push(
+      prisma.fwdUserScore.createMany({
+        data: item,
+      }),
+    )
+  } else if (marketId == 3) {
+    const rate = await prisma.mmkLastSessionRate.findMany({
+      where: {
+        sessionId: sessionId,
+        currencyId: currencyId,
+      },
+    })
+    let item = []
+    userSessionIds.map((userSessionId) => {
+      rate.map((v, i) => {
+        item.push({
+          avgLoan: v.rate,
+          avgDeposit: v.rate,
+          currencyId: v.currencyId,
+          userSessionId: userSessionId,
+          tenorId: v.tenorId,
+        })
+      })
+    })
+    data.push(
+      prisma.mmkUserScore.createMany({
+        data: item,
+      }),
+    )
+  }
+  if (data.length > 0) {
+    await prisma.$transaction(data)
+  }
+}
+const forward_formula = ({ spot, quote, base, days }) => {
+  return spot * ((1 + quote * (days / 360)) / (1 + base * (days / 360)))
+}
+
+const checkLimit = async ({
+  prisma,
+  positionLimit,
+  userSessionId,
+  currencyId,
+  type,
+  amount,
+}) => {
+  // get the spot user postion for the userSessionId and the currencyId
+  const data = await prisma.spotPosition.findFirst({
+    where: {
+      userSessionId: userSessionId,
+      currencyId: currencyId,
+    },
+  })
+
+  if (type) {
+    return data.position + amount <= Math.abs(positionLimit)
+  } else {
+    return data.position - amount >= -1 * Math.abs(positionLimit)
+  }
+}
+
+const checkMmkLimit = async ({
+  prisma,
+  positionLimit,
+  userSessionId,
+  currencyId,
+  type,
+  tenorId,
+  amount,
+}) => {
+  // get the spot user postion for the userSessionId and the currencyId
+  const data = await prisma.mmkPosition.findFirst({
+    where: {
+      userSessionId: userSessionId,
+      currencyId: currencyId,
+      tenorId: tenorId,
+    },
+  })
+
+  if (type) {
+    return data.position + amount <= Math.abs(positionLimit)
+  } else {
+    return data.position - amount >= -1 * Math.abs(positionLimit)
+  }
+}
+
+const checkFwdLimit = async ({
+  prisma,
+  positionLimit,
+  userSessionId,
+  currencyId,
+  type,
+  tenorId,
+  amount,
+}) => {
+  // get the spot user postion for the userSessionId and the currencyId
+  const data = await prisma.fwdPosition.findFirst({
+    where: {
+      userSessionId: userSessionId,
+      currencyId: currencyId,
+      tenorId: tenorId,
+    },
+  })
+
+  if (type) {
+    return data.position + amount <= Math.abs(positionLimit)
+  } else {
+    return data.position - amount >= -1 * Math.abs(positionLimit)
+  }
+}
+
+module.exports = {
+  DateTime,
+  combineAndUpdateLists,
+  generateGraph,
+  loadExcel,
+  timeout,
+  Upload,
+  fileRenamer,
+  loadGraphData,
+  ExcelDateToJSDate,
+  updateRank,
+  writeToLogFile,
+  updateSpotScore,
+  updateMmkScore,
+  updateFwdScore,
+  updateUsersGame,
+  forward_formula,
+  checkLimit,
+  checkMmkLimit,
+  checkFwdLimit,
+}

@@ -1,0 +1,303 @@
+const Spot = require('./spot')
+const Forward = require('./forward')
+const Hedged = require('./hedge')
+const Swap = require('./swap')
+const Mmk = require('./mmk')
+const { extendType, objectType, intArg, unionType, nonNull } = require('nexus')
+
+const Query = extendType({
+  type: 'Query',
+  definition(t) {
+    t.nonNull.list.nonNull.field('getMarket', {
+      type: 'Market',
+      resolve: (_, args, context) => {
+        return context.prisma.market.findMany()
+      },
+    }),
+      t.nonNull.list.nonNull.field('getTenors', {
+        type: 'Tenor',
+        resolve: (_, args, context) => {
+          return context.prisma.tenor.findMany()
+        },
+      }),
+      t.nonNull.list.nonNull.field('rateBySession', {
+        type: 'MarketRateType',
+        args: {
+          id: intArg(),
+          marketId: intArg(),
+          tenorId: intArg(),
+          currencyId: intArg(),
+        },
+        resolve: async (_, args, context) => {
+          switch (args.marketId) {
+            case 1: {
+              const value = await context.prisma.spotMarketRate.findMany({
+                where: {
+                  sessionId: args.id,
+                  currencyId: args.currencyId,
+                },
+                orderBy: {
+                  id: 'desc',
+                },
+              })
+              return value.map((v) => ({
+                ...v,
+                market: 1,
+              }))
+            }
+            case 2: {
+              const value = await context.prisma.fwdMarketRate.findMany({
+                where: {
+                  sessionId: args.id,
+                  currencyId: args.currencyId,
+                  tenorId: args.tenorId,
+                },
+                orderBy: {
+                  id: 'desc',
+                },
+              })
+              return value.map((v) => ({
+                ...v,
+                market: 2,
+              }))
+            }
+          }
+          const value = await context.prisma.mmkMarketRate.findMany({
+            where: {
+              sessionId: args.id,
+              currencyId: args.currencyId,
+              tenorId: args.tenorId,
+            },
+            orderBy: {
+              id: 'desc',
+            },
+          })
+
+          return value.map((v) => ({
+            ...v,
+            market: 3,
+          }))
+        },
+      }),
+      t.nonNull.list.nonNull.field('bestmarketBySession', {
+        type: 'BestMarketType',
+        args: {
+          id: intArg(),
+          tenorId: intArg(),
+          marketId: intArg(),
+        },
+        resolve: async (_, args, context) => {
+          switch (args.marketId) {
+            case 1: {
+              const value = await context.prisma.spotBestMarketRate.findMany({
+                where: {
+                  sessionId: args.id,
+                },
+                orderBy: {
+                  id: 'desc',
+                },
+              })
+              return value.map((v) => ({
+                ...v,
+                market: 1,
+              }))
+            }
+            case 2: {
+              const value = await context.prisma.fwdBestMarketRate.findMany({
+                where: {
+                  sessionId: args.id,
+                  tenorId: args.tenorId,
+                },
+                orderBy: {
+                  id: 'desc',
+                },
+              })
+              return value.map((v) => ({
+                ...v,
+                market: 2,
+              }))
+            }
+          }
+          const value = await context.prisma.mmkBestMarketRate.findMany({
+            where: {
+              sessionId: args.id,
+              tenorId: args.tenorId,
+            },
+            orderBy: {
+              id: 'desc',
+            },
+          })
+          return value.map((v) => ({
+            ...v,
+            market: 3,
+          }))
+        },
+      }),
+      t.nonNull.list.nonNull.field('allCalls', {
+        type: 'BlotterType',
+        args: {
+          id: nonNull(intArg()),
+          marketId: nonNull(intArg()),
+        },
+        resolve: async (_, args, context) => {
+          switch (args.marketId) {
+            case 1: {
+              const value = await context.prisma.spotBlotter.findMany({
+                where: {
+                  market: 'CORPORATE',
+                  sessionId: args.id,
+                },
+                orderBy: {
+                  id: 'desc',
+                },
+              })
+              return value.map((v) => ({
+                ...v,
+                marketType: 1,
+              }))
+            }
+            case 2: {
+              const value = await context.prisma.fwdBlotter.findMany({
+                where: {
+                  market: 'CORPORATE',
+                  sessionId: args.id,
+                },
+                orderBy: {
+                  id: 'desc',
+                },
+              })
+              return value.map((v) => ({
+                ...v,
+                marketType: 2,
+              }))
+            }
+          }
+          const value = await context.prisma.mmkBlotter.findMany({
+            where: {
+              market: 'CORPORATE',
+              sessionId: args.id,
+            },
+            orderBy: {
+              id: 'desc',
+            },
+          })
+          return value.map((v) => ({
+            ...v,
+            marketType: 3,
+          }))
+        },
+      })
+    t.nonNull.list.nonNull.field('allTransactions', {
+      type: 'BlotterType',
+      args: {
+        id: nonNull(intArg()),
+        marketId: nonNull(intArg()),
+      },
+      resolve: async (_, args, context) => {
+        switch (args.marketId) {
+          case 1: {
+            const value = await context.prisma.spotBlotter.findMany({
+              where: {
+                sessionId: args.id,
+              },
+              orderBy: {
+                id: 'desc',
+              },
+            })
+            return value.map((v) => ({
+              ...v,
+              marketType: 1,
+            }))
+          }
+          case 2: {
+            const value = await context.prisma.fwdBlotter.findMany({
+              where: {
+                sessionId: args.id,
+              },
+              orderBy: {
+                id: 'desc',
+              },
+            })
+            return value.map((v) => ({
+              ...v,
+              marketType: 2,
+            }))
+          }
+        }
+        const value = await context.prisma.mmkBlotter.findMany({
+          where: {
+            sessionId: args.id,
+          },
+          orderBy: {
+            id: 'desc',
+          },
+        })
+        return value.map((v) => ({
+          ...v,
+          marketType: 3,
+        }))
+      },
+    })
+
+    t.nonNull.list.nonNull.field('allTraders', {
+      type: 'TraderType',
+      args: {
+        id: nonNull(intArg()),
+        marketId: nonNull(intArg()),
+      },
+      resolve: async (_, args, context) => {
+        switch (args.marketId) {
+          case 1: {
+            const value = await context.prisma.userSession.findMany({
+              where: {
+                sessionId: args.id,
+              },
+              orderBy: {
+                id: 'desc',
+              },
+            })
+            return value.map((v) => ({
+              ...v,
+              type: 1,
+            }))
+          }
+          case 2: {
+            const value = await context.prisma.userSession.findMany({
+              where: {
+                sessionId: args.id,
+              },
+              orderBy: {
+                id: 'desc',
+              },
+            })
+            return value.map((v) => ({
+              ...v,
+              type: 2,
+            }))
+          }
+        }
+        const value = await context.prisma.userSession.findMany({
+          where: {
+            sessionId: args.id,
+          },
+          orderBy: {
+            id: 'desc',
+          },
+        })
+        return value.map((v) => ({
+          ...v,
+          type: 3,
+        }))
+      },
+    })
+  },
+})
+
+module.exports = {
+  Spot,
+  Forward,
+  Hedged,
+  // Swap,
+  Mmk,
+  Query,
+}

@@ -1,0 +1,374 @@
+const { hash, compare } = require('bcryptjs')
+const dayjs = require('dayjs')
+var utc = require('dayjs/plugin/utc')
+//dayjs.extend(utc)
+
+/**
+ * @namespace AdminQueries
+ */
+
+const { sign } = require('jsonwebtoken')
+const { arg, intArg, nonNull, stringArg, extendType, list } = require('nexus')
+const {
+  APP_SECRET,
+  getUserId,
+  REFRECH_SECRET,
+  getUserType,
+  getUserIdRefresh,
+} = require('../../auth/jwt')
+const { getJwtAccessToken, getJwtRefreshToken } = require('../../user/auth')
+const { GraphQLError } = require('graphql')
+
+const getAccessExpiry = () => dayjs().add(1, 'd').toDate()
+const getRefreshExpiry = () => dayjs().add(20, 'd').toDate()
+
+const Query = extendType({
+  type: 'Query',
+  definition(t) {
+    /**
+     * Retrieves information about the currently authenticated admin user.
+     * @returns {UserAdminWithType|null} Information about the admin user, or null if not authenticated.
+     * @memberOf AdminQueries
+     * @name meAdmin
+     * @function
+     */
+    t.nullable.field('meAdmin', {
+      type: 'UserAdminWithType',
+      resolve: async (parent, args, context) => {
+        const userId = getUserId(context)
+        const userType = getUserType(context)
+        const value = await context.prisma.user.findFirst({
+          where: {
+            admin: {
+              id: Number(userId),
+            },
+          },
+        })
+        return {
+          value,
+          type: userType,
+        }
+      },
+    })
+    /**
+     * Retrieves a list of all non-superuser admin users.
+     * @returns {UserAdmin[]} List of non-superuser admin users.
+     * @memberOf AdminQueries
+     * @name allAdmins
+     * @function
+     */
+    t.nonNull.list.nonNull.field('allAdmins', {
+      type: 'UserAdmin',
+      resolve: async (_, args, context) => {
+        const value = await context.prisma.user.findMany({
+          where: {
+            role: false,
+            admin: {
+              superUser: null,
+            },
+          },
+        })
+        return value
+      },
+    })
+  },
+})
+
+/**
+ * @namespace AdminMutations
+ */
+
+const Mutation = extendType({
+  type: 'Mutation',
+  definition(t) {
+    //Admin
+    /**
+     * Logs out the admin user by updating the 'isAdminLogged' status to false and deleting the token used for authentication.
+     * @returns {Token|null} The deleted token if successful, or null if an error occurs.
+     * @memberOf AdminMutations
+     * @name logoutAdmin
+     * @function
+     */
+    t.field('logoutAdmin', {
+      type: 'Token',
+      resolve: async (_parent, args, context) => {
+        const userId = getUserId(context)
+
+        //
+        //
+        await context.prisma.admin.update({
+          data: {
+            isAdminLogged: false,
+          },
+          where: {
+            id: userId,
+          },
+        })
+        const tokenId = context.req.headers['token-id']
+        try {
+          const value = await context.prisma.token.delete({
+            where: {
+              id: tokenId,
+            },
+          })
+          return value
+        } catch (e) {
+          return null
+        }
+      },
+    })
+
+    /**
+     * Logs in an admin user by checking the provided email and password, and returns an authentication token if successful.
+     * @param {string} args.email - The email of the admin user.
+     * @param {string} args.password - The password of the admin user.
+     * @returns {AuthAdminPayload} The authentication payload containing the token and user information.
+     * @memberOf AdminMutations
+     * @name loginAdmin
+     * @function
+     */
+    t.field('loginAdmin', {
+      type: 'AuthAdminPayload',
+      args: {
+        email: nonNull(stringArg()),
+        password: nonNull(stringArg()),
+      },
+      resolve: async (_parent, { email, password }, context) => {
+        //
+
+        const admin = await context.prisma.admin.findFirst({
+          where: {
+            user: {
+              email: email,
+              role: false,
+            },
+          },
+          include: {
+            user: true,
+          },
+        })
+        if (!admin) {
+          return new GraphQLError(`No Admin found for email: ${email}`)
+        }
+        const passwordValid = password == admin.user.pass
+        // const passwordValid = await compare(password, user.user.pass)
+        if (!passwordValid) {
+          return new GraphQLError('Invalid password')
+        }
+
+        const type = await context.prisma.superUser.findUnique({
+          where: {
+            adminId: admin.id,
+          },
+        })
+        const value = await handeleAdminSigin(
+          admin,
+          context.prisma,
+          type ? 2 : 1,
+        )
+        context.pubsub.publish('')
+        return value
+      },
+    })
+
+    /**
+     * Refreshes the authentication token for the currently logged-in admin user.
+     * @returns {AuthAdminPayload} The refreshed authentication payload containing the new token and user information.
+     * @memberOf AdminMutations
+     * @name refreshAdmin
+     * @function
+     */
+    t.field('refrechAdmin', {
+      type: 'AuthAdminPayload',
+      resolve: async (_parent, args, context) => {
+        try {
+          const id = getUserIdRefresh(context)
+          let admin = await context.prisma.admin.findUnique({
+            where: {
+              id: id,
+            },
+            include: {
+              user: true,
+            },
+          })
+          const type = await context.prisma.superUser.findUnique({
+            where: {
+              adminId: admin.id,
+            },
+          })
+
+          const value = await handeleAdminSigin(
+            admin,
+            context.prisma,
+            type ? 2 : 1,
+          )
+          return value
+        } catch (error) {
+          return new GraphQLError('Somthing wrong please login')
+        }
+      },
+    })
+
+    /**
+     * Creates a new admin user with the provided data.
+     * @param {AdminCreateInput} args.data - The data for creating the new admin user.
+     * @returns {UserAdmin} The newly created admin user.
+     * @memberOf AdminMutations
+     * @name createAdmin
+     * @function
+     */
+    t.nonNull.field('createAdmin', {
+      type: 'UserAdmin',
+      args: {
+        data: nonNull(
+          arg({
+            type: 'AdminCreateInput',
+          }),
+        ),
+      },
+      resolve: async (_, args, context) => {
+        const admin = await context.prisma.user.create({
+          data: {
+            fullname: args.data.fullname,
+            email: args.data.email,
+            pass: args.data.pass,
+            phone: args.data.phone,
+            role: false,
+            admin: {
+              create: {
+                permissionLevel: args.data.permissionLevel,
+                maxSession: args.data.maxSessions,
+              },
+            },
+          },
+          include: {
+            admin: true, // Include the admin relation in the result
+          },
+        })
+
+        const data = []
+
+        for (const sessionId of args.data.sessions) {
+          data.push({
+            sessionId: sessionId,
+            adminId: admin.admin.id,
+          })
+        }
+
+        if (data.length > 0) {
+          await context.prisma.adminSession.createMany({
+            data: data,
+          })
+        }
+        return admin
+      },
+    })
+
+    /**
+     * Modifies an existing admin user with the provided data.
+     * @param {AdminModifyInput} args.data - The data for modifying the existing admin user.
+     * @param {int} args.permissionLevel - The new permission level for the admin user.
+     * @param {list[]} args.sessions - The list of session IDs for the admin user.
+     * @param {int} args.id - The ID of the admin user to modify.
+     * @returns {Admin} The modified admin user.
+     * @memberOf AdminMutations
+     * @name modifyAdmin
+     * @function
+     */
+    t.field('modifyAdmin', {
+      type: 'Admin',
+      args: {
+        data: nonNull(
+          arg({
+            type: 'AdminModifyInput',
+          }),
+        ),
+        permissionLevel: intArg(),
+        sessions: list(intArg()),
+        id: nonNull(intArg()),
+      },
+      resolve: async (_, args, context) => {
+        //
+        // throw "hello"
+        const value = await context.prisma.admin.update({
+          where: {
+            id: args.id,
+          },
+          data: {
+            permissionLevel: args.permissionLevel,
+            user: {
+              update: args.data,
+            },
+          },
+        })
+        await context.prisma.adminSession.deleteMany({
+          where: {
+            adminId: args.id,
+          },
+        })
+        const data = []
+        args.sessions.map((v, i) => {
+          data.push({
+            sessionId: v,
+            adminId: value.id,
+          })
+        })
+        if (data.length > 0) {
+          await context.prisma.adminSession.createMany({
+            data: data,
+          })
+        }
+        return value
+      },
+    })
+  },
+})
+
+async function handeleAdminSigin(user, prisma, type) {
+  const { refreshToken } = getJwtRefreshToken(
+    user.id,
+    user.user.id,
+    user?.user?.email,
+  )
+  const { accessToken } = getJwtAccessToken(
+    user.id,
+    user,
+    user?.user?.email,
+    type,
+  )
+  try {
+    await prisma.admin.update({
+      data: {
+        isAdminLogged: true,
+      },
+      where: {
+        id: user.id,
+      },
+    })
+    const hashValue = await hash(refreshToken, 10)
+    const token = await prisma.token.create({
+      data: {
+        expiresAt: getRefreshExpiry(),
+        refreshToken: hashValue,
+        user: {
+          connect: {
+            id: user.user.id,
+          },
+        },
+      },
+    })
+
+    return {
+      accessToken,
+      refreshToken,
+      tokenId: token.id,
+      accessTokenExpires: getAccessExpiry(),
+      user,
+    }
+  } catch (error) {}
+}
+
+module.exports = {
+  Mutation,
+  Query,
+}

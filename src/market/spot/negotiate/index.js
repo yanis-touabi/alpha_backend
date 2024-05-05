@@ -1,0 +1,370 @@
+const { extendType, intArg, booleanArg, floatArg, nonNull } = require('nexus')
+const { prisma } = require('../../../context.js')
+const { GraphQLError } = require('graphql')
+const { getSession, getUserSessionId } = require('../../../utils/index.js')
+const { updateSpotScore, checkLimit } = require('../../../utils/types.js')
+
+/**
+ * @namespace NegotiateSpotQuery
+ */
+
+const NegotiateSpotQuery = extendType({
+  type: 'Query',
+  definition(t) {
+    /**
+     * Retrieves a list of completed Negotiate Spot transactions for a specific user.
+     * @param {object} args - The input arguments for the query.
+     * @param {boolean} args.transactionType - The type of transaction to filter (optional).
+     * @returns {BlotterSpot[]} List of completed Negotiate Spot transactions.
+     * @throws {GraphQLError} Throws an error if the user session is invalid.
+     * @memberOf NegotiateSpotQuery
+     * @name loadUserNegotiateSpot
+     * @function
+     */
+    t.list.field('loadUserNegotiateSpot', {
+      type: 'NegotiateSpot',
+      resolve: async (_, args, context) => {
+        // get the userSeesionId of the user
+        const userSessionId = getUserSessionId(context)
+        if (!userSessionId) {
+          return new GraphQLError('invalid Token')
+        }
+
+        loadNegotiateSpot = await context.prisma.negotiateSpot.findMany({
+          where: {
+            OR: [
+              {
+                senderId: userSessionId,
+                sell: 0,
+                buy: 0,
+              },
+              {
+                recipientId: userSessionId,
+              },
+            ],
+            finished: false,
+          },
+          orderBy: {
+            id: 'desc',
+          },
+        })
+
+        return loadNegotiateSpot
+      },
+    })
+  },
+})
+
+/**
+ * @namespace NegotiateSpotMutation
+ */
+
+const NegotiateSpotMutation = extendType({
+  type: 'Mutation',
+  definition(t) {
+    /**
+     * Add a negotiated SPOT transaction.
+     * @param {float} args.amount - The amount for the negotiated SPOT transaction.
+     * @param {int} args.senderId - The ID of the sender.
+     * @param {int} args.currencyId - The ID of the currency.
+     * @returns {object} - The created negotiated SPOT transaction.
+     * @throws {GraphQLError} Throws an error if the session rate element is not found.
+     * @memberOf NegotiateSpotMutation
+     * @name addNegotiateSpot
+     * @function
+     */
+    t.field('addNegotiateSpot', {
+      type: 'NegotiateSpot',
+      args: {
+        amount: nonNull(floatArg()),
+        senderId: nonNull(intArg()),
+        currencyId: nonNull(intArg()),
+      },
+      resolve: async (_, args, context) => {
+        session = getSession(context)
+        recipientId = getUserSessionId(context)
+        senderId = args.senderId
+
+        const sessionRate = await context.prisma.sessionRate.findFirst({
+          where: {
+            sessionId: session.id,
+            currencyId: args.currencyId,
+          },
+        })
+
+        if (!sessionRate) {
+          // Return a new GraphQLError to create a GraphQL error
+          return new GraphQLError('SessionRate element not found')
+        }
+
+        let sell = null
+        let buy = null
+        const best = await context.prisma.spotBestMarketRate.findMany({
+          where: {
+            currencyId: args.currencyId,
+            sessionId: session.id,
+          },
+        })
+
+        if (best.length == 2) {
+          if (best[0].type) {
+            buy = best[1]
+            sell = best[0]
+          } else {
+            buy = best[0]
+            sell = best[1]
+          }
+        } else if (best.length == 1) {
+          if (best[0].type) {
+            sell = best[0]
+          } else {
+            buy = best[0]
+          }
+        } else {
+          return new GraphQLError('You cant do this transaction')
+        }
+
+        // Create a new Transaction
+        const transaction = await context.prisma.SpotTransaction.create({
+          data: {
+            sessionRateId: sessionRate.id, // Use the sessionRateId obtained from the previous step
+            bestSpotRateAskId: buy?.bestSpotId,
+            bestSpotRateBidId: sell?.bestSpotId,
+          },
+        })
+
+        // Create a new NegotiateSpot
+        const createdNegotiateSpot = await context.prisma.NegotiateSpot.create({
+          data: {
+            amount: args.amount,
+            recipientId: recipientId,
+            senderId: senderId,
+            transactionId: transaction.id,
+          },
+        })
+        context.pubsub.publish('SPOT_NEGOTIATE', {
+          data: createdNegotiateSpot,
+          id: createdNegotiateSpot.senderId,
+        })
+
+        // Introduce a 60-second delay using a Promise
+        setTimeout(async () => {
+          const isdealaccepted = await context.prisma.negotiateSpot.findUnique({
+            where: {
+              id: createdNegotiateSpot.id,
+            },
+          })
+          if (isdealaccepted.buy == 0 && isdealaccepted.sell == 0) {
+            const rate = await context.prisma.SpotLastQuotation.findFirst({
+              where: {
+                userSessionId: senderId,
+                currencyId: args.currencyId,
+              },
+              select: {
+                sell: true,
+                buy: true,
+              },
+            })
+
+            const newNego = await context.prisma.negotiateSpot.update({
+              data: {
+                sell: rate.sell,
+                buy: rate.buy,
+              },
+              where: {
+                id: isdealaccepted.id,
+              },
+            })
+            context.pubsub.publish('SPOT_NEGOTIATE', {
+              data: newNego,
+              id: createdNegotiateSpot.recipientId,
+            })
+          }
+        }, 60000)
+
+        return createdNegotiateSpot
+      },
+    })
+
+    /**
+     * Update the sell and buy rates for a negotiated SPOT transaction.
+     * @param {int} args.id - The ID of the negotiation to update.
+     * @param {float} args.sell - The new sell rate for the negotiation.
+     * @param {float} args.buy - The new buy rate for the negotiation.
+     * @returns {NegotiateSpot} - The updated negotiated SPOT transaction.
+     * @throws {GraphQLError} Throws an error if the negotiation element is not found or has already been completed.
+     * @memberOf NegotiateSpotMutation
+     * @name setNegotiateSpot
+     * @function
+     */
+    t.field('setNegotiateSpot', {
+      type: 'NegotiateSpot',
+      args: {
+        id: nonNull(intArg()), // You should pass the ID of the negotiation to update
+        sell: nonNull(floatArg()),
+        buy: nonNull(floatArg()),
+      },
+      resolve: async (_, args, context) => {
+        // Check if the negotiation exists
+        const existingNegotiation =
+          await context.prisma.negotiateSpot.findUnique({
+            where: {
+              id: args.id,
+            },
+          })
+
+        if (!existingNegotiation) {
+          // Return a new GraphQLError to create a GraphQL error
+          return new GraphQLError(
+            'Negotiation element with id: ' +
+              args.id +
+              ' not found or finished',
+          )
+        }
+        if (existingNegotiation.sell == 0 && existingNegotiation.buy == 0) {
+          // Update the negotiation with finished: true
+          const newNego = await context.prisma.negotiateSpot.update({
+            where: {
+              id: args.id,
+            },
+            data: {
+              sell: args.sell,
+              buy: args.buy,
+            },
+          })
+
+          context.pubsub.publish('SPOT_NEGOTIATE', {
+            data: newNego,
+            id: newNego.recipientId,
+          })
+          return newNego
+        }
+        // set a publish function here
+
+        return existingNegotiation
+      },
+    })
+
+    /**
+     * Accepts a negotiated SPOT transaction and updates its status.
+     * @param {int} args.id - The ID of the negotiation to accept.
+     * @param {boolean} args.type - The type of the transaction (true for sell, false for buy).
+     * @returns {SpotBlotter} - The updated negotiated SPOT transaction.
+     * @throws {GraphQLError} Throws an error if the negotiation element is not found or has already been completed.
+     * @memberOf NegotiateSpotMutation
+     * @name acceptNegotiateSpot
+     * @function
+     */
+    t.field('acceptNegotiateSpot', {
+      type: 'SpotBlotter',
+      args: {
+        id: nonNull(intArg()), // You should pass the ID of the negotiation to update
+        type: nonNull(booleanArg()),
+      },
+      resolve: async (_, args, context) => {
+        session = getSession(context)
+
+        // Check if the negotiation exists
+        const existingNegotiation =
+          await context.prisma.negotiateSpot.findUnique({
+            where: {
+              id: args.id,
+            },
+          })
+
+        if (!existingNegotiation) {
+          // Return a new GraphQLError to create a GraphQL error
+          return new GraphQLError(
+            'Negotiation element with id: ' +
+              args.id +
+              ' not found or finished',
+          )
+        }
+
+        // get the session Infos
+        const session_infos = await prisma.session.findUnique({
+          where: {
+            id: session.id,
+          },
+        })
+
+        if (session_infos.positionLimit != 0) {
+          const result = await checkLimit({
+            prisma: context.prisma,
+            positionLimit: session_infos.positionLimit,
+            userSessionId: existingNegotiation.senderId,
+            currencyId: existingNegotiation.currencyId,
+            type: args.type,
+            amount: existingNegotiation.amount,
+          })
+          if (result) {
+            return new GraphQLError(
+              'you cant do this transaction cause the other trader reached his limit',
+            )
+          }
+        }
+
+        await context.prisma.spotTransaction.update({
+          where: {
+            id: existingNegotiation.transactionId,
+          },
+          data: {
+            type: args.type,
+          },
+        })
+
+        // Update the negotiation with finished: true
+        const updatedNegotiation = await context.prisma.negotiateSpot.update({
+          where: {
+            id: args.id,
+          },
+          data: {
+            finished: true,
+          },
+        })
+
+        const SpotBlotter = await context.prisma.spotBlotter.findUnique({
+          where: {
+            id: updatedNegotiation.transactionId,
+          },
+        })
+
+        // set a publish function here
+        context.pubsub.publish('SPOT_BLOTTER', {
+          data: SpotBlotter,
+          senderId: SpotBlotter.senderId,
+        })
+
+        context.pubsub.publish('ADMIN_BLOTTER', {
+          data: SpotBlotter,
+          marketId: 1,
+        })
+
+        await updateSpotScore({
+          prisma: context.prisma,
+          usersId: [
+            {
+              id: SpotBlotter.senderId,
+              type: !SpotBlotter.action,
+            },
+            {
+              id: SpotBlotter.recipientId,
+              type: SpotBlotter.action,
+            },
+          ],
+          price: SpotBlotter.action ? SpotBlotter.sell : SpotBlotter.buy,
+          amount: SpotBlotter.amount,
+          currencyId: SpotBlotter.currencyId,
+          market: 0.7,
+        })
+
+        return SpotBlotter
+      },
+    })
+  },
+})
+
+module.exports = {
+  NegotiateSpotMutation,
+  NegotiateSpotQuery,
+}
