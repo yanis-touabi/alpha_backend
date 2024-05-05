@@ -75,7 +75,7 @@ model Session {
   positionLimit     Int                @default(0)
   graph             Graph[]
   news              News[]
-  currency          Currency?          @relation(fields: [defaultCurrencyId], references: [id])
+  defaultCurrency   SessionCurrency?   @relation(fields: [defaultCurrencyId], references: [id])
   config            SessionConfig?
   spread            Spread[]
   users             UserSession[]
@@ -141,16 +141,16 @@ model UserSession {
 }
 
 model SpotUserScore {
-  id            Int          @id @default(autoincrement())
-  avgBuy        Float        @default(0)
-  avgSell       Float        @default(0)
-  staticPnl     Float        @default(0)
-  buyCount      Float        @default(0)
-  sellCount     Float        @default(0)
-  amount        Int          @default(0)
-  userSession   UserSession? @relation(fields: [userSessionId], references: [id])
+  id            Int              @id @default(autoincrement())
+  avgBuy        Float            @default(0)
+  avgSell       Float            @default(0)
+  staticPnl     Float            @default(0)
+  buyCount      Float            @default(0)
+  sellCount     Float            @default(0)
+  amount        Int              @default(0)
+  userSession   UserSession?     @relation(fields: [userSessionId], references: [id])
   userSessionId Int?
-  currency      Currency?    @relation(fields: [currencyId], references: [id])
+  currency      SessionCurrency? @relation(fields: [currencyId], references: [id])
   currencyId    Int?
 
   @@unique([userSessionId, currencyId])
@@ -200,20 +200,32 @@ model FullCheckPoint {
 }
 
 model Currency {
-  id               Int                @id @default(autoincrement())
-  name             String             @unique
+  id                  Int               @id @default(autoincrement())
+  name                String            @unique
+  MmkUserRate         MmkRate[]
+  NegotiateSwap       NegotiateSwap[]
+  SessionMmkRate      SessionMmkRate[]
+  MmkUserScore        MmkUserScore[]
+  SessionCurrency     SessionCurrency[] @relation("currency")
+  SessionBaseCurrency SessionCurrency[] @relation("baseCurrency")
+}
+
+model SessionCurrency {
+  id             Int @id @default(autoincrement())
+  currencyId     Int
+  baseCurrencyId Int
+
+  currency     Currency? @relation("currency", fields: [currencyId], references: [id])
+  baseCurrency Currency? @relation("baseCurrency", fields: [baseCurrencyId], references: [id])
+
   rate             SpotRate[]
-  sessions         Session[]
+  session          Session[]
   userScore        SpotUserScore[]
   sessionRate      SessionRate[]
-  MmkUserRate      MmkRate[]
-  NegotiateSwap    NegotiateSwap[]
-  SessionMmkRate   SessionMmkRate[]
   ForwardCorporate ForwardCorporate[]
-  NegotiateForward NegotiateForward[]
-  MmkUserScore     MmkUserScore[]
-  FwdUserScore     FwdUserScore[]
-  FwdRate          FwdRate[]
+  negotiateForward NegotiateForward[]
+  fwdUserScore     FwdUserScore[]
+  fwdRate          FwdRate[]
 }
 
 model SessionRate {
@@ -225,7 +237,7 @@ model SessionRate {
   date         DateTime          @default(now())
   transactions SpotTransaction[]
   session      Session?          @relation(fields: [sessionId], references: [id])
-  currency     Currency?         @relation(fields: [currencyId], references: [id])
+  currency     SessionCurrency?  @relation(fields: [currencyId], references: [id])
 }
 
 model SessionConfig {
@@ -308,21 +320,21 @@ model Tenor {
   sessionMmkRate   SessionMmkRate[]
   mmkUserScore     MmkUserScore[]
   fwdUserScore     FwdUserScore[]
-  FwdRate          FwdRate[]
+  fwdRate          FwdRate[]
 }
 
 //************************************** BEGIN SPOT *************************************//
 
 model SpotRate {
-  id            Int            @id @default(autoincrement())
+  id            Int              @id @default(autoincrement())
   buy           Float
   sell          Float
   currencyId    Int?
   userSessionId Int?
-  date          DateTime       @default(now())
+  date          DateTime         @default(now())
   deal          DirectSpot[]
-  currency      Currency?      @relation(fields: [currencyId], references: [id])
-  userSession   UserSession?   @relation(fields: [userSessionId], references: [id])
+  currency      SessionCurrency? @relation(fields: [currencyId], references: [id])
+  userSession   UserSession?     @relation(fields: [userSessionId], references: [id])
   bestSpotRate  BestSpotRate[]
 }
 
@@ -533,19 +545,19 @@ model MmkCorporateDeal {
 //******************************** BEGIN FORWARD ************************//
 
 model FwdUserScore {
-  id            Int          @id @default(autoincrement())
-  avgAsk        Float        @default(0)
-  avgBid        Float        @default(0)
-  staticPnl     Float        @default(0)
-  askCount      Float        @default(0)
-  bidCount      Float        @default(0)
-  amount        Int          @default(0)
+  id            Int              @id @default(autoincrement())
+  avgAsk        Float            @default(0)
+  avgBid        Float            @default(0)
+  staticPnl     Float            @default(0)
+  askCount      Float            @default(0)
+  bidCount      Float            @default(0)
+  amount        Int              @default(0)
   userSessionId Int?
   currencyId    Int?
   tenorId       Int?
-  userSession   UserSession? @relation(fields: [userSessionId], references: [id])
-  currency      Currency?    @relation(fields: [currencyId], references: [id])
-  tenor         Tenor?       @relation(fields: [tenorId], references: [id])
+  userSession   UserSession?     @relation(fields: [userSessionId], references: [id])
+  currency      SessionCurrency? @relation(fields: [currencyId], references: [id])
+  tenor         Tenor?           @relation(fields: [tenorId], references: [id])
 
   @@unique([userSessionId, currencyId, tenorId])
 }
@@ -564,9 +576,9 @@ model FwdRate {
   tenorId       Int
   date          DateTime @default(now())
 
-  userSession UserSession? @relation(fields: [userSessionId], references: [id])
-  currency    Currency?    @relation(fields: [currencyId], references: [id])
-  tenor       Tenor?       @relation(fields: [tenorId], references: [id])
+  userSession UserSession?     @relation(fields: [userSessionId], references: [id])
+  currency    SessionCurrency? @relation(fields: [currencyId], references: [id])
+  tenor       Tenor?           @relation(fields: [tenorId], references: [id])
 
   directForward       DirectForward[]
   bestFwdRate         BestFwdRate[]
@@ -619,11 +631,11 @@ model NegotiateForward {
   transactionId Int     @unique
   tenorId       Int
 
-  recipient   UserSession?    @relation("recipient", fields: [recipientId], references: [id])
-  sender      UserSession?    @relation("sender", fields: [senderId], references: [id])
-  transaction FwdTransaction? @relation(fields: [transactionId], references: [id])
-  tenor       Tenor?          @relation(fields: [tenorId], references: [id])
-  currency    Currency?       @relation(fields: [currencyId], references: [id])
+  recipient   UserSession?     @relation("recipient", fields: [recipientId], references: [id])
+  sender      UserSession?     @relation("sender", fields: [senderId], references: [id])
+  transaction FwdTransaction?  @relation(fields: [transactionId], references: [id])
+  tenor       Tenor?           @relation(fields: [tenorId], references: [id])
+  currency    SessionCurrency? @relation(fields: [currencyId], references: [id])
 }
 
 model ForwardCorporate {
@@ -636,7 +648,7 @@ model ForwardCorporate {
   transactionId        Int                    @unique
   tenor                Tenor?                 @relation(fields: [tenorId], references: [id])
   session              Session?               @relation(fields: [sessionId], references: [id])
-  currency             Currency?              @relation(fields: [currencyId], references: [id])
+  currency             SessionCurrency?       @relation(fields: [currencyId], references: [id])
   transaction          FwdTransaction?        @relation(fields: [transactionId], references: [id])
   forwardCorporateDeal ForwardCorporateDeal[]
 }
