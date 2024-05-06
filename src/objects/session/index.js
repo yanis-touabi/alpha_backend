@@ -539,10 +539,10 @@ const Session = objectType({
         })
       },
     })
-    t.nonNull.field('currency', {
-      type: 'Currency',
+    t.nonNull.field('sessionCurrency', {
+      type: 'SessionCurrency',
       resolve: (parent, _, context) => {
-        return context.prisma.currency.findFirst({
+        return context.prisma.sessionCurrency.findFirst({
           where: { id: parent.defaultCurrencyId || undefined },
         })
       },
@@ -680,6 +680,33 @@ const Currency = objectType({
   },
 })
 
+const SessionCurrency = objectType({
+  name: 'SessionCurrency',
+  definition(t) {
+    t.nonNull.int('id')
+    t.int('currencyId')
+    t.int('baseCurrencyId')
+
+    t.nonNull.field('currency', {
+      type: 'Currency',
+      resolve: (parent, _, context) => {
+        return context.prisma.currency.findFirst({
+          where: { id: parent.currencyId || undefined },
+        })
+      },
+    })
+
+    t.nonNull.field('baseCurrency', {
+      type: 'Currency',
+      resolve: (parent, _, context) => {
+        return context.prisma.currency.findFirst({
+          where: { id: parent.baseCurrencyId || undefined },
+        })
+      },
+    })
+  },
+})
+
 const SessionConfig = objectType({
   name: 'SessionConfig',
   definition(t) {
@@ -794,14 +821,14 @@ const SessionRate = objectType({
     t.float('rate')
     t.int('state')
     t.int('sessionId')
-    t.int('currencyId')
+    t.int('sessionCurrencyId')
     t.field('date', { type: 'DateTime' })
-    t.nonNull.field('currency', {
-      type: 'Currency',
+    t.nonNull.field('sessionCurrency', {
+      type: 'SessionCurrency',
       resolve: (parent, _, context) => {
-        return context.prisma.currency.findUnique({
+        return context.prisma.sessionCurrency.findUnique({
           where: {
-            id: parent.currencyId,
+            id: parent.sessionCurrencyId,
           },
         })
       },
@@ -1233,4 +1260,5 @@ module.exports = {
   SessionCloseRate,
   Market,
   MarketSession,
+  SessionCurrency,
 }

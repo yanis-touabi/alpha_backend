@@ -33,11 +33,11 @@ const FwdUserScore = objectType({
         })
       },
     })
-    t.field('currency', {
-      type: 'Currency',
+    t.field('sessionCurrency', {
+      type: 'SessionCurrency',
       resolve: (parent, _, context) => {
-        return context.prisma.currency.findUnique({
-          where: { id: parent.currencyId || undefined },
+        return context.prisma.sessionCurrency.findUnique({
+          where: { id: parent.sessionCurrencyId || undefined },
         })
       },
     })
@@ -87,7 +87,7 @@ const FwdRate = objectType({
     t.float('vLoan')
     t.float('cvDeposit')
     t.float('cvLoan')
-    t.int('currencyId')
+    t.int('sessionCurrencyId')
     t.int('tenorId')
     t.int('userSessionId')
     t.field('date', { type: 'DateTime', defaultValue: 'now()' })
@@ -282,7 +282,7 @@ const NegotiateForward = objectType({
     t.boolean('finished')
     t.int('recipientId')
     t.int('senderId')
-    t.int('currencyId')
+    t.int('sessionCurrencyId')
     t.int('transactionId')
     t.int('tenorId')
     t.field('date', { type: 'DateTime' })
@@ -322,11 +322,11 @@ const NegotiateForward = objectType({
         })
       },
     })
-    t.field('currency', {
-      type: 'Currency',
+    t.field('sessionCurrency', {
+      type: 'SessionCurrency',
       resolve: (parent, _, context) => {
-        return context.prisma.currency.findUnique({
-          where: { id: parent.currencyId },
+        return context.prisma.sessionCurrency.findUnique({
+          where: { id: parent.sessionCurrencyId },
         })
       },
     })
@@ -350,7 +350,7 @@ const ForwardCorporate = objectType({
     t.boolean('finished', { defaultValue: false })
     t.int('tenorId')
     t.int('sessionId')
-    t.int('currencyId')
+    t.int('sessionCurrencyId')
     t.int('transactionId', { unique: true })
 
     t.field('tenor', {
@@ -369,11 +369,11 @@ const ForwardCorporate = objectType({
         })
       },
     })
-    t.field('currency', {
-      type: 'Currency',
+    t.field('sessionCurrency', {
+      type: 'SessionCurrency',
       resolve: (parent, _, context) => {
-        return context.prisma.currency.findUnique({
-          where: { id: parent.currencyId || undefined },
+        return context.prisma.sessionCurrency.findUnique({
+          where: { id: parent.sessionCurrencyId || undefined },
         })
       },
     })
@@ -513,8 +513,11 @@ const FwdRateView = objectType({
     t.float('buy')
     t.float('sell')
     t.int('userSessionId')
+    t.int('sessionCurrencyId')
     t.int('currencyId')
+    t.int('baseCurrencyId')
     t.string('currencyName')
+    t.string('baseCurrencyName')
     t.field('date', { type: 'DateTime' })
     t.int('sessionId')
     t.int('tenorId')
@@ -552,7 +555,11 @@ const FwdBestRateHistory = objectType({
     t.float('bid')
     t.float('ask')
     t.int('tenorId')
+    t.int('sessionCurrencyId')
     t.int('currencyId')
+    t.int('baseCurrencyId')
+    t.string('currencyName')
+    t.string('baseCurrencyName')
     t.int('userSessionId')
     t.boolean('type')
     t.int('sessionId')
@@ -575,11 +582,27 @@ const FwdBestRateHistory = objectType({
       },
     })
 
+    t.field('sessionCurrency', {
+      type: 'SessionCurrency',
+      resolve: (parent, _, context) => {
+        return context.prisma.currency.findUnique({
+          where: { id: parent.sessionCurrencyId },
+        })
+      },
+    })
     t.field('currency', {
       type: 'Currency',
       resolve: (parent, _, context) => {
         return context.prisma.currency.findUnique({
           where: { id: parent.currencyId },
+        })
+      },
+    })
+    t.field('baseCurrency', {
+      type: 'Currency',
+      resolve: (parent, _, context) => {
+        return context.prisma.currency.findUnique({
+          where: { id: parent.baseCurrencyId },
         })
       },
     })
@@ -627,14 +650,17 @@ const FwdMarketRate = objectType({
     t.boolean('type')
     t.float('buy')
     t.float('sell')
+    t.int('sessionCurrencyId')
     t.int('currencyId')
+    t.int('baseCurrencyId')
+    t.string('currencyName')
+    t.string('baseCurrencyName')
     t.int('userSessionId')
     t.int('userId')
     t.string('email')
     t.boolean('baned')
     t.field('created', { type: 'DateTime' })
     t.field('lastLogin', { type: 'DateTime' })
-    t.string('currencyName')
     t.string('fullname')
     t.int('sessionId')
     t.int('tenorId')
@@ -673,14 +699,17 @@ const FwdLastQuotation = objectType({
     t.float('cvLoan')
     t.float('buy')
     t.float('sell')
+    t.int('sessionCurrencyId')
     t.int('currencyId')
+    t.int('baseCurrencyId')
+    t.string('currencyName')
+    t.string('baseCurrencyName')
     t.int('userSessionId')
     t.int('userId')
     t.string('email')
     t.boolean('baned')
     t.field('created', { type: 'DateTime' })
     t.field('lastLogin', { type: 'DateTime' })
-    t.string('currencyName')
     t.string('fullname')
     t.int('sessionId')
     t.int('tenorId')
@@ -718,10 +747,13 @@ const FwdBestMarketRate = objectType({
     t.field('created', { type: 'DateTime' })
     t.field('lastLogin', { type: 'DateTime' })
     t.int('userSessionId')
+    t.int('sessionCurrencyId')
     t.int('currencyId')
+    t.int('baseCurrencyId')
+    t.string('currencyName')
+    t.string('baseCurrencyName')
     t.int('tenorId')
     t.int('sessionId')
-    t.string('currencyName')
     t.string('fullname')
     t.int('market')
     t.field('fwdRate', {
@@ -742,11 +774,27 @@ const FwdBestMarketRate = objectType({
       },
     })
 
+    t.field('sessionCurrency', {
+      type: 'SessionCurrency',
+      resolve: (parent, _, context) => {
+        return context.prisma.currency.findUnique({
+          where: { id: parent.sessionCurrencyId },
+        })
+      },
+    })
     t.field('currency', {
       type: 'Currency',
       resolve: (parent, _, context) => {
         return context.prisma.currency.findUnique({
           where: { id: parent.currencyId },
+        })
+      },
+    })
+    t.field('baseCurrency', {
+      type: 'Currency',
+      resolve: (parent, _, context) => {
+        return context.prisma.currency.findUnique({
+          where: { id: parent.baseCurrencyId },
         })
       },
     })
@@ -800,14 +848,17 @@ const FwdQuotation = objectType({
     t.float('cvLoan')
     t.float('buy')
     t.float('sell')
+    t.int('sessionCurrencyId')
     t.int('currencyId')
+    t.int('baseCurrencyId')
+    t.string('currencyName')
+    t.string('baseCurrencyName')
     t.int('userSessionId')
     t.int('userId')
     t.string('email')
     t.boolean('baned')
     t.field('created', { type: 'DateTime' })
     t.field('lastLogin', { type: 'DateTime' })
-    t.string('currencyName')
     t.string('fullname')
     t.int('sessionId')
     t.int('tenorId')
@@ -853,7 +904,11 @@ const FwdBestDealers = objectType({
     t.field('time', { type: 'DateTime' })
     t.string('type')
     t.int('tenorId')
+    t.int('sessionCurrencyId')
     t.int('currencyId')
+    t.int('baseCurrencyId')
+    t.string('currencyName')
+    t.string('baseCurrencyName')
 
     t.field('transaction', {
       type: 'FwdTransaction',
@@ -882,11 +937,27 @@ const FwdBestDealers = objectType({
       },
     })
 
+    t.field('sessionCurrency', {
+      type: 'SessionCurrency',
+      resolve: (parent, _, context) => {
+        return context.prisma.currency.findUnique({
+          where: { id: parent.sessionCurrencyId },
+        })
+      },
+    })
     t.field('currency', {
       type: 'Currency',
       resolve: (parent, _, context) => {
         return context.prisma.currency.findUnique({
           where: { id: parent.currencyId },
+        })
+      },
+    })
+    t.field('baseCurrency', {
+      type: 'Currency',
+      resolve: (parent, _, context) => {
+        return context.prisma.currency.findUnique({
+          where: { id: parent.baseCurrencyId },
         })
       },
     })
@@ -941,8 +1012,11 @@ const FwdBlotter = objectType({
     t.int('tenor')
     t.boolean('finished')
     t.string('market')
+    t.int('sessionCurrencyId')
     t.int('currencyId')
+    t.int('baseCurrencyId')
     t.string('currency')
+    t.string('baseCurrency')
     t.field('time', { type: 'DateTime' })
     t.int('sessionId')
     t.boolean('isHedged')
@@ -1001,7 +1075,11 @@ const FwdUserBlotter = objectType({
     t.boolean('action')
     t.float('amount')
     t.int('sessionId')
+    t.int('sessionCurrencyId')
     t.int('currencyId')
+    t.int('baseCurrencyId')
+    t.string('currencyName')
+    t.string('baseCurrencyName')
     t.int('tenorId')
 
     t.field('userSession', {
@@ -1031,11 +1109,27 @@ const FwdUserBlotter = objectType({
       },
     })
 
+    t.field('sessionCurrency', {
+      type: 'SessionCurrency',
+      resolve: (parent, _, context) => {
+        return context.prisma.currency.findUnique({
+          where: { id: parent.sessionCurrencyId },
+        })
+      },
+    })
     t.field('currency', {
       type: 'Currency',
       resolve: (parent, _, context) => {
         return context.prisma.currency.findUnique({
           where: { id: parent.currencyId },
+        })
+      },
+    })
+    t.field('baseCurrency', {
+      type: 'Currency',
+      resolve: (parent, _, context) => {
+        return context.prisma.currency.findUnique({
+          where: { id: parent.baseCurrencyId },
         })
       },
     })
@@ -1070,7 +1164,11 @@ const FwdFullUserDynamicView = objectType({
     t.float('avgBid')
     t.float('avgAsk')
     t.nonNull.int('sessionId')
-    t.nonNull.int('currencyId')
+    t.int('sessionCurrencyId')
+    t.int('currencyId')
+    t.int('baseCurrencyId')
+    t.string('currencyName')
+    t.string('baseCurrencyName')
     t.nonNull.int('tenorId')
   },
 })
@@ -1226,7 +1324,11 @@ const FwdPosition = objectType({
     t.nonNull.int('id')
     t.int('userSessionId')
     t.int('sessionId')
+    t.int('sessionCurrencyId')
     t.int('currencyId')
+    t.int('baseCurrencyId')
+    t.string('currencyName')
+    t.string('baseCurrencyName')
     t.int('tenorId')
     t.float('staticPnl')
     t.float('dynamicPnl')
@@ -1382,13 +1484,16 @@ const FwdRealBestMarket = objectType({
     t.float('bid')
     t.float('ask')
     t.nonNull.int('currencyId')
+    t.int('sessionCurrencyId')
+    t.int('baseCurrencyId')
+    t.string('currencyName')
+    t.string('baseCurrencyName')
     t.nonNull.int('userSessionId')
     t.nonNull.int('userId')
     t.string('email')
     t.boolean('baned')
     t.field('created', { type: 'DateTime' })
     t.field('lastLogin', { type: 'DateTime' })
-    t.string('currencyName')
     t.string('fullname')
     t.nonNull.int('sessionId')
     t.nonNull.int('tenorId')

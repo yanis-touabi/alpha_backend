@@ -66,6 +66,7 @@ const SpreadCreateInput = inputObjectType({
 const SessionRateInput = inputObjectType({
   name: 'SessionRateInput',
   definition(t) {
+    t.int('baseCurrencyId')
     t.int('currencyId')
     t.float('rate')
   },

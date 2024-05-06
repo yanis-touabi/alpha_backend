@@ -123,10 +123,59 @@ const Mutation = extendType({
           if (checkSessionCreation instanceof GraphQLError) {
             return checkSessionCreation
           }
+
+          const { sessionRate, ...sessionData } = args.data
+
           const { adminId, type } = checkSessionCreation
 
           const sessionCreated = await context.prisma.session.create({
-            data: args.data,
+            data: sessionData,
+          })
+
+          const listSessionRate = Object.values(sessionRate.create).map(
+            (obj) => ({
+              ...obj,
+            }),
+          )
+
+          const data = []
+
+          const listSessionCurrency = await listSessionRate.map((item) => {
+            data.push({
+              baseCurrencyId: args.data.defaultCurrencyId,
+              currencyId: item.currencyId,
+              sessionId: sessionCreated.id,
+            })
+          })
+
+          await context.prisma.sessionCurrency.createMany({
+            data: data,
+          })
+
+          const currencies = await context.prisma.sessionCurrency.findMany({
+            where: {
+              sessionId: sessionCreated.id,
+            },
+          })
+
+          const sessionRateToInsert = listSessionRate
+            .map((sessionRate) => {
+              const currency = currencies.find(
+                (currency) => currency.currencyId === sessionRate.currencyId,
+              )
+              if (currency) {
+                return {
+                  sessionCurrencyId: currency.id,
+                  rate: sessionRate.rate,
+                }
+              } else {
+                return null
+              }
+            })
+            .filter((item) => item !== null)
+
+          await context.prisma.sessionRate.createMany({
+            data: sessionRateToInsert,
           })
 
           const adminSession = await context.prisma.adminSession.create({

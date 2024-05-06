@@ -19,7 +19,7 @@ const Rate = objectType({
     t.nonNull.int('id')
     t.float('buy')
     t.float('sell')
-    t.int('currencyId')
+    t.int('sessionCurrencyId')
     t.int('userSessionId')
     t.nonNull.list.nonNull.field('deal', {
       type: 'DirectSpot',
@@ -29,11 +29,11 @@ const Rate = objectType({
         })
       },
     })
-    t.nonNull.field('currency', {
-      type: 'Currency',
+    t.nonNull.field('sessionCurrency', {
+      type: 'SessionCurrency',
       resolve: (parent, _, context) => {
-        return context.prisma.currency.findUnique({
-          where: { id: parent.currencyId || undefined },
+        return context.prisma.sessionCurrency.findUnique({
+          where: { id: parent.sessionCurrencyId || undefined },
         })
       },
     })
@@ -416,7 +416,11 @@ const SpotBestRateHistory = objectType({
     t.int('rateId')
     t.float('sell')
     t.float('buy')
+    t.int('sessionCurrencyId')
     t.int('currencyId')
+    t.int('baseCurrencyId')
+    t.string('currencyName')
+    t.string('baseCurrencyName')
     t.int('userSessionId')
     t.boolean('type')
     t.field('rate', {
@@ -427,11 +431,27 @@ const SpotBestRateHistory = objectType({
         })
       },
     })
+    t.field('sessionCurrency', {
+      type: 'SessionCurrency',
+      resolve: (parent, _, context) => {
+        return context.prisma.currency.findUnique({
+          where: { id: parent.sessionCurrencyId },
+        })
+      },
+    })
     t.field('currency', {
       type: 'Currency',
       resolve: (parent, _, context) => {
         return context.prisma.currency.findUnique({
           where: { id: parent.currencyId },
+        })
+      },
+    })
+    t.field('baseCurrency', {
+      type: 'Currency',
+      resolve: (parent, _, context) => {
+        return context.prisma.currency.findUnique({
+          where: { id: parent.baseCurrencyId },
         })
       },
     })
@@ -452,7 +472,9 @@ const MarketRate = objectType({
     t.int('id')
     t.float('buy')
     t.float('sell')
+    t.int('sessionCurrencyId')
     t.int('currencyId')
+    t.int('baseCurrency')
     t.int('userSessionId')
     t.int('userId')
     t.int('sessionId')
@@ -463,11 +485,20 @@ const MarketRate = objectType({
     // t.int("created")
     t.field('lastLogin', { type: 'DateTime' })
     t.string('currencyName')
+    t.string('baseCurrencyName')
     t.field('currency', {
       type: 'Currency',
       resolve: (parent, _, context) => {
         return context.prisma.currency.findUnique({
           where: { id: parent.currencyId },
+        })
+      },
+    })
+    t.field('baseCurrency', {
+      type: 'Currency',
+      resolve: (parent, _, context) => {
+        return context.prisma.currency.findUnique({
+          where: { id: parent.baseCurrencyId },
         })
       },
     })
@@ -500,7 +531,9 @@ const SpotLastQuotation = objectType({
     t.int('id')
     t.float('buy')
     t.float('sell')
+    t.int('sessionCurrencyId')
     t.int('currencyId')
+    t.int('baseCurrencyId')
     t.int('userSessionId')
     t.int('userId')
     t.string('fullname')
@@ -509,12 +542,29 @@ const SpotLastQuotation = objectType({
     t.field('created', { type: 'DateTime' })
     t.nonNull.field('lastLogin', { type: 'DateTime' })
     t.string('currencyName')
+    t.string('baseCurrencyName')
     t.int('sessionId')
+    t.field('sessionCurrency', {
+      type: 'SessionCurrency',
+      resolve: (parent, _, context) => {
+        return context.prisma.sessionCurrency.findUnique({
+          where: { id: parent.sessionCurrencyId },
+        })
+      },
+    })
     t.field('currency', {
       type: 'Currency',
       resolve: (parent, _, context) => {
         return context.prisma.currency.findUnique({
           where: { id: parent.currencyId },
+        })
+      },
+    })
+    t.field('baseCurrency', {
+      type: 'Currency',
+      resolve: (parent, _, context) => {
+        return context.prisma.currency.findUnique({
+          where: { id: parent.baseCurrencyId },
         })
       },
     })
@@ -563,7 +613,11 @@ const SpotActiveMarketRate = objectType({
     t.int('id')
     t.float('buy')
     t.float('sell')
+    t.int('sessionCurrencyId')
     t.int('currencyId')
+    t.int('baseCurrencyId')
+    t.string('currencyName')
+    t.string('baseCurrencyName')
     t.int('userSessionId')
     t.int('userId')
     t.string('fullname')
@@ -573,11 +627,27 @@ const SpotActiveMarketRate = objectType({
     t.nonNull.field('lastLogin', { type: 'DateTime' })
     t.string('currencyName')
     t.int('sessionId')
+    t.field('sessionCurrency', {
+      type: 'SessionCurrency',
+      resolve: (parent, _, context) => {
+        return context.prisma.currency.findUnique({
+          where: { id: parent.sessionCurrencyId },
+        })
+      },
+    })
     t.field('currency', {
       type: 'Currency',
       resolve: (parent, _, context) => {
         return context.prisma.currency.findUnique({
           where: { id: parent.currencyId },
+        })
+      },
+    })
+    t.field('baseCurrency', {
+      type: 'Currency',
+      resolve: (parent, _, context) => {
+        return context.prisma.currency.findUnique({
+          where: { id: parent.baseCurrencyId },
         })
       },
     })
@@ -634,7 +704,11 @@ const BestMarketRate = objectType({
     t.nonNull.int('id')
     t.float('buy')
     t.float('sell')
+    t.int('sessionCurrencyId')
     t.int('currencyId')
+    t.int('baseCurrencyId')
+    t.string('currencyName')
+    t.string('baseCurrencyName')
     t.int('userSessionId')
     t.int('userId')
     t.int('sessionId')
@@ -674,7 +748,11 @@ const SpotRealBestMarket = objectType({
     t.int('id')
     t.float('buy')
     t.float('sell')
+    t.int('sessionCurrencyId')
     t.int('currencyId')
+    t.int('baseCurrencyId')
+    t.string('currencyName')
+    t.string('baseCurrencyName')
     t.int('userSessionId')
     t.int('sessionId')
     t.int('userId')
@@ -683,7 +761,6 @@ const SpotRealBestMarket = objectType({
     t.boolean('baned')
     t.field('created', { type: 'DateTime' })
     t.field('lastLogin', { type: 'DateTime' })
-    t.string('currencyName')
     t.boolean('type')
   },
 })
@@ -721,7 +798,11 @@ const SpotBlotter = objectType({
     t.int('senderId')
     t.int('recipientId')
     t.int('sessionId')
+    t.int('sessionCurrencyId')
     t.int('currencyId')
+    t.int('baseCurrencyId')
+    t.string('currency')
+    t.string('baseCurrency')
     t.string('fullnameSender')
     t.string('fullnameRecipient')
     t.field('time', { type: 'DateTime' })
@@ -752,15 +833,35 @@ const SpotBestDealers = objectType({
     t.boolean('type')
     t.int('dealerId')
     t.int('sessionId')
+    t.int('sessionCurrencyId')
     t.int('currencyId')
+    t.int('baseCurrencyId')
+    t.string('currencyName')
+    t.string('baseCurrencyName')
     t.int('transactionId')
     t.int('sessionRateId')
     t.field('time', { type: 'DateTime' })
+    t.field('sessionCurrency', {
+      type: 'SessionCurrency',
+      resolve: (parent, _, context) => {
+        return context.prisma.currency.findUnique({
+          where: { id: parent.sessionCurrencyId },
+        })
+      },
+    })
     t.field('currency', {
       type: 'Currency',
       resolve: (parent, _, context) => {
         return context.prisma.currency.findUnique({
           where: { id: parent.currencyId },
+        })
+      },
+    })
+    t.field('baseCurrency', {
+      type: 'Currency',
+      resolve: (parent, _, context) => {
+        return context.prisma.currency.findUnique({
+          where: { id: parent.baseCurrencyId },
         })
       },
     })
@@ -795,7 +896,11 @@ const SpotPosition = objectType({
     t.nonNull.int('id')
     t.int('userSessionId')
     t.int('sessionId')
+    t.int('sessionCurrencyId')
     t.int('currencyId')
+    t.int('baseCurrencyId')
+    t.int('currencyName')
+    t.int('baseCurrencyName')
     t.float('staticPnl')
     t.float('dynamicPnl')
     t.float('position')

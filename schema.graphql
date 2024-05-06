@@ -226,12 +226,12 @@ type File {
 
 type ForwardCorporate {
   amount: Float
-  currency: Currency
-  currencyId: Int
   finished: Boolean
   forwardCorporateDeal: [ForwardCorporateDeal]
   id: Int!
   session: Session
+  sessionCurrency: SessionCurrency
+  sessionCurrencyId: Int
   sessionId: Int
   tenor: Tenor
   tenorId: Int
@@ -252,8 +252,12 @@ type ForwardCorporateDeal {
 
 type FwdBestDealers {
   amount: Float
+  baseCurrency: Currency
+  baseCurrencyId: Int
+  baseCurrencyName: String
   currency: Currency
   currencyId: Int
+  currencyName: String
   dealer: UserSession
   dealerId: Int
   deposit: Float
@@ -262,6 +266,8 @@ type FwdBestDealers {
   loan: Float
   marketType: Int
   price: Float
+  sessionCurrency: SessionCurrency
+  sessionCurrencyId: Int
   sessionId: Int
   spot: Float
   tenor: Tenor
@@ -275,6 +281,9 @@ type FwdBestDealers {
 type FwdBestMarketRate {
   ask: Float
   baned: Boolean
+  baseCurrency: Currency
+  baseCurrencyId: Int
+  baseCurrencyName: String
   bestFwdId: Int
   bid: Float
   created: DateTime
@@ -288,6 +297,8 @@ type FwdBestMarketRate {
   lastLogin: DateTime
   market: Int
   session: Session
+  sessionCurrency: SessionCurrency
+  sessionCurrencyId: Int
   sessionId: Int
   tenor: Tenor
   tenorId: Int
@@ -299,12 +310,18 @@ type FwdBestMarketRate {
 
 type FwdBestRateHistory {
   ask: Float
+  baseCurrency: Currency
+  baseCurrencyId: Int
+  baseCurrencyName: String
   bid: Float
   currency: Currency
   currencyId: Int
+  currencyName: String
   fwdRate: FwdRate
   fwdRateId: Int
   id: Int
+  sessionCurrency: SessionCurrency
+  sessionCurrencyId: Int
   sessionId: Int
   tenor: Tenor
   tenorId: Int
@@ -317,6 +334,8 @@ type FwdBlotter {
   action: Boolean
   amount: Float
   ask: Float
+  baseCurrency: String
+  baseCurrencyId: Int
   bid: Float
   buy: Float
   currency: String
@@ -341,6 +360,7 @@ type FwdBlotter {
   sell: Float
   sender: UserSession
   senderId: Int
+  sessionCurrencyId: Int
   sessionId: Int
   spot: Float
   tenor: Int
@@ -377,6 +397,8 @@ type FwdDynamicRate {
 type FwdFirstQuotation {
   ask: Float
   baned: Boolean
+  baseCurrencyId: Int
+  baseCurrencyName: String
   bid: Float
   buy: Float
   created: DateTime
@@ -390,6 +412,7 @@ type FwdFirstQuotation {
   lastLogin: DateTime
   sell: Float
   session: Session
+  sessionCurrencyId: Int
   sessionId: Int
   tenor: String
   tenorId: Int
@@ -403,7 +426,11 @@ type FwdFullUserDynamicView {
   amount: Float
   avgAsk: Float
   avgBid: Float
-  currencyId: Int!
+  baseCurrencyId: Int
+  baseCurrencyName: String
+  currencyId: Int
+  currencyName: String
+  sessionCurrencyId: Int
   sessionId: Int!
   tenorId: Int!
   usId: Int!
@@ -412,6 +439,8 @@ type FwdFullUserDynamicView {
 type FwdLastQuotation {
   ask: Float
   baned: Boolean
+  baseCurrencyId: Int
+  baseCurrencyName: String
   bid: Float
   buy: Float
   created: DateTime
@@ -424,6 +453,7 @@ type FwdLastQuotation {
   id: Int
   lastLogin: DateTime
   sell: Float
+  sessionCurrencyId: Int
   sessionId: Int
   tenor: Int
   tenorId: Int
@@ -436,6 +466,8 @@ type FwdLastQuotation {
 type FwdMarketRate {
   ask: Float
   baned: Boolean
+  baseCurrencyId: Int
+  baseCurrencyName: String
   bid: Float
   buy: Float
   created: DateTime
@@ -449,6 +481,7 @@ type FwdMarketRate {
   lastLogin: DateTime
   market: Int
   sell: Float
+  sessionCurrencyId: Int
   sessionId: Int
   tenor: Int
   tenorId: Int
@@ -462,10 +495,14 @@ type FwdMarketRate {
 type FwdPosition {
   avgAsk: Float
   avgBid: Float
+  baseCurrencyId: Int
+  baseCurrencyName: String
   currencyId: Int
+  currencyName: String
   dynamicPnl: Float
   id: Int!
   position: Float
+  sessionCurrencyId: Int
   sessionId: Int
   staticPnl: Float
   tenor: Tenor
@@ -489,13 +526,13 @@ type FwdRate {
   bestFwdRate: [BestFwdRate]
   bid: Float
   buy: Float
-  currencyId: Int
   cvDeposit: Float
   cvLoan: Float
   date: DateTime
   directForward: [DirectForward]
   id: Int!
   sell: Float
+  sessionCurrencyId: Int
   tenorId: Int
   userSessionId: Int
   vDeposit: Float
@@ -504,6 +541,8 @@ type FwdRate {
 
 type FwdRateView {
   ask: Float
+  baseCurrencyId: Int
+  baseCurrencyName: String
   bid: Float
   buy: Float
   currencyId: Int
@@ -513,6 +552,7 @@ type FwdRateView {
   date: DateTime
   id: Int
   sell: Float
+  sessionCurrencyId: Int
   sessionId: Int
   tenor: Int
   tenorId: Int
@@ -525,6 +565,8 @@ type FwdRateView {
 type FwdRealBestMarket {
   ask: Float
   baned: Boolean
+  baseCurrencyId: Int
+  baseCurrencyName: String
   bid: Float
   created: DateTime
   currencyId: Int!
@@ -533,6 +575,7 @@ type FwdRealBestMarket {
   fullname: String
   id: Int!
   lastLogin: DateTime
+  sessionCurrencyId: Int
   sessionId: Int!
   tenorId: Int!
   type: Boolean
@@ -564,8 +607,12 @@ type FwdTransaction {
 type FwdUserBlotter {
   action: Boolean
   amount: Float
+  baseCurrency: Currency
+  baseCurrencyId: Int
+  baseCurrencyName: String
   currency: Currency
   currencyId: Int
+  currencyName: String
   id: Int
   market: String
   price: Float
@@ -573,6 +620,8 @@ type FwdUserBlotter {
   recipientId: Int
   sender: User
   senderId: Int
+  sessionCurrency: SessionCurrency
+  sessionCurrencyId: Int
   sessionId: Int
   tenor: Tenor
   tenorId: Int
@@ -585,8 +634,8 @@ type FwdUserScore {
   avgAsk: Float
   avgBid: Float
   bidCount: Float
-  currency: Currency
   id: Int!
+  sessionCurrency: SessionCurrency
   staticPnl: Float
   tenor: Tenor
   userSession: UserSession
@@ -1129,8 +1178,6 @@ type Mutation {
 type NegotiateForward {
   amount: Float
   buy: Float
-  currency: Currency
-  currencyId: Int
   cvDeposit: Float
   cvLoan: Float
   date: DateTime
@@ -1142,6 +1189,8 @@ type NegotiateForward {
   sell: Float
   sender: UserSession
   senderId: Int
+  sessionCurrency: SessionCurrency
+  sessionCurrencyId: Int
   tenor: Tenor
   tenorId: Int
   transaction: FwdTransaction
@@ -1328,7 +1377,6 @@ enum Role {
 type Session {
   code: String
   config: SessionConfig!
-  currency: Currency!
   defaultCurrencyId: Int
   direct: Int
   forwardCorporate: [ForwardCorporate!]!
@@ -1344,6 +1392,7 @@ type Session {
   numComp: String
   positionLimit: Int
   responsible: [AdminSession!]!
+  sessionCurrency: SessionCurrency!
   sessionFwdRate: [SessionFwdRate!]!
   sessionMmkRate: [SessionMmkRate!]!
   sessionRate: [SessionRate!]!
@@ -1382,6 +1431,14 @@ input SessionCreateInput {
   spread: SpreadCreateInput
   startedPos: Float
   starting: DateTime
+}
+
+type SessionCurrency {
+  baseCurrency: Currency!
+  baseCurrencyId: Int
+  currency: Currency!
+  currencyId: Int
+  id: Int!
 }
 
 input SessionCurrencyCreateInput {
@@ -1436,12 +1493,12 @@ input SessionMmkRateInput {
 }
 
 type SessionRate {
-  currency: Currency!
-  currencyId: Int
   date: DateTime
   fxSessionCurrency: FxSessionCurrency!
   id: Int!
   rate: Float
+  sessionCurrency: SessionCurrency!
+  sessionCurrencyId: Int
   sessionId: Int
   state: Int
   transaction: SpotTransaction!
@@ -1452,6 +1509,7 @@ input SessionRateCreateInput {
 }
 
 input SessionRateInput {
+  baseCurrencyId: Int
   currencyId: Int
   rate: Float
 }
@@ -1464,6 +1522,9 @@ type SimpleChat {
 
 type SpotActiveMarketRate {
   baned: Boolean
+  baseCurrency: Currency
+  baseCurrencyId: Int
+  baseCurrencyName: String
   buy: Float
   created: DateTime
   currency: Currency
@@ -1474,6 +1535,8 @@ type SpotActiveMarketRate {
   id: Int
   lastLogin: DateTime!
   sell: Float
+  sessionCurrency: SessionCurrency
+  sessionCurrencyId: Int
   sessionId: Int
   user: User
   userId: Int
@@ -1483,13 +1546,19 @@ type SpotActiveMarketRate {
 
 type SpotBestDealers {
   amount: Int
+  baseCurrency: Currency
+  baseCurrencyId: Int
+  baseCurrencyName: String
   currency: Currency
   currencyId: Int
+  currencyName: String
   dealerId: Int
   finished: Boolean
   id: Int
   marketType: Int
   price: Float
+  sessionCurrency: SessionCurrency
+  sessionCurrencyId: Int
   sessionId: Int
   sessionRateId: Int
   time: DateTime
@@ -1498,6 +1567,8 @@ type SpotBestDealers {
 }
 
 type SpotBestMarketRate {
+  baseCurrencyId: Int
+  baseCurrencyName: String
   buy: Float
   currencyId: Int
   currencyName: String
@@ -1506,6 +1577,7 @@ type SpotBestMarketRate {
   lastLogin: DateTime
   market: Int
   sell: Float
+  sessionCurrencyId: Int
   sessionId: Int
   type: Boolean
   userId: Int
@@ -1513,13 +1585,19 @@ type SpotBestMarketRate {
 }
 
 type SpotBestRateHistory {
+  baseCurrency: Currency
+  baseCurrencyId: Int
+  baseCurrencyName: String
   buy: Float
   currency: Currency
   currencyId: Int
+  currencyName: String
   id: Int
   rate: SpotRate
   rateId: Int
   sell: Float
+  sessionCurrency: SessionCurrency
+  sessionCurrencyId: Int
   type: Boolean
   userSession: UserSession
   userSessionId: Int
@@ -1528,6 +1606,8 @@ type SpotBestRateHistory {
 type SpotBlotter {
   action: Boolean
   amount: Float
+  baseCurrency: String
+  baseCurrencyId: Int
   buy: Float
   currency: String
   currencyId: Int
@@ -1541,6 +1621,7 @@ type SpotBlotter {
   recipientId: Int
   sell: Float
   senderId: Int
+  sessionCurrencyId: Int
   sessionId: Int
   time: DateTime
 }
@@ -1571,6 +1652,9 @@ type SpotCorporateDeal {
 
 type SpotLastQuotation {
   baned: Boolean
+  baseCurrency: Currency
+  baseCurrencyId: Int
+  baseCurrencyName: String
   buy: Float
   created: DateTime
   currency: Currency
@@ -1581,6 +1665,8 @@ type SpotLastQuotation {
   id: Int
   lastLogin: DateTime!
   sell: Float
+  sessionCurrency: SessionCurrency
+  sessionCurrencyId: Int
   sessionId: Int
   user: User
   userId: Int
@@ -1589,6 +1675,8 @@ type SpotLastQuotation {
 }
 
 type SpotMarketRate {
+  baseCurrency: Currency
+  baseCurrencyName: String
   buy: Float
   currency: Currency
   currencyId: Int
@@ -1598,6 +1686,7 @@ type SpotMarketRate {
   lastLogin: DateTime
   market: Int
   sell: Float
+  sessionCurrencyId: Int
   sessionId: Int
   type: Boolean
   userId: Int
@@ -1607,11 +1696,15 @@ type SpotMarketRate {
 type SpotPosition {
   avgBuy: Float
   avgSell: Float
+  baseCurrencyId: Int
+  baseCurrencyName: Int
   currency: Currency
   currencyId: Int
+  currencyName: Int
   dynamicPnl: Float
   id: Int!
   position: Float
+  sessionCurrencyId: Int
   sessionId: Int
   staticPnl: Float
   userSessionId: Int
@@ -1629,17 +1722,19 @@ type SpotRank {
 type SpotRate {
   bestSpotRate: [BestSpotRate!]!
   buy: Float
-  currency: Currency!
-  currencyId: Int
   deal: [DirectSpot!]!
   id: Int!
   sell: Float
+  sessionCurrency: SessionCurrency!
+  sessionCurrencyId: Int
   userSession: UserSession!
   userSessionId: Int
 }
 
 type SpotRealBestMarket {
   baned: Boolean
+  baseCurrencyId: Int
+  baseCurrencyName: String
   buy: Float
   created: DateTime
   currencyId: Int
@@ -1649,6 +1744,7 @@ type SpotRealBestMarket {
   id: Int
   lastLogin: DateTime
   sell: Float
+  sessionCurrencyId: Int
   sessionId: Int
   type: Boolean
   userId: Int

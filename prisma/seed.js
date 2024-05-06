@@ -150,131 +150,133 @@ async function main() {
     },
   })
 }
-main().then(() => {
-  prisma.session
-    .create({
-      data: {
-        name: 'session',
-        code: '123456',
-        numComp: 12,
-        startedPos: 1400,
-        limit: 120000,
-        direct: 120000,
-        starting: dayjs().format(),
-        interval: 7,
-        defaultCurrencyId: 1,
-        positionLimit: 600000,
-        config: {
-          create: {},
-        },
-        spread: {
-          create: {
-            value: 1,
-          },
-        },
-        sessionRate: {
-          create: [
-            {
-              currencyId: 2,
-              rate: 120,
-            },
-          ],
-        },
-        sessionMmkRate: {
-          create: [
-            {
-              tenorId: 1,
-              currencyId: 1,
-              rate: 1,
-            },
-            {
-              tenorId: 2,
-              currencyId: 1,
-              rate: 1,
-            },
-            {
-              tenorId: 3,
-              currencyId: 1,
-              rate: 1,
-            },
-            {
-              tenorId: 4,
-              currencyId: 1,
-              rate: 1,
-            },
-            {
-              tenorId: 5,
-              currencyId: 1,
-              rate: 1,
-            },
-            {
-              tenorId: 6,
-              currencyId: 1,
-              rate: 1,
-            },
-            {
-              tenorId: 7,
-              currencyId: 1,
-              rate: 1,
-            },
-            {
-              tenorId: 1,
-              currencyId: 2,
-              rate: 1,
-            },
-            {
-              tenorId: 2,
-              currencyId: 2,
-              rate: 1,
-            },
-            {
-              tenorId: 3,
-              currencyId: 2,
-              rate: 1,
-            },
-            {
-              tenorId: 4,
-              currencyId: 2,
-              rate: 1,
-            },
-            {
-              tenorId: 5,
-              currencyId: 2,
-              rate: 1,
-            },
-            {
-              tenorId: 6,
-              currencyId: 2,
-              rate: 1,
-            },
-            {
-              tenorId: 7,
-              currencyId: 2,
-              rate: 1,
-            },
-          ],
-        },
-        markets: {
-          create: [
-            {
-              marketId: 1,
-            },
-            {
-              marketId: 2,
-            },
-            {
-              marketId: 3,
-            },
-          ],
-        },
-      },
-    })
-    .then(async () => {
-      await prisma.$disconnect()
-    })
-    .catch(async (e) => {
-      console.error(e)
-      await prisma.$disconnect()
-      process.exit(1)
-    })
-})
+main()
+
+// .then(() => {
+//   prisma.session
+//     .create({
+//       data: {
+//         name: 'session',
+//         code: '123456',
+//         numComp: 12,
+//         startedPos: 1400,
+//         limit: 120000,
+//         direct: 120000,
+//         starting: dayjs().format(),
+//         interval: 7,
+//         defaultCurrencyId: 1,
+//         positionLimit: 600000,
+//         config: {
+//           create: {},
+//         },
+//         spread: {
+//           create: {
+//             value: 1,
+//           },
+//         },
+//         sessionRate: {
+//           create: [
+//             {
+//               currencyId: 2,
+//               rate: 120,
+//             },
+//           ],
+//         },
+//         sessionMmkRate: {
+//           create: [
+//             {
+//               tenorId: 1,
+//               currencyId: 1,
+//               rate: 1,
+//             },
+//             {
+//               tenorId: 2,
+//               currencyId: 1,
+//               rate: 1,
+//             },
+//             {
+//               tenorId: 3,
+//               currencyId: 1,
+//               rate: 1,
+//             },
+//             {
+//               tenorId: 4,
+//               currencyId: 1,
+//               rate: 1,
+//             },
+//             {
+//               tenorId: 5,
+//               currencyId: 1,
+//               rate: 1,
+//             },
+//             {
+//               tenorId: 6,
+//               currencyId: 1,
+//               rate: 1,
+//             },
+//             {
+//               tenorId: 7,
+//               currencyId: 1,
+//               rate: 1,
+//             },
+//             {
+//               tenorId: 1,
+//               currencyId: 2,
+//               rate: 1,
+//             },
+//             {
+//               tenorId: 2,
+//               currencyId: 2,
+//               rate: 1,
+//             },
+//             {
+//               tenorId: 3,
+//               currencyId: 2,
+//               rate: 1,
+//             },
+//             {
+//               tenorId: 4,
+//               currencyId: 2,
+//               rate: 1,
+//             },
+//             {
+//               tenorId: 5,
+//               currencyId: 2,
+//               rate: 1,
+//             },
+//             {
+//               tenorId: 6,
+//               currencyId: 2,
+//               rate: 1,
+//             },
+//             {
+//               tenorId: 7,
+//               currencyId: 2,
+//               rate: 1,
+//             },
+//           ],
+//         },
+//         markets: {
+//           create: [
+//             {
+//               marketId: 1,
+//             },
+//             {
+//               marketId: 2,
+//             },
+//             {
+//               marketId: 3,
+//             },
+//           ],
+//         },
+//       },
+//     })
+//     .then(async () => {
+//       await prisma.$disconnect()
+//     })
+//     .catch(async (e) => {
+//       console.error(e)
+//       await prisma.$disconnect()
+//       process.exit(1)
+//     })
+// })
