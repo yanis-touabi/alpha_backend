@@ -684,6 +684,7 @@ const SessionCurrency = objectType({
   name: 'SessionCurrency',
   definition(t) {
     t.nonNull.int('id')
+    t.int('sessionId')
     t.int('currencyId')
     t.int('baseCurrencyId')
 

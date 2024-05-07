@@ -650,29 +650,31 @@ const Mutation = extendType({
             session: true,
           },
         })
-        // if (!userSession) {
-        //   const { _count } = await context.prisma.userSession.aggregate({
-        //     where: {
-        //       sessionId: sessionId.id,
-        //     },
-        //     _count: {
-        //       _all: true,
-        //     },
-        //   })
-        //   if (_count._all >= sessionId.numComp) {
-        //     return new GraphQLError(`The Session Reachs Max Competitors`)
-        //   }
-        //   userSession = await context.prisma.userSession.create({
-        //     data: {
-        //       sessionId: sessionId.id,
-        //       userId: user.id,
-        //     },
-        //     include: {
-        //       user: true,
-        //       session: true,
-        //     },
-        //   })
-        // }
+        console.log('userSession', userSession)
+
+        if (!userSession) {
+          const { _count } = await context.prisma.userSession.aggregate({
+            where: {
+              sessionId: sessionId.id,
+            },
+            _count: {
+              _all: true,
+            },
+          })
+          if (_count._all >= sessionId.numComp) {
+            return new GraphQLError(`The Session Reachs Max Competitors`)
+          }
+          userSession = await context.prisma.userSession.create({
+            data: {
+              sessionId: sessionId.id,
+              userId: user.id,
+            },
+            include: {
+              user: true,
+              session: true,
+            },
+          })
+        }
 
         const tokenId = await context.req.headers['token-id']
 
@@ -782,6 +784,7 @@ const Mutation = extendType({
             },
           },
         })
+        console.log('sessionId', sessionId)
         if (sessionId == null) {
           return new GraphQLError('Session Not valid')
         }
@@ -962,6 +965,7 @@ const Mutation = extendType({
 //SignIn
 
 async function handeleSigin(user, prisma) {
+  console.log('user', user)
   const { refreshToken } = getJwtRefreshToken(
     user.id,
     user,
@@ -1022,6 +1026,7 @@ function getJwtRefreshToken(sub, email) {
     refreshToken,
   }
 }
+
 const initGame = async ({ prisma, markets = [], userSessionId, sessionId }) => {
   const data = []
   for (let i = 0; i < markets.length; i++) {
@@ -1035,7 +1040,7 @@ const initGame = async ({ prisma, markets = [], userSessionId, sessionId }) => {
       let item = rate.map((v, i) => ({
         avgBuy: v.rate,
         avgSell: v.rate,
-        currencyId: v.currencyId,
+        sessionCurrencyId: v.sessionCurrencyId,
         userSessionId: userSessionId,
       }))
       data.push(
@@ -1052,7 +1057,7 @@ const initGame = async ({ prisma, markets = [], userSessionId, sessionId }) => {
       let item = rate.map((v, i) => ({
         avgAsk: v.rate,
         avgBid: v.rate,
-        currencyId: v.currencyId,
+        sessionCurrencyId: v.sessionCurrencyId,
         userSessionId: userSessionId,
         tenorId: v.tenorId,
       }))
@@ -1085,6 +1090,7 @@ const initGame = async ({ prisma, markets = [], userSessionId, sessionId }) => {
     await prisma.$transaction(data)
   }
 }
+
 function getJwtAccessToken(
   sub,
   user,

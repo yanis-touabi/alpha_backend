@@ -229,6 +229,8 @@ model SessionCurrency {
   negotiateForward NegotiateForward[]
   fwdUserScore     FwdUserScore[]
   fwdRate          FwdRate[]
+
+  @@unique([sessionId, currencyId, baseCurrencyId])
 }
 
 model SessionRate {

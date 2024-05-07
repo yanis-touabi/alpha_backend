@@ -41,6 +41,15 @@ const xprisma = prisma.$extends({
           where: { id: args.userSessionId },
         })
 
+        // get the currencyId from the sessionCurrency
+        const sessionCurrency = await prisma.sessionCurrency.findUnique({
+          where: {
+            id: args.sessionCurrencyId,
+          },
+        })
+
+        const currencyId = sessionCurrency.currencyId
+
         let bestFwdRateBid = null
         let bestFwdRateAsk = null
 
@@ -48,7 +57,7 @@ const xprisma = prisma.$extends({
 
         const lastMaxQotationBid = await prisma.spotActiveMarketRate.findFirst({
           where: {
-            currencyId: args.currencyId,
+            currencyId: currencyId,
             sessionId: userSession.sessionId,
           },
           select: {
@@ -63,7 +72,7 @@ const xprisma = prisma.$extends({
         const lastMaxBidId = await prisma.spotBestMarketRate.findFirst({
           where: {
             type: true,
-            currencyId: args.currencyId,
+            currencyId: currencyId,
             sessionId: userSession.sessionId,
           },
           select: {
@@ -77,7 +86,6 @@ const xprisma = prisma.$extends({
         console.log('lastMaxBidId', lastMaxBidId)
 
         if (!lastMaxBidId) {
-          console.log('rani ajoutite best !!!')
           // Insert a new row into BestFwdRate for max bid
           bestFwdRateBid = await prisma.bestSpotRate.create({
             data: {
@@ -86,7 +94,6 @@ const xprisma = prisma.$extends({
             },
           })
         } else if (lastMaxQotationBid.id != lastMaxBidId.id) {
-          console.log('rani ajoutite best !!!')
           bestFwdRateBid = await prisma.bestSpotRate.create({
             data: {
               type: true,
@@ -97,7 +104,7 @@ const xprisma = prisma.$extends({
 
         const lastMinQotationAsk = await prisma.spotActiveMarketRate.findFirst({
           where: {
-            currencyId: args.currencyId,
+            currencyId: currencyId,
             sessionId: userSession.sessionId,
           },
           select: {
@@ -112,7 +119,7 @@ const xprisma = prisma.$extends({
         const lastMinAskId = await prisma.spotBestMarketRate.findFirst({
           where: {
             type: false,
-            currencyId: args.currencyId,
+            currencyId: currencyId,
             sessionId: userSession.sessionId,
           },
           select: {
@@ -175,7 +182,7 @@ const xprisma = prisma.$extends({
           const fairValue = await prisma.fairValue.findMany({
             where: {
               sessionId: userSession.sessionId,
-              currencyId: args.currencyId,
+              currencyId: currencyId,
             },
           })
 

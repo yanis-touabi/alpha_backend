@@ -29,18 +29,39 @@ const Mutation = extendType({
       },
       resolve: async (_, args, context) => {
         const user = getUserId(context)
+        const session = getSession(context)
+
+        const data = args.data
+
+        // get the session currency of this transaction
+        const sessionCurrency = await context.prisma.sessionCurrency.findUnique(
+          {
+            where: {
+              sessionId_currencyId_baseCurrencyId: {
+                sessionId: session.id,
+                currencyId: data.currencyId,
+                baseCurrencyId: session.defaultCurrencyId,
+              },
+            },
+          },
+        )
+
         let value = await context.prisma.spotRate.create({
           data: {
-            ...args.data,
+            sessionCurrencyId: sessionCurrency.id,
+            buy: data.buy,
+            sell: data.sell,
             userSessionId: user,
           },
         })
+
         value = await context.prisma.spotMarketRate.findFirst({
           where: {
             id: value.id,
           },
         })
 
+        console.log('value', value)
         // context.prisma.realForwardRate
         //   .findMany({
         //     where: {

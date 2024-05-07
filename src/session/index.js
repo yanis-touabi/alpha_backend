@@ -165,6 +165,7 @@ const Mutation = extendType({
               )
               if (currency) {
                 return {
+                  sessionId: sessionCreated.id,
                   sessionCurrencyId: currency.id,
                   rate: sessionRate.rate,
                 }
@@ -359,18 +360,41 @@ const Mutation = extendType({
             mmkCloseSessionRate: mmkCloseSessionRates,
           } = args.data
 
+          // get all the session currencies that exist in the session
+          const sessionCurrencies =
+            await context.prisma.sessionCurrency.findMany({
+              where: {
+                sessionId: args.id,
+              },
+            })
+
           // test if the session has the market spot
           if (spotCloseSesisonRates) {
             const dataSpotToInsert = []
 
             // loop over the spot session rate
             spotCloseSesisonRates.map((spotCloseSessionRate) => {
-              const { currencyId: spotCurrencyId, rate: spotRateId } =
-                spotCloseSessionRate
+              const {
+                currencyId: spotCurrencyId,
+                baseCurrencyId: spotBaseCurrencyId,
+                rate: spotRateId,
+              } = spotCloseSessionRate
+
+              const sessionCurrency = sessionCurrencies.find(
+                (sessionCurrency) =>
+                  sessionCurrency.baseCurrencyId == spotBaseCurrencyId &&
+                  sessionCurrency.currencyId == spotCurrencyId,
+              )
+
+              if (sessionCurrency == undefined) {
+                return new GraphQLError(
+                  'Session currency not found, An error occured while closing the session',
+                )
+              }
 
               // insert each element inside the dataSpotToInsert
               dataSpotToInsert.push({
-                currencyId: spotCurrencyId,
+                sessionCurrencyId: sessionCurrency.id,
                 rate: spotRateId,
                 sessionId: args.id,
                 state: 1,
@@ -462,6 +486,7 @@ const Mutation = extendType({
             sessionRate: spotValue ? spotValue : [],
             sessionMmkRate: mmkValue ? mmkValue : [],
           }
+
           context.pubsub.publish('CLOSE_SESSION', {
             data: data,
             id: args.id,
