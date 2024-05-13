@@ -1,6 +1,6 @@
 const { extendType, intArg, booleanArg, floatArg, nonNull } = require('nexus')
 const { getUserSessionId, getSession } = require('../../../utils/index.js')
-const { updateFwdScore, checkFwdLimit } = require('../../../utils/types.js')
+const { updateFwdScore } = require('../../../utils/types.js')
 const { GraphQLError } = require('graphql')
 
 /**
@@ -50,7 +50,7 @@ const fwdQuery = extendType({
     /**
      * Retrieves a list of fair values for a specific currency in the current session.
      * @param {object} args - The input arguments for the query.
-     * @param {int} args.currencyId - The ID of the currency to filter fair values.
+     * @param {int} args.sessionCurrencyId - The ID of the currency to filter fair values.
      * @returns {FairValue[]} List of fair values for the specified currency in the current session.
      * @memberOf DirectFwd
      * @name loadFairValue
@@ -59,14 +59,14 @@ const fwdQuery = extendType({
     t.nonNull.list.nonNull.field('loadFairValue', {
       type: 'FairValue',
       args: {
-        currencyId: nonNull(intArg()),
+        sessionCurrencyId: nonNull(intArg()),
       },
       resolve: async (_, args, context) => {
         const session = getSession(context)
         const fairValue = await context.prisma.fairValue.findMany({
           where: {
             sessionId: session.id,
-            currencyId: args.currencyId,
+            sessionCurrencyId: args.sessionCurrencyId,
           },
         })
         return fairValue
@@ -77,7 +77,7 @@ const fwdQuery = extendType({
      * Retrieves the fair value for a specific currency and tenor in the current session.
      * @param {object} args - The input arguments for the query.
      * @param {int} args.tenorId - The ID of the tenor to filter fair values.
-     * @param {int} args.currencyId - The ID of the currency to filter fair values.
+     * @param {int} args.sessionCurrencyId - The ID of the currency to filter fair values.
      * @returns {FairValue} The fair value for the specified currency and tenor in the current session.
      * @memberOf DirectFwd
      * @name loadFairValueByTenor
@@ -87,7 +87,7 @@ const fwdQuery = extendType({
       type: 'FairValue',
       args: {
         tenorId: nonNull(intArg()),
-        currencyId: nonNull(intArg()),
+        sessionCurrencyId: nonNull(intArg()),
       },
       resolve: async (_, args, context) => {
         const session = getSession(context)
@@ -95,7 +95,7 @@ const fwdQuery = extendType({
           where: {
             sessionId: session.id,
             tenorId: args.tenorId,
-            currencyId: args.currencyId,
+            sessionCurrencyId: args.sessionCurrencyId,
           },
         })
         return fairValue
@@ -129,6 +129,7 @@ const fwdMutation = extendType({
       resolve: async (_, args, context) => {
         // fetch the recipient id
         const recipientId = getUserSessionId(context)
+        const session = getSession(context)
 
         const rate = await context.prisma.fwdMarketRate.findFirst({
           where: {
@@ -136,35 +137,11 @@ const fwdMutation = extendType({
           },
         })
 
-        // get the session Infos
-        const session_infos = await prisma.session.findUnique({
-          where: {
-            id: rate.sessionId,
-          },
-        })
-
-        if (session_infos.positionLimit != 0) {
-          const result = await checkFwdLimit({
-            prisma: context.prisma,
-            positionLimit: session_infos.positionLimit,
-            userSessionId: rate.userSessionId,
-            currencyId: rate.currencyId,
-            type: args.type,
-            tenorId: rate.tenorId,
-            amount: session_infos.direct,
-          })
-          if (!result) {
-            return new GraphQLError(
-              'you cant do this transaction cause the other trader reached his limit',
-            )
-          }
-        }
-
         let ask = null
         let bid = null
         const best = await context.prisma.fwdBestMarketRate.findMany({
           where: {
-            currencyId: rate.currencyId,
+            sessionCurrencyId: rate.sessionCurrencyId,
             sessionId: rate.sessionId,
             tenorId: rate.tenorId,
           },
@@ -238,7 +215,8 @@ const fwdMutation = extendType({
           ],
           price: fwdBlotter.action ? fwdBlotter.bid : fwdBlotter.ask,
           amount: fwdBlotter.amount,
-          currencyId: fwdBlotter.currencyId,
+          sessionCurrencyId: fwdBlotter.sessionCurrencyId,
+          defaultCurrencyId: session.defaultCurrencyId,
           tenorId: fwdBlotter.tenorId,
           market: 0.5,
         })

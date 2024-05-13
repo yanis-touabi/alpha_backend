@@ -650,7 +650,6 @@ const Mutation = extendType({
             session: true,
           },
         })
-        console.log('userSession', userSession)
 
         if (!userSession) {
           const { _count } = await context.prisma.userSession.aggregate({
@@ -784,7 +783,6 @@ const Mutation = extendType({
             },
           },
         })
-        console.log('sessionId', sessionId)
         if (sessionId == null) {
           return new GraphQLError('Session Not valid')
         }
@@ -857,6 +855,7 @@ const Mutation = extendType({
             userSessionId: userSession.id,
             sessionId: sessionId.id,
             markets: sessionId.markets.map((v) => v.market),
+            defaultCurrencyId: sessionId.defaultCurrencyId,
           })
         }
         return userSession
@@ -965,7 +964,6 @@ const Mutation = extendType({
 //SignIn
 
 async function handeleSigin(user, prisma) {
-  console.log('user', user)
   const { refreshToken } = getJwtRefreshToken(
     user.id,
     user,
@@ -1027,7 +1025,13 @@ function getJwtRefreshToken(sub, email) {
   }
 }
 
-const initGame = async ({ prisma, markets = [], userSessionId, sessionId }) => {
+const initGame = async ({
+  prisma,
+  markets = [],
+  userSessionId,
+  sessionId,
+  defaultCurrencyId,
+}) => {
   const data = []
   for (let i = 0; i < markets.length; i++) {
     const v = markets[i]
@@ -1037,35 +1041,53 @@ const initGame = async ({ prisma, markets = [], userSessionId, sessionId }) => {
           sessionId: sessionId,
         },
       })
-      let item = rate.map((v, i) => ({
-        avgBuy: v.rate,
-        avgSell: v.rate,
-        sessionCurrencyId: v.sessionCurrencyId,
-        userSessionId: userSessionId,
-      }))
-      data.push(
-        prisma.spotUserScore.createMany({
-          data: item,
-        }),
-      )
+      let item = rate
+        .map((v, i) => {
+          if (v.baseCurrencyId == defaultCurrencyId) {
+            return {
+              avgBuy: v.rate,
+              avgSell: v.rate,
+              currencyId: v.currencyId,
+              userSessionId: userSessionId,
+            }
+          }
+        })
+        .filter(Boolean) // Filter out undefined values
+
+      if (item.length > 0) {
+        data.push(
+          prisma.spotUserScore.createMany({
+            data: item,
+          }),
+        )
+      }
     } else if (v.id == 2) {
       const rate = await prisma.fwdLastSessionRate.findMany({
         where: {
           sessionId: sessionId,
         },
       })
-      let item = rate.map((v, i) => ({
-        avgAsk: v.rate,
-        avgBid: v.rate,
-        sessionCurrencyId: v.sessionCurrencyId,
-        userSessionId: userSessionId,
-        tenorId: v.tenorId,
-      }))
-      data.push(
-        prisma.fwdUserScore.createMany({
-          data: item,
-        }),
-      )
+      let item = rate
+        .map((v, i) => {
+          if (v.baseCurrencyId == defaultCurrencyId) {
+            return {
+              avgBuy: v.rate,
+              avgSell: v.rate,
+              currencyId: v.currencyId,
+              userSessionId: userSessionId,
+              tenorId: v.tenorId,
+            }
+          }
+        })
+        .filter(Boolean) // Filter out undefined values
+
+      if (item.length > 0) {
+        data.push(
+          prisma.spotUserScore.createMany({
+            data: item,
+          }),
+        )
+      }
     } else if (v.id == 3) {
       const rate = await prisma.mmkLastSessionRate.findMany({
         where: {
@@ -1090,7 +1112,6 @@ const initGame = async ({ prisma, markets = [], userSessionId, sessionId }) => {
     await prisma.$transaction(data)
   }
 }
-
 function getJwtAccessToken(
   sub,
   user,

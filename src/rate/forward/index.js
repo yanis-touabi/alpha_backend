@@ -13,7 +13,7 @@ const FwdRateQuery = extendType({
     /**
      * Load Fwd user rate.
      * @param {object} args - The input arguments for loading the Fwd user rate.
-     * @param {number} args.currencyId - The ID of the session currency.
+     * @param {number} args.sessionCurrencyId - The ID of the session currency.
      * @returns {FwdMarketRate[]} - A list of Fwd user rates.
      * @memberOf Rate
      * @name loadFwdUserRate
@@ -22,14 +22,14 @@ const FwdRateQuery = extendType({
     t.nonNull.list.nonNull.field('loadFwdUserRate', {
       type: 'FwdMarketRate',
       args: {
-        currencyId: intArg(),
+        sessionCurrencyId: intArg(),
       },
       resolve: async (_, args, context) => {
         const userId = getUserId(context)
         return context.prisma.fwdMarketRate.findMany({
           where: {
             userSessionId: userId,
-            currencyId: args.currencyId,
+            sessionCurrencyId: args.sessionCurrencyId,
           },
         })
       },
@@ -80,7 +80,7 @@ const FwdRateQuery = extendType({
     /**
      * Load user Fwd position by tenor.
      * @param {object} args - The input arguments for loading user Fwd position by tenor.
-     * @param {number} args.currencyId - The ID of the currency.
+     * @param {number} args.sessionCurrencyId - The ID of the currency.
      * @param {number} args.tenorId - The ID of the tenor.
      * @returns {FwdPosition[]} - A list of user Fwd positions by tenor.
      * @memberOf Rate
@@ -90,7 +90,7 @@ const FwdRateQuery = extendType({
     t.nonNull.list.nonNull.field('loadUserFwdPositionByTenor', {
       type: 'FwdPosition',
       args: {
-        currencyId: nonNull(intArg()),
+        sessionCurrencyId: nonNull(intArg()),
         tenorId: nonNull(intArg()),
       },
       resolve: async (_, args, context) => {
@@ -98,7 +98,7 @@ const FwdRateQuery = extendType({
         const item = await context.prisma.fwdPosition.findMany({
           where: {
             userSessionId: userId,
-            currencyId: args.currencyId,
+            sessionCurrencyId: args.sessionCurrencyId,
             tenorId: args.tenorId,
           },
         })
@@ -133,7 +133,7 @@ const FwdRateQuery = extendType({
     /**
      * Load Fwd market rate.
      * @param {object} args - The input arguments for loading Fwd market rate.
-     * @param {number} args.currencyId - The ID of the currency.
+     * @param {number} args.sessionCurrencyId - The ID of the currency.
      * @param {number} args.tenorId - The ID of the tenor.
      * @returns {FwdMarketRate[]} - A list of Fwd market rates.
      * @memberOf Rate
@@ -143,7 +143,7 @@ const FwdRateQuery = extendType({
     t.nonNull.list.nonNull.field('loadFwdMarketRate', {
       type: 'FwdMarketRate',
       args: {
-        currencyId: intArg(),
+        sessionCurrencyId: intArg(),
         tenorId: intArg(),
       },
       resolve: async (_, args, context) => {
@@ -151,7 +151,7 @@ const FwdRateQuery = extendType({
         const session = getSession(context)
         const value = await context.prisma.fwdMarketRate.findMany({
           where: {
-            currencyId: args.currencyId,
+            sessionCurrencyId: args.sessionCurrencyId,
             tenorId: args.tenorId,
             sessionId: session.id,
             NOT: {
@@ -166,7 +166,7 @@ const FwdRateQuery = extendType({
      * Load Fwd market rate by session.
      * @param {object} args - The input arguments for loading Fwd market rate by session.
      * @param {number} args.sessionId - The ID of the session.
-     * @param {number} args.currencyId - The ID of the currency.
+     * @param {number} args.sessionCurrencyId - The ID of the currency.
      * @param {number} args.tenorId - The ID of the tenor.
      * @returns {FwdMarketRate[]} - A list of Fwd market rates by session.
      * @memberOf Rate
@@ -177,14 +177,14 @@ const FwdRateQuery = extendType({
       type: 'FwdMarketRate',
       args: {
         sessionId: intArg(),
-        currencyId: intArg(),
+        sessionCurrencyId: intArg(),
         tenorId: intArg(),
       },
       resolve: async (_, args, context) => {
         const value = await context.prisma.FwdMarketRate.findMany({
           where: {
             sessionId: args.sessionId,
-            currencyId: args.currencyId,
+            sessionCurrencyId: args.sessionCurrencyId,
             tenorId: args.tenorId,
           },
         })
@@ -194,7 +194,7 @@ const FwdRateQuery = extendType({
     /**
      * Load best Fwd market rates.
      * @param {object} args - The input arguments for loading best Fwd market rates.
-     * @param {number} args.currencyId - The ID of the currency.
+     * @param {number} args.sessionCurrencyId - The ID of the currency.
      * @returns {FwdBestMarketRate[]} - A list of best Fwd market rates.
      * @memberOf Rate
      * @name loadFwdBestMarket
@@ -203,14 +203,14 @@ const FwdRateQuery = extendType({
     t.nonNull.list.nonNull.field('loadFwdBestMarket', {
       type: 'FwdBestMarketRate',
       args: {
-        currencyId: intArg(),
+        sessionCurrencyId: intArg(),
       },
       resolve: async (_, args, context) => {
         const session = getSession(context)
         const value = await context.prisma.fwdBestMarketRate.findMany({
           where: {
             sessionId: session.id,
-            currencyId: args.currencyId,
+            sessionCurrencyId: args.sessionCurrencyId,
           },
           orderBy: {
             id: 'desc',
@@ -236,7 +236,7 @@ const FwdRateMutation = extendType({
      * @param {float} args.cvDeposit - The counter value for deposit in MmkUserRate counter value.
      * @param {float} args.cvLoan - The counter value for loan in MmkUserRate counter value.
      * @param {int} args.tenorId - The tenorId of the FwdRate.
-     * @param {int} args.currencyCvId - The currencyId for Mmk rate conter value.
+     * @param {int} args.sessionCurrencyId - The sessionCurrencyId for Mmk rate conter value.
      *
      * @returns {FwdRateView | null} The new FwdRate added or null if no insertion is performed.
      *
@@ -254,7 +254,7 @@ const FwdRateMutation = extendType({
         cvDeposit: nonNull(floatArg()),
         cvLoan: nonNull(floatArg()),
         tenorId: nonNull(intArg()),
-        currencyId: nonNull(intArg()),
+        sessionCurrencyId: nonNull(intArg()),
       },
       resolve: async (_, args, context) => {
         // get the userSeesionId of the user
@@ -268,7 +268,7 @@ const FwdRateMutation = extendType({
           vLoan: args.vLoan,
           cvDeposit: args.cvDeposit,
           cvLoan: args.cvLoan,
-          currencyId: args.currencyId,
+          sessionCurrencyId: args.sessionCurrencyId,
           tenorId: args.tenorId,
           userSessionId: userSessionId,
         }
@@ -292,7 +292,7 @@ const FwdRateMutation = extendType({
         let loadFairValue = await context.prisma.fairValue.findMany({
           where: {
             sessionId: session.id,
-            currencyId: args.currencyId,
+            sessionCurrencyId: args.sessionCurrencyId,
           },
           orderBy: {
             tenorId: 'asc',

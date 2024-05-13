@@ -14,7 +14,7 @@ const Mutation = extendType({
     /**
      * Creates a new corporate SPOT transaction with the provided data.
      * @param {int} args.amount - The amount for the corporate SPOT transaction.
-     * @param {int} args.currencyId - The ID of the currency for the transaction.
+     * @param {int} args.sessionCurrencyId - The ID of the currency for the transaction.
      * @param {boolean} args.type - The type of the transaction (true for sell, false for buy).
      * @param {int} args.sessionId - The ID of the session for the transaction.
      * @returns {SpotBestDealers} - The created corporate SPOT transaction.
@@ -27,15 +27,22 @@ const Mutation = extendType({
       type: 'SpotBestDealers', // Assuming you have a SpotCorporate object type defined
       args: {
         amount: nonNull(intArg()),
-        currencyId: nonNull(intArg()),
+        sessionCurrencyId: nonNull(intArg()),
         type: nonNull(booleanArg()),
         sessionId: nonNull(intArg()),
       },
       resolve: async (_, args, context) => {
+        // get the session
+        const session = context.prisma.session.findUnique({
+          where: {
+            id: args.sessionId,
+          },
+        })
+
         // Create a new Transaction
         const sessionRate = await context.prisma.spotLastSessionRate.findFirst({
           where: {
-            currencyId: args.currencyId,
+            sessionCurrencyId: args.sessionCurrencyId,
             sessionId: args.sessionId,
           },
         })
@@ -46,7 +53,7 @@ const Mutation = extendType({
         const best = await context.prisma.spotBestMarketRate.findMany({
           where: {
             sessionId: args.sessionId,
-            currencyId: args.currencyId,
+            sessionCurrencyId: args.sessionCurrencyId,
           },
         })
 
@@ -90,6 +97,7 @@ const Mutation = extendType({
             id: createdSpotCorporate.id,
           },
         })
+
         context.pubsub.publish('SPOT_CORPORATE', {
           data: createdSpot,
           id: 0,
@@ -99,6 +107,8 @@ const Mutation = extendType({
 
         setTimeout(async () => {
           // Update the "finished" field to true after the delay
+
+          console.log('rani dkhalt !!!')
 
           await context.prisma.spotCorporate.update({
             where: {
@@ -130,7 +140,8 @@ const Mutation = extendType({
               ],
               price: blotter.action ? blotter.sell : blotter.buy,
               amount: blotter.amount,
-              currencyId: blotter.currencyId,
+              sessionCurrencyId: blotter.sessionCurrencyId,
+              defaultCurrencyId: session.defaultCurrencyId,
               market: 1,
             })
             context.pubsub.publish('SPOT_BLOTTER', {

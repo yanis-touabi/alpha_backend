@@ -474,7 +474,7 @@ const MarketRate = objectType({
     t.float('sell')
     t.int('sessionCurrencyId')
     t.int('currencyId')
-    t.int('baseCurrency')
+    t.int('baseCurrencyId')
     t.int('userSessionId')
     t.int('userId')
     t.int('sessionId')

@@ -106,7 +106,7 @@ const CorporateMutation = extendType({
      *
      * @param {int} args.amount - The amount of the forward transaction.
      * @param {int} args.tenorId - The ID of the tenor.
-     * @param {int} args.currencyId - The ID of the currency.
+     * @param {int} args.sessionCurrencyId - The ID of the currency.
      * @param {int} args.sessionId - The ID of the session.
      * @param {boolean} args.type - The type of the transaction (true = SELL, false = BUY).
      * @returns {ForwardCorporate} The newly created corporate forward transaction.
@@ -119,16 +119,23 @@ const CorporateMutation = extendType({
       args: {
         amount: nonNull(intArg()),
         tenorId: nonNull(intArg()),
-        currencyId: nonNull(intArg()),
+        sessionCurrencyId: nonNull(intArg()),
         type: nonNull(booleanArg()),
         sessionId: nonNull(intArg()),
       },
       resolve: async (_, args, context) => {
+        // get the session from the sessionId
+        const session = await context.prisma.session.findUnique({
+          where: {
+            id: args.sessionId,
+          },
+        })
+
         let ask = null
         let bid = null
         const best = await context.prisma.fwdBestMarketRate.findMany({
           where: {
-            currencyId: args.currencyId,
+            sessionCurrencyId: args.sessionCurrencyId,
             sessionId: args.sessionId,
             tenorId: args.tenorId,
           },
@@ -169,7 +176,7 @@ const CorporateMutation = extendType({
               tenorId: args.tenorId,
               transactionId: transaction.id,
               sessionId: args.sessionId,
-              currencyId: args.currencyId,
+              sessionCurrencyId: args.sessionCurrencyId,
             },
           })
         const createdForward = await context.prisma.fwdBestDealers.findUnique({
@@ -218,7 +225,8 @@ const CorporateMutation = extendType({
               ],
               price: blotter.action ? blotter.bid : blotter.ask,
               amount: blotter.amount,
-              currencyId: blotter.currencyId,
+              sessionCurrencyId: blotter.sessionCurrencyId,
+              defaultCurrencyId: session.defaultCurrencyId,
               tenorId: blotter.tenorId,
               market: 1,
             })

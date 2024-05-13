@@ -2,7 +2,7 @@ const { extendType, intArg, booleanArg, floatArg, nonNull } = require('nexus')
 const { prisma } = require('../../../context.js')
 const { GraphQLError } = require('graphql')
 const { getSession, getUserSessionId } = require('../../../utils/index.js')
-const { updateSpotScore, checkLimit } = require('../../../utils/types.js')
+const { updateSpotScore } = require('../../../utils/types.js')
 
 /**
  * @namespace NegotiateSpotQuery
@@ -66,7 +66,7 @@ const NegotiateSpotMutation = extendType({
      * Add a negotiated SPOT transaction.
      * @param {float} args.amount - The amount for the negotiated SPOT transaction.
      * @param {int} args.senderId - The ID of the sender.
-     * @param {int} args.currencyId - The ID of the currency.
+     * @param {int} args.sessionCurrencyId - The ID of the currency.
      * @returns {object} - The created negotiated SPOT transaction.
      * @throws {GraphQLError} Throws an error if the session rate element is not found.
      * @memberOf NegotiateSpotMutation
@@ -78,7 +78,7 @@ const NegotiateSpotMutation = extendType({
       args: {
         amount: nonNull(floatArg()),
         senderId: nonNull(intArg()),
-        currencyId: nonNull(intArg()),
+        sessionCurrencyId: nonNull(intArg()),
       },
       resolve: async (_, args, context) => {
         session = getSession(context)
@@ -88,7 +88,7 @@ const NegotiateSpotMutation = extendType({
         const sessionRate = await context.prisma.sessionRate.findFirst({
           where: {
             sessionId: session.id,
-            currencyId: args.currencyId,
+            sessionCurrencyId: args.sessionCurrencyId,
           },
         })
 
@@ -101,7 +101,7 @@ const NegotiateSpotMutation = extendType({
         let buy = null
         const best = await context.prisma.spotBestMarketRate.findMany({
           where: {
-            currencyId: args.currencyId,
+            sessionCurrencyId: args.sessionCurrencyId,
             sessionId: session.id,
           },
         })
@@ -158,7 +158,7 @@ const NegotiateSpotMutation = extendType({
             const rate = await context.prisma.SpotLastQuotation.findFirst({
               where: {
                 userSessionId: senderId,
-                currencyId: args.currencyId,
+                sessionCurrencyId: args.sessionCurrencyId,
               },
               select: {
                 sell: true,
@@ -281,29 +281,6 @@ const NegotiateSpotMutation = extendType({
           )
         }
 
-        // get the session Infos
-        const session_infos = await prisma.session.findUnique({
-          where: {
-            id: session.id,
-          },
-        })
-
-        if (session_infos.positionLimit != 0) {
-          const result = await checkLimit({
-            prisma: context.prisma,
-            positionLimit: session_infos.positionLimit,
-            userSessionId: existingNegotiation.senderId,
-            currencyId: existingNegotiation.currencyId,
-            type: args.type,
-            amount: existingNegotiation.amount,
-          })
-          if (result) {
-            return new GraphQLError(
-              'you cant do this transaction cause the other trader reached his limit',
-            )
-          }
-        }
-
         await context.prisma.spotTransaction.update({
           where: {
             id: existingNegotiation.transactionId,
@@ -354,7 +331,8 @@ const NegotiateSpotMutation = extendType({
           ],
           price: SpotBlotter.action ? SpotBlotter.sell : SpotBlotter.buy,
           amount: SpotBlotter.amount,
-          currencyId: SpotBlotter.currencyId,
+          sessionCurrencyId: SpotBlotter.sessionCurrencyId,
+          defaultCurrencyId: session.defaultCurrencyId,
           market: 0.7,
         })
 

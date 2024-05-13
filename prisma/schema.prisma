@@ -142,19 +142,19 @@ model UserSession {
 }
 
 model SpotUserScore {
-  id                Int              @id @default(autoincrement())
-  avgBuy            Float            @default(0)
-  avgSell           Float            @default(0)
-  staticPnl         Float            @default(0)
-  buyCount          Float            @default(0)
-  sellCount         Float            @default(0)
-  amount            Int              @default(0)
-  userSession       UserSession?     @relation(fields: [userSessionId], references: [id])
-  userSessionId     Int?
-  sessionCurrency   SessionCurrency? @relation(fields: [sessionCurrencyId], references: [id])
-  sessionCurrencyId Int?
+  id            Int          @id @default(autoincrement())
+  avgBuy        Float        @default(0)
+  avgSell       Float        @default(0)
+  staticPnl     Float        @default(0)
+  buyCount      Float        @default(0)
+  sellCount     Float        @default(0)
+  amount        Int          @default(0)
+  userSession   UserSession? @relation(fields: [userSessionId], references: [id])
+  userSessionId Int?
+  currency      Currency?    @relation(fields: [currencyId], references: [id])
+  currencyId    Int?
 
-  @@unique([userSessionId, sessionCurrencyId])
+  @@unique([userSessionId, currencyId])
 }
 
 model News {
@@ -210,6 +210,8 @@ model Currency {
   MmkUserScore        MmkUserScore[]
   SessionCurrency     SessionCurrency[] @relation("currency")
   SessionBaseCurrency SessionCurrency[] @relation("baseCurrency")
+  SpotUserScore       SpotUserScore[]
+  FwdUserScore        FwdUserScore[]
 }
 
 model SessionCurrency {
@@ -223,11 +225,9 @@ model SessionCurrency {
   session      Session?  @relation(fields: [sessionId], references: [id])
 
   rate             SpotRate[]
-  userScore        SpotUserScore[]
   sessionRate      SessionRate[]
   ForwardCorporate ForwardCorporate[]
   negotiateForward NegotiateForward[]
-  fwdUserScore     FwdUserScore[]
   fwdRate          FwdRate[]
 
   @@unique([sessionId, currencyId, baseCurrencyId])
@@ -550,21 +550,21 @@ model MmkCorporateDeal {
 //******************************** BEGIN FORWARD ************************//
 
 model FwdUserScore {
-  id                Int              @id @default(autoincrement())
-  avgAsk            Float            @default(0)
-  avgBid            Float            @default(0)
-  staticPnl         Float            @default(0)
-  askCount          Float            @default(0)
-  bidCount          Float            @default(0)
-  amount            Int              @default(0)
-  userSessionId     Int?
-  sessionCurrencyId Int?
-  tenorId           Int?
-  userSession       UserSession?     @relation(fields: [userSessionId], references: [id])
-  sessionCurrency   SessionCurrency? @relation(fields: [sessionCurrencyId], references: [id])
-  tenor             Tenor?           @relation(fields: [tenorId], references: [id])
+  id            Int          @id @default(autoincrement())
+  avgAsk        Float        @default(0)
+  avgBid        Float        @default(0)
+  staticPnl     Float        @default(0)
+  askCount      Float        @default(0)
+  bidCount      Float        @default(0)
+  amount        Int          @default(0)
+  userSessionId Int?
+  currencyId    Int?
+  tenorId       Int?
+  userSession   UserSession? @relation(fields: [userSessionId], references: [id])
+  currency      Currency?    @relation(fields: [currencyId], references: [id])
+  tenor         Tenor?       @relation(fields: [tenorId], references: [id])
 
-  @@unique([userSessionId, sessionCurrencyId, tenorId])
+  @@unique([userSessionId, currencyId, tenorId])
 }
 
 // begin Change
@@ -764,78 +764,102 @@ model DealerCorporateSwap {
 
 /// ******************************* SPOT VIEWS *******************************///
 
+view sessionCurrencyView {
+  id               Int    @unique
+  baseCurrencyId   Int
+  currencyId       Int
+  currencyName     String
+  baseCurrencyName String
+}
+
 view SpotBestRateHistory {
-  id            Int     @unique
-  rateId        Int
-  sell          Float
-  buy           Float
-  currencyId    Int
-  userSessionId Int
-  type          Boolean
+  id                Int     @unique
+  rateId            Int
+  sell              Float
+  buy               Float
+  sessionCurrencyId Int
+  currencyId        Int
+  baseCurrencyId    Int
+  currencyName      String
+  baseCurrencyName  String
+  userSessionId     Int
+  type              Boolean
 }
 
 view SpotMarketRate {
-  id            Int      @unique
-  buy           Float
-  sell          Float
-  currencyId    Int
-  userSessionId Int
-  userId        Int
-  fullname      String
-  email         String
-  baned         Boolean
-  created       DateTime
-  lastLogin     DateTime
-  currencyName  String
-  sessionId     Int
+  id                Int      @unique
+  buy               Float
+  sell              Float
+  sessionCurrencyId Int
+  currencyId        Int
+  baseCurrencyId    Int
+  currencyName      String
+  baseCurrencyName  String
+  userSessionId     Int
+  userId            Int
+  fullname          String
+  email             String
+  baned             Boolean
+  created           DateTime
+  lastLogin         DateTime
+  sessionId         Int
 }
 
 view SpotLastQuotation {
-  id            Int      @unique
-  buy           Float
-  sell          Float
-  currencyId    Int
-  userSessionId Int
-  userId        Int
-  fullname      String
-  email         String
-  baned         Boolean
-  created       DateTime
-  lastLogin     DateTime
-  currencyName  String
-  sessionId     Int
+  id                Int      @unique
+  buy               Float
+  sell              Float
+  sessionCurrencyId Int
+  currencyId        Int
+  baseCurrencyId    Int
+  currencyName      String
+  baseCurrencyName  String
+  userSessionId     Int
+  userId            Int
+  fullname          String
+  email             String
+  baned             Boolean
+  created           DateTime
+  lastLogin         DateTime
+  sessionId         Int
 }
 
 view SpotFirstQuotation {
-  id            Int      @unique
-  buy           Float
-  sell          Float
-  currencyId    Int
-  userSessionId Int
-  userId        Int
-  fullname      String
-  email         String
-  baned         Boolean
-  created       DateTime
-  lastLogin     DateTime
-  currencyName  String
-  sessionId     Int
+  id                Int      @unique
+  buy               Float
+  sell              Float
+  sessionCurrencyId Int
+  currencyId        Int
+  baseCurrencyId    Int
+  currencyName      String
+  baseCurrencyName  String
+  userSessionId     Int
+  userId            Int
+  fullname          String
+  email             String
+  baned             Boolean
+  created           DateTime
+  lastLogin         DateTime
+  sessionId         Int
 }
 
 view SpotActiveMarketRate {
-  id            Int      @unique
-  buy           Float
-  sell          Float
-  currencyId    Int
-  userSessionId Int
-  userId        Int
-  fullname      String
-  email         String
-  baned         Boolean
-  created       DateTime
-  lastLogin     DateTime
-  currencyName  String
-  sessionId     Int
+  id                Int      @unique
+  buy               Float
+  sell              Float
+  sessionCurrencyId Int
+  currencyId        Int
+  baseCurrencyId    Int
+  currencyName      String
+  baseCurrencyName  String
+  userSessionId     Int
+  userId            Int
+  fullname          String
+  email             String
+  baned             Boolean
+  created           DateTime
+  lastLogin         DateTime
+  sessionId         Int
 }
 
 view SpotTransactionRate {
@@ -851,38 +875,44 @@ view SpotTransactionRate {
 }
 
 view SpotBestMarketRate {
-  id            Int      @unique
-  bestSpotId    Int
-  buy           Float
-  sell          Float
-  currencyId    Int
-  userSessionId Int
-  sessionId     Int
-  userId        Int
-  fullname      String
-  email         String
-  baned         Boolean
-  created       DateTime
-  lastLogin     DateTime
-  currencyName  String
-  type          Boolean
+  id                Int      @unique
+  bestSpotId        Int
+  buy               Float
+  sell              Float
+  sessionCurrencyId Int
+  currencyId        Int
+  baseCurrencyId    Int
+  currencyName      String
+  baseCurrencyName  String
+  userSessionId     Int
+  sessionId         Int
+  userId            Int
+  fullname          String
+  email             String
+  baned             Boolean
+  created           DateTime
+  lastLogin         DateTime
+  type              Boolean
 }
 
 view SpotRealBestMarket {
-  id            Int      @unique
-  buy           Float
-  sell          Float
-  currencyId    Int
-  userSessionId Int
-  sessionId     Int
-  userId        Int
-  fullname      String
-  email         String
-  baned         Boolean
-  created       DateTime
-  lastLogin     DateTime
-  currencyName  String
-  type          Boolean
+  id                Int      @unique
+  buy               Float
+  sell              Float
+  sessionCurrencyId Int
+  currencyId        Int
+  baseCurrencyId    Int
+  currencyName      String
+  baseCurrencyName  String
+  userSessionId     Int
+  sessionId         Int
+  userId            Int
+  fullname          String
+  email             String
+  baned             Boolean
+  created           DateTime
+  lastLogin         DateTime
+  type              Boolean
 }
 
 view SpotBlotter {
@@ -892,57 +922,74 @@ view SpotBlotter {
   senderId          Int
   recipientId       Int
   sessionId         Int
+  sessionCurrencyId Int
   currencyId        Int
+  baseCurrencyId    Int
+  currency          String
+  baseCurrency      String
   fullnameSender    String
   fullnameRecipient String
   time              DateTime
   buy               Float
   sell              Float
-  currency          String
   amount            Int
   price             Float
   dynamicRate       Float
 }
 
 view SpotBestDealers {
-  id            Int      @unique
-  amount        Int
-  finished      Boolean
-  transactionId Int
-  price         Float
-  dealerId      Int
-  sessionId     Int
-  currencyId    Int
-  time          DateTime
-  sessionRateId Int
-  type          Boolean
+  id                Int      @unique
+  amount            Int
+  finished          Boolean
+  transactionId     Int
+  price             Float
+  dealerId          Int
+  sessionId         Int
+  sessionCurrencyId Int
+  currencyId        Int
+  baseCurrencyId    Int
+  currencyName      String
+  baseCurrencyName  String
+  time              DateTime
+  sessionRateId     Int
+  type              Boolean
 }
 
 view SpotLastSessionRate {
-  id         Int      @unique
-  rate       Float
-  state      Int
-  sessionId  Int?
-  currencyId Int?
-  date       DateTime
+  id                Int      @unique
+  rate              Float
+  state             Int
+  sessionId         Int?
+  sessionCurrencyId Int
+  currencyId        Int
+  baseCurrencyId    Int
+  currencyName      String
+  baseCurrencyName  String
+  date              DateTime
 }
 
 view FxSessionCurrency {
-  id         Int @unique
-  sessionId  Int
-  currencyId Int
+  id                Int @unique
+  sessionId         Int
+  sessionCurrencyId Int
+  currencyId        Int
+  baseCurrencyId    Int
 }
 
 view SpotPosition {
-  id            Int   @unique
-  userSessionId Int
-  currencyId    Int
-  sessionId     Int
-  staticPnl     Float
-  dynamicPnl    Float
-  position      Float
-  avgBuy        Float
-  avgSell       Float
+  id                Int    @unique
+  userSessionId     Int
+  sessionCurrencyId Int
+  currencyId        Int
+  baseCurrencyId    Int
+  currencyName      String
+  baseCurrencyName  String
+  sessionId         Int
+  staticPnl         Float
+  dynamicPnl        Float
+  position          Float
+  avgBuy            Float
+  avgSell           Float
 }
 
 view SpotRank {
@@ -962,55 +1009,64 @@ view SpotDynamicRate {
 /// ******************************* FWD VIEWS *******************************///
 
 view FwdRateView {
-  id            Int      @unique
-  bid           Float
-  ask           Float
-  cvDeposit     Float
-  cvLoan        Float
-  vDeposit      Float
-  vLoan         Float
-  buy           Float
-  sell          Float
-  userSessionId Int
-  currencyId    Int
-  currencyName  String
-  date          DateTime
-  sessionId     Int
-  tenorId       Int
+  id                Int      @unique
+  bid               Float
+  ask               Float
+  cvDeposit         Float
+  cvLoan            Float
+  vDeposit          Float
+  vLoan             Float
+  buy               Float
+  sell              Float
+  userSessionId     Int
+  sessionCurrencyId Int
+  currencyId        Int
+  baseCurrencyId    Int
+  currencyName      String
+  baseCurrencyName  String
+  date              DateTime
+  sessionId         Int
+  tenorId           Int
 }
 
 // FwdBestRateHistory view
 view FwdBestRateHistory {
-  id            Int     @unique
-  fwdRateId     Int
-  bid           Float
-  ask           Float
-  tenorId       Int
-  currencyId    Int
-  userSessionId Int
-  type          Boolean
-  sessionId     Int
+  id                Int     @unique
+  fwdRateId         Int
+  bid               Float
+  ask               Float
+  tenorId           Int
+  sessionCurrencyId Int
+  currencyId        Int
+  baseCurrencyId    Int
+  currencyName      String
+  baseCurrencyName  String
+  userSessionId     Int
+  type              Boolean
+  sessionId         Int
 }
 
 // FwdBestMarketRate view
 view FwdBestMarketRate {
-  id            Int
-  bestFwdId     Int      @unique
-  bid           Float
-  ask           Float
-  type          Boolean
-  userId        Int
-  email         String
-  baned         Boolean
-  created       DateTime
-  lastLogin     DateTime
-  userSessionId Int
-  currencyId    Int
-  tenorId       Int
-  sessionId     Int
-  currencyName  String
-  tenor         Int
-  fullname      String
+  id                Int
+  bestFwdId         Int      @unique
+  bid               Float
+  ask               Float
+  type              Boolean
+  userId            Int
+  email             String
+  baned             Boolean
+  created           DateTime
+  lastLogin         DateTime
+  userSessionId     Int
+  sessionId         Int
+  sessionCurrencyId Int
+  currencyId        Int
+  baseCurrencyId    Int
+  currencyName      String
+  baseCurrencyName  String
+  tenorId           Int
+  fullname          String
 
   @@unique([id, bestFwdId])
 }
@@ -1023,14 +1079,17 @@ view FwdFirstQuotation {
   mmkUserRateValueId Int
   mmkUserRateCvId    Int
   rateId             Int
+  sessionCurrencyId  Int
   currencyId         Int
+  baseCurrencyId     Int
+  currencyName       String
+  baseCurrencyName   String
   userSessionId      Int
   userId             Int
   email              String
   baned              Boolean
   created            DateTime
   lastLogin          DateTime
-  currencyName       String
   fullname           String
   sessionId          Int
   tenorId            Int
@@ -1039,17 +1098,21 @@ view FwdFirstQuotation {
 
 // FwdBestDealers view
 view FwdBestDealers {
-  id            Int      @unique
-  amount        Float
-  finished      Boolean
-  transactionId Int
-  price         Float
-  dealerId      Int
-  time          DateTime
-  type          Boolean
-  tenorId       Int
-  currencyId    Int
-  sessionId     Int
+  id                Int      @unique
+  amount            Float
+  finished          Boolean
+  transactionId     Int
+  price             Float
+  dealerId          Int
+  time              DateTime
+  type              Boolean
+  tenorId           Int
+  sessionCurrencyId Int
+  currencyId        Int
+  baseCurrencyId    Int
+  currencyName      String
+  baseCurrencyName  String
+  sessionId         Int
 }
 
 // FwdBlotter view
@@ -1067,8 +1130,11 @@ view FwdBlotter {
   tenor             Int
   finished          Boolean
   market            String
+  sessionCurrencyId Int
   currencyId        Int
-  currency          String
+  baseCurrencyId    Int
+  currencyName      String
+  baseCurrencyName  String
   time              DateTime
   sessionId         Int
   isHedged          Boolean
@@ -1080,53 +1146,64 @@ view FwdBlotter {
 
 // FwdUserBlotter view
 view FwdUserBlotter {
-  id          Int     @unique
-  usId        Int
-  market      String
-  senderId    Int
-  recipientId Int
-  price       Float
-  action      Boolean
-  amount      Float
-  sessionId   Int
-  currencyId  Int
-  tenorId     Int
+  id                Int     @unique
+  usId              Int
+  market            String
+  senderId          Int
+  recipientId       Int
+  price             Float
+  action            Boolean
+  amount            Float
+  sessionId         Int
+  sessionCurrencyId Int
+  currencyId        Int
+  baseCurrencyId    Int
+  currencyName      String
+  baseCurrencyName  String
+  tenorId           Int
 }
 
 // FwdFullUserDynamicView view
 view FwdFullUserDynamicView {
-  usId       Int   @unique
-  amount     Float
-  avgBid     Float
-  avgAsk     Float
-  sessionId  Int
-  currencyId Int
-  tenorId    Int
+  usId              Int    @unique
+  amount            Float
+  avgBid            Float
+  avgAsk            Float
+  sessionId         Int
+  sessionCurrencyId Int
+  currencyId        Int
+  baseCurrencyId    Int
+  currencyName      String
+  baseCurrencyName  String
+  tenorId           Int
 }
 
 // FwdLastQuotation view
 view FwdLastQuotation {
-  id            Int      @unique
-  bid           Float
-  ask           Float
-  vDeposit      Float
-  vLoan         Float
-  cvDeposit     Float
-  cvLoan        Float
-  buy           Float
-  sell          Float
-  currencyId    Int
-  userSessionId Int
-  userId        Int
-  email         String
-  baned         Boolean
-  created       DateTime
-  lastLogin     DateTime
-  currencyName  String
-  fullname      String
-  sessionId     Int
-  tenorId       Int
-  tenor         Int
+  id                Int      @unique
+  bid               Float
+  ask               Float
+  vDeposit          Float
+  vLoan             Float
+  cvDeposit         Float
+  cvLoan            Float
+  buy               Float
+  sell              Float
+  sessionCurrencyId Int
+  currencyId        Int
+  baseCurrencyId    Int
+  currencyName      String
+  baseCurrencyName  String
+  userSessionId     Int
+  userId            Int
+  email             String
+  baned             Boolean
+  created           DateTime
+  lastLogin         DateTime
+  fullname          String
+  sessionId         Int
+  tenorId           Int
+  tenor             Int
 }
 
 // FwdCentralRate view
@@ -1152,56 +1229,66 @@ view FwdDynamicRate {
 
 // FwdMarketRate view
 view FwdMarketRate {
-  id            Int      @unique
-  bid           Float
-  ask           Float
-  buy           Float
-  sell          Float
-  vDeposit      Float
-  vLoan         Float
-  cvDeposit     Float
-  cvLoan        Float
-  currencyId    Int
-  userSessionId Int
-  userId        Int
-  email         String
-  baned         Boolean
-  created       DateTime
-  lastLogin     DateTime
-  currencyName  String
-  fullname      String
-  sessionId     Int
-  tenorId       Int
+  id                Int      @unique
+  bid               Float
+  ask               Float
+  buy               Float
+  sell              Float
+  vDeposit          Float
+  vLoan             Float
+  cvDeposit         Float
+  cvLoan            Float
+  sessionCurrencyId Int
+  currencyId        Int
+  baseCurrencyId    Int
+  currencyName      String
+  baseCurrencyName  String
+  userSessionId     Int
+  userId            Int
+  email             String
+  baned             Boolean
+  created           DateTime
+  lastLogin         DateTime
+  fullname          String
+  sessionId         Int
+  tenorId           Int
 }
 
 view FwdActiveMarketRate {
-  id            Int       @unique
-  ask           Float
-  bid           Float
-  currencyId    Int
-  userSessionId Int
-  userId        Int
-  email         String
-  baned         Boolean
-  created       DateTime
-  lastLogin     DateTime?
-  currencyName  String
-  fullname      String
-  sessionId     Int?
-  tenorId       Int?
+  id                Int       @unique
+  ask               Float
+  bid               Float
+  sessionCurrencyId Int
+  currencyId        Int
+  baseCurrencyId    Int
+  currencyName      String
+  baseCurrencyName  String
+  userSessionId     Int
+  userId            Int
+  email             String
+  baned             Boolean
+  created           DateTime
+  lastLogin         DateTime?
+  fullname          String
+  sessionId         Int?
+  tenorId           Int?
 }
 
 view FwdPosition {
-  id            Int   @unique
-  userSessionId Int
-  currencyId    Int
-  tenorId       Int
-  sessionId     Int
-  staticPnl     Float
-  dynamicPnl    Float
-  position      Float
-  avgAsk        Float
-  avgBid        Float
+  id                Int    @unique
+  userSessionId     Int
+  sessionCurrencyId Int
+  currencyId        Int
+  baseCurrencyId    Int
+  currencyName      String
+  baseCurrencyName  String
+  tenorId           Int
+  sessionId         Int
+  staticPnl         Float
+  dynamicPnl        Float
+  position          Float
+  avgAsk            Float
+  avgBid            Float
 }
 
 // FwdRank view
@@ -1216,42 +1303,46 @@ view FwdRank {
 
 // FwdRealBestMarket view
 view FwdRealBestMarket {
-  id            Int      @unique
-  bid           Float
-  ask           Float
-  currencyId    Int
-  userSessionId Int
-  userId        Int
-  email         String
-  baned         Boolean
-  created       DateTime
-  lastLogin     DateTime
-  currencyName  String
-  fullname      String
-  sessionId     Int
-  tenorId       Int
-  type          Boolean
+  id                Int      @unique
+  bid               Float
+  ask               Float
+  sessionCurrencyId Int
+  currencyId        Int
+  baseCurrencyId    Int
+  currencyName      String
+  baseCurrencyName  String
+  userSessionId     Int
+  userId            Int
+  email             String
+  baned             Boolean
+  created           DateTime
+  lastLogin         DateTime
+  fullname          String
+  sessionId         Int
+  tenorId           Int
+  type              Boolean
 }
 
 view FairValue {
-  id          Int   @unique
-  sessionId   Int
-  ask         Float
-  sell        Float
-  buy         Float
-  bid         Float
-  tenorId     Int
-  currencyId  Int
-  vDeposit    Float
-  cvLoan      Float
-  cvDeposit   Float
-  vLoan       Float
-  vDepositId  Int
-  cvLoanId    Int
-  cvDepositId Int
-  vLoanId     Int
-  spotAskId   Int
-  spotBidId   Int
+  id                Int   @unique
+  sessionId         Int
+  ask               Float
+  sell              Float
+  buy               Float
+  bid               Float
+  tenorId           Int
+  sessionCurrencyId Int
+  currencyId        Int
+  vDeposit          Float
+  cvLoan            Float
+  cvDeposit         Float
+  vLoan             Float
+  vDepositId        Int
+  cvLoanId          Int
+  cvDepositId       Int
+  vLoanId           Int
+  spotAskId         Int
+  spotBidId         Int
 }
 
 view RealForwardRate {
@@ -1333,8 +1424,11 @@ view FwdHedged {
   tenor             Int
   finished          Boolean
   market            String
+  sessionCurrencyId Int
   currencyId        Int
-  currency          String
+  baseCurrencyId    Int
+  currencyName      String
+  baseCurrencyName  String
   time              DateTime
   sessionId         Int
   isHedged          Boolean

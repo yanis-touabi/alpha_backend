@@ -463,17 +463,18 @@ CREATE OR REPLACE VIEW public."FwdFullUserDynamicView" AS  SELECT a."userSession
     (s."startedPos" + (a.amount)::double precision) AS amount,
     a."avgBid",
     a."avgAsk",
-	a."sessionCurrencyId",
     s.id AS "sessionId",
+	sc.id AS "sessionCurrencyId",
     sc."currencyId",
 	sc."baseCurrencyId",
 	sc."currencyName",
 	sc."baseCurrencyName",
     a."tenorId"
-   FROM ((("FwdUserScore" a
-     JOIN "UserSession" us ON ((us.id = a."userSessionId")))
-     JOIN "Session" s ON ((us."sessionId" = s.id)))
-     JOIN "SessionCurrencyView" sc ON ((a."sessionCurrencyId" = sc.id)));
+   FROM ("FwdUserScore" a
+     JOIN "UserSession" us ON (us.id = a."userSessionId")
+     JOIN "Session" s ON (us."sessionId" = s.id)
+     JOIN "SessionCurrencyView" sc ON (a."currencyId" = sc."currencyId"))
+   WHERE (s."defaultCurrencyId" = sc."baseCurrencyId");
 
 CREATE OR REPLACE VIEW public."FwdLastQuotation" AS  SELECT m.id,
     m.bid,
@@ -633,7 +634,7 @@ CREATE OR REPLACE VIEW public."FwdPosition" AS  SELECT row_number() OVER () AS i
            FROM "FwdDynamicRate") a
      JOIN ( SELECT "FwdUserScore"."userSessionId" AS "usId",
             "FwdUserScore"."staticPnl",
-		    "FwdUserScore"."sessionCurrencyId",
+		    sc.id AS "sessionCurrencyId",
 			sc."currencyId",
 			sc."baseCurrencyId",
 			sc."currencyName",
@@ -644,7 +645,9 @@ CREATE OR REPLACE VIEW public."FwdPosition" AS  SELECT row_number() OVER () AS i
             "FwdUserScore"."avgBid"
            FROM ("FwdUserScore"
              JOIN "UserSession" ON (("FwdUserScore"."userSessionId" = "UserSession".id)))
-		  	 JOIN "SessionCurrencyView" sc ON (("FwdUserScore"."sessionCurrencyId" = sc.id))) b ON (((a."usId" = b."usId") AND (a."currencyId" = b."currencyId") AND (a."tenorId" = b."tenorId"))));
+		  	 JOIN "SessionCurrencyView" sc ON ("FwdUserScore"."currencyId" = sc."currencyId")
+		  	 JOIN "Session" s ON (s.id="UserSession"."sessionId")
+		   WHERE s."defaultCurrencyId"=sc."baseCurrencyId") b ON (((a."usId" = b."usId") AND (a."currencyId" = b."currencyId") AND (a."tenorId" = b."tenorId"))));
 
 CREATE OR REPLACE VIEW public."FwdRank" AS  SELECT row_number() OVER (PARTITION BY a."sessionId" ORDER BY (b."staticPnl" + a."dynamicPnl") DESC) AS rank,
     a."usId" AS "userSessionId",
@@ -737,7 +740,9 @@ CREATE OR REPLACE VIEW public."RealForwardRate" AS  SELECT row_number() OVER () 
      JOIN "MmkMarketRate" dl ON (((s."defaultCurrencyId" = dl."currencyId") AND (l."tenorId" = dl."tenorId") AND (l."userSessionId" = dl."userSessionId"))));
 
     
-CREATE OR REPLACE VIEW public."FairValue" AS  SELECT row_number() OVER () AS id,
+CREATE OR REPLACE VIEW "FairValue"
+AS
+( SELECT row_number() OVER () AS id,
     ask."fairValue" AS ask,
     bid."fairValue" AS bid,
     ask."defaultDeposit" AS "vDeposit",
@@ -751,6 +756,8 @@ CREATE OR REPLACE VIEW public."FairValue" AS  SELECT row_number() OVER () AS id,
     ask.sell,
     bid.buy,
     ask."sessionId",
+    ask."sessionCurrencyId",
+    ask."baseCurrencyId",
     ask."currencyId",
     ask."tenorId",
     ask."bestSpotId" AS "spotAskId",
@@ -762,6 +769,8 @@ CREATE OR REPLACE VIEW public."FairValue" AS  SELECT row_number() OVER () AS id,
             mmkd."bestMmkId" AS "defDepoId",
             mmkt."bestMmkId" AS "cvLoanId",
             bmr.sell,
+            bmr."sessionCurrencyId",
+            bmr."baseCurrencyId",
             mmkt."sessionId",
             mmkt."currencyId",
             mmkt."tenorId",
@@ -772,14 +781,16 @@ CREATE OR REPLACE VIEW public."FairValue" AS  SELECT row_number() OVER () AS id,
              JOIN "Session" s ON ((s.id = mmkt."sessionId")))
              JOIN "MmkBestMarketRate" mmkd ON (((s."defaultCurrencyId" = mmkd."currencyId") AND (mmkt."sessionId" = mmkd."sessionId") AND (mmkt."tenorId" = mmkd."tenorId"))))
              JOIN "SpotBestMarketRate" bmr ON (((mmkt."currencyId" = bmr."currencyId") AND (mmkt."sessionId" = bmr."sessionId"))))
-          WHERE ((bmr.type = true) AND (mmkd.type = true) AND (mmkt.type = false))) ask
-     JOIN ( SELECT mmkt.id,
+          WHERE ((bmr.type = true) AND (mmkd.type = true) AND (mmkt.type = false) AND (bmr."baseCurrencyId" = s."defaultCurrencyId"))) ask
+            JOIN ( SELECT mmkt.id,
             forward_formula(bmr.buy, mmkt.deposit, mmkd.loan, (t.tenor)::double precision) AS "fairValue",
             mmkt.deposit AS "counterDeposit",
             mmkd.loan AS "defaultLoan",
             mmkt."bestMmkId" AS "cvDepoId",
             mmkd."bestMmkId" AS "defLoanId",
             bmr.buy,
+            bmr."sessionCurrencyId",
+            bmr."baseCurrencyId",
             mmkt."sessionId",
             mmkt."currencyId",
             mmkt."tenorId",
@@ -790,7 +801,7 @@ CREATE OR REPLACE VIEW public."FairValue" AS  SELECT row_number() OVER () AS id,
              JOIN "Session" s ON ((s.id = mmkt."sessionId")))
              JOIN "MmkBestMarketRate" mmkd ON (((s."defaultCurrencyId" = mmkd."currencyId") AND (mmkt."sessionId" = mmkd."sessionId") AND (mmkt."tenorId" = mmkd."tenorId"))))
              JOIN "SpotBestMarketRate" bmr ON (((mmkt."currencyId" = bmr."currencyId") AND (mmkt."sessionId" = bmr."sessionId"))))
-          WHERE ((bmr.type = false) AND (mmkd.type = false) AND (mmkt.type = true))) bid ON (((ask."sessionId" = bid."sessionId") AND (ask."currencyId" = bid."currencyId") AND (ask."tenorId" = bid."tenorId"))));
+          WHERE ((bmr.type = false) AND (bmr."baseCurrencyId" = s."defaultCurrencyId") AND (mmkd.type = false) AND (mmkt.type = true))) bid ON (((ask."sessionId" = bid."sessionId") AND (ask."currencyId" = bid."currencyId") AND (ask."tenorId" = bid."tenorId")))));
 
 
 CREATE OR REPLACE VIEW public."HedgedDetails" AS  SELECT h.id,

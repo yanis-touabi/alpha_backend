@@ -22,6 +22,8 @@ const FwdUserScore = objectType({
     t.nonNull.int('id')
     t.float('avgAsk')
     t.float('avgBid')
+    t.int('sessionCurrencyId')
+    t.int('currencyId')
     t.float('staticPnl')
     t.float('askCount')
     t.float('bidCount')
@@ -38,6 +40,14 @@ const FwdUserScore = objectType({
       resolve: (parent, _, context) => {
         return context.prisma.sessionCurrency.findUnique({
           where: { id: parent.sessionCurrencyId || undefined },
+        })
+      },
+    })
+    t.field('currency', {
+      type: 'Currency',
+      resolve: (parent, _, context) => {
+        return context.prisma.currency.findUnique({
+          where: { id: parent.currencyId || undefined },
         })
       },
     })
@@ -1414,6 +1424,7 @@ const FairValue = objectType({
     t.float('bid')
     t.nonNull.int('tenorId')
     t.nonNull.int('currencyId')
+    t.nonNull.int('sessionCurrencyId')
     t.float('vDeposit')
     t.float('cvLoan')
     t.float('cvDeposit')

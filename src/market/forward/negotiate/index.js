@@ -376,7 +376,8 @@ const NegotiateForwardMutation = extendType({
           ],
           price: fwdBlotter.action ? fwdBlotter.bid : fwdBlotter.ask,
           amount: fwdBlotter.amount,
-          currencyId: fwdBlotter.currencyId,
+          sessionCurrencyId: fwdBlotter.sessionCurrencyId,
+          defaultCurrencyId: session.defaultCurrencyId,
           tenorId: fwdBlotter.tenorId,
           market: 0.7,
         })

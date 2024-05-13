@@ -75,7 +75,7 @@ const SessionRateInput = inputObjectType({
 const CurrencyRateInput = inputObjectType({
   name: 'CurrencyRateInput',
   definition(t) {
-    t.int('currencyId')
+    t.int('sessionCurrencyId')
     t.float('spotRate')
     t.float('mmkRate')
   },

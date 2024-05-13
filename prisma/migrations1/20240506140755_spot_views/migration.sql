@@ -4,11 +4,23 @@
 CREATE OR REPLACE VIEW public."SessionCurrencyView" AS
     SELECT
 		sc."id",
-		sc."baseCurrencyId" AS "baseCurrencyId",
+		sc."baseCurrencyId",
 		bc."name" AS "baseCurrencyName",
-		sc."currencyId" AS "currencyId",
+		sc."currencyId",
 		c.name AS "currencyName"
     FROM "SessionCurrency" sc
+    JOIN "Currency" c ON sc."currencyId" = c.id
+    JOIN "Currency" bc ON sc."baseCurrencyId" = bc.id;
+
+CREATE OR REPLACE VIEW public."DefaultSessionCurrencyView" AS
+    SELECT
+		sc."id",
+		sc."baseCurrencyId",
+		bc."name" AS "baseCurrencyName",
+		sc."currencyId",
+		c.name AS "currencyName"
+    FROM "SessionCurrency" sc
+    JOIN "Session" s ON s."defaultCurrencyId" = sc."baseCurrencyId"
     JOIN "Currency" c ON sc."currencyId" = c.id
     JOIN "Currency" bc ON sc."baseCurrencyId" = bc.id;
         
@@ -406,10 +418,10 @@ CREATE OR REPLACE VIEW public."SpotLastSessionRate" AS  SELECT
     s.state,
     s."sessionId",
     sc."id" AS "sessionCurrencyId",
-    sc."currencyName" AS "currency",
-    sc."baseCurrencyName" AS "baseCurrency",
+    sc."currencyName",
+    sc."baseCurrencyName",
     sc."currencyId",
-    sc."baseCurrencyId"
+    sc."baseCurrencyId",
     date
    FROM "SessionRate" s
    JOIN "SessionCurrencyView" sc ON (s."sessionCurrencyId" = sc.id)
@@ -512,6 +524,7 @@ CREATE OR REPLACE VIEW public."SpotUserBlotter" AS  SELECT fx.id,
    FROM ("UserSession" us
      JOIN "SpotBlotter" fx ON (((us.id = fx."recipientId") OR (us.id = fx."senderId"))));
 
+-- 
 CREATE OR REPLACE VIEW public."SpotFullUserDynamicView" AS  SELECT a."userSessionId" AS "usId",
     (s."startedPos" + (a.amount)::double precision) AS amount,
     a."avgBuy",
@@ -525,7 +538,8 @@ CREATE OR REPLACE VIEW public."SpotFullUserDynamicView" AS  SELECT a."userSessio
    FROM (("SpotUserScore" a
      JOIN "UserSession" us ON ((us.id = a."userSessionId")))
      JOIN "Session" s ON ((us."sessionId" = s.id))
-     JOIN "SessionCurrencyView" sc ON ((sc.id = a."sessionCurrencyId")));
+     JOIN "SessionCurrencyView" sc ON ((sc."currencyId" = a."currencyId")))
+   WHERE (sc."baseCurrencyId" = s."defaultCurrencyId");
 
 
 CREATE OR REPLACE VIEW public."SpotActiveMarketRate" AS  SELECT m.id,
@@ -634,9 +648,11 @@ CREATE OR REPLACE VIEW public."SpotPosition" AS  SELECT row_number() OVER () AS 
             "UserSession"."sessionId",
             "SpotUserScore"."avgBuy",
             "SpotUserScore"."avgSell"
-           FROM ("SpotUserScore"
-			 JOIN "SessionCurrencyView" sc ON ("SpotUserScore"."sessionCurrencyId" = sc.id)
-             JOIN "UserSession" ON (("SpotUserScore"."userSessionId" = "UserSession".id)))) b ON (((a."usId" = b."usId") AND (a."currencyId" = b."currencyId"))));
+           FROM "SpotUserScore"
+			 JOIN "SessionCurrencyView" sc ON ("SpotUserScore"."currencyId" = sc."currencyId")
+             JOIN "UserSession" us ON (("SpotUserScore"."userSessionId" = "UserSession".id))
+             JOIN "Session" s ON ((s.id = us."sessionId" ))
+             where (s."defaultCurrencyId" = sc."baseCurrencyId")) b ON ((a."usId" = b."usId") AND (a."currencyId" = b."currencyId")));
 
 
 CREATE OR REPLACE VIEW public."SpotRank" AS  SELECT row_number() OVER (PARTITION BY a."sessionId" ORDER BY (b."staticPnl" + a."dynamicPnl") DESC) AS rank,

@@ -149,8 +149,8 @@ type Currency {
 }
 
 input CurrencyRateInput {
-  currencyId: Int
   mmkRate: Float
+  sessionCurrencyId: Int
   spotRate: Float
 }
 
@@ -209,6 +209,7 @@ type FairValue {
   cvLoanId: Int
   id: Int!
   sell: Float
+  sessionCurrencyId: Int!
   sessionId: Int!
   spotAskId: Int
   spotBidId: Int
@@ -634,8 +635,11 @@ type FwdUserScore {
   avgAsk: Float
   avgBid: Float
   bidCount: Float
+  currency: Currency
+  currencyId: Int
   id: Int!
   sessionCurrency: SessionCurrency
+  sessionCurrencyId: Int
   staticPnl: Float
   tenor: Tenor
   userSession: UserSession
@@ -1133,25 +1137,25 @@ type Mutation {
   addMmkDirectTransaction(currencyId: Int!, mmkRateId: Int!, tenorId: Int!, type: Boolean!): MmkBlotter
   addNegotiateFwd(amount: Float!, currencyId: Int!, senderId: Int!, tenorId: Int!): NegotiateForward
   addNegotiateMmk(amount: Float!, currencyId: Int!, senderId: Int!, tenorId: Int!): NegotiateMmk
-  addNegotiateSpot(amount: Float!, currencyId: Int!, senderId: Int!): NegotiateSpot
+  addNegotiateSpot(amount: Float!, senderId: Int!, sessionCurrencyId: Int!): NegotiateSpot
   addSession(data: SessionCreateInput!): Session
   addSessionCurrency(cid: Int!, sid: Int!, value: Float!): SessionRate!
   addSessionMmkRate(data: [InputMmkRate]): [SessionMmkRate!]!
   addSessionRate(currentMarket: Int!, data: [CurrencyRateInput], sid: Int!): Boolean
   addSpotCorporateDeal(corporateId: Int!, price: Float!): SpotBestDealers
-  addSpotDirectTransaction(currencyId: Int!, spotRateId: Int!, type: Boolean!): SpotBlotter
-  addUserFwdRate(buy: Float!, currencyId: Int!, cvDeposit: Float!, cvLoan: Float!, sell: Float!, tenorId: Int!, vDeposit: Float!, vLoan: Float!): FwdRate
+  addSpotDirectTransaction(sessionCurrencyId: Int!, spotRateId: Int!, type: Boolean!): SpotBlotter
+  addUserFwdRate(buy: Float!, cvDeposit: Float!, cvLoan: Float!, sell: Float!, sessionCurrencyId: Int!, tenorId: Int!, vDeposit: Float!, vLoan: Float!): FwdRate
   addUserMmkRate(currencyId: Int!, deposit: Float!, loan: Float!, tenorId: Int!): MmkRate
   addUserSpotRate(data: RateInput!): SpotMarketRate!
   closeSession(data: CloseSessionRate!, id: Int!): SessionCloseRate!
   createAdmin(data: AdminCreateInput!): UserAdmin!
   createChat(msg: String, recipientId: Int!): Chat!
   createCurrency(name: String!): Currency!
-  createFwdCorporate(amount: Int!, currencyId: Int!, sessionId: Int!, tenorId: Int!, type: Boolean!): FwdBestDealers
+  createFwdCorporate(amount: Int!, sessionCurrencyId: Int!, sessionId: Int!, tenorId: Int!, type: Boolean!): FwdBestDealers
   createGraph(gid: Int!, sid: Int!): Graph!
   createMmkCorporate(amount: Int!, currencyId: Int!, sessionId: Int!, tenorId: Int!, type: Boolean!): MmkBestDealers
   createNews(name: String!, sid: Int!): News!
-  createSpotCorporate(amount: Int!, currencyId: Int!, sessionId: Int!, type: Boolean!): SpotBestDealers
+  createSpotCorporate(amount: Int!, sessionCurrencyId: Int!, sessionId: Int!, type: Boolean!): SpotBestDealers
   createUserSession(code: String!, id: Int!, session: String!): UserSession!
   heartbreak: Boolean
   isClosedSession(id: Int!): SessionConfig!
@@ -1287,19 +1291,19 @@ type Query {
   graphsById(id: Int!): [GraphCheckPoint!]!
   intervalGraph(id: Int!): MinMax!
   loadAllChats(id: Int!): [Chat!]!
-  loadFairValue(currencyId: Int!): [FairValue!]!
-  loadFairValueByTenor(currencyId: Int!, tenorId: Int!): FairValue
-  loadFwdBestMarket(currencyId: Int): [FwdBestMarketRate!]!
+  loadFairValue(sessionCurrencyId: Int!): [FairValue!]!
+  loadFairValueByTenor(sessionCurrencyId: Int!, tenorId: Int!): FairValue
+  loadFwdBestMarket(sessionCurrencyId: Int): [FwdBestMarketRate!]!
   loadFwdBlotter: [FwdBlotter!]!
   loadFwdBlotterByCurrency(currencyId: Int!, isHedged: Boolean!, tenorId: Int!): [FwdBlotter!]!
   loadFwdCalls: [FwdBestDealers!]!
-  loadFwdMarketRate(currencyId: Int, tenorId: Int): [FwdMarketRate!]!
-  loadFwdMarketRateBySession(currencyId: Int, sessionId: Int, tenorId: Int): [FwdMarketRate!]!
+  loadFwdMarketRate(sessionCurrencyId: Int, tenorId: Int): [FwdMarketRate!]!
+  loadFwdMarketRateBySession(sessionCurrencyId: Int, sessionId: Int, tenorId: Int): [FwdMarketRate!]!
   loadFwdSessionCorporate(sessionId: Int): [FwdBlotter]
   loadFwdUserCorporate(action: Boolean): [FwdBlotter]
   loadFwdUserDirect(action: Boolean): [FwdBlotter]
   loadFwdUserRank: Int
-  loadFwdUserRate(currencyId: Int): [FwdMarketRate!]!
+  loadFwdUserRate(sessionCurrencyId: Int): [FwdMarketRate!]!
   loadFwdUserRateById(userSessionId: Int): [FwdMarketRate!]!
   loadGraphNewValues(gid: Int!, id: Int!, skip: Int!): [GraphData!]!
   loadHedge: [FwdBlotter]
@@ -1327,8 +1331,8 @@ type Query {
   loadSpotBlotter: [SpotBlotter!]!
   loadSpotCalls: [SpotBestDealers!]!
   loadSpotHedge: [SpotBlotter]
-  loadSpotMarketRate(currencyId: Int!): [SpotMarketRate!]!
-  loadSpotMarketRateBySession(currencyId: Int, sessionId: Int): [SpotMarketRate!]!
+  loadSpotMarketRate(sessionCurrencyId: Int!): [SpotMarketRate!]!
+  loadSpotMarketRateBySession(sessionCurrencyId: Int, sessionId: Int): [SpotMarketRate!]!
   loadSpotSessionCorporate(sessionId: Int): [SpotBlotter!]!
   loadSpotUserCorporate: [SpotBlotter!]!
   loadSpotUserDirect(action: Boolean): [SpotBlotter]
@@ -1336,14 +1340,14 @@ type Query {
   loadSpotUserRate: [SpotMarketRate!]!
   loadSpotUserRateById(userSessionId: Int): [SpotMarketRate!]!
   loadUserFwdPosition: [FwdPosition!]!
-  loadUserFwdPositionByTenor(currencyId: Int!, tenorId: Int!): [FwdPosition!]!
+  loadUserFwdPositionByTenor(sessionCurrencyId: Int!, tenorId: Int!): [FwdPosition!]!
   loadUserMmkPosition: [MmkPosition!]!
   loadUserMmkPositionByTenor(currencyId: Int!, tenorId: Int!): MmkPosition!
   loadUserNegotiateFwd: [NegotiateForward]
   loadUserNegotiateMmk: [NegotiateMmk]
   loadUserNegotiateSpot: [NegotiateSpot]
   loadUserSpotPosition: [SpotPosition!]!
-  loadUserSpotPositionByCurrency(currencyId: Int): SpotPosition
+  loadUserSpotPositionByCurrency(sessionCurrencyId: Int): SpotPosition
   me: UserSession
   meAdmin: UserAdminWithType
   rateBySession(currencyId: Int, id: Int, marketId: Int, tenorId: Int): [MarketRateType!]!
@@ -1357,8 +1361,8 @@ type Query {
 
 input RateInput {
   buy: Float
-  currencyId: Int
   sell: Float
+  sessionCurrencyId: Int
 }
 
 type RealForwardRate {
@@ -1439,6 +1443,7 @@ type SessionCurrency {
   currency: Currency!
   currencyId: Int
   id: Int!
+  sessionId: Int
 }
 
 input SessionCurrencyCreateInput {
@@ -1676,6 +1681,7 @@ type SpotLastQuotation {
 
 type SpotMarketRate {
   baseCurrency: Currency
+  baseCurrencyId: Int
   baseCurrencyName: String
   buy: Float
   currency: Currency

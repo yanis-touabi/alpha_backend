@@ -133,7 +133,7 @@ useServer(
 )
 
 httpServer.listen(4000, async () => {
-  setInterval(logout, 4000)
+  // setInterval(logout, 4000)
 })
 
 const logout = async () => {

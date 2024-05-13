@@ -29,26 +29,12 @@ const Mutation = extendType({
       },
       resolve: async (_, args, context) => {
         const user = getUserId(context)
-        const session = getSession(context)
 
         const data = args.data
 
-        // get the session currency of this transaction
-        const sessionCurrency = await context.prisma.sessionCurrency.findUnique(
-          {
-            where: {
-              sessionId_currencyId_baseCurrencyId: {
-                sessionId: session.id,
-                currencyId: data.currencyId,
-                baseCurrencyId: session.defaultCurrencyId,
-              },
-            },
-          },
-        )
-
         let value = await context.prisma.spotRate.create({
           data: {
-            sessionCurrencyId: sessionCurrency.id,
+            sessionCurrencyId: data.sessionCurrencyId,
             buy: data.buy,
             sell: data.sell,
             userSessionId: user,
@@ -61,7 +47,6 @@ const Mutation = extendType({
           },
         })
 
-        console.log('value', value)
         // context.prisma.realForwardRate
         //   .findMany({
         //     where: {
@@ -164,7 +149,7 @@ const Query = extendType({
     /**
      * Retrieves the spot position for the current user and specified currency.
      * @param {object} args - The input arguments for retrieving the spot position.
-     * @param {number} args.currencyId - The ID of the currency.
+     * @param {number} args.sessionCurrencyId - The ID of the currency.
      * @returns {SpotPosition} The spot position for the current user and specified currency.
      * @memberOf SpotRate
      * @name loadUserSpotPositionByCurrency
@@ -173,14 +158,14 @@ const Query = extendType({
     t.field('loadUserSpotPositionByCurrency', {
       type: 'SpotPosition',
       args: {
-        currencyId: intArg(),
+        sessionCurrencyId: intArg(),
       },
       resolve: async (_, args, context) => {
         const userId = getUserId(context)
         const item = await context.prisma.spotPosition.findFirst({
           where: {
             userSessionId: userId,
-            currencyId: args.currencyId,
+            sessionCurrencyId: args.sessionCurrencyId,
           },
         })
         return item
@@ -216,7 +201,7 @@ const Query = extendType({
     /**
      * Retrieves a list of spot market rates for a specific currency, excluding the current user.
      * @param {object} args - The input arguments for retrieving spot market rates.
-     * @param {number} args.currencyId - The ID of the currency.
+     * @param {number} args.sessionCurrencyId - The ID of the currency.
      * @returns {SpotMarketRate[]} List of spot market rates for the specified currency.
      * @memberOf SpotRate
      * @name loadSpotMarketRate
@@ -225,7 +210,7 @@ const Query = extendType({
     t.nonNull.list.nonNull.field('loadSpotMarketRate', {
       type: 'SpotMarketRate',
       args: {
-        currencyId: nonNull(intArg()),
+        sessionCurrencyId: nonNull(intArg()),
       },
       resolve: async (_, args, context) => {
         const userId = getUserId(context)
@@ -233,7 +218,7 @@ const Query = extendType({
         const value = await context.prisma.SpotMarketRate.findMany({
           where: {
             sessionId: session.id,
-            currencyId: args.currencyId,
+            sessionCurrencyId: args.sessionCurrencyId,
             NOT: {
               userSessionId: userId,
             },
@@ -247,7 +232,7 @@ const Query = extendType({
      * Retrieves a list of spot market rates for a specific session and currency.
      * @param {object} args - The input arguments for retrieving spot market rates.
      * @param {number} args.sessionId - The ID of the session.
-     * @param {number} args.currencyId - The ID of the currency.
+     * @param {number} args.sessionCurrencyId - The ID of the currency.
      * @returns {SpotMarketRate[]} List of spot market rates for the specified session and currency.
      * @memberOf SpotRate
      * @name loadSpotMarketRateBySession
@@ -257,13 +242,13 @@ const Query = extendType({
       type: 'SpotMarketRate',
       args: {
         sessionId: intArg(),
-        currencyId: intArg(),
+        sessionCurrencyId: intArg(),
       },
       resolve: async (_, args, context) => {
         const value = await context.prisma.SpotMarketRate.findMany({
           where: {
             sessionId: args.sessionId,
-            currencyId: args.currencyId,
+            sessionCurrencyId: args.sessionCurrencyId,
           },
         })
         return value

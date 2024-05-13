@@ -5,7 +5,7 @@ const RateInput = inputObjectType({
   definition(t) {
     t.float('buy')
     t.float('sell')
-    t.int('currencyId')
+    t.int('sessionCurrencyId')
   },
 })
 

@@ -2,7 +2,7 @@ const { intArg, booleanArg, extendType, nonNull } = require('nexus')
 const { getUserSessionId, getSession } = require('../../../utils/index.js')
 const { GraphQLError } = require('graphql')
 const { prisma } = require('../../../context.js')
-const { updateSpotScore, checkLimit } = require('../../../utils/types.js')
+const { updateSpotScore } = require('../../../utils/types.js')
 /**
  * @namespace DirectSpotQuery
  */
@@ -78,47 +78,18 @@ const SpotMutation = extendType({
       args: {
         type: nonNull(booleanArg()),
         spotRateId: nonNull(intArg()),
-        currencyId: nonNull(intArg()),
+        sessionCurrencyId: nonNull(intArg()),
       },
       resolve: async (_, args, context) => {
         // fetch the recipient id
         const recipientId = getUserSessionId(context)
         const session = getSession(context)
 
-        // get the session Infos
-        const session_infos = await prisma.session.findUnique({
-          where: {
-            id: session.id,
-          },
-        })
-
-        if (session_infos.positionLimit != 0) {
-          // get the userSeesionId of the user
-          const spotRate = await context.prisma.spotRate.findUnique({
-            where: {
-              id: args.spotRateId,
-            },
-          })
-          const result = await checkLimit({
-            prisma: context.prisma,
-            positionLimit: session_infos.positionLimit,
-            userSessionId: spotRate.userSessionId,
-            currencyId: args.currencyId,
-            type: args.type,
-            amount: session_infos.direct,
-          })
-          if (!result) {
-            return new GraphQLError(
-              'you cant do this transaction cause the other trader reached his limit',
-            )
-          }
-        }
-
         // Fetch the SessionRate associated with the sessionCurrencyId
         const sessionRate = await context.prisma.spotLastSessionRate.findFirst({
           where: {
             sessionId: session.id,
-            currencyId: args.currencyId,
+            sessionCurrencyId: args.sessionCurrencyId,
           },
         })
 
@@ -132,7 +103,7 @@ const SpotMutation = extendType({
 
         const best = await context.prisma.spotBestMarketRate.findMany({
           where: {
-            currencyId: args.currencyId,
+            sessionCurrencyId: args.sessionCurrencyId,
             sessionId: session.id,
           },
         })
@@ -204,9 +175,11 @@ const SpotMutation = extendType({
           ],
           price: SpotBlotter.action ? SpotBlotter.sell : SpotBlotter.buy,
           amount: SpotBlotter.amount,
-          currencyId: SpotBlotter.currencyId,
+          sessionCurrencyId: SpotBlotter.sessionCurrencyId,
+          defaultCurrencyId: session.defaultCurrencyId,
           market: 0.5,
         })
+
         return SpotBlotter
       },
     })
