@@ -66,7 +66,6 @@ const Subscription = subscriptionType({
         )
       },
       resolve: (payload) => {
-        console.log('payload return', payload)
         return payload
       },
     })
@@ -535,6 +534,25 @@ const Subscription = subscriptionType({
         const session = getSocketSession(ctx)
         return pipe(
           ctx.pubsub.asyncIterator('FWD_POSITION'),
+          map((payload) => {
+            return payload.data
+          }),
+          filter((payload) => {
+            return payload[0].sessionId == session.id
+          }),
+        )
+      },
+      resolve: (payload) => {
+        return payload
+      },
+    })
+
+    t.list.field('subscribeFwdRateView', {
+      type: 'FwdRateView',
+      subscribe: (payload, args, ctx) => {
+        const session = getSocketSession(ctx)
+        return pipe(
+          ctx.pubsub.asyncIterator('FWD_RATE_VIEW'),
           map((payload) => {
             return payload.data
           }),

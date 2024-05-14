@@ -506,6 +506,7 @@ type FwdRateView {
   ask: Float
   bid: Float
   buy: Float
+  currency: Currency
   currencyId: Int
   currencyName: String
   cvDeposit: Float
@@ -514,7 +515,7 @@ type FwdRateView {
   id: Int
   sell: Float
   sessionId: Int
-  tenor: Int
+  tenor: Tenor
   tenorId: Int
   userSession: UserSession
   userSessionId: Int
@@ -1118,7 +1119,7 @@ type Mutation {
   setNegotiateMmk(deposit: Float!, id: Int!, loan: Float!): NegotiateMmk
   setNegotiateSpot(buy: Float!, id: Int!, sell: Float!): NegotiateSpot
   signInUser(code: String!, email: String!, password: String!, session: String!): AuthPayload
-  signInUserCheck(code: String!, email: String!, password: String!, session: String!): UserSessionLogin!
+  signInUserCheck(code: String!, email: String!, password: String!, session: String!): Session!
   signOutUser: Token
   signUpUser(data: UserCreateInput!): User
   updateSessionConfigLimit(amount: Int, sessionId: Int!): Session
@@ -1244,6 +1245,7 @@ type Query {
   loadFwdBlotter: [FwdBlotter!]!
   loadFwdBlotterByCurrency(currencyId: Int!, isHedged: Boolean!, tenorId: Int!): [FwdBlotter!]!
   loadFwdCalls: [FwdBestDealers!]!
+  loadFwdCurrencies: [Currency!]!
   loadFwdMarketRate(currencyId: Int, tenorId: Int): [FwdMarketRate!]!
   loadFwdMarketRateBySession(currencyId: Int, sessionId: Int, tenorId: Int): [FwdMarketRate!]!
   loadFwdSessionCorporate(sessionId: Int): [FwdBlotter]
@@ -1270,7 +1272,7 @@ type Query {
   loadMySession: Session
   loadMySessions: [UserSession!]!
   loadSession(id: Int): Session
-  loadSessionCurrencies(sessionId: Int!): [SessionRate!]!
+  loadSessionCurrencies(sessionId: Int!): [Int!]!
   loadSessionCurrenciesByMarket(marketId: Int!, sessionId: Int!): [SessionRate]
   loadSessionLimitById(sessionId: Int!): Session
   loadSessions: [Session!]!
@@ -1300,6 +1302,7 @@ type Query {
   rateBySession(currencyId: Int, id: Int, marketId: Int, tenorId: Int): [MarketRateType!]!
   sessionCheck: UserSession!
   sessionCurrencies: UserSession!
+  sessionRateByMarketId(id: Int!, marketId: Int!): [SessionRates!]!
   userCalls(id: Int!, marketId: Int!): [BlotterType!]!
   userTransactions(id: Int!, marketId: Int!): [BlotterType!]!
   usersById(id: Int): User
@@ -1350,6 +1353,7 @@ type Session {
   spread: Spread!
   startedPos: Int
   starting: DateTime
+  userSessionId: Int
   users: [UserSession!]!
 }
 
@@ -1398,6 +1402,7 @@ type SessionFwdRate {
   cvRate: Float
   date: DateTime
   id: Int!
+  marketType: Int
   rate: Float
   sessionId: Int
   state: Int
@@ -1416,6 +1421,7 @@ type SessionMmkRate {
   currencyId: Int
   date: DateTime
   id: Int!
+  marketType: Int
   mmkSessionCurrency: MmkSessionCurrency!
   mmkTransaction: [MmkTransaction]
   rate: Float
@@ -1441,6 +1447,7 @@ type SessionRate {
   date: DateTime
   fxSessionCurrency: FxSessionCurrency!
   id: Int!
+  marketType: Int
   rate: Float
   sessionId: Int
   state: Int
@@ -1455,6 +1462,8 @@ input SessionRateInput {
   currencyId: Int
   rate: Float
 }
+
+union SessionRates = SessionFwdRate | SessionMmkRate | SessionRate
 
 type SimpleChat {
   chatId: Int
@@ -1723,6 +1732,7 @@ type Subscription {
   subscribeFwdNegotiate: NegotiateForward
   subscribeFwdPosition: [FwdPosition]
   subscribeFwdRate(currencyId: Int!, tenorId: Int!): FwdMarketRate
+  subscribeFwdRateView: [FwdRateView]
   subscribeLimitConfig(sessionId: Int!): Session
   subscribeManyMmkBlotter: [MmkBlotter]!
   subscribeManySpotBlotter: [SpotBlotter]!

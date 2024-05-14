@@ -603,6 +603,7 @@ const Mutation = extendType({
         code: nonNull(stringArg()),
       },
       resolve: async (_parent, { email, password, session, code }, context) => {
+        console.log('args', email, password, session, code)
         const sessionId = await context.prisma.session.findFirst({
           where: {
             name: session,
@@ -650,29 +651,29 @@ const Mutation = extendType({
             session: true,
           },
         })
-        // if (!userSession) {
-        //   const { _count } = await context.prisma.userSession.aggregate({
-        //     where: {
-        //       sessionId: sessionId.id,
-        //     },
-        //     _count: {
-        //       _all: true,
-        //     },
-        //   })
-        //   if (_count._all >= sessionId.numComp) {
-        //     return new GraphQLError(`The Session Reachs Max Competitors`)
-        //   }
-        //   userSession = await context.prisma.userSession.create({
-        //     data: {
-        //       sessionId: sessionId.id,
-        //       userId: user.id,
-        //     },
-        //     include: {
-        //       user: true,
-        //       session: true,
-        //     },
-        //   })
-        // }
+        if (!userSession) {
+          const { _count } = await context.prisma.userSession.aggregate({
+            where: {
+              sessionId: sessionId.id,
+            },
+            _count: {
+              _all: true,
+            },
+          })
+          if (_count._all >= sessionId.numComp) {
+            return new GraphQLError(`The Session Reachs Max Competitors`)
+          }
+          userSession = await context.prisma.userSession.create({
+            data: {
+              sessionId: sessionId.id,
+              userId: user.id,
+            },
+            include: {
+              user: true,
+              session: true,
+            },
+          })
+        }
 
         const tokenId = await context.req.headers['token-id']
 
@@ -761,7 +762,7 @@ const Mutation = extendType({
      * @function
      */
     t.nonNull.field('signInUserCheck', {
-      type: 'UserSessionLogin',
+      type: 'Session',
       args: {
         email: nonNull(stringArg()),
         password: nonNull(stringArg()),
@@ -856,7 +857,8 @@ const Mutation = extendType({
             markets: sessionId.markets.map((v) => v.market),
           })
         }
-        return userSession
+        return { ...sessionId, userSessionId: userSession.id }
+        // return userSession
       },
     })
 

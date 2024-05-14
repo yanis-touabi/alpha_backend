@@ -29,6 +29,7 @@ const Mutation = extendType({
       },
       resolve: async (_, args, context) => {
         const user = getUserId(context)
+
         let value = await context.prisma.spotRate.create({
           data: {
             ...args.data,

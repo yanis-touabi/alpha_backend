@@ -588,79 +588,6 @@ const forward_formula = ({ spot, quote, base, days }) => {
   return spot * ((1 + quote * (days / 360)) / (1 + base * (days / 360)))
 }
 
-const checkLimit = async ({
-  prisma,
-  positionLimit,
-  userSessionId,
-  currencyId,
-  type,
-  amount,
-}) => {
-  // get the spot user postion for the userSessionId and the currencyId
-  const data = await prisma.spotPosition.findFirst({
-    where: {
-      userSessionId: userSessionId,
-      currencyId: currencyId,
-    },
-  })
-
-  if (type) {
-    return data.position + amount <= Math.abs(positionLimit)
-  } else {
-    return data.position - amount >= -1 * Math.abs(positionLimit)
-  }
-}
-
-const checkMmkLimit = async ({
-  prisma,
-  positionLimit,
-  userSessionId,
-  currencyId,
-  type,
-  tenorId,
-  amount,
-}) => {
-  // get the spot user postion for the userSessionId and the currencyId
-  const data = await prisma.mmkPosition.findFirst({
-    where: {
-      userSessionId: userSessionId,
-      currencyId: currencyId,
-      tenorId: tenorId,
-    },
-  })
-
-  if (type) {
-    return data.position + amount <= Math.abs(positionLimit)
-  } else {
-    return data.position - amount >= -1 * Math.abs(positionLimit)
-  }
-}
-
-const checkFwdLimit = async ({
-  prisma,
-  positionLimit,
-  userSessionId,
-  currencyId,
-  type,
-  tenorId,
-  amount,
-}) => {
-  // get the spot user postion for the userSessionId and the currencyId
-  const data = await prisma.fwdPosition.findFirst({
-    where: {
-      userSessionId: userSessionId,
-      currencyId: currencyId,
-      tenorId: tenorId,
-    },
-  })
-
-  if (type) {
-    return data.position + amount <= Math.abs(positionLimit)
-  } else {
-    return data.position - amount >= -1 * Math.abs(positionLimit)
-  }
-}
-
 module.exports = {
   DateTime,
   combineAndUpdateLists,
@@ -678,7 +605,7 @@ module.exports = {
   updateFwdScore,
   updateUsersGame,
   forward_formula,
-  checkLimit,
-  checkMmkLimit,
-  checkFwdLimit,
+  // checkLimit,
+  // checkMmkLimit,
+  // checkFwdLimit,
 }

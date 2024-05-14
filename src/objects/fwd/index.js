@@ -520,6 +520,24 @@ const FwdRateView = objectType({
     t.int('tenorId')
     t.int('tenor')
 
+    t.field('currency', {
+      type: 'Currency',
+      resolve: (parent, _, context) => {
+        return context.prisma.currency.findUnique({
+          where: { id: parent.currencyId },
+        })
+      },
+    })
+
+    t.field('tenor', {
+      type: 'Tenor',
+      resolve: (parent, _, context) => {
+        return context.prisma.tenor.findUnique({
+          where: { id: parent.tenorId },
+        })
+      },
+    })
+
     t.field('userSession', {
       type: 'UserSession',
       resolve: (parent, _, context) => {
