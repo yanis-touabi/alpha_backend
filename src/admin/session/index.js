@@ -214,8 +214,12 @@ const Mutation = objectType({
         currentMarket: nonNull(intArg()),
       },
       resolve: async (_, args, context) => {
-        const data = args.data
+        console.log('args', args)
+        let data = args.data
+        data = data.map((obj) => ({ ...obj }))
         const userId = getUserId(context)
+
+        console.log('data', data)
 
         // check if  he is an admin
         const admin = await context.prisma.admin.findUnique({
@@ -250,7 +254,7 @@ const Mutation = objectType({
           const currencyId = data[i].currencyId
           const spotRate = data[i].spotRate
           const mmkRate = data[i].mmkRate
-          if (args.currentMarket == 1 || args.currentMarket == 2) {
+          if (spotRate) {
             value = await context.prisma.sessionRate.create({
               data: {
                 rate: spotRate,
@@ -264,7 +268,7 @@ const Mutation = objectType({
             })
           }
 
-          if (args.currentMarket == 3 || args.currentMarket == 2) {
+          if (mmkRate) {
             const data = []
             const tenors = await context.prisma.tenor.findMany({})
             let item = tenors.map((tenor, i) => ({
@@ -375,8 +379,9 @@ const Mutation = objectType({
         sid: nonNull(intArg()),
       },
       resolve: async (_, args, context) => {
-        console.log('args addMarket', args)
-        const data = args.data
+        // console.log('args addMarket', args)
+        let data = args.data
+        data = data.map((obj) => ({ ...obj }))
 
         // get the userSession that are inside the Session
         const userSessions = await context.prisma.userSession.findMany({
@@ -405,7 +410,8 @@ const Mutation = objectType({
           const currencyId = data[i].currencyId
           const spotRate = parseInt(data[i].spotRate)
           const mmkRate = data[i].mmkRate
-          if (args.marketId == 1 || args.marketId == 2) {
+
+          if (spotRate) {
             value = await context.prisma.sessionRate.create({
               data: {
                 rate: spotRate,
@@ -413,22 +419,9 @@ const Mutation = objectType({
                 sessionId: args.sid,
               },
             })
-            // if (args.marketId == 2 && spotRate) {
-            //   console.log('rani hna spot')
-            //   // add the new market to the session
-            //   const new_market1 = await context.prisma.marketSession.create({
-            //     data: {
-            //       sessionId: args.sid,
-            //       marketId: 1,
-            //     },
-            //   })
-            //   await context.pubsub.publish('ADD_MARKET', {
-            //     data: new_market1,
-            //   })
-            // }
           }
-          if (args.marketId == 3 || args.marketId == 2) {
-            const data = []
+
+          if (mmkRate) {
             const tenors = await context.prisma.tenor.findMany({})
             let item = tenors.map((tenor, i) => ({
               rate: mmkRate,
@@ -440,20 +433,6 @@ const Mutation = objectType({
             value = await context.prisma.sessionMmkRate.createMany({
               data: item,
             })
-
-            // if (args.marketId == 2 && mmkRate) {
-            //   console.log('rani hna mmkRate')
-            //   // add the new market to the session
-            //   const new_market3 = await context.prisma.marketSession.create({
-            //     data: {
-            //       sessionId: args.sid,
-            //       marketId: 3,
-            //     },
-            //   })
-            //   await context.pubsub.publish('ADD_MARKET', {
-            //     data: new_market3,
-            //   })
-            // }
           }
 
           await initGame({
