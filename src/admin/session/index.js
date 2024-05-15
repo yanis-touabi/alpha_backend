@@ -214,12 +214,8 @@ const Mutation = objectType({
         currentMarket: nonNull(intArg()),
       },
       resolve: async (_, args, context) => {
-        console.log('args', args)
-        let data = args.data
         data = data.map((obj) => ({ ...obj }))
         const userId = getUserId(context)
-
-        console.log('data', data)
 
         // check if  he is an admin
         const admin = await context.prisma.admin.findUnique({

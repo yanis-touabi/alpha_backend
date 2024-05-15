@@ -603,7 +603,6 @@ const Mutation = extendType({
         code: nonNull(stringArg()),
       },
       resolve: async (_parent, { email, password, session, code }, context) => {
-        console.log('args', email, password, session, code)
         const sessionId = await context.prisma.session.findFirst({
           where: {
             name: session,
