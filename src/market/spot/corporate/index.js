@@ -76,6 +76,7 @@ const Mutation = extendType({
             bestSpotRateBidId: sell?.bestSpotId,
           },
         })
+
         // Use Prisma to create a new SpotCorporate record
         const createdSpotCorporate = await context.prisma.spotCorporate.create({
           data: {
@@ -85,20 +86,21 @@ const Mutation = extendType({
           },
         })
 
-        const createdSpot = await context.prisma.spotBestDealers.findUnique({
-          where: {
-            id: createdSpotCorporate.id,
-          },
-        })
-        context.pubsub.publish('SPOT_CORPORATE', {
-          data: createdSpot,
-          id: 0,
-        })
-
         const delayInMilliseconds = 20000 // 60 seconds
 
         setTimeout(async () => {
           // Update the "finished" field to true after the delay
+
+          const createdSpot = await context.prisma.spotBestDealers.findUnique({
+            where: {
+              id: createdSpotCorporate.id,
+            },
+          })
+
+          context.pubsub.publish('SPOT_CORPORATE', {
+            data: createdSpot,
+            id: 0,
+          })
 
           await context.prisma.spotCorporate.update({
             where: {
@@ -112,6 +114,7 @@ const Mutation = extendType({
               id: createdSpotCorporate.transactionId,
             },
           })
+
           context.pubsub.publish('SPOT_CORPORATE', {
             data: {
               ...createdSpot,

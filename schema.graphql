@@ -1732,7 +1732,6 @@ type Subscription {
   subscribeFwdNegotiate: NegotiateForward
   subscribeFwdPosition: [FwdPosition]
   subscribeFwdRate(currencyId: Int!, tenorId: Int!): FwdMarketRate
-  subscribeFwdRateView: [FwdRateView]
   subscribeLimitConfig(sessionId: Int!): Session
   subscribeManyMmkBlotter: [MmkBlotter]!
   subscribeManySpotBlotter: [SpotBlotter]!

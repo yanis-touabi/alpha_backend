@@ -214,7 +214,7 @@ const Mutation = objectType({
         currentMarket: nonNull(intArg()),
       },
       resolve: async (_, args, context) => {
-        data = data.map((obj) => ({ ...obj }))
+        let data = args.data.map((obj) => ({ ...obj }))
         const userId = getUserId(context)
 
         // check if  he is an admin
@@ -329,11 +329,6 @@ const Mutation = objectType({
           }
 
           if (args.currentMarket == 2) {
-            const fwdRateView = await context.prisma.fwdRateView.findMany({
-              where: {
-                sessionId: args.sid,
-              },
-            })
             const fwdPosition = await context.prisma.fwdPosition.findMany({
               where: {
                 sessionId: args.sid,
@@ -342,9 +337,6 @@ const Mutation = objectType({
                   in: list_userSession,
                 },
               },
-            })
-            await context.pubsub.publish('FWD_RATE_VIEW', {
-              data: fwdRateView,
             })
 
             await context.pubsub.publish('FWD_POSITION', {

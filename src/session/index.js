@@ -129,6 +129,14 @@ const Mutation = extendType({
             data: args.data,
           })
 
+          if (!sessionCreated) {
+            return new GraphQLError(
+              'session with name',
+              data.name,
+              'already exists',
+            )
+          }
+
           const adminSession = await context.prisma.adminSession.create({
             data: {
               sessionId: sessionCreated.id,
