@@ -1135,11 +1135,11 @@ type Mutation {
   addMarket(data: [CurrencyRateInput], marketId: Int!, sid: Int!): Boolean
   addMmkCorporateDeal(corporateId: Int!, price: Float!): MmkBestDealers
   addMmkDirectTransaction(currencyId: Int!, mmkRateId: Int!, tenorId: Int!, type: Boolean!): MmkBlotter
-  addNegotiateFwd(amount: Float!, currencyId: Int!, senderId: Int!, tenorId: Int!): NegotiateForward
+  addNegotiateFwd(amount: Float!, senderId: Int!, sessionCurrencyId: Int!, tenorId: Int!): NegotiateForward
   addNegotiateMmk(amount: Float!, currencyId: Int!, senderId: Int!, tenorId: Int!): NegotiateMmk
   addNegotiateSpot(amount: Float!, senderId: Int!, sessionCurrencyId: Int!): NegotiateSpot
   addSession(data: SessionCreateInput!): Session
-  addSessionCurrency(cid: Int!, sid: Int!, value: Float!): SessionRate!
+  addSessionCurrency(baseCurencyId: Int!, cid: Int!, sid: Int!, value: Float!): SessionRate!
   addSessionMmkRate(data: [InputMmkRate]): [SessionMmkRate!]!
   addSessionRate(currentMarket: Int!, data: [CurrencyRateInput], sid: Int!): Boolean
   addSpotCorporateDeal(corporateId: Int!, price: Float!): SpotBestDealers
@@ -1277,11 +1277,11 @@ type Query {
   allUsers: [User!]!
   bestmarketBySession(id: Int, marketId: Int, tenorId: Int): [BestMarketType!]!
   check: UserSession
-  getCurrency: [Currency!]!
   getCurrencyBySession(id: Int): [Currency!]!
   getFxsessionCurrencies(id: Int): [FxSessionCurrency!]!
   getMarket: [Market!]!
   getMmksessionCurrencies(id: Int): [MmkSessionCurrency!]!
+  getSessionCurrency: [SpotLastSessionRate!]!
   getSessionRate(sessionId: Int): [SessionRate!]!
   getTenors: [Tenor!]!
   graphById(gid: Int!, id: Int!): [GraphData!]!
@@ -1632,8 +1632,9 @@ type SpotBlotter {
 }
 
 input SpotCloseSessionRate {
-  currencyId: Int
   rate: Float
+  spotBaseCurrencyId: Int
+  spotCurrencyId: Int
 }
 
 type SpotCorporate {
@@ -1677,6 +1678,19 @@ type SpotLastQuotation {
   userId: Int
   userSession: UserSession
   userSessionId: Int
+}
+
+type SpotLastSessionRate {
+  baseCurrencyId: Int
+  baseCurrencyName: String
+  currency: Currency
+  currencyId: Int
+  currencyName: String
+  id: Int!
+  rate: Float
+  sessionCurrencyId: Int
+  sessionId: Int
+  state: Int
 }
 
 type SpotMarketRate {

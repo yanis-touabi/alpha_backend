@@ -107,12 +107,12 @@ const Query = objectType({
               where: {
                 sessionId: args.sessionId,
               },
-              distinct: ['currencyId'],
+              distinct: ['sessionCurrencyId'],
               include: {
                 currency: true,
               },
               orderBy: {
-                currencyId: 'desc',
+                sessionCurrencyId: 'desc',
               },
             })
           } else if (args.marketId == 2) {
@@ -120,12 +120,12 @@ const Query = objectType({
               where: {
                 sessionId: args.sessionId,
               },
-              distinct: ['currencyId'],
+              distinct: ['sessionCurrencyId'],
               include: {
                 currency: true,
               },
               orderBy: {
-                currencyId: 'desc',
+                sessionCurrencyId: 'desc',
               },
             })
           } else {

@@ -201,7 +201,8 @@ const CloseSessionRate = inputObjectType({
 const SpotCloseSessionRate = inputObjectType({
   name: 'SpotCloseSessionRate',
   definition(t) {
-    t.int('currencyId')
+    t.int('spotCurrencyId')
+    t.int('spotBaseCurrencyId')
     t.float('rate')
   },
 })

@@ -66,7 +66,7 @@ const NegotiateForwardMutation = extendType({
      * @param {float} args.amount - The amount to negotiate.
      * @param {int} args.senderId - The ID of the sender.
      * @param {int} args.tenorId - The ID of the tenor.
-     * @param {int} args.currencyId - The ID of the session currency.
+     * @param {int} args.sessionCurrencyId - The ID of the session currency.
      * @returns {NegotiateForward} The newly created negotiation.
      * @memberOf NegotiateForward
      * @name addNegotiateFwd
@@ -78,7 +78,7 @@ const NegotiateForwardMutation = extendType({
         amount: nonNull(floatArg()),
         senderId: nonNull(intArg()),
         tenorId: nonNull(intArg()),
-        currencyId: nonNull(intArg()),
+        sessionCurrencyId: nonNull(intArg()),
       },
       resolve: async (_, args, context) => {
         let recipientId = getUserId(context)
@@ -90,7 +90,7 @@ const NegotiateForwardMutation = extendType({
         let bid = null
         const best = await context.prisma.fwdBestMarketRate.findMany({
           where: {
-            currencyId: args.currencyId,
+            sessionCurrencyId: args.sessionCurrencyId,
             sessionId: session.id,
             tenorId: args.tenorId,
           },
@@ -129,7 +129,7 @@ const NegotiateForwardMutation = extendType({
               amount: args.amount,
               recipientId: recipientId,
               senderId: args.senderId,
-              currencyId: args.currencyId,
+              sessionCurrencyId: args.sessionCurrencyId,
               tenorId: args.tenorId,
               transactionId: transaction.id,
             },
@@ -161,7 +161,7 @@ const NegotiateForwardMutation = extendType({
               where: {
                 tenorId: args.tenorId,
                 userSessionId: createdNegotiateForward.senderId,
-                currencyId: args.currencyId,
+                sessionCurrencyId: args.sessionCurrencyId,
               },
               select: {
                 buy: true,

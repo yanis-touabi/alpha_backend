@@ -4,6 +4,7 @@
 CREATE OR REPLACE VIEW public."SessionCurrencyView" AS
     SELECT
 		sc."id",
+        sc."sessionId",
 		sc."baseCurrencyId",
 		bc."name" AS "baseCurrencyName",
 		sc."currencyId",
@@ -15,6 +16,7 @@ CREATE OR REPLACE VIEW public."SessionCurrencyView" AS
 CREATE OR REPLACE VIEW public."DefaultSessionCurrencyView" AS
     SELECT
 		sc."id",
+        sc."sessionId",
 		sc."baseCurrencyId",
 		bc."name" AS "baseCurrencyName",
 		sc."currencyId",
@@ -308,16 +310,17 @@ CREATE OR REPLACE VIEW public."SpotBlotter" AS  SELECT t.id,
     s.rate AS price,
     sc."currencyId",
     sc."baseCurrencyId"
-   FROM ((((((((("SpotTransactionRate" t
-     JOIN "DirectSpot" d ON ((t.id = d."transactionId")))
-     JOIN "SpotRate" r ON ((d."rateId" = r.id)))
-     JOIN "UserSession" us ON ((r."userSessionId" = us.id)))
-     JOIN "User" u ON ((us."userId" = u.id)))
-     JOIN "UserSession" uss ON ((d."recipientId" = uss.id)))
-     JOIN "User" uu ON ((uss."userId" = uu.id)))
-     JOIN "SessionRate" s ON ((t."sessionRateId" = s.id)))
-     JOIN "Session" se ON ((s."sessionId" = se.id)))
-     JOIN "SessionCurrencyView" sc ON ((s."sessionCurrencyId" = sc.id)))
+   FROM ("SpotTransactionRate" t
+     JOIN "DirectSpot" d ON (t.id = d."transactionId")
+     JOIN "SpotRate" r ON (d."rateId" = r.id)
+     JOIN "UserSession" us ON (r."userSessionId" = us.id)
+     JOIN "User" u ON (us."userId" = u.id)
+     JOIN "UserSession" uss ON (d."recipientId" = uss.id)
+     JOIN "User" uu ON (uss."userId" = uu.id)
+     JOIN "SessionRate" s ON (t."sessionRateId" = s.id)
+     JOIN "Session" se ON (s."sessionId" = se.id)
+     JOIN "SessionCurrencyView" sc ON (s."sessionCurrencyId" = sc.id))
+    WHERE sc."baseCurrencyId" = se."defaultCurrencyId"
 UNION
  SELECT t.id,
     'NIGOCIATE'::text AS market,
@@ -347,7 +350,7 @@ UNION
      JOIN "SessionRate" s ON ((t."sessionRateId" = s.id)))
      JOIN "Session" se ON ((s."sessionId" = se.id)))
      JOIN "SessionCurrencyView" sc ON ((s."sessionCurrencyId" = sc.id)))
-  WHERE (t.type IS NOT NULL)
+  WHERE (t.type IS NOT NULL AND sc."baseCurrencyId" = se."defaultCurrencyId")
 UNION
  SELECT d."transactionId" AS id,
     'CORPORATE'::text AS market,
@@ -374,6 +377,7 @@ UNION
      JOIN "SessionRate" s ON ((d."sessionRateId" = s.id)))
      JOIN "Session" se ON ((s."sessionId" = se.id)))
      JOIN "SessionCurrencyView" sc ON ((s."sessionCurrencyId" = sc.id)))
+   WHERE (sc."baseCurrencyId" = se."defaultCurrencyId") 
 UNION
  SELECT t.id,
     'HEDGED'::text AS market,
@@ -409,8 +413,74 @@ UNION
      JOIN "User" u ON ((us."userId" = u.id)))
      JOIN "Session" se ON ((us."sessionId" = se.id)))
      JOIN "SessionRate" sr ON ((sr.id = t."sessionRateId")))
-     JOIN "SessionCurrencyView" sc ON ((sr."sessionCurrencyId" = sc.id)));
-
+     JOIN "SessionCurrencyView" sc ON ((sr."sessionCurrencyId" = sc.id)))
+   WHERE (sc."baseCurrencyId" = se."defaultCurrencyId") 
+-- BEGIN CHANGE --
+UNION
+ SELECT t.id,
+    'DIRECT'::text AS market,
+    t.type AS action,
+    r."userSessionId" AS "senderId",
+    d."recipientId",
+    u.fullname AS "fullnameSender",
+    uu.fullname AS "fullnameRecipient",
+    t."time",
+    sr.rate AS "buy",
+    sr.rate AS "sell",
+    t."dynamicRate",
+    sc."id" as "sessionCurrencyId",
+    sc."currencyName" AS "currency",
+    sc."baseCurrencyName" AS "baseCurrency",
+    us."sessionId",
+    se.direct AS amount,
+    s.rate AS price,
+    sc."currencyId",
+    sc."baseCurrencyId"
+   FROM ("SpotTransactionRate" t
+     JOIN "DirectSpot" d ON (t.id = d."transactionId")
+     JOIN "SpotRate" r ON (d."rateId" = r.id))
+     JOIN "UserSession" us ON (r."userSessionId" = us.id)
+     JOIN "User" u ON (us."userId" = u.id)
+     JOIN "UserSession" uss ON (d."recipientId" = uss.id)
+     JOIN "User" uu ON (uss."userId" = uu.id)
+     JOIN "SessionRate" s ON (t."sessionRateId" = s.id)
+     JOIN "Session" se ON (s."sessionId" = se.id)
+     JOIN "SessionCurrencyView" scv ON (s."sessionCurrencyId" = scv.id)
+     JOIN "SessionCurrencyView" sc ON (se."defaultCurrencyId" = sc."baseCurrencyId" AND se.id = sc."sessionId" AND scv."currencyId" = sc."currencyId" )
+     JOIN "SessionRate" sr ON (se.id = sr."sessionId" AND sc.id = sr."sessionCurrencyId")
+UNION
+ SELECT t.id,
+    'DIRECT'::text AS market,
+    t.type AS action,
+    d."recipientId" AS "SenderId",
+    r."userSessionId" AS "recipientId",
+    u.fullname AS "fullnameRecipient",
+    uu.fullname AS "fullnameSender",
+    t."time",
+    sr.rate AS "buy",
+    sr.rate AS "sell",
+    t."dynamicRate",
+    sc."id" as "sessionCurrencyId",
+    sc."currencyName" AS "currency",
+    sc."baseCurrencyName" AS "baseCurrency",
+    us."sessionId",
+    se.direct AS amount,
+    s.rate AS price,
+    sc."currencyId",
+    sc."baseCurrencyId"
+   FROM ("SpotTransactionRate" t
+     JOIN "DirectSpot" d ON (t.id = d."transactionId")
+     JOIN "SpotRate" r ON (d."rateId" = r.id))
+     JOIN "UserSession" us ON (r."userSessionId" = us.id)
+     JOIN "User" u ON (us."userId" = u.id)
+     JOIN "UserSession" uss ON (d."recipientId" = uss.id)
+     JOIN "User" uu ON (uss."userId" = uu.id)
+     JOIN "SessionRate" s ON (t."sessionRateId" = s.id)
+     JOIN "Session" se ON (s."sessionId" = se.id)
+     JOIN "SessionCurrencyView" scv ON (s."sessionCurrencyId" = scv.id)
+     JOIN "SessionCurrencyView" sc ON (se."defaultCurrencyId" = sc."baseCurrencyId" AND se.id = sc."sessionId" AND scv."baseCurrencyId" = sc."currencyId" )
+     JOIN "SessionRate" sr ON (se.id = sr."sessionId" AND sc.id = sr."sessionCurrencyId");
+     -- END CHANGE --
 
 CREATE OR REPLACE VIEW public."SpotLastSessionRate" AS  SELECT 
 	s.id,
@@ -576,6 +646,7 @@ CREATE OR REPLACE VIEW public."SpotCentralRate"
             ELSE bm.sell
         END AS sell,
     sr."sessionId",
+	sr."sessionCurrencyId",
     sr."currencyId",
     sr.state
    FROM ( SELECT DISTINCT
@@ -592,19 +663,20 @@ CREATE OR REPLACE VIEW public."SpotCentralRate"
             bm_1."currencyId",
 		 	bm_1."baseCurrencyId"
            FROM "SpotBestMarketRate" bm_1
-             JOIN "SpotBestMarketRate" bmn ON bmn."sessionId" = bm_1."sessionId" AND bmn."currencyId" = bm_1."currencyId" AND bmn.type <> bm_1.type) bm
+             JOIN "SpotBestMarketRate" bmn ON bmn."sessionId" = bm_1."sessionId" AND bmn."sessionCurrencyId" = bm_1."sessionCurrencyId" AND bmn.type <> bm_1.type) bm
      JOIN "Session" s ON s.id = bm."sessionId"
      RIGHT JOIN ( SELECT sr_1.id,
             sr_1.rate,
             sr_1.state,
             sr_1."sessionId",
+			sc."id" AS "sessionCurrencyId",
             sc."currencyId",
             sr_1.date
            FROM "SessionRate" sr_1
 		   JOIN "SessionCurrencyView" sc ON (sr_1."sessionCurrencyId" = sc."id")
           WHERE (sr_1.id IN ( SELECT max(sr_2.id) AS id
                    FROM "SessionRate" sr_2
-                  GROUP BY sr_2."sessionId", sr_2."sessionCurrencyId"))) sr ON sr."sessionId" = bm."sessionId" AND sr."currencyId" = bm."currencyId";
+                  GROUP BY sr_2."sessionId", sr_2."sessionCurrencyId"))) sr ON sr."sessionId" = bm."sessionId" AND sr."sessionCurrencyId" = bm."sessionCurrencyId";
 
 CREATE OR REPLACE VIEW public."SpotDynamicRate" AS  SELECT fd."usId",
         CASE
@@ -616,7 +688,7 @@ CREATE OR REPLACE VIEW public."SpotDynamicRate" AS  SELECT fd."usId",
     sc."currencyId",
     fd.amount
    FROM ("SpotFullUserDynamicView" fd
-     JOIN "SpotCentralRate" sc ON (((fd."sessionId" = sc."sessionId") AND (fd."currencyId" = sc."currencyId"))));
+     JOIN "SpotCentralRate" sc ON (((fd."sessionId" = sc."sessionId") AND (fd."sessionCurrencyId" = sc."sessionCurrencyId"))));
 
 
 CREATE OR REPLACE VIEW public."SpotPosition" AS  SELECT row_number() OVER () AS id,

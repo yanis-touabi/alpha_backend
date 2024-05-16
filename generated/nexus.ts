@@ -144,8 +144,9 @@ export interface NexusGenInputs {
     rate?: number | null; // Float
   }
   SpotCloseSessionRate: { // input type
-    currencyId?: number | null; // Int
     rate?: number | null; // Float
+    spotBaseCurrencyId?: number | null; // Int
+    spotCurrencyId?: number | null; // Int
   }
   SpreadCreateInput: { // input type
     create?: NexusGenInputs['SpreadInput'] | null; // SpreadInput
@@ -1222,6 +1223,17 @@ export interface NexusGenObjects {
     sessionId?: number | null; // Int
     userId?: number | null; // Int
     userSessionId?: number | null; // Int
+  }
+  SpotLastSessionRate: { // root type
+    baseCurrencyId?: number | null; // Int
+    baseCurrencyName?: string | null; // String
+    currencyId?: number | null; // Int
+    currencyName?: string | null; // String
+    id: number; // Int!
+    rate?: number | null; // Float
+    sessionCurrencyId?: number | null; // Int
+    sessionId?: number | null; // Int
+    state?: number | null; // Int
   }
   SpotMarketRate: { // root type
     baseCurrencyId?: number | null; // Int
@@ -2485,11 +2497,11 @@ export interface NexusGenFieldTypes {
     allUsers: NexusGenRootTypes['User'][]; // [User!]!
     bestmarketBySession: NexusGenRootTypes['BestMarketType'][]; // [BestMarketType!]!
     check: NexusGenRootTypes['UserSession'] | null; // UserSession
-    getCurrency: NexusGenRootTypes['Currency'][]; // [Currency!]!
     getCurrencyBySession: NexusGenRootTypes['Currency'][]; // [Currency!]!
     getFxsessionCurrencies: NexusGenRootTypes['FxSessionCurrency'][]; // [FxSessionCurrency!]!
     getMarket: NexusGenRootTypes['Market'][]; // [Market!]!
     getMmksessionCurrencies: NexusGenRootTypes['MmkSessionCurrency'][]; // [MmkSessionCurrency!]!
+    getSessionCurrency: NexusGenRootTypes['SpotLastSessionRate'][]; // [SpotLastSessionRate!]!
     getSessionRate: NexusGenRootTypes['SessionRate'][]; // [SessionRate!]!
     getTenors: NexusGenRootTypes['Tenor'][]; // [Tenor!]!
     graphById: NexusGenRootTypes['GraphData'][]; // [GraphData!]!
@@ -2801,6 +2813,18 @@ export interface NexusGenFieldTypes {
     userId: number | null; // Int
     userSession: NexusGenRootTypes['UserSession'] | null; // UserSession
     userSessionId: number | null; // Int
+  }
+  SpotLastSessionRate: { // field return type
+    baseCurrencyId: number | null; // Int
+    baseCurrencyName: string | null; // String
+    currency: NexusGenRootTypes['Currency'] | null; // Currency
+    currencyId: number | null; // Int
+    currencyName: string | null; // String
+    id: number; // Int!
+    rate: number | null; // Float
+    sessionCurrencyId: number | null; // Int
+    sessionId: number | null; // Int
+    state: number | null; // Int
   }
   SpotMarketRate: { // field return type
     baseCurrency: NexusGenRootTypes['Currency'] | null; // Currency
@@ -4123,11 +4147,11 @@ export interface NexusGenFieldTypeNames {
     allUsers: 'User'
     bestmarketBySession: 'BestMarketType'
     check: 'UserSession'
-    getCurrency: 'Currency'
     getCurrencyBySession: 'Currency'
     getFxsessionCurrencies: 'FxSessionCurrency'
     getMarket: 'Market'
     getMmksessionCurrencies: 'MmkSessionCurrency'
+    getSessionCurrency: 'SpotLastSessionRate'
     getSessionRate: 'SessionRate'
     getTenors: 'Tenor'
     graphById: 'GraphData'
@@ -4440,6 +4464,18 @@ export interface NexusGenFieldTypeNames {
     userSession: 'UserSession'
     userSessionId: 'Int'
   }
+  SpotLastSessionRate: { // field return type name
+    baseCurrencyId: 'Int'
+    baseCurrencyName: 'String'
+    currency: 'Currency'
+    currencyId: 'Int'
+    currencyName: 'String'
+    id: 'Int'
+    rate: 'Float'
+    sessionCurrencyId: 'Int'
+    sessionId: 'Int'
+    state: 'Int'
+  }
   SpotMarketRate: { // field return type name
     baseCurrency: 'Currency'
     baseCurrencyId: 'Int'
@@ -4715,8 +4751,8 @@ export interface NexusGenArgTypes {
     }
     addNegotiateFwd: { // args
       amount: number; // Float!
-      currencyId: number; // Int!
       senderId: number; // Int!
+      sessionCurrencyId: number; // Int!
       tenorId: number; // Int!
     }
     addNegotiateMmk: { // args
@@ -4734,6 +4770,7 @@ export interface NexusGenArgTypes {
       data: NexusGenInputs['SessionCreateInput']; // SessionCreateInput!
     }
     addSessionCurrency: { // args
+      baseCurencyId: number; // Int!
       cid: number; // Int!
       sid: number; // Int!
       value: number; // Float!

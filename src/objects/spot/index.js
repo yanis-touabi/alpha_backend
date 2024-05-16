@@ -917,6 +917,29 @@ const SpotPosition = objectType({
   },
 })
 
+const SpotLastSessionRate = objectType({
+  name: 'SpotLastSessionRate',
+  definition(t) {
+    t.nonNull.int('id')
+    t.float('rate')
+    t.int('state')
+    t.int('sessionId')
+    t.int('sessionCurrencyId')
+    t.int('currencyId')
+    t.int('baseCurrencyId')
+    t.string('currencyName')
+    t.string('baseCurrencyName')
+    t.field('currency', {
+      type: 'Currency',
+      resolve: (parent, _, context) => {
+        return context.prisma.currency.findUnique({
+          where: { id: parent.currencyId },
+        })
+      },
+    })
+  },
+})
+
 module.exports = {
   // Tables
   Rate,
@@ -940,4 +963,5 @@ module.exports = {
   SpotBlotter,
   SpotBestDealers,
   SpotRank,
+  SpotLastSessionRate,
 }
