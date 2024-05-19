@@ -539,10 +539,10 @@ const Session = objectType({
         })
       },
     })
-    t.nonNull.field('sessionCurrency', {
-      type: 'SessionCurrency',
+    t.nonNull.field('currency', {
+      type: 'Currency',
       resolve: (parent, _, context) => {
-        return context.prisma.sessionCurrency.findFirst({
+        return context.prisma.currency.findFirst({
           where: { id: parent.defaultCurrencyId || undefined },
         })
       },

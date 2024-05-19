@@ -937,6 +937,14 @@ const SpotLastSessionRate = objectType({
         })
       },
     })
+    t.field('baseCurrency', {
+      type: 'Currency',
+      resolve: (parent, _, context) => {
+        return context.prisma.currency.findUnique({
+          where: { id: parent.baseCurrencyId },
+        })
+      },
+    })
   },
 })
 

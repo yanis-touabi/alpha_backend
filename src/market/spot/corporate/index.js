@@ -108,8 +108,6 @@ const Mutation = extendType({
         setTimeout(async () => {
           // Update the "finished" field to true after the delay
 
-          console.log('rani dkhalt !!!')
-
           await context.prisma.spotCorporate.update({
             where: {
               id: createdSpotCorporate.id,

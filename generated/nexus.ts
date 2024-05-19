@@ -2361,6 +2361,7 @@ export interface NexusGenFieldTypes {
     acceptNegotiateMmk: NexusGenRootTypes['MmkBlotter'] | null; // MmkBlotter
     acceptNegotiateSpot: NexusGenRootTypes['SpotBlotter'] | null; // SpotBlotter
     addCheckPoint: NexusGenRootTypes['CustomCount']; // CustomCount!
+    addCrossSessionCurrency: NexusGenRootTypes['SessionRate']; // SessionRate!
     addFwdCorporateDeal: NexusGenRootTypes['FwdBestDealers'] | null; // FwdBestDealers
     addFwdDirectTransaction: NexusGenRootTypes['FwdBlotter'] | null; // FwdBlotter
     addFwdHedge: NexusGenRootTypes['Hedged'] | null; // Hedged
@@ -2497,10 +2498,13 @@ export interface NexusGenFieldTypes {
     allUsers: NexusGenRootTypes['User'][]; // [User!]!
     bestmarketBySession: NexusGenRootTypes['BestMarketType'][]; // [BestMarketType!]!
     check: NexusGenRootTypes['UserSession'] | null; // UserSession
+    getCurrency: NexusGenRootTypes['Currency'][]; // [Currency!]!
     getCurrencyBySession: NexusGenRootTypes['Currency'][]; // [Currency!]!
+    getDefaultSessionCrossCurrency: NexusGenRootTypes['SpotLastSessionRate'][]; // [SpotLastSessionRate!]!
     getFxsessionCurrencies: NexusGenRootTypes['FxSessionCurrency'][]; // [FxSessionCurrency!]!
     getMarket: NexusGenRootTypes['Market'][]; // [Market!]!
     getMmksessionCurrencies: NexusGenRootTypes['MmkSessionCurrency'][]; // [MmkSessionCurrency!]!
+    getSessionCrossCurrency: NexusGenRootTypes['SpotLastSessionRate'][]; // [SpotLastSessionRate!]!
     getSessionCurrency: NexusGenRootTypes['SpotLastSessionRate'][]; // [SpotLastSessionRate!]!
     getSessionRate: NexusGenRootTypes['SessionRate'][]; // [SessionRate!]!
     getTenors: NexusGenRootTypes['Tenor'][]; // [Tenor!]!
@@ -2588,6 +2592,7 @@ export interface NexusGenFieldTypes {
   Session: { // field return type
     code: string | null; // String
     config: NexusGenRootTypes['SessionConfig']; // SessionConfig!
+    currency: NexusGenRootTypes['Currency']; // Currency!
     defaultCurrencyId: number | null; // Int
     direct: number | null; // Int
     forwardCorporate: NexusGenRootTypes['ForwardCorporate'][]; // [ForwardCorporate!]!
@@ -2603,7 +2608,6 @@ export interface NexusGenFieldTypes {
     numComp: string | null; // String
     positionLimit: number | null; // Int
     responsible: NexusGenRootTypes['AdminSession'][]; // [AdminSession!]!
-    sessionCurrency: NexusGenRootTypes['SessionCurrency']; // SessionCurrency!
     sessionFwdRate: NexusGenRootTypes['SessionFwdRate'][]; // [SessionFwdRate!]!
     sessionMmkRate: NexusGenRootTypes['SessionMmkRate'][]; // [SessionMmkRate!]!
     sessionRate: NexusGenRootTypes['SessionRate'][]; // [SessionRate!]!
@@ -2815,6 +2819,7 @@ export interface NexusGenFieldTypes {
     userSessionId: number | null; // Int
   }
   SpotLastSessionRate: { // field return type
+    baseCurrency: NexusGenRootTypes['Currency'] | null; // Currency
     baseCurrencyId: number | null; // Int
     baseCurrencyName: string | null; // String
     currency: NexusGenRootTypes['Currency'] | null; // Currency
@@ -4011,6 +4016,7 @@ export interface NexusGenFieldTypeNames {
     acceptNegotiateMmk: 'MmkBlotter'
     acceptNegotiateSpot: 'SpotBlotter'
     addCheckPoint: 'CustomCount'
+    addCrossSessionCurrency: 'SessionRate'
     addFwdCorporateDeal: 'FwdBestDealers'
     addFwdDirectTransaction: 'FwdBlotter'
     addFwdHedge: 'Hedged'
@@ -4147,10 +4153,13 @@ export interface NexusGenFieldTypeNames {
     allUsers: 'User'
     bestmarketBySession: 'BestMarketType'
     check: 'UserSession'
+    getCurrency: 'Currency'
     getCurrencyBySession: 'Currency'
+    getDefaultSessionCrossCurrency: 'SpotLastSessionRate'
     getFxsessionCurrencies: 'FxSessionCurrency'
     getMarket: 'Market'
     getMmksessionCurrencies: 'MmkSessionCurrency'
+    getSessionCrossCurrency: 'SpotLastSessionRate'
     getSessionCurrency: 'SpotLastSessionRate'
     getSessionRate: 'SessionRate'
     getTenors: 'Tenor'
@@ -4238,6 +4247,7 @@ export interface NexusGenFieldTypeNames {
   Session: { // field return type name
     code: 'String'
     config: 'SessionConfig'
+    currency: 'Currency'
     defaultCurrencyId: 'Int'
     direct: 'Int'
     forwardCorporate: 'ForwardCorporate'
@@ -4253,7 +4263,6 @@ export interface NexusGenFieldTypeNames {
     numComp: 'String'
     positionLimit: 'Int'
     responsible: 'AdminSession'
-    sessionCurrency: 'SessionCurrency'
     sessionFwdRate: 'SessionFwdRate'
     sessionMmkRate: 'SessionMmkRate'
     sessionRate: 'SessionRate'
@@ -4465,6 +4474,7 @@ export interface NexusGenFieldTypeNames {
     userSessionId: 'Int'
   }
   SpotLastSessionRate: { // field return type name
+    baseCurrency: 'Currency'
     baseCurrencyId: 'Int'
     baseCurrencyName: 'String'
     currency: 'Currency'
@@ -4718,6 +4728,12 @@ export interface NexusGenArgTypes {
       id: number; // Int!
       value?: number | null; // Float
     }
+    addCrossSessionCurrency: { // args
+      baseCurrencyId: number; // Int!
+      cid: number; // Int!
+      sid: number; // Int!
+      value: number; // Float!
+    }
     addFwdCorporateDeal: { // args
       corporateId: number; // Int!
       deposit: number; // Float!
@@ -4770,10 +4786,8 @@ export interface NexusGenArgTypes {
       data: NexusGenInputs['SessionCreateInput']; // SessionCreateInput!
     }
     addSessionCurrency: { // args
-      baseCurencyId: number; // Int!
-      cid: number; // Int!
+      data?: Array<NexusGenInputs['SessionRateInput'] | null> | null; // [SessionRateInput]
       sid: number; // Int!
-      value: number; // Float!
     }
     addSessionMmkRate: { // args
       data?: Array<NexusGenInputs['InputMmkRate'] | null> | null; // [InputMmkRate]
@@ -4941,14 +4955,28 @@ export interface NexusGenArgTypes {
       marketId?: number | null; // Int
       tenorId?: number | null; // Int
     }
+    getCurrency: { // args
+      sessionId: number; // Int!
+    }
     getCurrencyBySession: { // args
       id?: number | null; // Int
+    }
+    getDefaultSessionCrossCurrency: { // args
+      baseCurrencyId: number; // Int!
+      currencyId: number; // Int!
+      sessionId: number; // Int!
     }
     getFxsessionCurrencies: { // args
       id?: number | null; // Int
     }
     getMmksessionCurrencies: { // args
       id?: number | null; // Int
+    }
+    getSessionCrossCurrency: { // args
+      sessionId: number; // Int!
+    }
+    getSessionCurrency: { // args
+      sessionId: number; // Int!
     }
     getSessionRate: { // args
       sessionId?: number | null; // Int

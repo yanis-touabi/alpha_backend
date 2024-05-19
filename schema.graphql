@@ -1128,6 +1128,7 @@ type Mutation {
   acceptNegotiateMmk(id: Int!, type: Boolean!): MmkBlotter
   acceptNegotiateSpot(id: Int!, type: Boolean!): SpotBlotter
   addCheckPoint(date: DateTime, id: Int!, value: Float): CustomCount!
+  addCrossSessionCurrency(baseCurrencyId: Int!, cid: Int!, sid: Int!, value: Float!): SessionRate!
   addFwdCorporateDeal(corporateId: Int!, deposit: Float!, loan: Float!, spot: Float!): FwdBestDealers
   addFwdDirectTransaction(fwdRateId: Int!, type: Boolean!): FwdBlotter
   addFwdHedge(data: HedgeValue): Hedged
@@ -1139,7 +1140,7 @@ type Mutation {
   addNegotiateMmk(amount: Float!, currencyId: Int!, senderId: Int!, tenorId: Int!): NegotiateMmk
   addNegotiateSpot(amount: Float!, senderId: Int!, sessionCurrencyId: Int!): NegotiateSpot
   addSession(data: SessionCreateInput!): Session
-  addSessionCurrency(baseCurencyId: Int!, cid: Int!, sid: Int!, value: Float!): SessionRate!
+  addSessionCurrency(data: [SessionRateInput], sid: Int!): SessionRate!
   addSessionMmkRate(data: [InputMmkRate]): [SessionMmkRate!]!
   addSessionRate(currentMarket: Int!, data: [CurrencyRateInput], sid: Int!): Boolean
   addSpotCorporateDeal(corporateId: Int!, price: Float!): SpotBestDealers
@@ -1277,11 +1278,14 @@ type Query {
   allUsers: [User!]!
   bestmarketBySession(id: Int, marketId: Int, tenorId: Int): [BestMarketType!]!
   check: UserSession
+  getCurrency(sessionId: Int!): [Currency!]!
   getCurrencyBySession(id: Int): [Currency!]!
+  getDefaultSessionCrossCurrency(baseCurrencyId: Int!, currencyId: Int!, sessionId: Int!): [SpotLastSessionRate!]!
   getFxsessionCurrencies(id: Int): [FxSessionCurrency!]!
   getMarket: [Market!]!
   getMmksessionCurrencies(id: Int): [MmkSessionCurrency!]!
-  getSessionCurrency: [SpotLastSessionRate!]!
+  getSessionCrossCurrency(sessionId: Int!): [SpotLastSessionRate!]!
+  getSessionCurrency(sessionId: Int!): [SpotLastSessionRate!]!
   getSessionRate(sessionId: Int): [SessionRate!]!
   getTenors: [Tenor!]!
   graphById(gid: Int!, id: Int!): [GraphData!]!
@@ -1381,6 +1385,7 @@ enum Role {
 type Session {
   code: String
   config: SessionConfig!
+  currency: Currency!
   defaultCurrencyId: Int
   direct: Int
   forwardCorporate: [ForwardCorporate!]!
@@ -1396,7 +1401,6 @@ type Session {
   numComp: String
   positionLimit: Int
   responsible: [AdminSession!]!
-  sessionCurrency: SessionCurrency!
   sessionFwdRate: [SessionFwdRate!]!
   sessionMmkRate: [SessionMmkRate!]!
   sessionRate: [SessionRate!]!
@@ -1681,6 +1685,7 @@ type SpotLastQuotation {
 }
 
 type SpotLastSessionRate {
+  baseCurrency: Currency
   baseCurrencyId: Int
   baseCurrencyName: String
   currency: Currency
