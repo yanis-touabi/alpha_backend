@@ -239,6 +239,25 @@ const Query = extendType({
         })
       },
     })
+    t.nonNull.list.nonNull.field('getDefaultSessionCurrencies', {
+      type: 'SpotLastSessionRate',
+      args: {
+        sessionId: nonNull(intArg()),
+      },
+      resolve: async (_, args, context) => {
+        const session = await context.prisma.session.findUnique({
+          where: {
+            id: args.sessionId,
+          },
+        })
+        return context.prisma.spotLastSessionRate.findMany({
+          where: {
+            sessionId: args.sessionId,
+            baseCurrencyId: session.defaultCurrencyId,
+          },
+        })
+      },
+    })
     t.nonNull.list.nonNull.field('getSessionCrossCurrency', {
       type: 'SpotLastSessionRate',
       args: {
