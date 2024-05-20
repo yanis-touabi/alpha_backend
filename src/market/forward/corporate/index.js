@@ -106,11 +106,7 @@ const CorporateMutation = extendType({
      *
      * @param {int} args.amount - The amount of the forward transaction.
      * @param {int} args.tenorId - The ID of the tenor.
-<<<<<<< HEAD
      * @param {int} args.sessionCurrencyId - The ID of the currency.
-=======
-     * @param {int} args.currencyId - The ID of the currency.
->>>>>>> 31d2253db118e89bcb0aae59dd06aee19a1889f0
      * @param {int} args.sessionId - The ID of the session.
      * @param {boolean} args.type - The type of the transaction (true = SELL, false = BUY).
      * @returns {ForwardCorporate} The newly created corporate forward transaction.
@@ -123,16 +119,11 @@ const CorporateMutation = extendType({
       args: {
         amount: nonNull(intArg()),
         tenorId: nonNull(intArg()),
-<<<<<<< HEAD
         sessionCurrencyId: nonNull(intArg()),
-=======
-        currencyId: nonNull(intArg()),
->>>>>>> 31d2253db118e89bcb0aae59dd06aee19a1889f0
         type: nonNull(booleanArg()),
         sessionId: nonNull(intArg()),
       },
       resolve: async (_, args, context) => {
-<<<<<<< HEAD
         // get the session from the sessionId
         const session = await context.prisma.session.findUnique({
           where: {
@@ -140,17 +131,11 @@ const CorporateMutation = extendType({
           },
         })
 
-=======
->>>>>>> 31d2253db118e89bcb0aae59dd06aee19a1889f0
         let ask = null
         let bid = null
         const best = await context.prisma.fwdBestMarketRate.findMany({
           where: {
-<<<<<<< HEAD
             sessionCurrencyId: args.sessionCurrencyId,
-=======
-            currencyId: args.currencyId,
->>>>>>> 31d2253db118e89bcb0aae59dd06aee19a1889f0
             sessionId: args.sessionId,
             tenorId: args.tenorId,
           },
@@ -191,11 +176,7 @@ const CorporateMutation = extendType({
               tenorId: args.tenorId,
               transactionId: transaction.id,
               sessionId: args.sessionId,
-<<<<<<< HEAD
               sessionCurrencyId: args.sessionCurrencyId,
-=======
-              currencyId: args.currencyId,
->>>>>>> 31d2253db118e89bcb0aae59dd06aee19a1889f0
             },
           })
         const createdForward = await context.prisma.fwdBestDealers.findUnique({
@@ -244,12 +225,8 @@ const CorporateMutation = extendType({
               ],
               price: blotter.action ? blotter.bid : blotter.ask,
               amount: blotter.amount,
-<<<<<<< HEAD
               sessionCurrencyId: blotter.sessionCurrencyId,
               defaultCurrencyId: session.defaultCurrencyId,
-=======
-              currencyId: blotter.currencyId,
->>>>>>> 31d2253db118e89bcb0aae59dd06aee19a1889f0
               tenorId: blotter.tenorId,
               market: 1,
             })
