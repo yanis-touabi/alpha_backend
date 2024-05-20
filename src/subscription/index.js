@@ -9,7 +9,7 @@ const Subscription = subscriptionType({
     t.field('subscribeSpotRate', {
       type: 'SpotMarketRate',
       args: {
-        currencyId: nonNull(intArg()),
+        sessionCurrencyId: nonNull(intArg()),
       },
       subscribe: (payload, args, ctx) => {
         const session = getSocketSession(ctx)
@@ -21,7 +21,7 @@ const Subscription = subscriptionType({
             return (
               payload.sessionId == session.id &&
               payload.userSessionId != userId &&
-              payload.currencyId == args.currencyId
+              payload.sessionCurrencyId == args.sessionCurrencyId
             )
           }),
         )
@@ -413,7 +413,7 @@ const Subscription = subscriptionType({
     t.field('subscribeFwdRate', {
       type: 'FwdMarketRate',
       args: {
-        currencyId: nonNull(intArg()),
+        sessionCurrencyId: nonNull(intArg()),
         tenorId: nonNull(intArg()),
       },
       subscribe: (payload, args, ctx) => {
@@ -426,7 +426,7 @@ const Subscription = subscriptionType({
             return (
               payload.sessionId == session.id &&
               payload.userSessionId != userId &&
-              args.currencyId == payload.currencyId &&
+              args.sessionCurrencyId == payload.sessionCurrencyId &&
               args.tenorId == payload.tenorId
             )
           }),
@@ -508,7 +508,7 @@ const Subscription = subscriptionType({
     t.nonNull.list.field('subscribeFairValue', {
       type: 'FairValue',
       args: {
-        currencyId: nonNull(intArg()),
+        sessionCurrencyId: nonNull(intArg()),
       },
       subscribe: (payload, args, ctx) => {
         const session = getSocketSession(ctx)
@@ -518,7 +518,7 @@ const Subscription = subscriptionType({
           filter((payload) => {
             return (
               payload[0].sessionId == session.id &&
-              args.currencyId == payload[0].currencyId
+              args.sessionCurrencyId == payload[0].sessionCurrencyId
             )
           }),
         )

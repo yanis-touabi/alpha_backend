@@ -13,8 +13,8 @@ const { or } = require('graphql-shield')
 const Mutation = extendType({
   type: 'Mutation',
   definition(t) {
-    t.nonNull.field('addSessionCurrency', {
-      type: 'SessionRate',
+    t.list.nonNull.field('addSessionCurrency', {
+      type: 'SpotLastSessionRate',
       args: {
         data: list(arg({ type: 'SessionRateInput' })),
         sid: nonNull(intArg()),
@@ -22,117 +22,90 @@ const Mutation = extendType({
       resolve: async (_, args, context) => {
         const { sid, data } = args
 
-        // Validate that the list contains exactly two elements
-        if (data.length !== 3) {
-          throw new Error('You must provide exactly three exchange rates.')
+        if (data.length === 0) {
+          throw new Error('You must provide at least one exchange rate.')
         }
 
-        const [rate1, rate2, rate3] = data
+        // Validate that the session exists
+        const session = await context.prisma.session.findUnique({
+          where: {
+            id: sid,
+          },
+        })
 
-        // Helper function to insert or update session currency
-        const upsertSessionCurrency = async (baseCurrencyId, currencyId) => {
-          let sessionCurrency = await context.prisma.sessionCurrency.findFirst({
-            where: {
+        if (!session) {
+          throw new Error(`Session with id ${sid} does not exist.`)
+        }
+
+        const sessionRateToInsert = []
+
+        // Prepare session currencies and rates
+        const sessionCurrencies = await Promise.all(
+          data.map(async (rateData) => {
+            const { baseCurrencyId, currencyId, rate } = rateData
+
+            let sessionCurrency =
+              await context.prisma.sessionCurrency.findFirst({
+                where: {
+                  sessionId: sid,
+                  baseCurrencyId,
+                  currencyId,
+                },
+              })
+
+            if (!sessionCurrency) {
+              sessionCurrency = await context.prisma.sessionCurrency.create({
+                data: {
+                  sessionId: sid,
+                  baseCurrencyId,
+                  currencyId,
+                },
+              })
+            }
+
+            sessionRateToInsert.push({
               sessionId: sid,
-              baseCurrencyId,
-              currencyId,
-            },
-          })
+              rate,
+              sessionCurrencyId: sessionCurrency.id,
+            })
 
-          if (!sessionCurrency) {
-            sessionCurrency = await context.prisma.sessionCurrency.create({
-              data: {
-                sessionId: sid,
-                baseCurrencyId,
+            return { baseCurrencyId, currencyId }
+          }),
+        )
+
+        // Insert session rates
+        await context.prisma.sessionRate.createMany({
+          data: sessionRateToInsert,
+        })
+
+        const insertedRate = []
+
+        // Update users' game and fetch inserted rates
+        const insertedRates = await Promise.all(
+          sessionCurrencies.map(async ({ baseCurrencyId, currencyId }) => {
+            if (baseCurrencyId === session.defaultCurrencyId) {
+              await updateUsersGame({
+                prisma: context.prisma,
                 currencyId,
-              },
-            })
-          }
-
-          return sessionCurrency
-        }
-
-        // Insert or update session currencies
-        const sessionCurrency1 = await upsertSessionCurrency(
-          rate1.baseCurrencyId,
-          rate1.currencyId,
-        )
-        const sessionCurrency2 = await upsertSessionCurrency(
-          rate2.baseCurrencyId,
-          rate2.currencyId,
-        )
-        const sessionCurrency3 = await upsertSessionCurrency(
-          rate3.baseCurrencyId,
-          rate3.currencyId,
-        )
-        // Helper function to insert or update session rates
-        const upsertRate = async ({
-          rate,
-          sessionId,
-          sessionCurrencyId,
-          currencyId,
-        }) => {
-          const existingRate = await context.prisma.sessionRate.findFirst({
-            where: {
-              sessionId: sid,
-              sessionCurrencyId: sessionCurrencyId,
-            },
-          })
-
-          if (existingRate) {
-            return context.prisma.sessionRate.update({
-              where: {
-                id: existingRate.id,
-              },
-              data: { rate },
-            })
-          } else {
-            const sessionRate = await context.prisma.sessionRate.create({
-              data: {
                 sessionId: sid,
-                sessionCurrencyId: sessionCurrencyId,
-                rate: rate,
+                marketId: 1,
+              })
+            }
+
+            return context.prisma.spotLastSessionRate.findFirst({
+              where: {
+                sessionId: sid,
+                currencyId,
+                baseCurrencyId,
               },
             })
-            await updateUsersGame({
-              prisma: context.prisma,
-              currencyId: sessionId,
-              sessionId: currencyId,
-              marketId: 1,
-            })
-            return sessionRate
-          }
-        }
+          }),
+        )
 
-        // Insert or update the three rates
-        await upsertRate({
-          rate: rate1.rate,
-          sessionId: args.sid,
-          sessionCurrencyId: sessionCurrency1.id,
-          currencyId: rate1.currencyId,
-        })
-        await upsertRate({
-          rate: rate2.rate,
-          sessionId: args.sid,
-          sessionCurrencyId: sessionCurrency2.id,
-          currencyId: rate2.currencyId,
-        })
-        const resultRate3 = await upsertRate({
-          rate: rate3.rate,
-          sessionId: args.sid,
-          sessionCurrencyId: sessionCurrency3.id,
-          currencyId: rate3.currencyId,
-        })
-
-        // Notify subscribers of the new rate
-        context.pubsub.publish('SPOT_RATE', {
-          data: resultRate3,
-        })
-
-        return resultRate3
+        return insertedRates
       },
     })
-    t.nonNull.field('addCrossSessionCurrency', {
+    t.nonNull.field('updateSessionCurrency', {
       type: 'SessionRate',
       args: {
         baseCurrencyId: nonNull(intArg()),
@@ -141,26 +114,38 @@ const Mutation = extendType({
         sid: nonNull(intArg()),
       },
       resolve: async (_, args, context) => {
+        console.log('rani hna')
         // create a new instance in Session Currency
-        const sessionCurrency = await context.prisma.sessionCurrency.create({
-          data: {
-            sessionId: args.sid,
-            currencyId: args.cid,
-            baseCurencyId: args.baseCurencyId,
+        const sessionCurrency = await context.prisma.sessionCurrency.findUnique(
+          {
+            where: {
+              sessionId_currencyId_baseCurrencyId: {
+                sessionId: args.sid,
+                currencyId: args.cid,
+                baseCurrencyId: args.baseCurrencyId,
+              },
+            },
           },
-        })
-        const value = await context.prisma.sessionRate.create({
-          data: {
+        )
+
+        if (!sessionCurrency) {
+          throw new Error('Session Currency doesnt exist')
+        }
+
+        const sessionRate = await context.prisma.sessionRate.findFirst({
+          where: {
             sessionId: args.sid,
             sessionCurrencyId: sessionCurrency.id,
-            rate: args.value,
           },
         })
-        await updateUsersGame({
-          prisma: context.prisma,
-          currencyId: args.cid,
-          sessionId: args.sid,
-          marketId: 1,
+
+        const value = await context.prisma.sessionRate.update({
+          where: {
+            id: sessionRate.id,
+          },
+          data: {
+            rate: args.value,
+          },
         })
         context.pubsub.publish('SPOT_RATE', {
           data: value,
@@ -317,6 +302,33 @@ const Query = extendType({
         })
 
         return sortedRates
+      },
+    })
+    t.field('checkIfSessionCurrencyExist', {
+      type: 'SessionRate',
+      args: {
+        sessionId: nonNull(intArg()),
+        baseCurrencyId: nonNull(intArg()),
+        currencyId: nonNull(intArg()),
+      },
+      resolve: async (_, args, context) => {
+        const sessionCurrency = await context.prisma.sessionCurrency.findUnique(
+          {
+            where: {
+              sessionId_currencyId_baseCurrencyId: {
+                sessionId: args.sessionId,
+                baseCurrencyId: args.baseCurrencyId,
+                currencyId: args.currencyId,
+              },
+            },
+          },
+        )
+        if (!sessionCurrency) return null
+        return context.prisma.spotLastSessionRate.findFirst({
+          where: {
+            sessionCurrencyId: sessionCurrency.id,
+          },
+        })
       },
     })
     t.nonNull.list.nonNull.field('getFxsessionCurrencies', {

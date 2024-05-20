@@ -2361,7 +2361,6 @@ export interface NexusGenFieldTypes {
     acceptNegotiateMmk: NexusGenRootTypes['MmkBlotter'] | null; // MmkBlotter
     acceptNegotiateSpot: NexusGenRootTypes['SpotBlotter'] | null; // SpotBlotter
     addCheckPoint: NexusGenRootTypes['CustomCount']; // CustomCount!
-    addCrossSessionCurrency: NexusGenRootTypes['SessionRate']; // SessionRate!
     addFwdCorporateDeal: NexusGenRootTypes['FwdBestDealers'] | null; // FwdBestDealers
     addFwdDirectTransaction: NexusGenRootTypes['FwdBlotter'] | null; // FwdBlotter
     addFwdHedge: NexusGenRootTypes['Hedged'] | null; // Hedged
@@ -2373,7 +2372,7 @@ export interface NexusGenFieldTypes {
     addNegotiateMmk: NexusGenRootTypes['NegotiateMmk'] | null; // NegotiateMmk
     addNegotiateSpot: NexusGenRootTypes['NegotiateSpot'] | null; // NegotiateSpot
     addSession: NexusGenRootTypes['Session'] | null; // Session
-    addSessionCurrency: NexusGenRootTypes['SessionRate']; // SessionRate!
+    addSessionCurrency: NexusGenRootTypes['SpotLastSessionRate'][] | null; // [SpotLastSessionRate!]
     addSessionMmkRate: NexusGenRootTypes['SessionMmkRate'][]; // [SessionMmkRate!]!
     addSessionRate: boolean | null; // Boolean
     addSpotCorporateDeal: NexusGenRootTypes['SpotBestDealers'] | null; // SpotBestDealers
@@ -2409,6 +2408,7 @@ export interface NexusGenFieldTypes {
     signOutUser: NexusGenRootTypes['Token'] | null; // Token
     signUpUser: NexusGenRootTypes['User'] | null; // User
     updateSessionConfigLimit: NexusGenRootTypes['Session'] | null; // Session
+    updateSessionCurrency: NexusGenRootTypes['SessionRate']; // SessionRate!
     updateSpread: NexusGenRootTypes['Spread']; // Spread!
     updateUser: NexusGenRootTypes['AuthPayload'] | null; // AuthPayload
   }
@@ -2498,6 +2498,7 @@ export interface NexusGenFieldTypes {
     allUsers: NexusGenRootTypes['User'][]; // [User!]!
     bestmarketBySession: NexusGenRootTypes['BestMarketType'][]; // [BestMarketType!]!
     check: NexusGenRootTypes['UserSession'] | null; // UserSession
+    checkIfSessionCurrencyExist: NexusGenRootTypes['SessionRate'] | null; // SessionRate
     getCurrency: NexusGenRootTypes['Currency'][]; // [Currency!]!
     getCurrencyBySession: NexusGenRootTypes['Currency'][]; // [Currency!]!
     getDefaultSessionCrossCurrency: NexusGenRootTypes['SpotLastSessionRate'][]; // [SpotLastSessionRate!]!
@@ -4016,7 +4017,6 @@ export interface NexusGenFieldTypeNames {
     acceptNegotiateMmk: 'MmkBlotter'
     acceptNegotiateSpot: 'SpotBlotter'
     addCheckPoint: 'CustomCount'
-    addCrossSessionCurrency: 'SessionRate'
     addFwdCorporateDeal: 'FwdBestDealers'
     addFwdDirectTransaction: 'FwdBlotter'
     addFwdHedge: 'Hedged'
@@ -4028,7 +4028,7 @@ export interface NexusGenFieldTypeNames {
     addNegotiateMmk: 'NegotiateMmk'
     addNegotiateSpot: 'NegotiateSpot'
     addSession: 'Session'
-    addSessionCurrency: 'SessionRate'
+    addSessionCurrency: 'SpotLastSessionRate'
     addSessionMmkRate: 'SessionMmkRate'
     addSessionRate: 'Boolean'
     addSpotCorporateDeal: 'SpotBestDealers'
@@ -4064,6 +4064,7 @@ export interface NexusGenFieldTypeNames {
     signOutUser: 'Token'
     signUpUser: 'User'
     updateSessionConfigLimit: 'Session'
+    updateSessionCurrency: 'SessionRate'
     updateSpread: 'Spread'
     updateUser: 'AuthPayload'
   }
@@ -4153,6 +4154,7 @@ export interface NexusGenFieldTypeNames {
     allUsers: 'User'
     bestmarketBySession: 'BestMarketType'
     check: 'UserSession'
+    checkIfSessionCurrencyExist: 'SessionRate'
     getCurrency: 'Currency'
     getCurrencyBySession: 'Currency'
     getDefaultSessionCrossCurrency: 'SpotLastSessionRate'
@@ -4728,12 +4730,6 @@ export interface NexusGenArgTypes {
       id: number; // Int!
       value?: number | null; // Float
     }
-    addCrossSessionCurrency: { // args
-      baseCurrencyId: number; // Int!
-      cid: number; // Int!
-      sid: number; // Int!
-      value: number; // Float!
-    }
     addFwdCorporateDeal: { // args
       corporateId: number; // Int!
       deposit: number; // Float!
@@ -4929,6 +4925,12 @@ export interface NexusGenArgTypes {
       amount?: number | null; // Int
       sessionId: number; // Int!
     }
+    updateSessionCurrency: { // args
+      baseCurrencyId: number; // Int!
+      cid: number; // Int!
+      sid: number; // Int!
+      value: number; // Float!
+    }
     updateSpread: { // args
       sid: number; // Int!
       value: number; // Int!
@@ -4954,6 +4956,11 @@ export interface NexusGenArgTypes {
       id?: number | null; // Int
       marketId?: number | null; // Int
       tenorId?: number | null; // Int
+    }
+    checkIfSessionCurrencyExist: { // args
+      baseCurrencyId: number; // Int!
+      currencyId: number; // Int!
+      sessionId: number; // Int!
     }
     getCurrency: { // args
       sessionId: number; // Int!
@@ -5177,10 +5184,10 @@ export interface NexusGenArgTypes {
       sessionId: number; // Int!
     }
     subscribeFairValue: { // args
-      currencyId: number; // Int!
+      sessionCurrencyId: number; // Int!
     }
     subscribeFwdRate: { // args
-      currencyId: number; // Int!
+      sessionCurrencyId: number; // Int!
       tenorId: number; // Int!
     }
     subscribeLimitConfig: { // args
@@ -5194,7 +5201,7 @@ export interface NexusGenArgTypes {
       tenorId: number; // Int!
     }
     subscribeSpotRate: { // args
-      currencyId: number; // Int!
+      sessionCurrencyId: number; // Int!
     }
   }
 }

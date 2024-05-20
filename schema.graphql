@@ -1128,7 +1128,6 @@ type Mutation {
   acceptNegotiateMmk(id: Int!, type: Boolean!): MmkBlotter
   acceptNegotiateSpot(id: Int!, type: Boolean!): SpotBlotter
   addCheckPoint(date: DateTime, id: Int!, value: Float): CustomCount!
-  addCrossSessionCurrency(baseCurrencyId: Int!, cid: Int!, sid: Int!, value: Float!): SessionRate!
   addFwdCorporateDeal(corporateId: Int!, deposit: Float!, loan: Float!, spot: Float!): FwdBestDealers
   addFwdDirectTransaction(fwdRateId: Int!, type: Boolean!): FwdBlotter
   addFwdHedge(data: HedgeValue): Hedged
@@ -1140,7 +1139,7 @@ type Mutation {
   addNegotiateMmk(amount: Float!, currencyId: Int!, senderId: Int!, tenorId: Int!): NegotiateMmk
   addNegotiateSpot(amount: Float!, senderId: Int!, sessionCurrencyId: Int!): NegotiateSpot
   addSession(data: SessionCreateInput!): Session
-  addSessionCurrency(data: [SessionRateInput], sid: Int!): SessionRate!
+  addSessionCurrency(data: [SessionRateInput], sid: Int!): [SpotLastSessionRate!]
   addSessionMmkRate(data: [InputMmkRate]): [SessionMmkRate!]!
   addSessionRate(currentMarket: Int!, data: [CurrencyRateInput], sid: Int!): Boolean
   addSpotCorporateDeal(corporateId: Int!, price: Float!): SpotBestDealers
@@ -1176,6 +1175,7 @@ type Mutation {
   signOutUser: Token
   signUpUser(data: UserCreateInput!): User
   updateSessionConfigLimit(amount: Int, sessionId: Int!): Session
+  updateSessionCurrency(baseCurrencyId: Int!, cid: Int!, sid: Int!, value: Float!): SessionRate!
   updateSpread(sid: Int!, value: Int!): Spread!
   updateUser(data: UserCreateInput!): AuthPayload
 }
@@ -1278,6 +1278,7 @@ type Query {
   allUsers: [User!]!
   bestmarketBySession(id: Int, marketId: Int, tenorId: Int): [BestMarketType!]!
   check: UserSession
+  checkIfSessionCurrencyExist(baseCurrencyId: Int!, currencyId: Int!, sessionId: Int!): SessionRate
   getCurrency(sessionId: Int!): [Currency!]!
   getCurrencyBySession(id: Int): [Currency!]!
   getDefaultSessionCrossCurrency(baseCurrencyId: Int!, currencyId: Int!, sessionId: Int!): [SpotLastSessionRate!]!
@@ -1837,13 +1838,13 @@ type Subscription {
   subscribeAdminTraders(marketId: Int!, sessionId: Int!): TraderType
   subscribeCloseSession: SessionCloseRate
   subscribeEditSpread: Spread!
-  subscribeFairValue(currencyId: Int!): [FairValue]!
+  subscribeFairValue(sessionCurrencyId: Int!): [FairValue]!
   subscribeFwdBestMatketRate: [FwdBestMarketRate]!
   subscribeFwdBlotter: FwdBlotter
   subscribeFwdCorporate: FwdBestDealers
   subscribeFwdNegotiate: NegotiateForward
   subscribeFwdPosition: [FwdPosition]
-  subscribeFwdRate(currencyId: Int!, tenorId: Int!): FwdMarketRate
+  subscribeFwdRate(sessionCurrencyId: Int!, tenorId: Int!): FwdMarketRate
   subscribeLimitConfig(sessionId: Int!): Session
   subscribeManyMmkBlotter: [MmkBlotter]!
   subscribeManySpotBlotter: [SpotBlotter]!
@@ -1862,7 +1863,7 @@ type Subscription {
   subscribeSpotCorporate: SpotBestDealers
   subscribeSpotNegotiate: NegotiateSpot
   subscribeSpotPosition: [SpotPosition]
-  subscribeSpotRate(currencyId: Int!): SpotMarketRate
+  subscribeSpotRate(sessionCurrencyId: Int!): SpotMarketRate
 }
 
 type SuperUser {
