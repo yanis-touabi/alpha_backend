@@ -16,17 +16,17 @@ const Mutation = extendType({
           data: {
             sessionId: args.sid,
             currencyId: args.cid,
-            rate: args.value
+            rate: args.value,
           },
         })
         await updateUsersGame({
           prisma: context.prisma,
           currencyId: args.cid,
           sessionId: args.sid,
-          marketId: 1
+          marketId: 1,
         })
-        context.pubsub.publish("SPOT_RATE", {
-          data: value
+        context.pubsub.publish('SPOT_RATE', {
+          data: value,
         })
         return value
       },
@@ -92,17 +92,17 @@ const Query = extendType({
         const data = await context.prisma.fxSessionCurrency.findMany({
           where: {
             sessionId: args.id,
-          }
+          },
         })
         const items = data.map((v) => v.currencyId)
         return context.prisma.currency.findMany({
           where: {
             NOT: {
               id: {
-                in: items
-              }
-            }
-          }
+                in: items,
+              },
+            },
+          },
         })
       },
     })
