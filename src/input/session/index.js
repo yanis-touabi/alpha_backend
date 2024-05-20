@@ -308,6 +308,22 @@ const BestDealers = unionType({
   },
 })
 
+const SessionRates = unionType({
+  name: 'SessionRates',
+  definition(t) {
+    t.members('SessionRate', 'SessionFwdRate', 'SessionMmkRate')
+  },
+  resolveType: (v) => {
+    switch (v.marketType) {
+      case 1:
+        return 'SessionRate'
+      case 2:
+        return 'SessionFwdRate'
+    }
+    return 'SessionMmkRate'
+  },
+})
+
 const TraderType = unionType({
   name: 'TraderType',
   definition(t) {
@@ -402,6 +418,27 @@ const FwdBestDealers = extendType({
     t.int('marketType', { resolve: () => 3 })
   },
 })
+
+const SessionRate = extendType({
+  type: 'SessionRate',
+  definition(t) {
+    t.int('marketType', { resolve: () => 1 })
+  },
+})
+const SessionFwdRate = extendType({
+  type: 'SessionFwdRate',
+  definition(t) {
+    t.int('marketType', { resolve: () => 2 })
+  },
+})
+
+const SessionMmkRate = extendType({
+  type: 'SessionMmkRate',
+  definition(t) {
+    t.int('marketType', { resolve: () => 3 })
+  },
+})
+
 // const SpotCorporate = extendType({
 //     type: 'SpotCorporate',
 //     definition(t) {
@@ -462,4 +499,8 @@ module.exports = {
   FwdBestDealers,
   MmkBestDealers,
   CurrencyRateInput,
+  SessionRates,
+  SessionRate,
+  SessionFwdRate,
+  SessionMmkRate,
 }

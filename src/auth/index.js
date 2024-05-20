@@ -275,8 +275,13 @@ const permissions = shield({
     rate: or(rules.isAuthenticatedUser, rules.isAdmin),
     state: or(rules.isAuthenticatedUser, rules.isAdmin),
     sessionId: or(rules.isAuthenticatedUser, rules.isAdmin),
+<<<<<<< HEAD
     sessionCurrencyId: or(rules.isAuthenticatedUser, rules.isAdmin),
     sessionCurrency: or(rules.isAuthenticatedUser, rules.isAdmin),
+=======
+    currencyId: or(rules.isAuthenticatedUser, rules.isAdmin),
+    currency: or(rules.isAuthenticatedUser, rules.isAdmin),
+>>>>>>> 31d2253db118e89bcb0aae59dd06aee19a1889f0
   },
 
   Query: {

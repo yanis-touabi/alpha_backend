@@ -531,6 +531,7 @@ const Session = objectType({
     t.int('interval')
     t.int('defaultCurrencyId')
     t.int('positionLimit')
+    t.int('userSessionId') // I use it in the signInUserCheck (not in relation with the session)
     t.nonNull.list.nonNull.field('news', {
       type: 'News',
       resolve: (parent, _, context) => {
@@ -1118,6 +1119,7 @@ const UserSessionLogin = objectType({
   name: 'UserSessionLogin',
   definition(t) {
     t.nonNull.string('id')
+    // t.list('markets ')
   },
 })
 

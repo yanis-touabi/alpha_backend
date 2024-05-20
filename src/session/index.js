@@ -486,7 +486,6 @@ const Mutation = extendType({
             sessionRate: spotValue ? spotValue : [],
             sessionMmkRate: mmkValue ? mmkValue : [],
           }
-
           context.pubsub.publish('CLOSE_SESSION', {
             data: data,
             id: args.id,

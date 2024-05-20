@@ -219,6 +219,30 @@ const FwdRateQuery = extendType({
         return value
       },
     })
+
+    // t.nonNull.list.nonNull.field('loadFwdCurrencies', {
+    //   type: 'Currency',
+    //   resolve: async (_, args, context) => {
+    //     const get_currencies = await context.prisma.fwdPosition.findMany({
+    //       select: {
+    //         currencyId: true,
+    //       },
+    //       distinct: ['currencyId'],
+    //     })
+
+    //     const currencies = get_currencies.map((item) => item.currencyId)
+
+    //     const existing_currency = await context.prisma.currency.findMany({
+    //       where: {
+    //         id: {
+    //           in: currencies,
+    //         },
+    //       },
+    //     })
+
+    //     return existing_currency
+    //   },
+    // })
   },
 })
 

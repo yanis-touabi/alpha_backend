@@ -650,7 +650,6 @@ const Mutation = extendType({
             session: true,
           },
         })
-
         if (!userSession) {
           const { _count } = await context.prisma.userSession.aggregate({
             where: {

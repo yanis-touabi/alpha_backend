@@ -290,6 +290,58 @@ const Query = extendType({
         }))
       },
     })
+
+    t.nonNull.list.nonNull.field('sessionRateByMarketId', {
+      type: 'SessionRates',
+      args: {
+        id: nonNull(intArg()),
+        marketId: nonNull(intArg()),
+      },
+      resolve: async (_, args, context) => {
+        switch (args.marketId) {
+          case 1: {
+            const value = await context.prisma.spotLastSessionRate.findMany({
+              where: {
+                sessionId: args.id,
+              },
+              orderBy: {
+                id: 'desc',
+              },
+            })
+            return value.map((v) => ({
+              ...v,
+              marketType: 1,
+            }))
+          }
+          case 2: {
+            const value = await context.prisma.fwdLastSessionRate.findMany({
+              where: {
+                sessionId: args.id,
+              },
+              orderBy: {
+                id: 'desc',
+              },
+            })
+            return value.map((v) => ({
+              ...v,
+              marketType: 2,
+            }))
+          }
+        }
+        const value = await context.prisma.mmkLastSessionRate.findMany({
+          where: {
+            sessionId: args.id,
+          },
+          orderBy: {
+            id: 'desc',
+          },
+        })
+        return value.map((v) => ({
+          ...v,
+          marketType: 3,
+        }))
+      },
+    })
   },
 })
 

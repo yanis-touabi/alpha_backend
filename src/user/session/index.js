@@ -324,17 +324,42 @@ const Query = extendType({
 
     // query that load session currencies
     t.nonNull.list.nonNull.field('loadSessionCurrencies', {
-      type: 'SessionRate',
+      type: 'Int',
       args: {
         sessionId: nonNull(intArg()),
       },
       resolve: async (_, args, context) => {
-        const value = await context.prisma.sessionRate.findMany({
+        const values = await context.prisma.sessionRate.findMany({
           where: {
             sessionId: args.sessionId,
           },
+          select: {
+            currencyId: true,
+          },
+          distinct: ['currencyId'],
         })
-        return value
+
+        const distinctSpotCurrencyIds = values.map((value) => value.currencyId)
+
+        const mmkValues = await context.prisma.sessionMmkRate.findMany({
+          where: {
+            sessionId: args.sessionId,
+          },
+          select: {
+            currencyId: true,
+          },
+          distinct: ['currencyId'],
+        })
+
+        const distinctMmkCurrencyIds = mmkValues.map(
+          (mmkValue) => mmkValue.currencyId,
+        )
+
+        const intersection = distinctSpotCurrencyIds.filter((currencyId) =>
+          distinctMmkCurrencyIds.includes(currencyId),
+        )
+
+        return intersection
       },
     })
   },

@@ -12,7 +12,6 @@ const path = require('path')
 const XLSX = require('xlsx')
 const { getUserId } = require('../auth/jwt')
 const { GraphQLError } = require('graphql')
-const { deflate } = require('zlib')
 
 const DateTime = asNexusMethod(DateTimeResolver, 'date')
 const Upload = GraphQLUpload
