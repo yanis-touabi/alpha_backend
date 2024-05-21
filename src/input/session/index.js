@@ -75,7 +75,7 @@ const SessionRateInput = inputObjectType({
 const CurrencyRateInput = inputObjectType({
   name: 'CurrencyRateInput',
   definition(t) {
-    t.int('sessionCurrencyId')
+    t.int('currencyId')
     t.float('spotRate')
     t.float('mmkRate')
   },
@@ -338,6 +338,46 @@ const TraderType = unionType({
     return 'MmkTrader'
   },
 })
+
+// BEGIN CHANGES
+
+// const SessionCurrencyType = unionType({
+//   name: 'SessionCurrencyType',
+//   definition(t) {
+//     t.members('SpotCurrency', 'MmkCurrency', 'FwdCurrency')
+//   },
+//   resolveType: (v) => {
+//     switch (v.type) {
+//       case 1:
+//         return 'SpotCurrency'
+//       case 2:
+//         return 'FwdCurrency'
+//     }
+//     return 'MmkCurrency'
+//   },
+// })
+
+// const SpotSessionCurrency = extendType({
+//   type: 'SessionRate',
+//   definition(t) {
+//     t.int('type', { resolve: () => 1 })
+//   },
+// })
+// const MmkSessionCurrency = extendType({
+//   type: 'SessionMmkRate',
+//   definition(t) {
+//     t.int('type', { resolve: () => 3 })
+//   },
+// })
+
+// const FwdSessionCurrency = extendType({
+//   type: 'SessionRate',
+//   definition(t) {
+//     t.int('type', { resolve: () => 2 })
+//   },
+// })
+
+// END CHANGES
 
 const SpotBestMarketRate = extendType({
   type: 'SpotBestMarketRate',

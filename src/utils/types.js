@@ -619,7 +619,13 @@ const updateFwdScore = async ({
   }
 }
 
-const updateUsersGame = async ({ prisma, sessionId, marketId, currencyId }) => {
+const updateUsersGame = async ({
+  prisma,
+  sessionId,
+  marketId,
+  currencyId,
+  sessionCurrencyId = null,
+}) => {
   const userSessionIds = (
     await prisma.userSession.findMany({
       where: {
@@ -635,7 +641,7 @@ const updateUsersGame = async ({ prisma, sessionId, marketId, currencyId }) => {
     const rate = await prisma.spotLastSessionRate.findMany({
       where: {
         sessionId: sessionId,
-        currencyId: currencyId,
+        sessionCurrencyId: sessionCurrencyId,
       },
     })
     let item = []
@@ -658,7 +664,7 @@ const updateUsersGame = async ({ prisma, sessionId, marketId, currencyId }) => {
     const rate = await prisma.fwdLastSessionRate.findMany({
       where: {
         sessionId: sessionId,
-        currencyId: currencyId,
+        sessionCurrencyId: sessionCurrencyId,
       },
     })
     let item = []

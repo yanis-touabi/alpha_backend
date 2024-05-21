@@ -25,7 +25,6 @@ const Query = extendType({
         id: intArg(),
       },
       resolve: async (_, args, context) => {
-        console.log('')
         const value = await context.prisma.session.findFirst({
           where: {
             id: args.id,
@@ -361,14 +360,6 @@ const Mutation = extendType({
             mmkCloseSessionRate: mmkCloseSessionRates,
           } = args.data
 
-          // // get all the session currencies that exist in the session
-          // const sessionCurrencies =
-          //   await context.prisma.sessionCurrency.findMany({
-          //     where: {
-          //       sessionId: args.id,
-          //     },
-          //   })
-
           // test if the session has the market spot
           if (spotCloseSesisonRates) {
             const dataSpotToInsert = []
@@ -377,18 +368,6 @@ const Mutation = extendType({
             spotCloseSesisonRates.map((spotCloseSessionRate) => {
               const { sessionCurrencyId: sessionCurrencyId, rate: spotRateId } =
                 spotCloseSessionRate
-
-              // const sessionCurrency = sessionCurrencies.find(
-              //   (sessionCurrency) =>
-              //     sessionCurrency.baseCurrencyId == spotBaseCurrencyId &&
-              //     sessionCurrency.currencyId == spotCurrencyId,
-              // )
-
-              // if (sessionCurrency == undefined) {
-              //   return new GraphQLError(
-              //     'Session currency not found, An error occured while closing the session',
-              //   )
-              // }
 
               // insert each element inside the dataSpotToInsert
               dataSpotToInsert.push({

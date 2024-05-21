@@ -22,6 +22,8 @@ const Mutation = extendType({
       resolve: async (_, args, context) => {
         const { sid, data } = args
 
+        console.log('this is the data', data)
+
         if (data.length === 0) {
           throw new Error('You must provide at least one exchange rate.')
         }
@@ -69,7 +71,11 @@ const Mutation = extendType({
               sessionCurrencyId: sessionCurrency.id,
             })
 
-            return { baseCurrencyId, currencyId }
+            return {
+              sessionCurrencyId: sessionCurrency.id,
+              baseCurrencyId,
+              currencyId,
+            }
           }),
         )
 
@@ -82,26 +88,31 @@ const Mutation = extendType({
 
         // Update users' game and fetch inserted rates
         const insertedRates = await Promise.all(
-          sessionCurrencies.map(async ({ baseCurrencyId, currencyId }) => {
-            if (baseCurrencyId === session.defaultCurrencyId) {
-              await updateUsersGame({
-                prisma: context.prisma,
-                currencyId,
-                sessionId: sid,
-                marketId: 1,
-              })
-            }
+          sessionCurrencies.map(
+            async ({ sessionCurrencyId, baseCurrencyId, currencyId }) => {
+              if (baseCurrencyId === session.defaultCurrencyId) {
+                await updateUsersGame({
+                  prisma: context.prisma,
+                  currencyId,
+                  sessionId: sid,
+                  sessionCurrencyId: sessionCurrencyId,
+                  marketId: 1,
+                })
+              }
 
-            return context.prisma.spotLastSessionRate.findFirst({
-              where: {
-                sessionId: sid,
-                currencyId,
-                baseCurrencyId,
-              },
-            })
-          }),
+              return context.prisma.spotLastSessionRate.findFirst({
+                where: {
+                  sessionId: sid,
+                  currencyId,
+                  baseCurrencyId,
+                },
+              })
+            },
+          ),
         )
 
+        console.log('tani hna !!!')
+        console.log('indertedRates', insertedRates)
         return insertedRates
       },
     })
@@ -223,6 +234,8 @@ const Query = extendType({
           const defaultCurrency = currencies.splice(defaultCurrencyIndex, 1)[0]
           currencies.unshift(defaultCurrency)
         }
+
+        console.log(currencies)
         return currencies
       },
     })
