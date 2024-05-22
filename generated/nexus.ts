@@ -59,13 +59,8 @@ export interface NexusGenInputs {
     playWithLimit?: boolean | null; // Boolean
   }
   CurrencyRateInput: { // input type
-<<<<<<< HEAD
-    mmkRate?: number | null; // Float
-    sessionCurrencyId?: number | null; // Int
-=======
     currencyId?: number | null; // Int
     mmkRate?: number | null; // Float
->>>>>>> 31d2253db118e89bcb0aae59dd06aee19a1889f0
     spotRate?: number | null; // Float
   }
   GraphCreateInput: { // input type
@@ -102,13 +97,8 @@ export interface NexusGenInputs {
   }
   RateInput: { // input type
     buy?: number | null; // Float
-<<<<<<< HEAD
     sell?: number | null; // Float
     sessionCurrencyId?: number | null; // Int
-=======
-    currencyId?: number | null; // Int
-    sell?: number | null; // Float
->>>>>>> 31d2253db118e89bcb0aae59dd06aee19a1889f0
   }
   SessionCreateInput: { // input type
     code?: string | null; // String
@@ -149,22 +139,13 @@ export interface NexusGenInputs {
     create?: Array<NexusGenInputs['SessionRateInput'] | null> | null; // [SessionRateInput]
   }
   SessionRateInput: { // input type
-<<<<<<< HEAD
     baseCurrencyId?: number | null; // Int
-=======
->>>>>>> 31d2253db118e89bcb0aae59dd06aee19a1889f0
     currencyId?: number | null; // Int
     rate?: number | null; // Float
   }
   SpotCloseSessionRate: { // input type
-<<<<<<< HEAD
     rate?: number | null; // Float
-    spotBaseCurrencyId?: number | null; // Int
-    spotCurrencyId?: number | null; // Int
-=======
-    currencyId?: number | null; // Int
-    rate?: number | null; // Float
->>>>>>> 31d2253db118e89bcb0aae59dd06aee19a1889f0
+    sessionCurrencyId?: number | null; // Int
   }
   SpreadCreateInput: { // input type
     create?: NexusGenInputs['SpreadInput'] | null; // SpreadInput
@@ -312,10 +293,7 @@ export interface NexusGenObjects {
     cvLoanId?: number | null; // Int
     id: number; // Int!
     sell?: number | null; // Float
-<<<<<<< HEAD
     sessionCurrencyId: number; // Int!
-=======
->>>>>>> 31d2253db118e89bcb0aae59dd06aee19a1889f0
     sessionId: number; // Int!
     spotAskId?: number | null; // Int
     spotBidId?: number | null; // Int
@@ -330,15 +308,9 @@ export interface NexusGenObjects {
   }
   ForwardCorporate: { // root type
     amount?: number | null; // Float
-<<<<<<< HEAD
     finished?: boolean | null; // Boolean
     id: number; // Int!
     sessionCurrencyId?: number | null; // Int
-=======
-    currencyId?: number | null; // Int
-    finished?: boolean | null; // Boolean
-    id: number; // Int!
->>>>>>> 31d2253db118e89bcb0aae59dd06aee19a1889f0
     sessionId?: number | null; // Int
     tenorId?: number | null; // Int
     transactionId?: number | null; // Int
@@ -353,24 +325,17 @@ export interface NexusGenObjects {
   }
   FwdBestDealers: { // root type
     amount?: number | null; // Float
-<<<<<<< HEAD
     baseCurrencyId?: number | null; // Int
     baseCurrencyName?: string | null; // String
     currencyId?: number | null; // Int
     currencyName?: string | null; // String
-=======
-    currencyId?: number | null; // Int
->>>>>>> 31d2253db118e89bcb0aae59dd06aee19a1889f0
     dealerId?: number | null; // Int
     deposit?: number | null; // Float
     finished?: boolean | null; // Boolean
     id?: number | null; // Int
     loan?: number | null; // Float
     price?: number | null; // Float
-<<<<<<< HEAD
     sessionCurrencyId?: number | null; // Int
-=======
->>>>>>> 31d2253db118e89bcb0aae59dd06aee19a1889f0
     sessionId?: number | null; // Int
     spot?: number | null; // Float
     tenorId?: number | null; // Int
@@ -381,11 +346,8 @@ export interface NexusGenObjects {
   FwdBestMarketRate: { // root type
     ask?: number | null; // Float
     baned?: boolean | null; // Boolean
-<<<<<<< HEAD
     baseCurrencyId?: number | null; // Int
     baseCurrencyName?: string | null; // String
-=======
->>>>>>> 31d2253db118e89bcb0aae59dd06aee19a1889f0
     bestFwdId?: number | null; // Int
     bid?: number | null; // Float
     created?: NexusGenScalars['DateTime'] | null; // DateTime
@@ -396,10 +358,7 @@ export interface NexusGenObjects {
     id: number; // Int!
     lastLogin?: NexusGenScalars['DateTime'] | null; // DateTime
     market?: number | null; // Int
-<<<<<<< HEAD
     sessionCurrencyId?: number | null; // Int
-=======
->>>>>>> 31d2253db118e89bcb0aae59dd06aee19a1889f0
     sessionId?: number | null; // Int
     tenorId?: number | null; // Int
     type?: boolean | null; // Boolean
@@ -408,7 +367,6 @@ export interface NexusGenObjects {
   }
   FwdBestRateHistory: { // root type
     ask?: number | null; // Float
-<<<<<<< HEAD
     baseCurrencyId?: number | null; // Int
     baseCurrencyName?: string | null; // String
     bid?: number | null; // Float
@@ -417,12 +375,6 @@ export interface NexusGenObjects {
     fwdRateId?: number | null; // Int
     id?: number | null; // Int
     sessionCurrencyId?: number | null; // Int
-=======
-    bid?: number | null; // Float
-    currencyId?: number | null; // Int
-    fwdRateId?: number | null; // Int
-    id?: number | null; // Int
->>>>>>> 31d2253db118e89bcb0aae59dd06aee19a1889f0
     sessionId?: number | null; // Int
     tenorId?: number | null; // Int
     type?: boolean | null; // Boolean
@@ -432,11 +384,8 @@ export interface NexusGenObjects {
     action?: boolean | null; // Boolean
     amount?: number | null; // Float
     ask?: number | null; // Float
-<<<<<<< HEAD
     baseCurrency?: string | null; // String
     baseCurrencyId?: number | null; // Int
-=======
->>>>>>> 31d2253db118e89bcb0aae59dd06aee19a1889f0
     bid?: number | null; // Float
     buy?: number | null; // Float
     currency?: string | null; // String
@@ -458,10 +407,7 @@ export interface NexusGenObjects {
     recipientId?: number | null; // Int
     sell?: number | null; // Float
     senderId?: number | null; // Int
-<<<<<<< HEAD
     sessionCurrencyId?: number | null; // Int
-=======
->>>>>>> 31d2253db118e89bcb0aae59dd06aee19a1889f0
     sessionId?: number | null; // Int
     spot?: number | null; // Float
     tenor?: number | null; // Int
@@ -488,11 +434,8 @@ export interface NexusGenObjects {
   FwdFirstQuotation: { // root type
     ask?: number | null; // Float
     baned?: boolean | null; // Boolean
-<<<<<<< HEAD
     baseCurrencyId?: number | null; // Int
     baseCurrencyName?: string | null; // String
-=======
->>>>>>> 31d2253db118e89bcb0aae59dd06aee19a1889f0
     bid?: number | null; // Float
     buy?: number | null; // Float
     created?: NexusGenScalars['DateTime'] | null; // DateTime
@@ -505,10 +448,7 @@ export interface NexusGenObjects {
     id?: number | null; // Int
     lastLogin?: NexusGenScalars['DateTime'] | null; // DateTime
     sell?: number | null; // Float
-<<<<<<< HEAD
     sessionCurrencyId?: number | null; // Int
-=======
->>>>>>> 31d2253db118e89bcb0aae59dd06aee19a1889f0
     sessionId?: number | null; // Int
     tenor?: string | null; // String
     tenorId?: number | null; // Int
@@ -521,15 +461,11 @@ export interface NexusGenObjects {
     amount?: number | null; // Float
     avgAsk?: number | null; // Float
     avgBid?: number | null; // Float
-<<<<<<< HEAD
     baseCurrencyId?: number | null; // Int
     baseCurrencyName?: string | null; // String
     currencyId?: number | null; // Int
     currencyName?: string | null; // String
     sessionCurrencyId?: number | null; // Int
-=======
-    currencyId: number; // Int!
->>>>>>> 31d2253db118e89bcb0aae59dd06aee19a1889f0
     sessionId: number; // Int!
     tenorId: number; // Int!
     usId: number; // Int!
@@ -537,11 +473,8 @@ export interface NexusGenObjects {
   FwdLastQuotation: { // root type
     ask?: number | null; // Float
     baned?: boolean | null; // Boolean
-<<<<<<< HEAD
     baseCurrencyId?: number | null; // Int
     baseCurrencyName?: string | null; // String
-=======
->>>>>>> 31d2253db118e89bcb0aae59dd06aee19a1889f0
     bid?: number | null; // Float
     buy?: number | null; // Float
     created?: NexusGenScalars['DateTime'] | null; // DateTime
@@ -554,10 +487,7 @@ export interface NexusGenObjects {
     id?: number | null; // Int
     lastLogin?: NexusGenScalars['DateTime'] | null; // DateTime
     sell?: number | null; // Float
-<<<<<<< HEAD
     sessionCurrencyId?: number | null; // Int
-=======
->>>>>>> 31d2253db118e89bcb0aae59dd06aee19a1889f0
     sessionId?: number | null; // Int
     tenor?: number | null; // Int
     tenorId?: number | null; // Int
@@ -569,11 +499,8 @@ export interface NexusGenObjects {
   FwdMarketRate: { // root type
     ask?: number | null; // Float
     baned?: boolean | null; // Boolean
-<<<<<<< HEAD
     baseCurrencyId?: number | null; // Int
     baseCurrencyName?: string | null; // String
-=======
->>>>>>> 31d2253db118e89bcb0aae59dd06aee19a1889f0
     bid?: number | null; // Float
     buy?: number | null; // Float
     created?: NexusGenScalars['DateTime'] | null; // DateTime
@@ -586,10 +513,7 @@ export interface NexusGenObjects {
     id: number; // Int!
     lastLogin?: NexusGenScalars['DateTime'] | null; // DateTime
     sell?: number | null; // Float
-<<<<<<< HEAD
     sessionCurrencyId?: number | null; // Int
-=======
->>>>>>> 31d2253db118e89bcb0aae59dd06aee19a1889f0
     sessionId?: number | null; // Int
     tenor?: number | null; // Int
     tenorId?: number | null; // Int
@@ -602,7 +526,6 @@ export interface NexusGenObjects {
   FwdPosition: { // root type
     avgAsk?: number | null; // Float
     avgBid?: number | null; // Float
-<<<<<<< HEAD
     baseCurrencyId?: number | null; // Int
     baseCurrencyName?: string | null; // String
     currencyId?: number | null; // Int
@@ -611,12 +534,6 @@ export interface NexusGenObjects {
     id: number; // Int!
     position?: number | null; // Float
     sessionCurrencyId?: number | null; // Int
-=======
-    currencyId?: number | null; // Int
-    dynamicPnl?: number | null; // Float
-    id: number; // Int!
-    position?: number | null; // Float
->>>>>>> 31d2253db118e89bcb0aae59dd06aee19a1889f0
     sessionId?: number | null; // Int
     staticPnl?: number | null; // Float
     tenorId?: number | null; // Int
@@ -634,19 +551,12 @@ export interface NexusGenObjects {
     ask?: number | null; // Float
     bid?: number | null; // Float
     buy?: number | null; // Float
-<<<<<<< HEAD
-=======
-    currencyId?: number | null; // Int
->>>>>>> 31d2253db118e89bcb0aae59dd06aee19a1889f0
     cvDeposit?: number | null; // Float
     cvLoan?: number | null; // Float
     date?: NexusGenScalars['DateTime'] | null; // DateTime
     id: number; // Int!
     sell?: number | null; // Float
-<<<<<<< HEAD
     sessionCurrencyId?: number | null; // Int
-=======
->>>>>>> 31d2253db118e89bcb0aae59dd06aee19a1889f0
     tenorId?: number | null; // Int
     userSessionId?: number | null; // Int
     vDeposit?: number | null; // Float
@@ -654,11 +564,8 @@ export interface NexusGenObjects {
   }
   FwdRateView: { // root type
     ask?: number | null; // Float
-<<<<<<< HEAD
     baseCurrencyId?: number | null; // Int
     baseCurrencyName?: string | null; // String
-=======
->>>>>>> 31d2253db118e89bcb0aae59dd06aee19a1889f0
     bid?: number | null; // Float
     buy?: number | null; // Float
     currencyId?: number | null; // Int
@@ -668,13 +575,8 @@ export interface NexusGenObjects {
     date?: NexusGenScalars['DateTime'] | null; // DateTime
     id?: number | null; // Int
     sell?: number | null; // Float
-<<<<<<< HEAD
     sessionCurrencyId?: number | null; // Int
     sessionId?: number | null; // Int
-    tenor?: number | null; // Int
-=======
-    sessionId?: number | null; // Int
->>>>>>> 31d2253db118e89bcb0aae59dd06aee19a1889f0
     tenorId?: number | null; // Int
     userSessionId?: number | null; // Int
     vDeposit?: number | null; // Float
@@ -683,11 +585,8 @@ export interface NexusGenObjects {
   FwdRealBestMarket: { // root type
     ask?: number | null; // Float
     baned?: boolean | null; // Boolean
-<<<<<<< HEAD
     baseCurrencyId?: number | null; // Int
     baseCurrencyName?: string | null; // String
-=======
->>>>>>> 31d2253db118e89bcb0aae59dd06aee19a1889f0
     bid?: number | null; // Float
     created?: NexusGenScalars['DateTime'] | null; // DateTime
     currencyId: number; // Int!
@@ -696,10 +595,7 @@ export interface NexusGenObjects {
     fullname?: string | null; // String
     id: number; // Int!
     lastLogin?: NexusGenScalars['DateTime'] | null; // DateTime
-<<<<<<< HEAD
     sessionCurrencyId?: number | null; // Int
-=======
->>>>>>> 31d2253db118e89bcb0aae59dd06aee19a1889f0
     sessionId: number; // Int!
     tenorId: number; // Int!
     type?: boolean | null; // Boolean
@@ -720,23 +616,16 @@ export interface NexusGenObjects {
   FwdUserBlotter: { // root type
     action?: boolean | null; // Boolean
     amount?: number | null; // Float
-<<<<<<< HEAD
     baseCurrencyId?: number | null; // Int
     baseCurrencyName?: string | null; // String
     currencyId?: number | null; // Int
     currencyName?: string | null; // String
-=======
-    currencyId?: number | null; // Int
->>>>>>> 31d2253db118e89bcb0aae59dd06aee19a1889f0
     id?: number | null; // Int
     market?: string | null; // String
     price?: number | null; // Float
     recipientId?: number | null; // Int
     senderId?: number | null; // Int
-<<<<<<< HEAD
     sessionCurrencyId?: number | null; // Int
-=======
->>>>>>> 31d2253db118e89bcb0aae59dd06aee19a1889f0
     sessionId?: number | null; // Int
     tenorId?: number | null; // Int
     usId?: number | null; // Int
@@ -746,13 +635,9 @@ export interface NexusGenObjects {
     avgAsk?: number | null; // Float
     avgBid?: number | null; // Float
     bidCount?: number | null; // Float
-<<<<<<< HEAD
     currencyId?: number | null; // Int
     id: number; // Int!
     sessionCurrencyId?: number | null; // Int
-=======
-    id: number; // Int!
->>>>>>> 31d2253db118e89bcb0aae59dd06aee19a1889f0
     staticPnl?: number | null; // Float
   }
   FxSessionCurrency: { // root type
@@ -1091,10 +976,6 @@ export interface NexusGenObjects {
   NegotiateForward: { // root type
     amount?: number | null; // Float
     buy?: number | null; // Float
-<<<<<<< HEAD
-=======
-    currencyId?: number | null; // Int
->>>>>>> 31d2253db118e89bcb0aae59dd06aee19a1889f0
     cvDeposit?: number | null; // Float
     cvLoan?: number | null; // Float
     date?: NexusGenScalars['DateTime'] | null; // DateTime
@@ -1104,10 +985,7 @@ export interface NexusGenObjects {
     recipientId?: number | null; // Int
     sell?: number | null; // Float
     senderId?: number | null; // Int
-<<<<<<< HEAD
     sessionCurrencyId?: number | null; // Int
-=======
->>>>>>> 31d2253db118e89bcb0aae59dd06aee19a1889f0
     tenorId?: number | null; // Int
     transactionId?: number | null; // Int
     vDeposit?: number | null; // Float
@@ -1178,10 +1056,7 @@ export interface NexusGenObjects {
     positionLimit?: number | null; // Int
     startedPos?: number | null; // Int
     starting?: NexusGenScalars['DateTime'] | null; // DateTime
-<<<<<<< HEAD
-=======
     userSessionId?: number | null; // Int
->>>>>>> 31d2253db118e89bcb0aae59dd06aee19a1889f0
   }
   SessionCloseRate: { // root type
     closed?: boolean | null; // Boolean
@@ -1194,15 +1069,12 @@ export interface NexusGenObjects {
     pause?: boolean | null; // Boolean
     playWithLimit?: boolean | null; // Boolean
   }
-<<<<<<< HEAD
   SessionCurrency: { // root type
     baseCurrencyId?: number | null; // Int
     currencyId?: number | null; // Int
     id: number; // Int!
     sessionId?: number | null; // Int
   }
-=======
->>>>>>> 31d2253db118e89bcb0aae59dd06aee19a1889f0
   SessionFwdRate: { // root type
     currencyId?: number | null; // Int
     cvRate?: number | null; // Float
@@ -1224,17 +1096,10 @@ export interface NexusGenObjects {
     tenorId?: number | null; // Int
   }
   SessionRate: { // root type
-<<<<<<< HEAD
     date?: NexusGenScalars['DateTime'] | null; // DateTime
     id: number; // Int!
     rate?: number | null; // Float
     sessionCurrencyId?: number | null; // Int
-=======
-    currencyId?: number | null; // Int
-    date?: NexusGenScalars['DateTime'] | null; // DateTime
-    id: number; // Int!
-    rate?: number | null; // Float
->>>>>>> 31d2253db118e89bcb0aae59dd06aee19a1889f0
     sessionId?: number | null; // Int
     state?: number | null; // Int
   }
@@ -1245,11 +1110,8 @@ export interface NexusGenObjects {
   }
   SpotActiveMarketRate: { // root type
     baned?: boolean | null; // Boolean
-<<<<<<< HEAD
     baseCurrencyId?: number | null; // Int
     baseCurrencyName?: string | null; // String
-=======
->>>>>>> 31d2253db118e89bcb0aae59dd06aee19a1889f0
     buy?: number | null; // Float
     created?: NexusGenScalars['DateTime'] | null; // DateTime
     currencyId?: number | null; // Int
@@ -1259,32 +1121,22 @@ export interface NexusGenObjects {
     id?: number | null; // Int
     lastLogin: NexusGenScalars['DateTime']; // DateTime!
     sell?: number | null; // Float
-<<<<<<< HEAD
     sessionCurrencyId?: number | null; // Int
-=======
->>>>>>> 31d2253db118e89bcb0aae59dd06aee19a1889f0
     sessionId?: number | null; // Int
     userId?: number | null; // Int
     userSessionId?: number | null; // Int
   }
   SpotBestDealers: { // root type
     amount?: number | null; // Int
-<<<<<<< HEAD
     baseCurrencyId?: number | null; // Int
     baseCurrencyName?: string | null; // String
     currencyId?: number | null; // Int
     currencyName?: string | null; // String
-=======
-    currencyId?: number | null; // Int
->>>>>>> 31d2253db118e89bcb0aae59dd06aee19a1889f0
     dealerId?: number | null; // Int
     finished?: boolean | null; // Boolean
     id?: number | null; // Int
     price?: number | null; // Float
-<<<<<<< HEAD
     sessionCurrencyId?: number | null; // Int
-=======
->>>>>>> 31d2253db118e89bcb0aae59dd06aee19a1889f0
     sessionId?: number | null; // Int
     sessionRateId?: number | null; // Int
     time?: NexusGenScalars['DateTime'] | null; // DateTime
@@ -1292,11 +1144,8 @@ export interface NexusGenObjects {
     type?: boolean | null; // Boolean
   }
   SpotBestMarketRate: { // root type
-<<<<<<< HEAD
     baseCurrencyId?: number | null; // Int
     baseCurrencyName?: string | null; // String
-=======
->>>>>>> 31d2253db118e89bcb0aae59dd06aee19a1889f0
     buy?: number | null; // Float
     currencyId?: number | null; // Int
     currencyName?: string | null; // String
@@ -1304,17 +1153,13 @@ export interface NexusGenObjects {
     id: number; // Int!
     lastLogin?: NexusGenScalars['DateTime'] | null; // DateTime
     sell?: number | null; // Float
-<<<<<<< HEAD
     sessionCurrencyId?: number | null; // Int
-=======
->>>>>>> 31d2253db118e89bcb0aae59dd06aee19a1889f0
     sessionId?: number | null; // Int
     type?: boolean | null; // Boolean
     userId?: number | null; // Int
     userSessionId?: number | null; // Int
   }
   SpotBestRateHistory: { // root type
-<<<<<<< HEAD
     baseCurrencyId?: number | null; // Int
     baseCurrencyName?: string | null; // String
     buy?: number | null; // Float
@@ -1324,24 +1169,14 @@ export interface NexusGenObjects {
     rateId?: number | null; // Int
     sell?: number | null; // Float
     sessionCurrencyId?: number | null; // Int
-=======
-    buy?: number | null; // Float
-    currencyId?: number | null; // Int
-    id?: number | null; // Int
-    rateId?: number | null; // Int
-    sell?: number | null; // Float
->>>>>>> 31d2253db118e89bcb0aae59dd06aee19a1889f0
     type?: boolean | null; // Boolean
     userSessionId?: number | null; // Int
   }
   SpotBlotter: { // root type
     action?: boolean | null; // Boolean
     amount?: number | null; // Float
-<<<<<<< HEAD
     baseCurrency?: string | null; // String
     baseCurrencyId?: number | null; // Int
-=======
->>>>>>> 31d2253db118e89bcb0aae59dd06aee19a1889f0
     buy?: number | null; // Float
     currency?: string | null; // String
     currencyId?: number | null; // Int
@@ -1354,10 +1189,7 @@ export interface NexusGenObjects {
     recipientId?: number | null; // Int
     sell?: number | null; // Float
     senderId?: number | null; // Int
-<<<<<<< HEAD
     sessionCurrencyId?: number | null; // Int
-=======
->>>>>>> 31d2253db118e89bcb0aae59dd06aee19a1889f0
     sessionId?: number | null; // Int
     time?: NexusGenScalars['DateTime'] | null; // DateTime
   }
@@ -1375,11 +1207,8 @@ export interface NexusGenObjects {
   }
   SpotLastQuotation: { // root type
     baned?: boolean | null; // Boolean
-<<<<<<< HEAD
     baseCurrencyId?: number | null; // Int
     baseCurrencyName?: string | null; // String
-=======
->>>>>>> 31d2253db118e89bcb0aae59dd06aee19a1889f0
     buy?: number | null; // Float
     created?: NexusGenScalars['DateTime'] | null; // DateTime
     currencyId?: number | null; // Int
@@ -1389,15 +1218,11 @@ export interface NexusGenObjects {
     id?: number | null; // Int
     lastLogin: NexusGenScalars['DateTime']; // DateTime!
     sell?: number | null; // Float
-<<<<<<< HEAD
     sessionCurrencyId?: number | null; // Int
-=======
->>>>>>> 31d2253db118e89bcb0aae59dd06aee19a1889f0
     sessionId?: number | null; // Int
     userId?: number | null; // Int
     userSessionId?: number | null; // Int
   }
-<<<<<<< HEAD
   SpotLastSessionRate: { // root type
     baseCurrencyId?: number | null; // Int
     baseCurrencyName?: string | null; // String
@@ -1412,9 +1237,6 @@ export interface NexusGenObjects {
   SpotMarketRate: { // root type
     baseCurrencyId?: number | null; // Int
     baseCurrencyName?: string | null; // String
-=======
-  SpotMarketRate: { // root type
->>>>>>> 31d2253db118e89bcb0aae59dd06aee19a1889f0
     buy?: number | null; // Float
     currencyId?: number | null; // Int
     currencyName?: string | null; // String
@@ -1422,10 +1244,7 @@ export interface NexusGenObjects {
     id?: number | null; // Int
     lastLogin?: NexusGenScalars['DateTime'] | null; // DateTime
     sell?: number | null; // Float
-<<<<<<< HEAD
     sessionCurrencyId?: number | null; // Int
-=======
->>>>>>> 31d2253db118e89bcb0aae59dd06aee19a1889f0
     sessionId?: number | null; // Int
     type?: boolean | null; // Boolean
     userId?: number | null; // Int
@@ -1434,21 +1253,14 @@ export interface NexusGenObjects {
   SpotPosition: { // root type
     avgBuy?: number | null; // Float
     avgSell?: number | null; // Float
-<<<<<<< HEAD
     baseCurrencyId?: number | null; // Int
-    baseCurrencyName?: number | null; // Int
+    baseCurrencyName?: string | null; // String
     currencyId?: number | null; // Int
-    currencyName?: number | null; // Int
+    currencyName?: string | null; // String
     dynamicPnl?: number | null; // Float
     id: number; // Int!
     position?: number | null; // Float
     sessionCurrencyId?: number | null; // Int
-=======
-    currencyId?: number | null; // Int
-    dynamicPnl?: number | null; // Float
-    id: number; // Int!
-    position?: number | null; // Float
->>>>>>> 31d2253db118e89bcb0aae59dd06aee19a1889f0
     sessionId?: number | null; // Int
     staticPnl?: number | null; // Float
     userSessionId?: number | null; // Int
@@ -1463,24 +1275,15 @@ export interface NexusGenObjects {
   }
   SpotRate: { // root type
     buy?: number | null; // Float
-<<<<<<< HEAD
     id: number; // Int!
     sell?: number | null; // Float
     sessionCurrencyId?: number | null; // Int
-=======
-    currencyId?: number | null; // Int
-    id: number; // Int!
-    sell?: number | null; // Float
->>>>>>> 31d2253db118e89bcb0aae59dd06aee19a1889f0
     userSessionId?: number | null; // Int
   }
   SpotRealBestMarket: { // root type
     baned?: boolean | null; // Boolean
-<<<<<<< HEAD
     baseCurrencyId?: number | null; // Int
     baseCurrencyName?: string | null; // String
-=======
->>>>>>> 31d2253db118e89bcb0aae59dd06aee19a1889f0
     buy?: number | null; // Float
     created?: NexusGenScalars['DateTime'] | null; // DateTime
     currencyId?: number | null; // Int
@@ -1490,10 +1293,7 @@ export interface NexusGenObjects {
     id?: number | null; // Int
     lastLogin?: NexusGenScalars['DateTime'] | null; // DateTime
     sell?: number | null; // Float
-<<<<<<< HEAD
     sessionCurrencyId?: number | null; // Int
-=======
->>>>>>> 31d2253db118e89bcb0aae59dd06aee19a1889f0
     sessionId?: number | null; // Int
     type?: boolean | null; // Boolean
     userId?: number | null; // Int
@@ -1579,6 +1379,7 @@ export interface NexusGenObjects {
   }
   UserSessionLogin: { // root type
     id: string; // String!
+    userSessionId?: number | null; // Int
   }
 }
 
@@ -1591,10 +1392,7 @@ export interface NexusGenUnions {
   BlotterType: NexusGenRootTypes['FwdBlotter'] | NexusGenRootTypes['MmkBlotter'] | NexusGenRootTypes['SpotBlotter'];
   ConfigType: NexusGenRootTypes['SessionConfig'] | NexusGenRootTypes['Spread'];
   MarketRateType: NexusGenRootTypes['FwdMarketRate'] | NexusGenRootTypes['MmkMarketRate'] | NexusGenRootTypes['SpotMarketRate'];
-<<<<<<< HEAD
-=======
   SessionRates: NexusGenRootTypes['SessionFwdRate'] | NexusGenRootTypes['SessionMmkRate'] | NexusGenRootTypes['SessionRate'];
->>>>>>> 31d2253db118e89bcb0aae59dd06aee19a1889f0
   TraderType: NexusGenRootTypes['FwdTrader'] | NexusGenRootTypes['MmkTrader'] | NexusGenRootTypes['SpotTrader'];
 }
 
@@ -1738,10 +1536,7 @@ export interface NexusGenFieldTypes {
     cvLoanId: number | null; // Int
     id: number; // Int!
     sell: number | null; // Float
-<<<<<<< HEAD
     sessionCurrencyId: number; // Int!
-=======
->>>>>>> 31d2253db118e89bcb0aae59dd06aee19a1889f0
     sessionId: number; // Int!
     spotAskId: number | null; // Int
     spotBidId: number | null; // Int
@@ -1757,20 +1552,12 @@ export interface NexusGenFieldTypes {
   }
   ForwardCorporate: { // field return type
     amount: number | null; // Float
-<<<<<<< HEAD
-=======
-    currency: NexusGenRootTypes['Currency'] | null; // Currency
-    currencyId: number | null; // Int
->>>>>>> 31d2253db118e89bcb0aae59dd06aee19a1889f0
     finished: boolean | null; // Boolean
     forwardCorporateDeal: Array<NexusGenRootTypes['ForwardCorporateDeal'] | null> | null; // [ForwardCorporateDeal]
     id: number; // Int!
     session: NexusGenRootTypes['Session'] | null; // Session
-<<<<<<< HEAD
     sessionCurrency: NexusGenRootTypes['SessionCurrency'] | null; // SessionCurrency
     sessionCurrencyId: number | null; // Int
-=======
->>>>>>> 31d2253db118e89bcb0aae59dd06aee19a1889f0
     sessionId: number | null; // Int
     tenor: NexusGenRootTypes['Tenor'] | null; // Tenor
     tenorId: number | null; // Int
@@ -1789,17 +1576,12 @@ export interface NexusGenFieldTypes {
   }
   FwdBestDealers: { // field return type
     amount: number | null; // Float
-<<<<<<< HEAD
     baseCurrency: NexusGenRootTypes['Currency'] | null; // Currency
     baseCurrencyId: number | null; // Int
     baseCurrencyName: string | null; // String
     currency: NexusGenRootTypes['Currency'] | null; // Currency
     currencyId: number | null; // Int
     currencyName: string | null; // String
-=======
-    currency: NexusGenRootTypes['Currency'] | null; // Currency
-    currencyId: number | null; // Int
->>>>>>> 31d2253db118e89bcb0aae59dd06aee19a1889f0
     dealer: NexusGenRootTypes['UserSession'] | null; // UserSession
     dealerId: number | null; // Int
     deposit: number | null; // Float
@@ -1808,11 +1590,8 @@ export interface NexusGenFieldTypes {
     loan: number | null; // Float
     marketType: number | null; // Int
     price: number | null; // Float
-<<<<<<< HEAD
     sessionCurrency: NexusGenRootTypes['SessionCurrency'] | null; // SessionCurrency
     sessionCurrencyId: number | null; // Int
-=======
->>>>>>> 31d2253db118e89bcb0aae59dd06aee19a1889f0
     sessionId: number | null; // Int
     spot: number | null; // Float
     tenor: NexusGenRootTypes['Tenor'] | null; // Tenor
@@ -1825,12 +1604,9 @@ export interface NexusGenFieldTypes {
   FwdBestMarketRate: { // field return type
     ask: number | null; // Float
     baned: boolean | null; // Boolean
-<<<<<<< HEAD
     baseCurrency: NexusGenRootTypes['Currency'] | null; // Currency
     baseCurrencyId: number | null; // Int
     baseCurrencyName: string | null; // String
-=======
->>>>>>> 31d2253db118e89bcb0aae59dd06aee19a1889f0
     bestFwdId: number | null; // Int
     bid: number | null; // Float
     created: NexusGenScalars['DateTime'] | null; // DateTime
@@ -1844,11 +1620,8 @@ export interface NexusGenFieldTypes {
     lastLogin: NexusGenScalars['DateTime'] | null; // DateTime
     market: number | null; // Int
     session: NexusGenRootTypes['Session'] | null; // Session
-<<<<<<< HEAD
     sessionCurrency: NexusGenRootTypes['SessionCurrency'] | null; // SessionCurrency
     sessionCurrencyId: number | null; // Int
-=======
->>>>>>> 31d2253db118e89bcb0aae59dd06aee19a1889f0
     sessionId: number | null; // Int
     tenor: NexusGenRootTypes['Tenor'] | null; // Tenor
     tenorId: number | null; // Int
@@ -1859,7 +1632,6 @@ export interface NexusGenFieldTypes {
   }
   FwdBestRateHistory: { // field return type
     ask: number | null; // Float
-<<<<<<< HEAD
     baseCurrency: NexusGenRootTypes['Currency'] | null; // Currency
     baseCurrencyId: number | null; // Int
     baseCurrencyName: string | null; // String
@@ -1872,14 +1644,6 @@ export interface NexusGenFieldTypes {
     id: number | null; // Int
     sessionCurrency: NexusGenRootTypes['SessionCurrency'] | null; // SessionCurrency
     sessionCurrencyId: number | null; // Int
-=======
-    bid: number | null; // Float
-    currency: NexusGenRootTypes['Currency'] | null; // Currency
-    currencyId: number | null; // Int
-    fwdRate: NexusGenRootTypes['FwdRate'] | null; // FwdRate
-    fwdRateId: number | null; // Int
-    id: number | null; // Int
->>>>>>> 31d2253db118e89bcb0aae59dd06aee19a1889f0
     sessionId: number | null; // Int
     tenor: NexusGenRootTypes['Tenor'] | null; // Tenor
     tenorId: number | null; // Int
@@ -1891,11 +1655,8 @@ export interface NexusGenFieldTypes {
     action: boolean | null; // Boolean
     amount: number | null; // Float
     ask: number | null; // Float
-<<<<<<< HEAD
     baseCurrency: string | null; // String
     baseCurrencyId: number | null; // Int
-=======
->>>>>>> 31d2253db118e89bcb0aae59dd06aee19a1889f0
     bid: number | null; // Float
     buy: number | null; // Float
     currency: string | null; // String
@@ -1920,10 +1681,7 @@ export interface NexusGenFieldTypes {
     sell: number | null; // Float
     sender: NexusGenRootTypes['UserSession'] | null; // UserSession
     senderId: number | null; // Int
-<<<<<<< HEAD
     sessionCurrencyId: number | null; // Int
-=======
->>>>>>> 31d2253db118e89bcb0aae59dd06aee19a1889f0
     sessionId: number | null; // Int
     spot: number | null; // Float
     tenor: number | null; // Int
@@ -1957,11 +1715,8 @@ export interface NexusGenFieldTypes {
   FwdFirstQuotation: { // field return type
     ask: number | null; // Float
     baned: boolean | null; // Boolean
-<<<<<<< HEAD
     baseCurrencyId: number | null; // Int
     baseCurrencyName: string | null; // String
-=======
->>>>>>> 31d2253db118e89bcb0aae59dd06aee19a1889f0
     bid: number | null; // Float
     buy: number | null; // Float
     created: NexusGenScalars['DateTime'] | null; // DateTime
@@ -1975,10 +1730,7 @@ export interface NexusGenFieldTypes {
     lastLogin: NexusGenScalars['DateTime'] | null; // DateTime
     sell: number | null; // Float
     session: NexusGenRootTypes['Session'] | null; // Session
-<<<<<<< HEAD
     sessionCurrencyId: number | null; // Int
-=======
->>>>>>> 31d2253db118e89bcb0aae59dd06aee19a1889f0
     sessionId: number | null; // Int
     tenor: string | null; // String
     tenorId: number | null; // Int
@@ -1991,15 +1743,11 @@ export interface NexusGenFieldTypes {
     amount: number | null; // Float
     avgAsk: number | null; // Float
     avgBid: number | null; // Float
-<<<<<<< HEAD
     baseCurrencyId: number | null; // Int
     baseCurrencyName: string | null; // String
     currencyId: number | null; // Int
     currencyName: string | null; // String
     sessionCurrencyId: number | null; // Int
-=======
-    currencyId: number; // Int!
->>>>>>> 31d2253db118e89bcb0aae59dd06aee19a1889f0
     sessionId: number; // Int!
     tenorId: number; // Int!
     usId: number; // Int!
@@ -2007,11 +1755,8 @@ export interface NexusGenFieldTypes {
   FwdLastQuotation: { // field return type
     ask: number | null; // Float
     baned: boolean | null; // Boolean
-<<<<<<< HEAD
     baseCurrencyId: number | null; // Int
     baseCurrencyName: string | null; // String
-=======
->>>>>>> 31d2253db118e89bcb0aae59dd06aee19a1889f0
     bid: number | null; // Float
     buy: number | null; // Float
     created: NexusGenScalars['DateTime'] | null; // DateTime
@@ -2024,10 +1769,7 @@ export interface NexusGenFieldTypes {
     id: number | null; // Int
     lastLogin: NexusGenScalars['DateTime'] | null; // DateTime
     sell: number | null; // Float
-<<<<<<< HEAD
     sessionCurrencyId: number | null; // Int
-=======
->>>>>>> 31d2253db118e89bcb0aae59dd06aee19a1889f0
     sessionId: number | null; // Int
     tenor: number | null; // Int
     tenorId: number | null; // Int
@@ -2039,11 +1781,8 @@ export interface NexusGenFieldTypes {
   FwdMarketRate: { // field return type
     ask: number | null; // Float
     baned: boolean | null; // Boolean
-<<<<<<< HEAD
     baseCurrencyId: number | null; // Int
     baseCurrencyName: string | null; // String
-=======
->>>>>>> 31d2253db118e89bcb0aae59dd06aee19a1889f0
     bid: number | null; // Float
     buy: number | null; // Float
     created: NexusGenScalars['DateTime'] | null; // DateTime
@@ -2057,10 +1796,7 @@ export interface NexusGenFieldTypes {
     lastLogin: NexusGenScalars['DateTime'] | null; // DateTime
     market: number | null; // Int
     sell: number | null; // Float
-<<<<<<< HEAD
     sessionCurrencyId: number | null; // Int
-=======
->>>>>>> 31d2253db118e89bcb0aae59dd06aee19a1889f0
     sessionId: number | null; // Int
     tenor: number | null; // Int
     tenorId: number | null; // Int
@@ -2073,7 +1809,6 @@ export interface NexusGenFieldTypes {
   FwdPosition: { // field return type
     avgAsk: number | null; // Float
     avgBid: number | null; // Float
-<<<<<<< HEAD
     baseCurrencyId: number | null; // Int
     baseCurrencyName: string | null; // String
     currencyId: number | null; // Int
@@ -2082,12 +1817,6 @@ export interface NexusGenFieldTypes {
     id: number; // Int!
     position: number | null; // Float
     sessionCurrencyId: number | null; // Int
-=======
-    currencyId: number | null; // Int
-    dynamicPnl: number | null; // Float
-    id: number; // Int!
-    position: number | null; // Float
->>>>>>> 31d2253db118e89bcb0aae59dd06aee19a1889f0
     sessionId: number | null; // Int
     staticPnl: number | null; // Float
     tenor: NexusGenRootTypes['Tenor'] | null; // Tenor
@@ -2109,20 +1838,13 @@ export interface NexusGenFieldTypes {
     bestFwdRate: Array<NexusGenRootTypes['BestFwdRate'] | null> | null; // [BestFwdRate]
     bid: number | null; // Float
     buy: number | null; // Float
-<<<<<<< HEAD
-=======
-    currencyId: number | null; // Int
->>>>>>> 31d2253db118e89bcb0aae59dd06aee19a1889f0
     cvDeposit: number | null; // Float
     cvLoan: number | null; // Float
     date: NexusGenScalars['DateTime'] | null; // DateTime
     directForward: Array<NexusGenRootTypes['DirectForward'] | null> | null; // [DirectForward]
     id: number; // Int!
     sell: number | null; // Float
-<<<<<<< HEAD
     sessionCurrencyId: number | null; // Int
-=======
->>>>>>> 31d2253db118e89bcb0aae59dd06aee19a1889f0
     tenorId: number | null; // Int
     userSessionId: number | null; // Int
     vDeposit: number | null; // Float
@@ -2130,16 +1852,11 @@ export interface NexusGenFieldTypes {
   }
   FwdRateView: { // field return type
     ask: number | null; // Float
-<<<<<<< HEAD
     baseCurrencyId: number | null; // Int
     baseCurrencyName: string | null; // String
     bid: number | null; // Float
     buy: number | null; // Float
-=======
-    bid: number | null; // Float
-    buy: number | null; // Float
     currency: NexusGenRootTypes['Currency'] | null; // Currency
->>>>>>> 31d2253db118e89bcb0aae59dd06aee19a1889f0
     currencyId: number | null; // Int
     currencyName: string | null; // String
     cvDeposit: number | null; // Float
@@ -2147,14 +1864,9 @@ export interface NexusGenFieldTypes {
     date: NexusGenScalars['DateTime'] | null; // DateTime
     id: number | null; // Int
     sell: number | null; // Float
-<<<<<<< HEAD
     sessionCurrencyId: number | null; // Int
     sessionId: number | null; // Int
-    tenor: number | null; // Int
-=======
-    sessionId: number | null; // Int
     tenor: NexusGenRootTypes['Tenor'] | null; // Tenor
->>>>>>> 31d2253db118e89bcb0aae59dd06aee19a1889f0
     tenorId: number | null; // Int
     userSession: NexusGenRootTypes['UserSession'] | null; // UserSession
     userSessionId: number | null; // Int
@@ -2164,11 +1876,8 @@ export interface NexusGenFieldTypes {
   FwdRealBestMarket: { // field return type
     ask: number | null; // Float
     baned: boolean | null; // Boolean
-<<<<<<< HEAD
     baseCurrencyId: number | null; // Int
     baseCurrencyName: string | null; // String
-=======
->>>>>>> 31d2253db118e89bcb0aae59dd06aee19a1889f0
     bid: number | null; // Float
     created: NexusGenScalars['DateTime'] | null; // DateTime
     currencyId: number; // Int!
@@ -2177,10 +1886,7 @@ export interface NexusGenFieldTypes {
     fullname: string | null; // String
     id: number; // Int!
     lastLogin: NexusGenScalars['DateTime'] | null; // DateTime
-<<<<<<< HEAD
     sessionCurrencyId: number | null; // Int
-=======
->>>>>>> 31d2253db118e89bcb0aae59dd06aee19a1889f0
     sessionId: number; // Int!
     tenorId: number; // Int!
     type: boolean | null; // Boolean
@@ -2209,17 +1915,12 @@ export interface NexusGenFieldTypes {
   FwdUserBlotter: { // field return type
     action: boolean | null; // Boolean
     amount: number | null; // Float
-<<<<<<< HEAD
     baseCurrency: NexusGenRootTypes['Currency'] | null; // Currency
     baseCurrencyId: number | null; // Int
     baseCurrencyName: string | null; // String
     currency: NexusGenRootTypes['Currency'] | null; // Currency
     currencyId: number | null; // Int
     currencyName: string | null; // String
-=======
-    currency: NexusGenRootTypes['Currency'] | null; // Currency
-    currencyId: number | null; // Int
->>>>>>> 31d2253db118e89bcb0aae59dd06aee19a1889f0
     id: number | null; // Int
     market: string | null; // String
     price: number | null; // Float
@@ -2227,11 +1928,8 @@ export interface NexusGenFieldTypes {
     recipientId: number | null; // Int
     sender: NexusGenRootTypes['User'] | null; // User
     senderId: number | null; // Int
-<<<<<<< HEAD
     sessionCurrency: NexusGenRootTypes['SessionCurrency'] | null; // SessionCurrency
     sessionCurrencyId: number | null; // Int
-=======
->>>>>>> 31d2253db118e89bcb0aae59dd06aee19a1889f0
     sessionId: number | null; // Int
     tenor: NexusGenRootTypes['Tenor'] | null; // Tenor
     tenorId: number | null; // Int
@@ -2244,14 +1942,10 @@ export interface NexusGenFieldTypes {
     avgBid: number | null; // Float
     bidCount: number | null; // Float
     currency: NexusGenRootTypes['Currency'] | null; // Currency
-<<<<<<< HEAD
     currencyId: number | null; // Int
     id: number; // Int!
     sessionCurrency: NexusGenRootTypes['SessionCurrency'] | null; // SessionCurrency
     sessionCurrencyId: number | null; // Int
-=======
-    id: number; // Int!
->>>>>>> 31d2253db118e89bcb0aae59dd06aee19a1889f0
     staticPnl: number | null; // Float
     tenor: NexusGenRootTypes['Tenor'] | null; // Tenor
     userSession: NexusGenRootTypes['UserSession'] | null; // UserSession
@@ -2680,11 +2374,7 @@ export interface NexusGenFieldTypes {
     addNegotiateMmk: NexusGenRootTypes['NegotiateMmk'] | null; // NegotiateMmk
     addNegotiateSpot: NexusGenRootTypes['NegotiateSpot'] | null; // NegotiateSpot
     addSession: NexusGenRootTypes['Session'] | null; // Session
-<<<<<<< HEAD
     addSessionCurrency: NexusGenRootTypes['SpotLastSessionRate'][] | null; // [SpotLastSessionRate!]
-=======
-    addSessionCurrency: NexusGenRootTypes['SessionRate']; // SessionRate!
->>>>>>> 31d2253db118e89bcb0aae59dd06aee19a1889f0
     addSessionMmkRate: NexusGenRootTypes['SessionMmkRate'][]; // [SessionMmkRate!]!
     addSessionRate: boolean | null; // Boolean
     addSpotCorporateDeal: NexusGenRootTypes['SpotBestDealers'] | null; // SpotBestDealers
@@ -2716,29 +2406,17 @@ export interface NexusGenFieldTypes {
     setNegotiateMmk: NexusGenRootTypes['NegotiateMmk'] | null; // NegotiateMmk
     setNegotiateSpot: NexusGenRootTypes['NegotiateSpot'] | null; // NegotiateSpot
     signInUser: NexusGenRootTypes['AuthPayload'] | null; // AuthPayload
-<<<<<<< HEAD
     signInUserCheck: NexusGenRootTypes['UserSessionLogin']; // UserSessionLogin!
     signOutUser: NexusGenRootTypes['Token'] | null; // Token
     signUpUser: NexusGenRootTypes['User'] | null; // User
     updateSessionConfigLimit: NexusGenRootTypes['Session'] | null; // Session
     updateSessionCurrency: NexusGenRootTypes['SessionRate']; // SessionRate!
-=======
-    signInUserCheck: NexusGenRootTypes['Session']; // Session!
-    signOutUser: NexusGenRootTypes['Token'] | null; // Token
-    signUpUser: NexusGenRootTypes['User'] | null; // User
-    updateSessionConfigLimit: NexusGenRootTypes['Session'] | null; // Session
->>>>>>> 31d2253db118e89bcb0aae59dd06aee19a1889f0
     updateSpread: NexusGenRootTypes['Spread']; // Spread!
     updateUser: NexusGenRootTypes['AuthPayload'] | null; // AuthPayload
   }
   NegotiateForward: { // field return type
     amount: number | null; // Float
     buy: number | null; // Float
-<<<<<<< HEAD
-=======
-    currency: NexusGenRootTypes['Currency'] | null; // Currency
-    currencyId: number | null; // Int
->>>>>>> 31d2253db118e89bcb0aae59dd06aee19a1889f0
     cvDeposit: number | null; // Float
     cvLoan: number | null; // Float
     date: NexusGenScalars['DateTime'] | null; // DateTime
@@ -2750,11 +2428,8 @@ export interface NexusGenFieldTypes {
     sell: number | null; // Float
     sender: NexusGenRootTypes['UserSession'] | null; // UserSession
     senderId: number | null; // Int
-<<<<<<< HEAD
     sessionCurrency: NexusGenRootTypes['SessionCurrency'] | null; // SessionCurrency
     sessionCurrencyId: number | null; // Int
-=======
->>>>>>> 31d2253db118e89bcb0aae59dd06aee19a1889f0
     tenor: NexusGenRootTypes['Tenor'] | null; // Tenor
     tenorId: number | null; // Int
     transaction: NexusGenRootTypes['FwdTransaction'] | null; // FwdTransaction
@@ -2825,23 +2500,16 @@ export interface NexusGenFieldTypes {
     allUsers: NexusGenRootTypes['User'][]; // [User!]!
     bestmarketBySession: NexusGenRootTypes['BestMarketType'][]; // [BestMarketType!]!
     check: NexusGenRootTypes['UserSession'] | null; // UserSession
-<<<<<<< HEAD
     checkIfSessionCurrencyExist: NexusGenRootTypes['SessionRate'] | null; // SessionRate
     getCurrency: NexusGenRootTypes['Currency'][]; // [Currency!]!
     getCurrencyBySession: NexusGenRootTypes['Currency'][]; // [Currency!]!
     getDefaultSessionCrossCurrency: NexusGenRootTypes['SpotLastSessionRate'][]; // [SpotLastSessionRate!]!
+    getDefaultSessionCurrencies: NexusGenRootTypes['SpotLastSessionRate'][]; // [SpotLastSessionRate!]!
     getFxsessionCurrencies: NexusGenRootTypes['FxSessionCurrency'][]; // [FxSessionCurrency!]!
     getMarket: NexusGenRootTypes['Market'][]; // [Market!]!
     getMmksessionCurrencies: NexusGenRootTypes['MmkSessionCurrency'][]; // [MmkSessionCurrency!]!
     getSessionCrossCurrency: NexusGenRootTypes['SpotLastSessionRate'][]; // [SpotLastSessionRate!]!
     getSessionCurrency: NexusGenRootTypes['SpotLastSessionRate'][]; // [SpotLastSessionRate!]!
-=======
-    getCurrency: NexusGenRootTypes['Currency'][]; // [Currency!]!
-    getCurrencyBySession: NexusGenRootTypes['Currency'][]; // [Currency!]!
-    getFxsessionCurrencies: NexusGenRootTypes['FxSessionCurrency'][]; // [FxSessionCurrency!]!
-    getMarket: NexusGenRootTypes['Market'][]; // [Market!]!
-    getMmksessionCurrencies: NexusGenRootTypes['MmkSessionCurrency'][]; // [MmkSessionCurrency!]!
->>>>>>> 31d2253db118e89bcb0aae59dd06aee19a1889f0
     getSessionRate: NexusGenRootTypes['SessionRate'][]; // [SessionRate!]!
     getTenors: NexusGenRootTypes['Tenor'][]; // [Tenor!]!
     graphById: NexusGenRootTypes['GraphData'][]; // [GraphData!]!
@@ -2857,10 +2525,6 @@ export interface NexusGenFieldTypes {
     loadFwdBlotter: NexusGenRootTypes['FwdBlotter'][]; // [FwdBlotter!]!
     loadFwdBlotterByCurrency: NexusGenRootTypes['FwdBlotter'][]; // [FwdBlotter!]!
     loadFwdCalls: NexusGenRootTypes['FwdBestDealers'][]; // [FwdBestDealers!]!
-<<<<<<< HEAD
-=======
-    loadFwdCurrencies: NexusGenRootTypes['Currency'][]; // [Currency!]!
->>>>>>> 31d2253db118e89bcb0aae59dd06aee19a1889f0
     loadFwdMarketRate: NexusGenRootTypes['FwdMarketRate'][]; // [FwdMarketRate!]!
     loadFwdMarketRateBySession: NexusGenRootTypes['FwdMarketRate'][]; // [FwdMarketRate!]!
     loadFwdSessionCorporate: Array<NexusGenRootTypes['FwdBlotter'] | null> | null; // [FwdBlotter]
@@ -2887,12 +2551,8 @@ export interface NexusGenFieldTypes {
     loadMySession: NexusGenRootTypes['Session'] | null; // Session
     loadMySessions: NexusGenRootTypes['UserSession'][]; // [UserSession!]!
     loadSession: NexusGenRootTypes['Session'] | null; // Session
-<<<<<<< HEAD
-    loadSessionCurrencies: NexusGenRootTypes['SessionRate'][]; // [SessionRate!]!
-=======
     loadSessionCurrencies: number[]; // [Int!]!
->>>>>>> 31d2253db118e89bcb0aae59dd06aee19a1889f0
-    loadSessionCurrenciesByMarket: Array<NexusGenRootTypes['SessionRate'] | null> | null; // [SessionRate]
+    loadSessionCurrenciesByMarket: NexusGenRootTypes['SessionRates'][]; // [SessionRates!]!
     loadSessionLimitById: NexusGenRootTypes['Session'] | null; // Session
     loadSessions: NexusGenRootTypes['Session'][]; // [Session!]!
     loadSpotBestMarket: NexusGenRootTypes['SpotBestMarketRate'][]; // [SpotBestMarketRate!]!
@@ -2921,10 +2581,7 @@ export interface NexusGenFieldTypes {
     rateBySession: NexusGenRootTypes['MarketRateType'][]; // [MarketRateType!]!
     sessionCheck: NexusGenRootTypes['UserSession']; // UserSession!
     sessionCurrencies: NexusGenRootTypes['UserSession']; // UserSession!
-<<<<<<< HEAD
-=======
     sessionRateByMarketId: NexusGenRootTypes['SessionRates'][]; // [SessionRates!]!
->>>>>>> 31d2253db118e89bcb0aae59dd06aee19a1889f0
     userCalls: NexusGenRootTypes['BlotterType'][]; // [BlotterType!]!
     userTransactions: NexusGenRootTypes['BlotterType'][]; // [BlotterType!]!
     usersById: NexusGenRootTypes['User'] | null; // User
@@ -2962,10 +2619,7 @@ export interface NexusGenFieldTypes {
     spread: NexusGenRootTypes['Spread']; // Spread!
     startedPos: number | null; // Int
     starting: NexusGenScalars['DateTime'] | null; // DateTime
-<<<<<<< HEAD
-=======
     userSessionId: number | null; // Int
->>>>>>> 31d2253db118e89bcb0aae59dd06aee19a1889f0
     users: NexusGenRootTypes['UserSession'][]; // [UserSession!]!
   }
   SessionCloseRate: { // field return type
@@ -2979,7 +2633,6 @@ export interface NexusGenFieldTypes {
     pause: boolean | null; // Boolean
     playWithLimit: boolean | null; // Boolean
   }
-<<<<<<< HEAD
   SessionCurrency: { // field return type
     baseCurrency: NexusGenRootTypes['Currency']; // Currency!
     baseCurrencyId: number | null; // Int
@@ -2988,18 +2641,13 @@ export interface NexusGenFieldTypes {
     id: number; // Int!
     sessionId: number | null; // Int
   }
-=======
->>>>>>> 31d2253db118e89bcb0aae59dd06aee19a1889f0
   SessionFwdRate: { // field return type
     currency: NexusGenRootTypes['Currency']; // Currency!
     currencyId: number | null; // Int
     cvRate: number | null; // Float
     date: NexusGenScalars['DateTime'] | null; // DateTime
     id: number; // Int!
-<<<<<<< HEAD
-=======
     marketType: number | null; // Int
->>>>>>> 31d2253db118e89bcb0aae59dd06aee19a1889f0
     rate: number | null; // Float
     sessionId: number | null; // Int
     state: number | null; // Int
@@ -3012,10 +2660,7 @@ export interface NexusGenFieldTypes {
     currencyId: number | null; // Int
     date: NexusGenScalars['DateTime'] | null; // DateTime
     id: number; // Int!
-<<<<<<< HEAD
-=======
     marketType: number | null; // Int
->>>>>>> 31d2253db118e89bcb0aae59dd06aee19a1889f0
     mmkSessionCurrency: NexusGenRootTypes['MmkSessionCurrency']; // MmkSessionCurrency!
     mmkTransaction: Array<NexusGenRootTypes['MmkTransaction'] | null> | null; // [MmkTransaction]
     rate: number | null; // Float
@@ -3025,22 +2670,13 @@ export interface NexusGenFieldTypes {
     tenorId: number | null; // Int
   }
   SessionRate: { // field return type
-<<<<<<< HEAD
-    date: NexusGenScalars['DateTime'] | null; // DateTime
-    fxSessionCurrency: NexusGenRootTypes['FxSessionCurrency']; // FxSessionCurrency!
-    id: number; // Int!
-    rate: number | null; // Float
-    sessionCurrency: NexusGenRootTypes['SessionCurrency']; // SessionCurrency!
-    sessionCurrencyId: number | null; // Int
-=======
-    currency: NexusGenRootTypes['Currency']; // Currency!
-    currencyId: number | null; // Int
     date: NexusGenScalars['DateTime'] | null; // DateTime
     fxSessionCurrency: NexusGenRootTypes['FxSessionCurrency']; // FxSessionCurrency!
     id: number; // Int!
     marketType: number | null; // Int
     rate: number | null; // Float
->>>>>>> 31d2253db118e89bcb0aae59dd06aee19a1889f0
+    sessionCurrency: NexusGenRootTypes['SessionCurrency']; // SessionCurrency!
+    sessionCurrencyId: number | null; // Int
     sessionId: number | null; // Int
     state: number | null; // Int
     transaction: NexusGenRootTypes['SpotTransaction']; // SpotTransaction!
@@ -3052,12 +2688,9 @@ export interface NexusGenFieldTypes {
   }
   SpotActiveMarketRate: { // field return type
     baned: boolean | null; // Boolean
-<<<<<<< HEAD
     baseCurrency: NexusGenRootTypes['Currency'] | null; // Currency
     baseCurrencyId: number | null; // Int
     baseCurrencyName: string | null; // String
-=======
->>>>>>> 31d2253db118e89bcb0aae59dd06aee19a1889f0
     buy: number | null; // Float
     created: NexusGenScalars['DateTime'] | null; // DateTime
     currency: NexusGenRootTypes['Currency'] | null; // Currency
@@ -3068,11 +2701,8 @@ export interface NexusGenFieldTypes {
     id: number | null; // Int
     lastLogin: NexusGenScalars['DateTime']; // DateTime!
     sell: number | null; // Float
-<<<<<<< HEAD
     sessionCurrency: NexusGenRootTypes['SessionCurrency'] | null; // SessionCurrency
     sessionCurrencyId: number | null; // Int
-=======
->>>>>>> 31d2253db118e89bcb0aae59dd06aee19a1889f0
     sessionId: number | null; // Int
     user: NexusGenRootTypes['User'] | null; // User
     userId: number | null; // Int
@@ -3081,27 +2711,19 @@ export interface NexusGenFieldTypes {
   }
   SpotBestDealers: { // field return type
     amount: number | null; // Int
-<<<<<<< HEAD
     baseCurrency: NexusGenRootTypes['Currency'] | null; // Currency
     baseCurrencyId: number | null; // Int
     baseCurrencyName: string | null; // String
     currency: NexusGenRootTypes['Currency'] | null; // Currency
     currencyId: number | null; // Int
     currencyName: string | null; // String
-=======
-    currency: NexusGenRootTypes['Currency'] | null; // Currency
-    currencyId: number | null; // Int
->>>>>>> 31d2253db118e89bcb0aae59dd06aee19a1889f0
     dealerId: number | null; // Int
     finished: boolean | null; // Boolean
     id: number | null; // Int
     marketType: number | null; // Int
     price: number | null; // Float
-<<<<<<< HEAD
     sessionCurrency: NexusGenRootTypes['SessionCurrency'] | null; // SessionCurrency
     sessionCurrencyId: number | null; // Int
-=======
->>>>>>> 31d2253db118e89bcb0aae59dd06aee19a1889f0
     sessionId: number | null; // Int
     sessionRateId: number | null; // Int
     time: NexusGenScalars['DateTime'] | null; // DateTime
@@ -3109,11 +2731,8 @@ export interface NexusGenFieldTypes {
     type: boolean | null; // Boolean
   }
   SpotBestMarketRate: { // field return type
-<<<<<<< HEAD
     baseCurrencyId: number | null; // Int
     baseCurrencyName: string | null; // String
-=======
->>>>>>> 31d2253db118e89bcb0aae59dd06aee19a1889f0
     buy: number | null; // Float
     currencyId: number | null; // Int
     currencyName: string | null; // String
@@ -3122,17 +2741,13 @@ export interface NexusGenFieldTypes {
     lastLogin: NexusGenScalars['DateTime'] | null; // DateTime
     market: number | null; // Int
     sell: number | null; // Float
-<<<<<<< HEAD
     sessionCurrencyId: number | null; // Int
-=======
->>>>>>> 31d2253db118e89bcb0aae59dd06aee19a1889f0
     sessionId: number | null; // Int
     type: boolean | null; // Boolean
     userId: number | null; // Int
     userSessionId: number | null; // Int
   }
   SpotBestRateHistory: { // field return type
-<<<<<<< HEAD
     baseCurrency: NexusGenRootTypes['Currency'] | null; // Currency
     baseCurrencyId: number | null; // Int
     baseCurrencyName: string | null; // String
@@ -3140,20 +2755,12 @@ export interface NexusGenFieldTypes {
     currency: NexusGenRootTypes['Currency'] | null; // Currency
     currencyId: number | null; // Int
     currencyName: string | null; // String
-=======
-    buy: number | null; // Float
-    currency: NexusGenRootTypes['Currency'] | null; // Currency
-    currencyId: number | null; // Int
->>>>>>> 31d2253db118e89bcb0aae59dd06aee19a1889f0
     id: number | null; // Int
     rate: NexusGenRootTypes['SpotRate'] | null; // SpotRate
     rateId: number | null; // Int
     sell: number | null; // Float
-<<<<<<< HEAD
     sessionCurrency: NexusGenRootTypes['SessionCurrency'] | null; // SessionCurrency
     sessionCurrencyId: number | null; // Int
-=======
->>>>>>> 31d2253db118e89bcb0aae59dd06aee19a1889f0
     type: boolean | null; // Boolean
     userSession: NexusGenRootTypes['UserSession'] | null; // UserSession
     userSessionId: number | null; // Int
@@ -3161,11 +2768,8 @@ export interface NexusGenFieldTypes {
   SpotBlotter: { // field return type
     action: boolean | null; // Boolean
     amount: number | null; // Float
-<<<<<<< HEAD
     baseCurrency: string | null; // String
     baseCurrencyId: number | null; // Int
-=======
->>>>>>> 31d2253db118e89bcb0aae59dd06aee19a1889f0
     buy: number | null; // Float
     currency: string | null; // String
     currencyId: number | null; // Int
@@ -3179,10 +2783,7 @@ export interface NexusGenFieldTypes {
     recipientId: number | null; // Int
     sell: number | null; // Float
     senderId: number | null; // Int
-<<<<<<< HEAD
     sessionCurrencyId: number | null; // Int
-=======
->>>>>>> 31d2253db118e89bcb0aae59dd06aee19a1889f0
     sessionId: number | null; // Int
     time: NexusGenScalars['DateTime'] | null; // DateTime
   }
@@ -3205,12 +2806,9 @@ export interface NexusGenFieldTypes {
   }
   SpotLastQuotation: { // field return type
     baned: boolean | null; // Boolean
-<<<<<<< HEAD
     baseCurrency: NexusGenRootTypes['Currency'] | null; // Currency
     baseCurrencyId: number | null; // Int
     baseCurrencyName: string | null; // String
-=======
->>>>>>> 31d2253db118e89bcb0aae59dd06aee19a1889f0
     buy: number | null; // Float
     created: NexusGenScalars['DateTime'] | null; // DateTime
     currency: NexusGenRootTypes['Currency'] | null; // Currency
@@ -3221,18 +2819,14 @@ export interface NexusGenFieldTypes {
     id: number | null; // Int
     lastLogin: NexusGenScalars['DateTime']; // DateTime!
     sell: number | null; // Float
-<<<<<<< HEAD
     sessionCurrency: NexusGenRootTypes['SessionCurrency'] | null; // SessionCurrency
     sessionCurrencyId: number | null; // Int
-=======
->>>>>>> 31d2253db118e89bcb0aae59dd06aee19a1889f0
     sessionId: number | null; // Int
     user: NexusGenRootTypes['User'] | null; // User
     userId: number | null; // Int
     userSession: NexusGenRootTypes['UserSession'] | null; // UserSession
     userSessionId: number | null; // Int
   }
-<<<<<<< HEAD
   SpotLastSessionRate: { // field return type
     baseCurrency: NexusGenRootTypes['Currency'] | null; // Currency
     baseCurrencyId: number | null; // Int
@@ -3250,9 +2844,6 @@ export interface NexusGenFieldTypes {
     baseCurrency: NexusGenRootTypes['Currency'] | null; // Currency
     baseCurrencyId: number | null; // Int
     baseCurrencyName: string | null; // String
-=======
-  SpotMarketRate: { // field return type
->>>>>>> 31d2253db118e89bcb0aae59dd06aee19a1889f0
     buy: number | null; // Float
     currency: NexusGenRootTypes['Currency'] | null; // Currency
     currencyId: number | null; // Int
@@ -3262,10 +2853,7 @@ export interface NexusGenFieldTypes {
     lastLogin: NexusGenScalars['DateTime'] | null; // DateTime
     market: number | null; // Int
     sell: number | null; // Float
-<<<<<<< HEAD
     sessionCurrencyId: number | null; // Int
-=======
->>>>>>> 31d2253db118e89bcb0aae59dd06aee19a1889f0
     sessionId: number | null; // Int
     type: boolean | null; // Boolean
     userId: number | null; // Int
@@ -3274,23 +2862,15 @@ export interface NexusGenFieldTypes {
   SpotPosition: { // field return type
     avgBuy: number | null; // Float
     avgSell: number | null; // Float
-<<<<<<< HEAD
     baseCurrencyId: number | null; // Int
-    baseCurrencyName: number | null; // Int
+    baseCurrencyName: string | null; // String
     currency: NexusGenRootTypes['Currency'] | null; // Currency
     currencyId: number | null; // Int
-    currencyName: number | null; // Int
+    currencyName: string | null; // String
     dynamicPnl: number | null; // Float
     id: number; // Int!
     position: number | null; // Float
     sessionCurrencyId: number | null; // Int
-=======
-    currency: NexusGenRootTypes['Currency'] | null; // Currency
-    currencyId: number | null; // Int
-    dynamicPnl: number | null; // Float
-    id: number; // Int!
-    position: number | null; // Float
->>>>>>> 31d2253db118e89bcb0aae59dd06aee19a1889f0
     sessionId: number | null; // Int
     staticPnl: number | null; // Float
     userSessionId: number | null; // Int
@@ -3306,29 +2886,18 @@ export interface NexusGenFieldTypes {
   SpotRate: { // field return type
     bestSpotRate: NexusGenRootTypes['BestSpotRate'][]; // [BestSpotRate!]!
     buy: number | null; // Float
-<<<<<<< HEAD
     deal: NexusGenRootTypes['DirectSpot'][]; // [DirectSpot!]!
     id: number; // Int!
     sell: number | null; // Float
     sessionCurrency: NexusGenRootTypes['SessionCurrency']; // SessionCurrency!
     sessionCurrencyId: number | null; // Int
-=======
-    currency: NexusGenRootTypes['Currency']; // Currency!
-    currencyId: number | null; // Int
-    deal: NexusGenRootTypes['DirectSpot'][]; // [DirectSpot!]!
-    id: number; // Int!
-    sell: number | null; // Float
->>>>>>> 31d2253db118e89bcb0aae59dd06aee19a1889f0
     userSession: NexusGenRootTypes['UserSession']; // UserSession!
     userSessionId: number | null; // Int
   }
   SpotRealBestMarket: { // field return type
     baned: boolean | null; // Boolean
-<<<<<<< HEAD
     baseCurrencyId: number | null; // Int
     baseCurrencyName: string | null; // String
-=======
->>>>>>> 31d2253db118e89bcb0aae59dd06aee19a1889f0
     buy: number | null; // Float
     created: NexusGenScalars['DateTime'] | null; // DateTime
     currencyId: number | null; // Int
@@ -3338,10 +2907,7 @@ export interface NexusGenFieldTypes {
     id: number | null; // Int
     lastLogin: NexusGenScalars['DateTime'] | null; // DateTime
     sell: number | null; // Float
-<<<<<<< HEAD
     sessionCurrencyId: number | null; // Int
-=======
->>>>>>> 31d2253db118e89bcb0aae59dd06aee19a1889f0
     sessionId: number | null; // Int
     type: boolean | null; // Boolean
     userId: number | null; // Int
@@ -3494,6 +3060,8 @@ export interface NexusGenFieldTypes {
   }
   UserSessionLogin: { // field return type
     id: string; // String!
+    markets: Array<NexusGenRootTypes['MarketSession'] | null> | null; // [MarketSession]
+    userSessionId: number | null; // Int
   }
 }
 
@@ -3633,10 +3201,7 @@ export interface NexusGenFieldTypeNames {
     cvLoanId: 'Int'
     id: 'Int'
     sell: 'Float'
-<<<<<<< HEAD
     sessionCurrencyId: 'Int'
-=======
->>>>>>> 31d2253db118e89bcb0aae59dd06aee19a1889f0
     sessionId: 'Int'
     spotAskId: 'Int'
     spotBidId: 'Int'
@@ -3652,20 +3217,12 @@ export interface NexusGenFieldTypeNames {
   }
   ForwardCorporate: { // field return type name
     amount: 'Float'
-<<<<<<< HEAD
-=======
-    currency: 'Currency'
-    currencyId: 'Int'
->>>>>>> 31d2253db118e89bcb0aae59dd06aee19a1889f0
     finished: 'Boolean'
     forwardCorporateDeal: 'ForwardCorporateDeal'
     id: 'Int'
     session: 'Session'
-<<<<<<< HEAD
     sessionCurrency: 'SessionCurrency'
     sessionCurrencyId: 'Int'
-=======
->>>>>>> 31d2253db118e89bcb0aae59dd06aee19a1889f0
     sessionId: 'Int'
     tenor: 'Tenor'
     tenorId: 'Int'
@@ -3684,17 +3241,12 @@ export interface NexusGenFieldTypeNames {
   }
   FwdBestDealers: { // field return type name
     amount: 'Float'
-<<<<<<< HEAD
     baseCurrency: 'Currency'
     baseCurrencyId: 'Int'
     baseCurrencyName: 'String'
     currency: 'Currency'
     currencyId: 'Int'
     currencyName: 'String'
-=======
-    currency: 'Currency'
-    currencyId: 'Int'
->>>>>>> 31d2253db118e89bcb0aae59dd06aee19a1889f0
     dealer: 'UserSession'
     dealerId: 'Int'
     deposit: 'Float'
@@ -3703,11 +3255,8 @@ export interface NexusGenFieldTypeNames {
     loan: 'Float'
     marketType: 'Int'
     price: 'Float'
-<<<<<<< HEAD
     sessionCurrency: 'SessionCurrency'
     sessionCurrencyId: 'Int'
-=======
->>>>>>> 31d2253db118e89bcb0aae59dd06aee19a1889f0
     sessionId: 'Int'
     spot: 'Float'
     tenor: 'Tenor'
@@ -3720,12 +3269,9 @@ export interface NexusGenFieldTypeNames {
   FwdBestMarketRate: { // field return type name
     ask: 'Float'
     baned: 'Boolean'
-<<<<<<< HEAD
     baseCurrency: 'Currency'
     baseCurrencyId: 'Int'
     baseCurrencyName: 'String'
-=======
->>>>>>> 31d2253db118e89bcb0aae59dd06aee19a1889f0
     bestFwdId: 'Int'
     bid: 'Float'
     created: 'DateTime'
@@ -3739,11 +3285,8 @@ export interface NexusGenFieldTypeNames {
     lastLogin: 'DateTime'
     market: 'Int'
     session: 'Session'
-<<<<<<< HEAD
     sessionCurrency: 'SessionCurrency'
     sessionCurrencyId: 'Int'
-=======
->>>>>>> 31d2253db118e89bcb0aae59dd06aee19a1889f0
     sessionId: 'Int'
     tenor: 'Tenor'
     tenorId: 'Int'
@@ -3754,7 +3297,6 @@ export interface NexusGenFieldTypeNames {
   }
   FwdBestRateHistory: { // field return type name
     ask: 'Float'
-<<<<<<< HEAD
     baseCurrency: 'Currency'
     baseCurrencyId: 'Int'
     baseCurrencyName: 'String'
@@ -3767,14 +3309,6 @@ export interface NexusGenFieldTypeNames {
     id: 'Int'
     sessionCurrency: 'SessionCurrency'
     sessionCurrencyId: 'Int'
-=======
-    bid: 'Float'
-    currency: 'Currency'
-    currencyId: 'Int'
-    fwdRate: 'FwdRate'
-    fwdRateId: 'Int'
-    id: 'Int'
->>>>>>> 31d2253db118e89bcb0aae59dd06aee19a1889f0
     sessionId: 'Int'
     tenor: 'Tenor'
     tenorId: 'Int'
@@ -3786,11 +3320,8 @@ export interface NexusGenFieldTypeNames {
     action: 'Boolean'
     amount: 'Float'
     ask: 'Float'
-<<<<<<< HEAD
     baseCurrency: 'String'
     baseCurrencyId: 'Int'
-=======
->>>>>>> 31d2253db118e89bcb0aae59dd06aee19a1889f0
     bid: 'Float'
     buy: 'Float'
     currency: 'String'
@@ -3815,10 +3346,7 @@ export interface NexusGenFieldTypeNames {
     sell: 'Float'
     sender: 'UserSession'
     senderId: 'Int'
-<<<<<<< HEAD
     sessionCurrencyId: 'Int'
-=======
->>>>>>> 31d2253db118e89bcb0aae59dd06aee19a1889f0
     sessionId: 'Int'
     spot: 'Float'
     tenor: 'Int'
@@ -3852,11 +3380,8 @@ export interface NexusGenFieldTypeNames {
   FwdFirstQuotation: { // field return type name
     ask: 'Float'
     baned: 'Boolean'
-<<<<<<< HEAD
     baseCurrencyId: 'Int'
     baseCurrencyName: 'String'
-=======
->>>>>>> 31d2253db118e89bcb0aae59dd06aee19a1889f0
     bid: 'Float'
     buy: 'Float'
     created: 'DateTime'
@@ -3870,10 +3395,7 @@ export interface NexusGenFieldTypeNames {
     lastLogin: 'DateTime'
     sell: 'Float'
     session: 'Session'
-<<<<<<< HEAD
     sessionCurrencyId: 'Int'
-=======
->>>>>>> 31d2253db118e89bcb0aae59dd06aee19a1889f0
     sessionId: 'Int'
     tenor: 'String'
     tenorId: 'Int'
@@ -3886,15 +3408,11 @@ export interface NexusGenFieldTypeNames {
     amount: 'Float'
     avgAsk: 'Float'
     avgBid: 'Float'
-<<<<<<< HEAD
     baseCurrencyId: 'Int'
     baseCurrencyName: 'String'
     currencyId: 'Int'
     currencyName: 'String'
     sessionCurrencyId: 'Int'
-=======
-    currencyId: 'Int'
->>>>>>> 31d2253db118e89bcb0aae59dd06aee19a1889f0
     sessionId: 'Int'
     tenorId: 'Int'
     usId: 'Int'
@@ -3902,11 +3420,8 @@ export interface NexusGenFieldTypeNames {
   FwdLastQuotation: { // field return type name
     ask: 'Float'
     baned: 'Boolean'
-<<<<<<< HEAD
     baseCurrencyId: 'Int'
     baseCurrencyName: 'String'
-=======
->>>>>>> 31d2253db118e89bcb0aae59dd06aee19a1889f0
     bid: 'Float'
     buy: 'Float'
     created: 'DateTime'
@@ -3919,10 +3434,7 @@ export interface NexusGenFieldTypeNames {
     id: 'Int'
     lastLogin: 'DateTime'
     sell: 'Float'
-<<<<<<< HEAD
     sessionCurrencyId: 'Int'
-=======
->>>>>>> 31d2253db118e89bcb0aae59dd06aee19a1889f0
     sessionId: 'Int'
     tenor: 'Int'
     tenorId: 'Int'
@@ -3934,11 +3446,8 @@ export interface NexusGenFieldTypeNames {
   FwdMarketRate: { // field return type name
     ask: 'Float'
     baned: 'Boolean'
-<<<<<<< HEAD
     baseCurrencyId: 'Int'
     baseCurrencyName: 'String'
-=======
->>>>>>> 31d2253db118e89bcb0aae59dd06aee19a1889f0
     bid: 'Float'
     buy: 'Float'
     created: 'DateTime'
@@ -3952,10 +3461,7 @@ export interface NexusGenFieldTypeNames {
     lastLogin: 'DateTime'
     market: 'Int'
     sell: 'Float'
-<<<<<<< HEAD
     sessionCurrencyId: 'Int'
-=======
->>>>>>> 31d2253db118e89bcb0aae59dd06aee19a1889f0
     sessionId: 'Int'
     tenor: 'Int'
     tenorId: 'Int'
@@ -3968,7 +3474,6 @@ export interface NexusGenFieldTypeNames {
   FwdPosition: { // field return type name
     avgAsk: 'Float'
     avgBid: 'Float'
-<<<<<<< HEAD
     baseCurrencyId: 'Int'
     baseCurrencyName: 'String'
     currencyId: 'Int'
@@ -3977,12 +3482,6 @@ export interface NexusGenFieldTypeNames {
     id: 'Int'
     position: 'Float'
     sessionCurrencyId: 'Int'
-=======
-    currencyId: 'Int'
-    dynamicPnl: 'Float'
-    id: 'Int'
-    position: 'Float'
->>>>>>> 31d2253db118e89bcb0aae59dd06aee19a1889f0
     sessionId: 'Int'
     staticPnl: 'Float'
     tenor: 'Tenor'
@@ -4004,20 +3503,13 @@ export interface NexusGenFieldTypeNames {
     bestFwdRate: 'BestFwdRate'
     bid: 'Float'
     buy: 'Float'
-<<<<<<< HEAD
-=======
-    currencyId: 'Int'
->>>>>>> 31d2253db118e89bcb0aae59dd06aee19a1889f0
     cvDeposit: 'Float'
     cvLoan: 'Float'
     date: 'DateTime'
     directForward: 'DirectForward'
     id: 'Int'
     sell: 'Float'
-<<<<<<< HEAD
     sessionCurrencyId: 'Int'
-=======
->>>>>>> 31d2253db118e89bcb0aae59dd06aee19a1889f0
     tenorId: 'Int'
     userSessionId: 'Int'
     vDeposit: 'Float'
@@ -4025,16 +3517,11 @@ export interface NexusGenFieldTypeNames {
   }
   FwdRateView: { // field return type name
     ask: 'Float'
-<<<<<<< HEAD
     baseCurrencyId: 'Int'
     baseCurrencyName: 'String'
     bid: 'Float'
     buy: 'Float'
-=======
-    bid: 'Float'
-    buy: 'Float'
     currency: 'Currency'
->>>>>>> 31d2253db118e89bcb0aae59dd06aee19a1889f0
     currencyId: 'Int'
     currencyName: 'String'
     cvDeposit: 'Float'
@@ -4042,14 +3529,9 @@ export interface NexusGenFieldTypeNames {
     date: 'DateTime'
     id: 'Int'
     sell: 'Float'
-<<<<<<< HEAD
     sessionCurrencyId: 'Int'
     sessionId: 'Int'
-    tenor: 'Int'
-=======
-    sessionId: 'Int'
     tenor: 'Tenor'
->>>>>>> 31d2253db118e89bcb0aae59dd06aee19a1889f0
     tenorId: 'Int'
     userSession: 'UserSession'
     userSessionId: 'Int'
@@ -4059,11 +3541,8 @@ export interface NexusGenFieldTypeNames {
   FwdRealBestMarket: { // field return type name
     ask: 'Float'
     baned: 'Boolean'
-<<<<<<< HEAD
     baseCurrencyId: 'Int'
     baseCurrencyName: 'String'
-=======
->>>>>>> 31d2253db118e89bcb0aae59dd06aee19a1889f0
     bid: 'Float'
     created: 'DateTime'
     currencyId: 'Int'
@@ -4072,10 +3551,7 @@ export interface NexusGenFieldTypeNames {
     fullname: 'String'
     id: 'Int'
     lastLogin: 'DateTime'
-<<<<<<< HEAD
     sessionCurrencyId: 'Int'
-=======
->>>>>>> 31d2253db118e89bcb0aae59dd06aee19a1889f0
     sessionId: 'Int'
     tenorId: 'Int'
     type: 'Boolean'
@@ -4104,17 +3580,12 @@ export interface NexusGenFieldTypeNames {
   FwdUserBlotter: { // field return type name
     action: 'Boolean'
     amount: 'Float'
-<<<<<<< HEAD
     baseCurrency: 'Currency'
     baseCurrencyId: 'Int'
     baseCurrencyName: 'String'
     currency: 'Currency'
     currencyId: 'Int'
     currencyName: 'String'
-=======
-    currency: 'Currency'
-    currencyId: 'Int'
->>>>>>> 31d2253db118e89bcb0aae59dd06aee19a1889f0
     id: 'Int'
     market: 'String'
     price: 'Float'
@@ -4122,11 +3593,8 @@ export interface NexusGenFieldTypeNames {
     recipientId: 'Int'
     sender: 'User'
     senderId: 'Int'
-<<<<<<< HEAD
     sessionCurrency: 'SessionCurrency'
     sessionCurrencyId: 'Int'
-=======
->>>>>>> 31d2253db118e89bcb0aae59dd06aee19a1889f0
     sessionId: 'Int'
     tenor: 'Tenor'
     tenorId: 'Int'
@@ -4139,14 +3607,10 @@ export interface NexusGenFieldTypeNames {
     avgBid: 'Float'
     bidCount: 'Float'
     currency: 'Currency'
-<<<<<<< HEAD
     currencyId: 'Int'
     id: 'Int'
     sessionCurrency: 'SessionCurrency'
     sessionCurrencyId: 'Int'
-=======
-    id: 'Int'
->>>>>>> 31d2253db118e89bcb0aae59dd06aee19a1889f0
     staticPnl: 'Float'
     tenor: 'Tenor'
     userSession: 'UserSession'
@@ -4575,11 +4039,7 @@ export interface NexusGenFieldTypeNames {
     addNegotiateMmk: 'NegotiateMmk'
     addNegotiateSpot: 'NegotiateSpot'
     addSession: 'Session'
-<<<<<<< HEAD
     addSessionCurrency: 'SpotLastSessionRate'
-=======
-    addSessionCurrency: 'SessionRate'
->>>>>>> 31d2253db118e89bcb0aae59dd06aee19a1889f0
     addSessionMmkRate: 'SessionMmkRate'
     addSessionRate: 'Boolean'
     addSpotCorporateDeal: 'SpotBestDealers'
@@ -4611,29 +4071,17 @@ export interface NexusGenFieldTypeNames {
     setNegotiateMmk: 'NegotiateMmk'
     setNegotiateSpot: 'NegotiateSpot'
     signInUser: 'AuthPayload'
-<<<<<<< HEAD
     signInUserCheck: 'UserSessionLogin'
     signOutUser: 'Token'
     signUpUser: 'User'
     updateSessionConfigLimit: 'Session'
     updateSessionCurrency: 'SessionRate'
-=======
-    signInUserCheck: 'Session'
-    signOutUser: 'Token'
-    signUpUser: 'User'
-    updateSessionConfigLimit: 'Session'
->>>>>>> 31d2253db118e89bcb0aae59dd06aee19a1889f0
     updateSpread: 'Spread'
     updateUser: 'AuthPayload'
   }
   NegotiateForward: { // field return type name
     amount: 'Float'
     buy: 'Float'
-<<<<<<< HEAD
-=======
-    currency: 'Currency'
-    currencyId: 'Int'
->>>>>>> 31d2253db118e89bcb0aae59dd06aee19a1889f0
     cvDeposit: 'Float'
     cvLoan: 'Float'
     date: 'DateTime'
@@ -4645,11 +4093,8 @@ export interface NexusGenFieldTypeNames {
     sell: 'Float'
     sender: 'UserSession'
     senderId: 'Int'
-<<<<<<< HEAD
     sessionCurrency: 'SessionCurrency'
     sessionCurrencyId: 'Int'
-=======
->>>>>>> 31d2253db118e89bcb0aae59dd06aee19a1889f0
     tenor: 'Tenor'
     tenorId: 'Int'
     transaction: 'FwdTransaction'
@@ -4720,23 +4165,16 @@ export interface NexusGenFieldTypeNames {
     allUsers: 'User'
     bestmarketBySession: 'BestMarketType'
     check: 'UserSession'
-<<<<<<< HEAD
     checkIfSessionCurrencyExist: 'SessionRate'
     getCurrency: 'Currency'
     getCurrencyBySession: 'Currency'
     getDefaultSessionCrossCurrency: 'SpotLastSessionRate'
+    getDefaultSessionCurrencies: 'SpotLastSessionRate'
     getFxsessionCurrencies: 'FxSessionCurrency'
     getMarket: 'Market'
     getMmksessionCurrencies: 'MmkSessionCurrency'
     getSessionCrossCurrency: 'SpotLastSessionRate'
     getSessionCurrency: 'SpotLastSessionRate'
-=======
-    getCurrency: 'Currency'
-    getCurrencyBySession: 'Currency'
-    getFxsessionCurrencies: 'FxSessionCurrency'
-    getMarket: 'Market'
-    getMmksessionCurrencies: 'MmkSessionCurrency'
->>>>>>> 31d2253db118e89bcb0aae59dd06aee19a1889f0
     getSessionRate: 'SessionRate'
     getTenors: 'Tenor'
     graphById: 'GraphData'
@@ -4752,10 +4190,6 @@ export interface NexusGenFieldTypeNames {
     loadFwdBlotter: 'FwdBlotter'
     loadFwdBlotterByCurrency: 'FwdBlotter'
     loadFwdCalls: 'FwdBestDealers'
-<<<<<<< HEAD
-=======
-    loadFwdCurrencies: 'Currency'
->>>>>>> 31d2253db118e89bcb0aae59dd06aee19a1889f0
     loadFwdMarketRate: 'FwdMarketRate'
     loadFwdMarketRateBySession: 'FwdMarketRate'
     loadFwdSessionCorporate: 'FwdBlotter'
@@ -4782,12 +4216,8 @@ export interface NexusGenFieldTypeNames {
     loadMySession: 'Session'
     loadMySessions: 'UserSession'
     loadSession: 'Session'
-<<<<<<< HEAD
-    loadSessionCurrencies: 'SessionRate'
-=======
     loadSessionCurrencies: 'Int'
->>>>>>> 31d2253db118e89bcb0aae59dd06aee19a1889f0
-    loadSessionCurrenciesByMarket: 'SessionRate'
+    loadSessionCurrenciesByMarket: 'SessionRates'
     loadSessionLimitById: 'Session'
     loadSessions: 'Session'
     loadSpotBestMarket: 'SpotBestMarketRate'
@@ -4816,10 +4246,7 @@ export interface NexusGenFieldTypeNames {
     rateBySession: 'MarketRateType'
     sessionCheck: 'UserSession'
     sessionCurrencies: 'UserSession'
-<<<<<<< HEAD
-=======
     sessionRateByMarketId: 'SessionRates'
->>>>>>> 31d2253db118e89bcb0aae59dd06aee19a1889f0
     userCalls: 'BlotterType'
     userTransactions: 'BlotterType'
     usersById: 'User'
@@ -4857,10 +4284,7 @@ export interface NexusGenFieldTypeNames {
     spread: 'Spread'
     startedPos: 'Int'
     starting: 'DateTime'
-<<<<<<< HEAD
-=======
     userSessionId: 'Int'
->>>>>>> 31d2253db118e89bcb0aae59dd06aee19a1889f0
     users: 'UserSession'
   }
   SessionCloseRate: { // field return type name
@@ -4874,7 +4298,6 @@ export interface NexusGenFieldTypeNames {
     pause: 'Boolean'
     playWithLimit: 'Boolean'
   }
-<<<<<<< HEAD
   SessionCurrency: { // field return type name
     baseCurrency: 'Currency'
     baseCurrencyId: 'Int'
@@ -4883,18 +4306,13 @@ export interface NexusGenFieldTypeNames {
     id: 'Int'
     sessionId: 'Int'
   }
-=======
->>>>>>> 31d2253db118e89bcb0aae59dd06aee19a1889f0
   SessionFwdRate: { // field return type name
     currency: 'Currency'
     currencyId: 'Int'
     cvRate: 'Float'
     date: 'DateTime'
     id: 'Int'
-<<<<<<< HEAD
-=======
     marketType: 'Int'
->>>>>>> 31d2253db118e89bcb0aae59dd06aee19a1889f0
     rate: 'Float'
     sessionId: 'Int'
     state: 'Int'
@@ -4907,10 +4325,7 @@ export interface NexusGenFieldTypeNames {
     currencyId: 'Int'
     date: 'DateTime'
     id: 'Int'
-<<<<<<< HEAD
-=======
     marketType: 'Int'
->>>>>>> 31d2253db118e89bcb0aae59dd06aee19a1889f0
     mmkSessionCurrency: 'MmkSessionCurrency'
     mmkTransaction: 'MmkTransaction'
     rate: 'Float'
@@ -4920,22 +4335,13 @@ export interface NexusGenFieldTypeNames {
     tenorId: 'Int'
   }
   SessionRate: { // field return type name
-<<<<<<< HEAD
-    date: 'DateTime'
-    fxSessionCurrency: 'FxSessionCurrency'
-    id: 'Int'
-    rate: 'Float'
-    sessionCurrency: 'SessionCurrency'
-    sessionCurrencyId: 'Int'
-=======
-    currency: 'Currency'
-    currencyId: 'Int'
     date: 'DateTime'
     fxSessionCurrency: 'FxSessionCurrency'
     id: 'Int'
     marketType: 'Int'
     rate: 'Float'
->>>>>>> 31d2253db118e89bcb0aae59dd06aee19a1889f0
+    sessionCurrency: 'SessionCurrency'
+    sessionCurrencyId: 'Int'
     sessionId: 'Int'
     state: 'Int'
     transaction: 'SpotTransaction'
@@ -4947,12 +4353,9 @@ export interface NexusGenFieldTypeNames {
   }
   SpotActiveMarketRate: { // field return type name
     baned: 'Boolean'
-<<<<<<< HEAD
     baseCurrency: 'Currency'
     baseCurrencyId: 'Int'
     baseCurrencyName: 'String'
-=======
->>>>>>> 31d2253db118e89bcb0aae59dd06aee19a1889f0
     buy: 'Float'
     created: 'DateTime'
     currency: 'Currency'
@@ -4963,11 +4366,8 @@ export interface NexusGenFieldTypeNames {
     id: 'Int'
     lastLogin: 'DateTime'
     sell: 'Float'
-<<<<<<< HEAD
     sessionCurrency: 'SessionCurrency'
     sessionCurrencyId: 'Int'
-=======
->>>>>>> 31d2253db118e89bcb0aae59dd06aee19a1889f0
     sessionId: 'Int'
     user: 'User'
     userId: 'Int'
@@ -4976,27 +4376,19 @@ export interface NexusGenFieldTypeNames {
   }
   SpotBestDealers: { // field return type name
     amount: 'Int'
-<<<<<<< HEAD
     baseCurrency: 'Currency'
     baseCurrencyId: 'Int'
     baseCurrencyName: 'String'
     currency: 'Currency'
     currencyId: 'Int'
     currencyName: 'String'
-=======
-    currency: 'Currency'
-    currencyId: 'Int'
->>>>>>> 31d2253db118e89bcb0aae59dd06aee19a1889f0
     dealerId: 'Int'
     finished: 'Boolean'
     id: 'Int'
     marketType: 'Int'
     price: 'Float'
-<<<<<<< HEAD
     sessionCurrency: 'SessionCurrency'
     sessionCurrencyId: 'Int'
-=======
->>>>>>> 31d2253db118e89bcb0aae59dd06aee19a1889f0
     sessionId: 'Int'
     sessionRateId: 'Int'
     time: 'DateTime'
@@ -5004,11 +4396,8 @@ export interface NexusGenFieldTypeNames {
     type: 'Boolean'
   }
   SpotBestMarketRate: { // field return type name
-<<<<<<< HEAD
     baseCurrencyId: 'Int'
     baseCurrencyName: 'String'
-=======
->>>>>>> 31d2253db118e89bcb0aae59dd06aee19a1889f0
     buy: 'Float'
     currencyId: 'Int'
     currencyName: 'String'
@@ -5017,17 +4406,13 @@ export interface NexusGenFieldTypeNames {
     lastLogin: 'DateTime'
     market: 'Int'
     sell: 'Float'
-<<<<<<< HEAD
     sessionCurrencyId: 'Int'
-=======
->>>>>>> 31d2253db118e89bcb0aae59dd06aee19a1889f0
     sessionId: 'Int'
     type: 'Boolean'
     userId: 'Int'
     userSessionId: 'Int'
   }
   SpotBestRateHistory: { // field return type name
-<<<<<<< HEAD
     baseCurrency: 'Currency'
     baseCurrencyId: 'Int'
     baseCurrencyName: 'String'
@@ -5035,20 +4420,12 @@ export interface NexusGenFieldTypeNames {
     currency: 'Currency'
     currencyId: 'Int'
     currencyName: 'String'
-=======
-    buy: 'Float'
-    currency: 'Currency'
-    currencyId: 'Int'
->>>>>>> 31d2253db118e89bcb0aae59dd06aee19a1889f0
     id: 'Int'
     rate: 'SpotRate'
     rateId: 'Int'
     sell: 'Float'
-<<<<<<< HEAD
     sessionCurrency: 'SessionCurrency'
     sessionCurrencyId: 'Int'
-=======
->>>>>>> 31d2253db118e89bcb0aae59dd06aee19a1889f0
     type: 'Boolean'
     userSession: 'UserSession'
     userSessionId: 'Int'
@@ -5056,11 +4433,8 @@ export interface NexusGenFieldTypeNames {
   SpotBlotter: { // field return type name
     action: 'Boolean'
     amount: 'Float'
-<<<<<<< HEAD
     baseCurrency: 'String'
     baseCurrencyId: 'Int'
-=======
->>>>>>> 31d2253db118e89bcb0aae59dd06aee19a1889f0
     buy: 'Float'
     currency: 'String'
     currencyId: 'Int'
@@ -5074,10 +4448,7 @@ export interface NexusGenFieldTypeNames {
     recipientId: 'Int'
     sell: 'Float'
     senderId: 'Int'
-<<<<<<< HEAD
     sessionCurrencyId: 'Int'
-=======
->>>>>>> 31d2253db118e89bcb0aae59dd06aee19a1889f0
     sessionId: 'Int'
     time: 'DateTime'
   }
@@ -5100,12 +4471,9 @@ export interface NexusGenFieldTypeNames {
   }
   SpotLastQuotation: { // field return type name
     baned: 'Boolean'
-<<<<<<< HEAD
     baseCurrency: 'Currency'
     baseCurrencyId: 'Int'
     baseCurrencyName: 'String'
-=======
->>>>>>> 31d2253db118e89bcb0aae59dd06aee19a1889f0
     buy: 'Float'
     created: 'DateTime'
     currency: 'Currency'
@@ -5116,18 +4484,14 @@ export interface NexusGenFieldTypeNames {
     id: 'Int'
     lastLogin: 'DateTime'
     sell: 'Float'
-<<<<<<< HEAD
     sessionCurrency: 'SessionCurrency'
     sessionCurrencyId: 'Int'
-=======
->>>>>>> 31d2253db118e89bcb0aae59dd06aee19a1889f0
     sessionId: 'Int'
     user: 'User'
     userId: 'Int'
     userSession: 'UserSession'
     userSessionId: 'Int'
   }
-<<<<<<< HEAD
   SpotLastSessionRate: { // field return type name
     baseCurrency: 'Currency'
     baseCurrencyId: 'Int'
@@ -5145,9 +4509,6 @@ export interface NexusGenFieldTypeNames {
     baseCurrency: 'Currency'
     baseCurrencyId: 'Int'
     baseCurrencyName: 'String'
-=======
-  SpotMarketRate: { // field return type name
->>>>>>> 31d2253db118e89bcb0aae59dd06aee19a1889f0
     buy: 'Float'
     currency: 'Currency'
     currencyId: 'Int'
@@ -5157,10 +4518,7 @@ export interface NexusGenFieldTypeNames {
     lastLogin: 'DateTime'
     market: 'Int'
     sell: 'Float'
-<<<<<<< HEAD
     sessionCurrencyId: 'Int'
-=======
->>>>>>> 31d2253db118e89bcb0aae59dd06aee19a1889f0
     sessionId: 'Int'
     type: 'Boolean'
     userId: 'Int'
@@ -5169,23 +4527,15 @@ export interface NexusGenFieldTypeNames {
   SpotPosition: { // field return type name
     avgBuy: 'Float'
     avgSell: 'Float'
-<<<<<<< HEAD
     baseCurrencyId: 'Int'
-    baseCurrencyName: 'Int'
+    baseCurrencyName: 'String'
     currency: 'Currency'
     currencyId: 'Int'
-    currencyName: 'Int'
+    currencyName: 'String'
     dynamicPnl: 'Float'
     id: 'Int'
     position: 'Float'
     sessionCurrencyId: 'Int'
-=======
-    currency: 'Currency'
-    currencyId: 'Int'
-    dynamicPnl: 'Float'
-    id: 'Int'
-    position: 'Float'
->>>>>>> 31d2253db118e89bcb0aae59dd06aee19a1889f0
     sessionId: 'Int'
     staticPnl: 'Float'
     userSessionId: 'Int'
@@ -5201,29 +4551,18 @@ export interface NexusGenFieldTypeNames {
   SpotRate: { // field return type name
     bestSpotRate: 'BestSpotRate'
     buy: 'Float'
-<<<<<<< HEAD
     deal: 'DirectSpot'
     id: 'Int'
     sell: 'Float'
     sessionCurrency: 'SessionCurrency'
     sessionCurrencyId: 'Int'
-=======
-    currency: 'Currency'
-    currencyId: 'Int'
-    deal: 'DirectSpot'
-    id: 'Int'
-    sell: 'Float'
->>>>>>> 31d2253db118e89bcb0aae59dd06aee19a1889f0
     userSession: 'UserSession'
     userSessionId: 'Int'
   }
   SpotRealBestMarket: { // field return type name
     baned: 'Boolean'
-<<<<<<< HEAD
     baseCurrencyId: 'Int'
     baseCurrencyName: 'String'
-=======
->>>>>>> 31d2253db118e89bcb0aae59dd06aee19a1889f0
     buy: 'Float'
     created: 'DateTime'
     currencyId: 'Int'
@@ -5233,10 +4572,7 @@ export interface NexusGenFieldTypeNames {
     id: 'Int'
     lastLogin: 'DateTime'
     sell: 'Float'
-<<<<<<< HEAD
     sessionCurrencyId: 'Int'
-=======
->>>>>>> 31d2253db118e89bcb0aae59dd06aee19a1889f0
     sessionId: 'Int'
     type: 'Boolean'
     userId: 'Int'
@@ -5389,6 +4725,8 @@ export interface NexusGenFieldTypeNames {
   }
   UserSessionLogin: { // field return type name
     id: 'String'
+    markets: 'MarketSession'
+    userSessionId: 'Int'
   }
 }
 
@@ -5444,13 +4782,8 @@ export interface NexusGenArgTypes {
     }
     addNegotiateFwd: { // args
       amount: number; // Float!
-<<<<<<< HEAD
       senderId: number; // Int!
       sessionCurrencyId: number; // Int!
-=======
-      currencyId: number; // Int!
-      senderId: number; // Int!
->>>>>>> 31d2253db118e89bcb0aae59dd06aee19a1889f0
       tenorId: number; // Int!
     }
     addNegotiateMmk: { // args
@@ -5461,26 +4794,15 @@ export interface NexusGenArgTypes {
     }
     addNegotiateSpot: { // args
       amount: number; // Float!
-<<<<<<< HEAD
       senderId: number; // Int!
       sessionCurrencyId: number; // Int!
-=======
-      currencyId: number; // Int!
-      senderId: number; // Int!
->>>>>>> 31d2253db118e89bcb0aae59dd06aee19a1889f0
     }
     addSession: { // args
       data: NexusGenInputs['SessionCreateInput']; // SessionCreateInput!
     }
     addSessionCurrency: { // args
-<<<<<<< HEAD
       data?: Array<NexusGenInputs['SessionRateInput'] | null> | null; // [SessionRateInput]
       sid: number; // Int!
-=======
-      cid: number; // Int!
-      sid: number; // Int!
-      value: number; // Float!
->>>>>>> 31d2253db118e89bcb0aae59dd06aee19a1889f0
     }
     addSessionMmkRate: { // args
       data?: Array<NexusGenInputs['InputMmkRate'] | null> | null; // [InputMmkRate]
@@ -5495,27 +4817,16 @@ export interface NexusGenArgTypes {
       price: number; // Float!
     }
     addSpotDirectTransaction: { // args
-<<<<<<< HEAD
       sessionCurrencyId: number; // Int!
-=======
-      currencyId: number; // Int!
->>>>>>> 31d2253db118e89bcb0aae59dd06aee19a1889f0
       spotRateId: number; // Int!
       type: boolean; // Boolean!
     }
     addUserFwdRate: { // args
       buy: number; // Float!
-<<<<<<< HEAD
       cvDeposit: number; // Float!
       cvLoan: number; // Float!
       sell: number; // Float!
       sessionCurrencyId: number; // Int!
-=======
-      currencyId: number; // Int!
-      cvDeposit: number; // Float!
-      cvLoan: number; // Float!
-      sell: number; // Float!
->>>>>>> 31d2253db118e89bcb0aae59dd06aee19a1889f0
       tenorId: number; // Int!
       vDeposit: number; // Float!
       vLoan: number; // Float!
@@ -5545,11 +4856,7 @@ export interface NexusGenArgTypes {
     }
     createFwdCorporate: { // args
       amount: number; // Int!
-<<<<<<< HEAD
       sessionCurrencyId: number; // Int!
-=======
-      currencyId: number; // Int!
->>>>>>> 31d2253db118e89bcb0aae59dd06aee19a1889f0
       sessionId: number; // Int!
       tenorId: number; // Int!
       type: boolean; // Boolean!
@@ -5571,11 +4878,7 @@ export interface NexusGenArgTypes {
     }
     createSpotCorporate: { // args
       amount: number; // Int!
-<<<<<<< HEAD
       sessionCurrencyId: number; // Int!
-=======
-      currencyId: number; // Int!
->>>>>>> 31d2253db118e89bcb0aae59dd06aee19a1889f0
       sessionId: number; // Int!
       type: boolean; // Boolean!
     }
@@ -5641,15 +4944,12 @@ export interface NexusGenArgTypes {
       amount?: number | null; // Int
       sessionId: number; // Int!
     }
-<<<<<<< HEAD
     updateSessionCurrency: { // args
       baseCurrencyId: number; // Int!
       cid: number; // Int!
       sid: number; // Int!
       value: number; // Float!
     }
-=======
->>>>>>> 31d2253db118e89bcb0aae59dd06aee19a1889f0
     updateSpread: { // args
       sid: number; // Int!
       value: number; // Int!
@@ -5676,7 +4976,6 @@ export interface NexusGenArgTypes {
       marketId?: number | null; // Int
       tenorId?: number | null; // Int
     }
-<<<<<<< HEAD
     checkIfSessionCurrencyExist: { // args
       baseCurrencyId: number; // Int!
       currencyId: number; // Int!
@@ -5693,26 +4992,21 @@ export interface NexusGenArgTypes {
       currencyId: number; // Int!
       sessionId: number; // Int!
     }
-=======
-    getCurrencyBySession: { // args
-      id?: number | null; // Int
+    getDefaultSessionCurrencies: { // args
+      sessionId: number; // Int!
     }
->>>>>>> 31d2253db118e89bcb0aae59dd06aee19a1889f0
     getFxsessionCurrencies: { // args
       id?: number | null; // Int
     }
     getMmksessionCurrencies: { // args
       id?: number | null; // Int
     }
-<<<<<<< HEAD
     getSessionCrossCurrency: { // args
       sessionId: number; // Int!
     }
     getSessionCurrency: { // args
       sessionId: number; // Int!
     }
-=======
->>>>>>> 31d2253db118e89bcb0aae59dd06aee19a1889f0
     getSessionRate: { // args
       sessionId?: number | null; // Int
     }
@@ -5744,7 +5038,6 @@ export interface NexusGenArgTypes {
       id: number; // Int!
     }
     loadFairValue: { // args
-<<<<<<< HEAD
       sessionCurrencyId: number; // Int!
     }
     loadFairValueByTenor: { // args
@@ -5753,16 +5046,6 @@ export interface NexusGenArgTypes {
     }
     loadFwdBestMarket: { // args
       sessionCurrencyId?: number | null; // Int
-=======
-      currencyId: number; // Int!
-    }
-    loadFairValueByTenor: { // args
-      currencyId: number; // Int!
-      tenorId: number; // Int!
-    }
-    loadFwdBestMarket: { // args
-      currencyId?: number | null; // Int
->>>>>>> 31d2253db118e89bcb0aae59dd06aee19a1889f0
     }
     loadFwdBlotterByCurrency: { // args
       currencyId: number; // Int!
@@ -5770,19 +5053,11 @@ export interface NexusGenArgTypes {
       tenorId: number; // Int!
     }
     loadFwdMarketRate: { // args
-<<<<<<< HEAD
       sessionCurrencyId?: number | null; // Int
       tenorId?: number | null; // Int
     }
     loadFwdMarketRateBySession: { // args
       sessionCurrencyId?: number | null; // Int
-=======
-      currencyId?: number | null; // Int
-      tenorId?: number | null; // Int
-    }
-    loadFwdMarketRateBySession: { // args
-      currencyId?: number | null; // Int
->>>>>>> 31d2253db118e89bcb0aae59dd06aee19a1889f0
       sessionId?: number | null; // Int
       tenorId?: number | null; // Int
     }
@@ -5796,11 +5071,7 @@ export interface NexusGenArgTypes {
       action?: boolean | null; // Boolean
     }
     loadFwdUserRate: { // args
-<<<<<<< HEAD
       sessionCurrencyId?: number | null; // Int
-=======
-      currencyId?: number | null; // Int
->>>>>>> 31d2253db118e89bcb0aae59dd06aee19a1889f0
     }
     loadFwdUserRateById: { // args
       userSessionId?: number | null; // Int
@@ -5854,17 +5125,10 @@ export interface NexusGenArgTypes {
       sessionId: number; // Int!
     }
     loadSpotMarketRate: { // args
-<<<<<<< HEAD
       sessionCurrencyId: number; // Int!
     }
     loadSpotMarketRateBySession: { // args
       sessionCurrencyId?: number | null; // Int
-=======
-      currencyId: number; // Int!
-    }
-    loadSpotMarketRateBySession: { // args
-      currencyId?: number | null; // Int
->>>>>>> 31d2253db118e89bcb0aae59dd06aee19a1889f0
       sessionId?: number | null; // Int
     }
     loadSpotSessionCorporate: { // args
@@ -5877,11 +5141,7 @@ export interface NexusGenArgTypes {
       userSessionId?: number | null; // Int
     }
     loadUserFwdPositionByTenor: { // args
-<<<<<<< HEAD
       sessionCurrencyId: number; // Int!
-=======
-      currencyId: number; // Int!
->>>>>>> 31d2253db118e89bcb0aae59dd06aee19a1889f0
       tenorId: number; // Int!
     }
     loadUserMmkPositionByTenor: { // args
@@ -5889,11 +5149,7 @@ export interface NexusGenArgTypes {
       tenorId: number; // Int!
     }
     loadUserSpotPositionByCurrency: { // args
-<<<<<<< HEAD
       sessionCurrencyId?: number | null; // Int
-=======
-      currencyId?: number | null; // Int
->>>>>>> 31d2253db118e89bcb0aae59dd06aee19a1889f0
     }
     rateBySession: { // args
       currencyId?: number | null; // Int
@@ -5901,13 +5157,10 @@ export interface NexusGenArgTypes {
       marketId?: number | null; // Int
       tenorId?: number | null; // Int
     }
-<<<<<<< HEAD
-=======
     sessionRateByMarketId: { // args
       id: number; // Int!
       marketId: number; // Int!
     }
->>>>>>> 31d2253db118e89bcb0aae59dd06aee19a1889f0
     userCalls: { // args
       id: number; // Int!
       marketId: number; // Int!
@@ -5957,17 +5210,10 @@ export interface NexusGenArgTypes {
       sessionId: number; // Int!
     }
     subscribeFairValue: { // args
-<<<<<<< HEAD
       sessionCurrencyId: number; // Int!
     }
     subscribeFwdRate: { // args
       sessionCurrencyId: number; // Int!
-=======
-      currencyId: number; // Int!
-    }
-    subscribeFwdRate: { // args
-      currencyId: number; // Int!
->>>>>>> 31d2253db118e89bcb0aae59dd06aee19a1889f0
       tenorId: number; // Int!
     }
     subscribeLimitConfig: { // args
@@ -5981,11 +5227,7 @@ export interface NexusGenArgTypes {
       tenorId: number; // Int!
     }
     subscribeSpotRate: { // args
-<<<<<<< HEAD
       sessionCurrencyId: number; // Int!
-=======
-      currencyId: number; // Int!
->>>>>>> 31d2253db118e89bcb0aae59dd06aee19a1889f0
     }
   }
 }
@@ -5996,10 +5238,7 @@ export interface NexusGenAbstractTypeMembers {
   BlotterType: "FwdBlotter" | "MmkBlotter" | "SpotBlotter"
   ConfigType: "SessionConfig" | "Spread"
   MarketRateType: "FwdMarketRate" | "MmkMarketRate" | "SpotMarketRate"
-<<<<<<< HEAD
-=======
   SessionRates: "SessionFwdRate" | "SessionMmkRate" | "SessionRate"
->>>>>>> 31d2253db118e89bcb0aae59dd06aee19a1889f0
   TraderType: "FwdTrader" | "MmkTrader" | "SpotTrader"
 }
 
@@ -6020,11 +5259,7 @@ export type NexusGenUnionNames = keyof NexusGenUnions;
 
 export type NexusGenObjectsUsingAbstractStrategyIsTypeOf = never;
 
-<<<<<<< HEAD
-export type NexusGenAbstractsUsingStrategyResolveType = "BestDealers" | "BestMarketType" | "BlotterType" | "ConfigType" | "MarketRateType" | "TraderType";
-=======
 export type NexusGenAbstractsUsingStrategyResolveType = "BestDealers" | "BestMarketType" | "BlotterType" | "ConfigType" | "MarketRateType" | "SessionRates" | "TraderType";
->>>>>>> 31d2253db118e89bcb0aae59dd06aee19a1889f0
 
 export type NexusGenFeaturesConfig = {
   abstractTypeStrategies: {

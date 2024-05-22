@@ -478,7 +478,7 @@ UNION
      JOIN "SessionRate" s ON (t."sessionRateId" = s.id)
      JOIN "Session" se ON (s."sessionId" = se.id)
      JOIN "SessionCurrencyView" scv ON (s."sessionCurrencyId" = scv.id)
-     JOIN "SessionCurrencyView" sc ON (se."defaultCurrencyId" = sc."baseCurrencyId" AND se.id = sc."sessionId" AND scv."baseCurrencyId" = sc."currencyId" )
+     JOIN "SessionCurrencyView" sc ON (se."defaultCurrencyId" = sc."currencyId" AND se.id = sc."sessionId" AND scv."baseCurrencyId" = sc."baseCurrencyId" )
      JOIN "SessionRate" sr ON (se.id = sr."sessionId" AND sc.id = sr."sessionCurrencyId");
      -- END CHANGE --
 

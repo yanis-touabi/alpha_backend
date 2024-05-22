@@ -651,8 +651,8 @@ CREATE OR REPLACE VIEW public."SpotPosition" AS  SELECT row_number() OVER () AS 
            FROM "SpotUserScore"
 			 JOIN "SessionCurrencyView" sc ON ("SpotUserScore"."currencyId" = sc."currencyId")
              JOIN "UserSession" us ON (("SpotUserScore"."userSessionId" = "UserSession".id))
-             JOIN "Session" s ON ((s.id = us."sessionId" ))
-             where (s."defaultCurrencyId" = sc."baseCurrencyId")) b ON ((a."usId" = b."usId") AND (a."currencyId" = b."currencyId")));
+             JOIN "Session" s ON ((s.id = us."sessionId" ))) b ON ((a."usId" = b."usId") AND (a."currencyId" = b."currencyId")))
+    GROUP BY (a."sessionId", a."sessionCurre");
 
 
 CREATE OR REPLACE VIEW public."SpotRank" AS  SELECT row_number() OVER (PARTITION BY a."sessionId" ORDER BY (b."staticPnl" + a."dynamicPnl") DESC) AS rank,

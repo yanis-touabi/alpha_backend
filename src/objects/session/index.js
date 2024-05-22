@@ -1,5 +1,5 @@
 const dayjs = require('dayjs')
-const { objectType, enumType, unionType } = require('nexus')
+const { objectType, enumType, unionType, list } = require('nexus')
 
 /**
  * Represents a super user in the system.
@@ -1119,7 +1119,19 @@ const UserSessionLogin = objectType({
   name: 'UserSessionLogin',
   definition(t) {
     t.nonNull.string('id')
-    // t.list('markets ')
+    t.int('userSessionId')
+    // t.list.field('markets', { type: 'Market' })
+    t.list.field('markets', {
+      type: 'MarketSession',
+      resolve: async (parent, _, context) => {
+        return await context.prisma.marketSession.findMany({
+          where: { sessionId: parent.sessionId || undefined },
+        })
+        // return await context.prisma.market.findMany({
+        //   where: { id: marketSession.marketId || undefined },
+        // })
+      },
+    })
   },
 })
 

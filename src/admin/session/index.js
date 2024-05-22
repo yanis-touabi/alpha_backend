@@ -416,20 +416,44 @@ const Mutation = objectType({
         let value = null
 
         for (let i = 0; i < data.length; i++) {
-          const sessionCurrencyId = data[i].sessionCurrencyId
+          const currencyId = data[i].currencyId
+          const baseCurrencyId = session.defaultCurrencyId
+          let sessionCurrency = null
+          const spotRate = data[i].spotRate
           const mmkRate = data[i].mmkRate
 
           // get the sessionCurrency
-          const sessionCurrency =
-            await context.prisma.sessionCurrency.findUnique({
-              where: {
-                id: sessionCurrencyId,
+          sessionCurrency = await context.prisma.sessionCurrency.findUnique({
+            where: {
+              sessionId_currencyId_baseCurrencyId: {
+                sessionId: args.sid,
+                currencyId: currencyId,
+                baseCurrencyId: baseCurrencyId,
+              },
+            },
+          })
+
+          if (!sessionCurrency && currencyId !== session.defaultCurrencyId) {
+            sessionCurrency = await context.prisma.sessionCurrency.create({
+              data: {
+                sessionId: args.sid,
+                baseCurrencyId: baseCurrencyId,
+                currencyId: currencyId,
               },
             })
+            value = await context.prisma.sessionRate.create({
+              data: {
+                rate: spotRate,
+                sessionCurrencyId: sessionCurrency.id,
+                sessionId: args.sid,
+              },
+            })
+          }
+
           const tenors = await context.prisma.tenor.findMany({})
           let item = tenors.map((tenor, i) => ({
             rate: mmkRate,
-            currencyId: sessionCurrency.currencyId,
+            currencyId: currencyId,
             sessionId: args.sid,
             tenorId: tenor.id,
           }))
@@ -451,7 +475,6 @@ const Mutation = objectType({
           data: new_market,
         })
 
-        console.log('new market added successfully', new_market)
         return new_market ? true : false
       },
     })

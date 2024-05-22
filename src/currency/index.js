@@ -22,8 +22,6 @@ const Mutation = extendType({
       resolve: async (_, args, context) => {
         const { sid, data } = args
 
-        console.log('this is the data', data)
-
         if (data.length === 0) {
           throw new Error('You must provide at least one exchange rate.')
         }
@@ -111,8 +109,6 @@ const Mutation = extendType({
           ),
         )
 
-        console.log('tani hna !!!')
-        console.log('indertedRates', insertedRates)
         return insertedRates
       },
     })
@@ -125,7 +121,6 @@ const Mutation = extendType({
         sid: nonNull(intArg()),
       },
       resolve: async (_, args, context) => {
-        console.log('rani hna')
         // create a new instance in Session Currency
         const sessionCurrency = await context.prisma.sessionCurrency.findUnique(
           {
@@ -235,7 +230,6 @@ const Query = extendType({
           currencies.unshift(defaultCurrency)
         }
 
-        console.log(currencies)
         return currencies
       },
     })

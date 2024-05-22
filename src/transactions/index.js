@@ -23,6 +23,7 @@ const Query = extendType({
             id: 'asc',
           },
         })
+        console.log('value', value)
         return value.map((v) => {
           if (v.senderId == user) {
             return {

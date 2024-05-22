@@ -366,7 +366,7 @@ const updateSpotScore = async ({
           },
         }),
       )
-      if (currencyId2 != defaultCurrencyId) {
+      if (data2 && currencyId2 !== defaultCurrencyId) {
         let pnl = (data2.avgSell - price) * amount
         if (pnl > 0) pnl = pnl * market
         prisma.spotUserScore.update({
@@ -403,7 +403,7 @@ const updateSpotScore = async ({
           },
         }),
       )
-      if (currencyId2 != defaultCurrencyId) {
+      if (data2 && currencyId2 !== defaultCurrencyId) {
         let pnl = (price - data2.avgBuy) * amount
         if (pnl > 0) pnl = pnl * market
         query.push(
