@@ -469,8 +469,6 @@ const Mutation = extendType({
         ),
       },
       resolve: async (_parent, args, context) => {
-        console.log('args', args)
-        //console.log(args)
         const hashedPassword = args.data.pass
         try {
           const user = await context.prisma.user.create({

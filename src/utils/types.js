@@ -632,10 +632,11 @@ const updateUsersGame = async ({
         sessionId: sessionId,
       },
       select: {
+        id: true,
         sessionId: true,
       },
     })
-  ).map((v) => v.sessionId)
+  ).map((v) => v.id)
   const data = []
   if (marketId == 1) {
     const rate = await prisma.spotLastSessionRate.findMany({

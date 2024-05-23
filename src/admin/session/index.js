@@ -590,14 +590,12 @@ const initGame = async ({
       }),
     )
   } else if (market == 2) {
-    console.log('currencyId', currencyId)
     const rate = await prisma.fwdLastSessionRate.findMany({
       where: {
         sessionId: sessionId,
         currencyId: currencyId,
       },
     })
-    console.log('fwdLastSessionRate', rate)
     const item = rate.flatMap((rateObj) =>
       userSessionsId.map((userSessionId) => ({
         avgBid: rateObj.rate,
