@@ -547,7 +547,7 @@ const initGame = async ({
   userSessionsId,
   sessionId,
   sessionCurrencyId,
-  currencyId,
+  currencyId = null,
 }) => {
   const data = []
   if (market == 1) {
@@ -560,7 +560,7 @@ const initGame = async ({
     let item = userSessionsId.map((userSessionId, i) => ({
       avgSell: rate.rate,
       avgBuy: rate.rate,
-      currencyId: currencyId,
+      sessionCurrencyId: sessionCurrencyId,
       userSessionId: userSessionId,
     }))
     data.push(
@@ -593,14 +593,14 @@ const initGame = async ({
     const rate = await prisma.fwdLastSessionRate.findMany({
       where: {
         sessionId: sessionId,
-        currencyId: currencyId,
+        sessionCurrencyId: sessionCurrencyId,
       },
     })
     const item = rate.flatMap((rateObj) =>
       userSessionsId.map((userSessionId) => ({
         avgBid: rateObj.rate,
         avgAsk: rateObj.rate,
-        currencyId: currencyId,
+        sessionCurrencyId: sessionCurrencyId,
         userSessionId: userSessionId,
         tenorId: rateObj.tenorId,
       })),

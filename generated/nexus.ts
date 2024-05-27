@@ -384,12 +384,12 @@ export interface NexusGenObjects {
     action?: boolean | null; // Boolean
     amount?: number | null; // Float
     ask?: number | null; // Float
-    baseCurrency?: string | null; // String
     baseCurrencyId?: number | null; // Int
+    baseCurrencyName?: string | null; // String
     bid?: number | null; // Float
     buy?: number | null; // Float
-    currency?: string | null; // String
     currencyId?: number | null; // Int
+    currencyName?: string | null; // String
     cvDeposit?: number | null; // Float
     cvLoan?: number | null; // Float
     deposit?: number | null; // Float
@@ -1655,12 +1655,12 @@ export interface NexusGenFieldTypes {
     action: boolean | null; // Boolean
     amount: number | null; // Float
     ask: number | null; // Float
-    baseCurrency: string | null; // String
     baseCurrencyId: number | null; // Int
+    baseCurrencyName: string | null; // String
     bid: number | null; // Float
     buy: number | null; // Float
-    currency: string | null; // String
     currencyId: number | null; // Int
+    currencyName: string | null; // String
     cvDeposit: number | null; // Float
     cvLoan: number | null; // Float
     deposit: number | null; // Float
@@ -3320,12 +3320,12 @@ export interface NexusGenFieldTypeNames {
     action: 'Boolean'
     amount: 'Float'
     ask: 'Float'
-    baseCurrency: 'String'
     baseCurrencyId: 'Int'
+    baseCurrencyName: 'String'
     bid: 'Float'
     buy: 'Float'
-    currency: 'String'
     currencyId: 'Int'
+    currencyName: 'String'
     cvDeposit: 'Float'
     cvLoan: 'Float'
     deposit: 'Float'
@@ -5048,8 +5048,8 @@ export interface NexusGenArgTypes {
       sessionCurrencyId?: number | null; // Int
     }
     loadFwdBlotterByCurrency: { // args
-      currencyId: number; // Int!
       isHedged: boolean; // Boolean!
+      sessionCurrencyId: number; // Int!
       tenorId: number; // Int!
     }
     loadFwdMarketRate: { // args

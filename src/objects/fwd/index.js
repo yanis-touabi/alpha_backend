@@ -1530,6 +1530,49 @@ const FwdRealBestMarket = objectType({
   },
 })
 
+const FwdUserScoreView = objectType({
+  name: 'FwdUserScoreView',
+  definition(t) {
+    t.nonNull.int('id')
+    t.float('avgAsk')
+    t.float('avgBid')
+    t.float('staticPnl')
+    t.float('askCount')
+    t.float('bidCount')
+    t.int('amount')
+    t.int('currencyId')
+    t.int('userSessionId')
+    t.int('tenorId')
+
+    t.field('currency', {
+      type: 'Currency',
+      resolve: (parent, _, context) => {
+        return context.prisma.currency.findUnique({
+          where: { id: parent.currencyId },
+        })
+      },
+    })
+
+    t.field('userSession', {
+      type: 'UserSession',
+      resolve: (parent, _, context) => {
+        return context.prisma.userSession.findUnique({
+          where: { id: parent.userSessionId },
+        })
+      },
+    })
+
+    t.field('tenor', {
+      type: 'Tenor',
+      resolve: (parent, _, context) => {
+        return context.prisma.tenor.findUnique({
+          where: { id: parent.tenorId },
+        })
+      },
+    })
+  },
+})
+
 module.exports = {
   // tables
   FwdRate,
@@ -1559,4 +1602,5 @@ module.exports = {
   FwdCentralRate,
   FwdRealBestMarket,
   SessionFwdRate,
+  FwdUserScoreView,
 }

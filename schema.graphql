@@ -335,12 +335,12 @@ type FwdBlotter {
   action: Boolean
   amount: Float
   ask: Float
-  baseCurrency: String
   baseCurrencyId: Int
+  baseCurrencyName: String
   bid: Float
   buy: Float
-  currency: String
   currencyId: Int
+  currencyName: String
   cvDeposit: Float
   cvLoan: Float
   deposit: Float
@@ -1302,7 +1302,7 @@ type Query {
   loadFairValueByTenor(sessionCurrencyId: Int!, tenorId: Int!): FairValue
   loadFwdBestMarket(sessionCurrencyId: Int): [FwdBestMarketRate!]!
   loadFwdBlotter: [FwdBlotter!]!
-  loadFwdBlotterByCurrency(currencyId: Int!, isHedged: Boolean!, tenorId: Int!): [FwdBlotter!]!
+  loadFwdBlotterByCurrency(isHedged: Boolean!, sessionCurrencyId: Int!, tenorId: Int!): [FwdBlotter!]!
   loadFwdCalls: [FwdBestDealers!]!
   loadFwdMarketRate(sessionCurrencyId: Int, tenorId: Int): [FwdMarketRate!]!
   loadFwdMarketRateBySession(sessionCurrencyId: Int, sessionId: Int, tenorId: Int): [FwdMarketRate!]!

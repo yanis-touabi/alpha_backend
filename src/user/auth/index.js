@@ -854,7 +854,6 @@ const Mutation = extendType({
             userSessionId: userSession.id,
             sessionId: sessionId.id,
             markets: sessionId.markets.map((v) => v.market),
-            defaultCurrencyId: sessionId.defaultCurrencyId,
           })
         }
         return userSession
@@ -1024,13 +1023,7 @@ function getJwtRefreshToken(sub, email) {
   }
 }
 
-const initGame = async ({
-  prisma,
-  markets = [],
-  userSessionId,
-  sessionId,
-  defaultCurrencyId,
-}) => {
+const initGame = async ({ prisma, markets = [], userSessionId, sessionId }) => {
   const data = []
   for (let i = 0; i < markets.length; i++) {
     const v = markets[i]
@@ -1042,13 +1035,11 @@ const initGame = async ({
       })
       let item = rate
         .map((v, i) => {
-          if (v.baseCurrencyId == defaultCurrencyId) {
-            return {
-              avgBuy: v.rate,
-              avgSell: v.rate,
-              currencyId: v.currencyId,
-              userSessionId: userSessionId,
-            }
+          return {
+            avgBuy: v.rate,
+            avgSell: v.rate,
+            currencyId: v.sessionCurrencyId,
+            userSessionId: userSessionId,
           }
         })
         .filter(Boolean) // Filter out undefined values
@@ -1068,14 +1059,12 @@ const initGame = async ({
       })
       let item = rate
         .map((v, i) => {
-          if (v.baseCurrencyId == defaultCurrencyId) {
-            return {
-              avgAsk: v.rate,
-              avgBid: v.rate,
-              currencyId: v.currencyId,
-              userSessionId: userSessionId,
-              tenorId: v.tenorId,
-            }
+          return {
+            avgAsk: v.rate,
+            avgBid: v.rate,
+            currencyId: v.sessionCurrencyId,
+            userSessionId: userSessionId,
+            tenorId: v.tenorId,
           }
         })
         .filter(Boolean) // Filter out undefined values

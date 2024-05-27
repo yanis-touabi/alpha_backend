@@ -142,19 +142,19 @@ model UserSession {
 }
 
 model SpotUserScore {
-  id            Int          @id @default(autoincrement())
-  avgBuy        Float        @default(0)
-  avgSell       Float        @default(0)
-  staticPnl     Float        @default(0)
-  buyCount      Float        @default(0)
-  sellCount     Float        @default(0)
-  amount        Int          @default(0)
-  userSession   UserSession? @relation(fields: [userSessionId], references: [id])
-  userSessionId Int?
-  currency      Currency?    @relation(fields: [currencyId], references: [id])
-  currencyId    Int?
+  id                Int              @id @default(autoincrement())
+  avgBuy            Float            @default(0)
+  avgSell           Float            @default(0)
+  staticPnl         Float            @default(0)
+  buyCount          Float            @default(0)
+  sellCount         Float            @default(0)
+  amount            Int              @default(0)
+  sessionCurrencyId Int?
+  userSessionId     Int?
+  userSession       UserSession?     @relation(fields: [userSessionId], references: [id])
+  sessionCurrency   SessionCurrency? @relation(fields: [sessionCurrencyId], references: [id])
 
-  @@unique([userSessionId, currencyId])
+  @@unique([userSessionId, sessionCurrencyId])
 }
 
 model News {
@@ -210,8 +210,6 @@ model Currency {
   MmkUserScore        MmkUserScore[]
   SessionCurrency     SessionCurrency[] @relation("currency")
   SessionBaseCurrency SessionCurrency[] @relation("baseCurrency")
-  SpotUserScore       SpotUserScore[]
-  FwdUserScore        FwdUserScore[]
 }
 
 model SessionCurrency {
@@ -229,6 +227,8 @@ model SessionCurrency {
   ForwardCorporate ForwardCorporate[]
   negotiateForward NegotiateForward[]
   fwdRate          FwdRate[]
+  SpotUserScore    SpotUserScore[]
+  FwdUserScore     FwdUserScore[]
 
   @@unique([sessionId, currencyId, baseCurrencyId])
 }
@@ -550,21 +550,21 @@ model MmkCorporateDeal {
 //******************************** BEGIN FORWARD ************************//
 
 model FwdUserScore {
-  id            Int          @id @default(autoincrement())
-  avgAsk        Float        @default(0)
-  avgBid        Float        @default(0)
-  staticPnl     Float        @default(0)
-  askCount      Float        @default(0)
-  bidCount      Float        @default(0)
-  amount        Int          @default(0)
-  userSessionId Int?
-  currencyId    Int?
-  tenorId       Int?
-  userSession   UserSession? @relation(fields: [userSessionId], references: [id])
-  currency      Currency?    @relation(fields: [currencyId], references: [id])
-  tenor         Tenor?       @relation(fields: [tenorId], references: [id])
+  id                Int              @id @default(autoincrement())
+  avgAsk            Float            @default(0)
+  avgBid            Float            @default(0)
+  staticPnl         Float            @default(0)
+  askCount          Float            @default(0)
+  bidCount          Float            @default(0)
+  amount            Int              @default(0)
+  userSessionId     Int?
+  sessionCurrencyId Int?
+  tenorId           Int?
+  userSession       UserSession?     @relation(fields: [userSessionId], references: [id])
+  sessionCurrency   SessionCurrency? @relation(fields: [sessionCurrencyId], references: [id])
+  tenor             Tenor?           @relation(fields: [tenorId], references: [id])
 
-  @@unique([userSessionId, currencyId, tenorId])
+  @@unique([userSessionId, sessionCurrencyId, tenorId])
 }
 
 // begin Change
@@ -843,6 +843,18 @@ view SpotFirstQuotation {
   sessionId         Int
 }
 
+view SpotUserScoreView {
+  id            Int   @unique
+  avgBuy        Float
+  avgSell       Float
+  staticPnl     Float
+  buyCount      Float
+  sellCount     Float
+  amount        Int
+  currencyId    Int?
+  userSessionId Int?
+}
+
 view SpotActiveMarketRate {
   id                Int      @unique
   buy               Float
@@ -1007,6 +1019,19 @@ view SpotDynamicRate {
 }
 
 /// ******************************* FWD VIEWS *******************************///
+
+view FwdUserScoreView {
+  id            Int   @unique
+  avgAsk        Float
+  avgBid        Float
+  staticPnl     Float
+  askCount      Float
+  bidCount      Float
+  amount        Int
+  userSessionId Int?
+  currencyId    Int?
+  tenorId       Int?
+}
 
 view FwdRateView {
   id                Int      @unique
