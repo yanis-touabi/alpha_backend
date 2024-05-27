@@ -1367,15 +1367,17 @@ view RealForwardRate {
 // }
 
 view FwdLastSessionRate {
-  id         Int      @unique
-  rate       Float
-  vRate      Float
-  cvRate     Float
-  state      Int
-  sessionId  Int
-  currencyId Int
-  tenorId    Int
-  date       DateTime
+  id                Int      @unique
+  rate              Float
+  vRate             Float
+  cvRate            Float
+  state             Int
+  sessionId         Int
+  sessionCurrencyId Int
+  baseCurrencyId    Int
+  currencyId        Int
+  tenorId           Int
+  date              DateTime
 }
 
 view FwdBlotterHedge {

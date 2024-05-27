@@ -132,13 +132,8 @@ useServer(
   10_000,
 )
 
-<<<<<<< HEAD
 httpServer.listen(4000, async () => {
   // setInterval(logout, 4000)
-=======
-httpServer.listen(4001, async () => {
-  setInterval(logout, 4001)
->>>>>>> 31d2253db118e89bcb0aae59dd06aee19a1889f0
 })
 
 const logout = async () => {

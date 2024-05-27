@@ -8,7 +8,6 @@ const {
   list,
 } = require('nexus')
 const { updateUsersGame } = require('../utils/types')
-const { or } = require('graphql-shield')
 
 const Mutation = extendType({
   type: 'Mutation',
@@ -63,7 +62,7 @@ const Mutation = extendType({
               })
             }
 
-            sessionRateToInsert.push({
+            await sessionRateToInsert.push({
               sessionId: sid,
               rate,
               sessionCurrencyId: sessionCurrency.id,
@@ -84,6 +83,23 @@ const Mutation = extendType({
 
         const insertedRate = []
 
+        // get the UserSession that are inside the Session
+        const userSessions = await context.prisma.userSession.findMany({
+          where: {
+            sessionId: sid,
+            login: true,
+          },
+        })
+
+        const list_userSession = []
+
+        userSessions.map(async (userSession) => {
+          list_userSession.push(userSession.id)
+        })
+
+        let sessionRate = null
+        let spotPosition = []
+
         // Update users' game and fetch inserted rates
         const insertedRates = await Promise.all(
           sessionCurrencies.map(
@@ -98,13 +114,41 @@ const Mutation = extendType({
                 })
               }
 
-              return context.prisma.spotLastSessionRate.findFirst({
+              sessionRate = await context.prisma.spotLastSessionRate.findFirst({
                 where: {
                   sessionId: sid,
-                  currencyId,
-                  baseCurrencyId,
+                  sessionCurrencyId: sessionCurrencyId,
                 },
               })
+
+              try {
+                await context.pubsub.publish('SESSION_RATE', {
+                  data: sessionRate,
+                })
+              } catch (e) {
+                console.log('sessionRate e', e)
+              }
+
+              spotPosition = await context.prisma.spotPosition.findMany({
+                where: {
+                  sessionId: sid,
+                  baseCurrencyId: baseCurrencyId,
+                  currencyId: currencyId,
+                  userSessionId: {
+                    in: list_userSession,
+                  },
+                },
+              })
+
+              try {
+                await context.pubsub.publish('SPOT_POSITION', {
+                  data: spotPosition,
+                })
+              } catch (e) {
+                console.log('spotPosition e', e)
+              }
+
+              return sessionRate
             },
           ),
         )

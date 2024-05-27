@@ -168,7 +168,9 @@ const Subscription = subscriptionType({
         const session = getSocketSession(ctx)
         return pipe(
           ctx.pubsub.asyncIterator('SESSION_RATE'),
-          map((payload) => payload.data),
+          map((payload) => {
+            return payload.data
+          }),
           filter((payload) => {
             return payload.sessionId == session.id
           }),
@@ -206,7 +208,7 @@ const Subscription = subscriptionType({
             return payload.data
           }),
           filter((payload) => {
-            return payload[0].sessionId == session.id
+            return payload[0]?.sessionId == session.id
           }),
         )
       },

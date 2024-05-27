@@ -1070,8 +1070,8 @@ const initGame = async ({
         .map((v, i) => {
           if (v.baseCurrencyId == defaultCurrencyId) {
             return {
-              avgBuy: v.rate,
-              avgSell: v.rate,
+              avgAsk: v.rate,
+              avgBid: v.rate,
               currencyId: v.currencyId,
               userSessionId: userSessionId,
               tenorId: v.tenorId,
@@ -1079,10 +1079,9 @@ const initGame = async ({
           }
         })
         .filter(Boolean) // Filter out undefined values
-
       if (item.length > 0) {
         data.push(
-          prisma.spotUserScore.createMany({
+          prisma.fwdUserScore.createMany({
             data: item,
           }),
         )

@@ -168,6 +168,12 @@ const HedgedMutation = extendType({
           },
         })
 
+        const session = await context.prisma.fwdBlotter.findUnique({
+          where: {
+            id: blotter.sessionId,
+          },
+        })
+
         // get the fairValue
         const fairValue = await context.prisma.fairValue.findFirst({
           where: {
@@ -313,7 +319,8 @@ const HedgedMutation = extendType({
             ],
             price: spotBlotter.action ? spotBlotter.sell : spotBlotter.buy,
             amount: spotBlotter.amount,
-            currencyId: spotBlotter.currencyId,
+            sessionCurrencyId: spotBlotter.sessionCurrencyId,
+            defaultCurrencyId: session.defaultCurrencyId,
             market: 1,
           })
         }
@@ -442,6 +449,12 @@ const HedgedMutation = extendType({
             },
           })
 
+          const session = await context.prisma.session.findUnique({
+            where: {
+              id: blotter.sessionId,
+            },
+          })
+
           // get the fairValue
           const fairValue = await context.prisma.fairValue.findFirst({
             where: {
@@ -566,7 +579,8 @@ const HedgedMutation = extendType({
               ],
               price: spotBlotter.action ? spotBlotter.sell : spotBlotter.buy,
               amount: spotBlotter.amount,
-              currencyId: spotBlotter.currencyId,
+              sessionCurrencyId: spotBlotter.sessionCurrencyId,
+              defaultCurrencyId: session.defaultCurrencyId,
               market: 1,
             })
           }

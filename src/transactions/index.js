@@ -65,7 +65,7 @@ const Query = extendType({
     t.nonNull.list.nonNull.field('loadFwdBlotterByCurrency', {
       type: 'FwdBlotter',
       args: {
-        currencyId: nonNull(intArg()),
+        sessionCurrencyId: nonNull(intArg()),
         tenorId: nonNull(intArg()),
         isHedged: nonNull(booleanArg()),
       },
@@ -81,7 +81,7 @@ const Query = extendType({
                 recipientId: user,
               },
             ],
-            currencyId: args.currencyId,
+            sessionCurrencyId: args.sessionCurrencyId,
             tenorId: args.tenorId,
             isHedged: args.isHedged,
           },

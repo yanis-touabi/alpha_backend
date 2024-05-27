@@ -450,6 +450,8 @@ CREATE OR REPLACE VIEW public."FwdLastSessionRate" AS  SELECT row_number() OVER 
     mc1.rate AS "cvRate",
     sp.state,
     mc1."sessionId",
+    sp."sessionCurrencyId",
+    sp."baseCurrencyId",
     mc1."currencyId",
     mc1."tenorId",
     now() AS date
@@ -457,7 +459,7 @@ CREATE OR REPLACE VIEW public."FwdLastSessionRate" AS  SELECT row_number() OVER 
      JOIN "Session" s ON ((s.id = mc1."sessionId")))
      JOIN "Tenor" t ON ((mc1."tenorId" = t.id)))
      JOIN "MmkLastSessionRate" mc2 ON (((mc2."currencyId" = s."defaultCurrencyId") AND (mc1."sessionId" = mc2."sessionId") AND (mc1."tenorId" = mc2."tenorId"))))
-     JOIN "SpotLastSessionRate" sp ON (((mc1."currencyId" = sp."currencyId") AND (mc1."sessionId" = sp."sessionId"))));
+     JOIN "SpotLastSessionRate" sp ON (((mc1."currencyId" = sp."currencyId") AND (mc1."sessionId" = sp."sessionId") AND (s."defaultCurrencyId"=sp."baseCurrencyId"))));
 
 CREATE OR REPLACE VIEW public."FwdFullUserDynamicView" AS  SELECT a."userSessionId" AS "usId",
     (s."startedPos" + (a.amount)::double precision) AS amount,
@@ -473,7 +475,7 @@ CREATE OR REPLACE VIEW public."FwdFullUserDynamicView" AS  SELECT a."userSession
    FROM ("FwdUserScore" a
      JOIN "UserSession" us ON (us.id = a."userSessionId")
      JOIN "Session" s ON (us."sessionId" = s.id)
-     JOIN "SessionCurrencyView" sc ON (a."currencyId" = sc."currencyId"))
+     JOIN "SessionCurrencyView" sc ON (a."currencyId" = sc."currencyId") AND (sc."sessionId"=s.id) )
    WHERE (s."defaultCurrencyId" = sc."baseCurrencyId");
 
 CREATE OR REPLACE VIEW public."FwdLastQuotation" AS  SELECT m.id,
@@ -645,8 +647,8 @@ CREATE OR REPLACE VIEW public."FwdPosition" AS  SELECT row_number() OVER () AS i
             "FwdUserScore"."avgBid"
            FROM ("FwdUserScore"
              JOIN "UserSession" ON (("FwdUserScore"."userSessionId" = "UserSession".id)))
-		  	 JOIN "SessionCurrencyView" sc ON ("FwdUserScore"."currencyId" = sc."currencyId")
 		  	 JOIN "Session" s ON (s.id="UserSession"."sessionId")
+		  	 JOIN "SessionCurrencyView" sc ON ("FwdUserScore"."currencyId" = sc."currencyId" AND (sc."sessionId"=s.id))
 		   WHERE s."defaultCurrencyId"=sc."baseCurrencyId") b ON (((a."usId" = b."usId") AND (a."currencyId" = b."currencyId") AND (a."tenorId" = b."tenorId"))));
 
 CREATE OR REPLACE VIEW public."FwdRank" AS  SELECT row_number() OVER (PARTITION BY a."sessionId" ORDER BY (b."staticPnl" + a."dynamicPnl") DESC) AS rank,
