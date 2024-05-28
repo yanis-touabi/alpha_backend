@@ -646,6 +646,22 @@ type FwdUserScore {
   userSession: UserSession
 }
 
+type FwdUserScoreView {
+  amount: Int
+  askCount: Float
+  avgAsk: Float
+  avgBid: Float
+  bidCount: Float
+  currency: Currency
+  currencyId: Int
+  id: Int!
+  staticPnl: Float
+  tenor: Tenor
+  tenorId: Int
+  userSession: UserSession
+  userSessionId: Int
+}
+
 type FxSessionCurrency {
   currency: Currency!
   currencyId: Int!
@@ -1465,12 +1481,13 @@ input SessionCurrencyInput {
 
 type SessionFwdRate {
   currency: Currency!
-  currencyId: Int
   cvRate: Float
   date: DateTime
   id: Int!
   marketType: Int
   rate: Float
+  sessionCurrency: SessionCurrency!
+  sessionCurrencyId: Int
   sessionId: Int
   state: Int
   tenor: Tenor!
@@ -1817,6 +1834,20 @@ type SpotTransactionRate {
   sessionRateId: Int
   time: DateTime
   type: Boolean
+}
+
+type SpotUserScoreView {
+  amount: Int
+  avgBuy: Float
+  avgSell: Float
+  buyCount: Float
+  currency: Currency
+  currencyId: Int
+  id: Int!
+  sellCount: Float
+  staticPnl: Float
+  userSession: UserSession
+  userSessionId: Int
 }
 
 type Spread {

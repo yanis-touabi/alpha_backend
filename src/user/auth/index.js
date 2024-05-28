@@ -1038,7 +1038,7 @@ const initGame = async ({ prisma, markets = [], userSessionId, sessionId }) => {
           return {
             avgBuy: v.rate,
             avgSell: v.rate,
-            currencyId: v.sessionCurrencyId,
+            sessionCurrencyId: v.sessionCurrencyId,
             userSessionId: userSessionId,
           }
         })
@@ -1062,7 +1062,7 @@ const initGame = async ({ prisma, markets = [], userSessionId, sessionId }) => {
           return {
             avgAsk: v.rate,
             avgBid: v.rate,
-            currencyId: v.sessionCurrencyId,
+            sessionCurrencyId: v.sessionCurrencyId,
             userSessionId: userSessionId,
             tenorId: v.tenorId,
           }

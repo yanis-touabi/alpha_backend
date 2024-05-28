@@ -33,11 +33,13 @@ const Mutation = extendType({
       },
       resolve: async (_, args, context) => {
         // get the session
-        const session = context.prisma.session.findUnique({
+        const session = await context.prisma.session.findUnique({
           where: {
             id: args.sessionId,
           },
         })
+
+        console.log('session', session)
 
         // Create a new Transaction
         const sessionRate = await context.prisma.spotLastSessionRate.findFirst({
@@ -103,7 +105,7 @@ const Mutation = extendType({
           id: 0,
         })
 
-        const delayInMilliseconds = 20000 // 60 seconds
+        const delayInMilliseconds = 10000 // 60 seconds
 
         setTimeout(async () => {
           // Update the "finished" field to true after the delay
@@ -142,12 +144,13 @@ const Mutation = extendType({
               defaultCurrencyId: session.defaultCurrencyId,
               market: 1,
             })
-            context.pubsub.publish('SPOT_BLOTTER', {
+
+            await context.pubsub.publish('SPOT_BLOTTER', {
               data: blotter,
               senderId: blotter.recipientId,
             })
 
-            context.pubsub.publish('ADMIN_BLOTTER', {
+            await context.pubsub.publish('ADMIN_BLOTTER', {
               data: blotter,
               marketId: 1,
             })

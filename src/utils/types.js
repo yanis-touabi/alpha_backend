@@ -319,33 +319,59 @@ const updateSpotScore = async ({
   const queries = []
   for (let i = 0; i < usersId.length; i++) {
     const user = usersId[i]
+    let sessionCurrency = null
+    let sessionCurrency2 = null
+    let data2 = null
+    let shouldInsert = false
 
-    const sessionCurrency = await prisma.sessionCurrency.findUnique({
+    sessionCurrency = await prisma.sessionCurrency.findUnique({
       where: {
         id: sessionCurrencyId,
       },
     })
 
-    const currencyId1 = sessionCurrency.currencyId
-    const currencyId2 = sessionCurrency.baseCurrencyId
+    if (sessionCurrency.baseCurrencyId !== defaultCurrencyId) {
+      sessionCurrency = await prisma.sessionCurrency.findUnique({
+        where: {
+          sessionId_currencyId_baseCurrencyId: {
+            sessionId: sessionCurrency.sessionId,
+            baseCurrencyId: defaultCurrencyId,
+            currencyId: sessionCurrency.baseCurrencyId,
+          },
+        },
+      })
+      sessionCurrency2 = await prisma.sessionCurrency.findUnique({
+        where: {
+          sessionId_currencyId_baseCurrencyId: {
+            sessionId: sessionCurrency.sessionId,
+            baseCurrencyId: defaultCurrencyId,
+            currencyId: sessionCurrency.currencyId,
+          },
+        },
+      })
+
+      shouldInsert = true
+    }
 
     const data1 = await prisma.spotUserScore.findUnique({
       where: {
-        userSessionId_currencyId: {
+        userSessionId_sessionCurrencyId: {
           userSessionId: user.id,
-          currencyId: currencyId1,
+          sessionCurrencyId: sessionCurrency.id,
         },
       },
     })
 
-    const data2 = await prisma.spotUserScore.findUnique({
-      where: {
-        userSessionId_currencyId: {
-          userSessionId: user.id,
-          currencyId: currencyId2,
+    if (shouldInsert) {
+      data2 = await prisma.spotUserScore.findUnique({
+        where: {
+          userSessionId_sessionCurrencyId: {
+            userSessionId: user.id,
+            sessionCurrencyId: sessionCurrency2?.id,
+          },
         },
-      },
-    })
+      })
+    }
 
     if (user.type) {
       let pnl = (price - data1.avgBuy) * amount
@@ -366,7 +392,7 @@ const updateSpotScore = async ({
           },
         }),
       )
-      if (data2 && currencyId2 !== defaultCurrencyId) {
+      if (data2 && shouldInsert) {
         let pnl = (data2.avgSell - price) * amount
         if (pnl > 0) pnl = pnl * market
         prisma.spotUserScore.update({
@@ -403,7 +429,7 @@ const updateSpotScore = async ({
           },
         }),
       )
-      if (data2 && currencyId2 !== defaultCurrencyId) {
+      if (data2 && shouldInsert) {
         let pnl = (price - data2.avgBuy) * amount
         if (pnl > 0) pnl = pnl * market
         query.push(
@@ -507,35 +533,61 @@ const updateFwdScore = async ({
   const queries = []
   for (let i = 0; i < usersId.length; i++) {
     const user = usersId[i]
+    let sessionCurrency = null
+    let sessionCurrency2 = null
+    let data2 = null
+    let shouldInsert = false
 
-    const sessionCurrency = await prisma.sessionCurrency.findUnique({
+    sessionCurrency = await prisma.sessionCurrency.findUnique({
       where: {
         id: sessionCurrencyId,
       },
     })
 
-    const currencyId1 = sessionCurrency.currencyId
-    const currencyId2 = sessionCurrency.baseCurrencyId
+    if (sessionCurrency.baseCurrencyId !== defaultCurrencyId) {
+      sessionCurrency = await prisma.sessionCurrency.findUnique({
+        where: {
+          sessionId_currencyId_baseCurrencyId: {
+            sessionId: sessionCurrency.sessionId,
+            baseCurrencyId: defaultCurrencyId,
+            currencyId: sessionCurrency.baseCurrencyId,
+          },
+        },
+      })
+      sessionCurrency2 = await prisma.sessionCurrency.findUnique({
+        where: {
+          sessionId_currencyId_baseCurrencyId: {
+            sessionId: sessionCurrency.sessionId,
+            baseCurrencyId: defaultCurrencyId,
+            currencyId: sessionCurrency.currencyId,
+          },
+        },
+      })
+
+      shouldInsert = true
+    }
 
     const data1 = await prisma.fwdUserScore.findUnique({
       where: {
-        userSessionId_currencyId_tenorId: {
+        userSessionId_sessionCurrencyId_tenorId: {
           userSessionId: user.id,
-          currencyId: currencyId1,
+          sessionCurrencyId: sessionCurrency.id,
           tenorId: tenorId,
         },
       },
     })
 
-    const data2 = await prisma.fwdUserScore.findUnique({
-      where: {
-        userSessionId_currencyId_tenorId: {
-          userSessionId: user.id,
-          currencyId: currencyId2,
-          tenorId: tenorId,
+    if (sessionCurrency2) {
+      data2 = await prisma.fwdUserScore.findUnique({
+        where: {
+          userSessionId_sessionCurrencyId_tenorId: {
+            userSessionId: user.id,
+            sessionCurrencyId: sessionCurrency2?.id,
+            tenorId: tenorId,
+          },
         },
-      },
-    })
+      })
+    }
 
     if (user.type) {
       let pnl = (price - data1.avgAsk) * amount
@@ -556,7 +608,7 @@ const updateFwdScore = async ({
           },
         }),
       )
-      if (data2 && currencyId2 != defaultCurrencyId) {
+      if (data2 && shouldInsert) {
         let pnl = (data2.avgSell - price) * amount
         if (pnl > 0) pnl = pnl * market
         prisma.fwdUserScore.update({
@@ -593,11 +645,11 @@ const updateFwdScore = async ({
           },
         }),
       )
-      if (data2 && currencyId2 != defaultCurrencyId) {
+      if (data2 && shouldInsert) {
         let pnl = (price - data2.avgBuy) * amount
         if (pnl > 0) pnl = pnl * market
         query.push(
-          prisma.spotUserScore.update({
+          prisma.fwdUserScore.update({
             where: {
               id: data2.id,
             },
@@ -623,7 +675,6 @@ const updateUsersGame = async ({
   prisma,
   sessionId,
   marketId,
-  currencyId,
   sessionCurrencyId = null,
 }) => {
   const userSessionIds = (
@@ -651,7 +702,7 @@ const updateUsersGame = async ({
         item.push({
           avgBuy: v.rate,
           avgSell: v.rate,
-          currencyId: v.currencyId,
+          sessionCurrencyId: v.sessionCurrencyId,
           userSessionId: userSessionId,
         })
       })
@@ -674,7 +725,7 @@ const updateUsersGame = async ({
         item.push({
           avgAsk: v.rate,
           avgBid: v.rate,
-          currencyId: v.currencyId,
+          sessionCurrencyId: v.sessionCurrencyId,
           userSessionId: userSessionId,
           tenorId: v.tenorId,
         })

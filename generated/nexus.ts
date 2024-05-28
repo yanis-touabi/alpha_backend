@@ -640,6 +640,18 @@ export interface NexusGenObjects {
     sessionCurrencyId?: number | null; // Int
     staticPnl?: number | null; // Float
   }
+  FwdUserScoreView: { // root type
+    amount?: number | null; // Int
+    askCount?: number | null; // Float
+    avgAsk?: number | null; // Float
+    avgBid?: number | null; // Float
+    bidCount?: number | null; // Float
+    currencyId?: number | null; // Int
+    id: number; // Int!
+    staticPnl?: number | null; // Float
+    tenorId?: number | null; // Int
+    userSessionId?: number | null; // Int
+  }
   FxSessionCurrency: { // root type
     currencyId: number; // Int!
     id: number; // Int!
@@ -1076,11 +1088,11 @@ export interface NexusGenObjects {
     sessionId?: number | null; // Int
   }
   SessionFwdRate: { // root type
-    currencyId?: number | null; // Int
     cvRate?: number | null; // Float
     date?: NexusGenScalars['DateTime'] | null; // DateTime
     id: number; // Int!
     rate?: number | null; // Float
+    sessionCurrencyId?: number | null; // Int
     sessionId?: number | null; // Int
     state?: number | null; // Int
     tenorId?: number | null; // Int
@@ -1321,6 +1333,17 @@ export interface NexusGenObjects {
     sessionRateId?: number | null; // Int
     time?: NexusGenScalars['DateTime'] | null; // DateTime
     type?: boolean | null; // Boolean
+  }
+  SpotUserScoreView: { // root type
+    amount?: number | null; // Int
+    avgBuy?: number | null; // Float
+    avgSell?: number | null; // Float
+    buyCount?: number | null; // Float
+    currencyId?: number | null; // Int
+    id: number; // Int!
+    sellCount?: number | null; // Float
+    staticPnl?: number | null; // Float
+    userSessionId?: number | null; // Int
   }
   Spread: { // root type
     date?: NexusGenScalars['DateTime'] | null; // DateTime
@@ -1949,6 +1972,21 @@ export interface NexusGenFieldTypes {
     staticPnl: number | null; // Float
     tenor: NexusGenRootTypes['Tenor'] | null; // Tenor
     userSession: NexusGenRootTypes['UserSession'] | null; // UserSession
+  }
+  FwdUserScoreView: { // field return type
+    amount: number | null; // Int
+    askCount: number | null; // Float
+    avgAsk: number | null; // Float
+    avgBid: number | null; // Float
+    bidCount: number | null; // Float
+    currency: NexusGenRootTypes['Currency'] | null; // Currency
+    currencyId: number | null; // Int
+    id: number; // Int!
+    staticPnl: number | null; // Float
+    tenor: NexusGenRootTypes['Tenor'] | null; // Tenor
+    tenorId: number | null; // Int
+    userSession: NexusGenRootTypes['UserSession'] | null; // UserSession
+    userSessionId: number | null; // Int
   }
   FxSessionCurrency: { // field return type
     currency: NexusGenRootTypes['Currency']; // Currency!
@@ -2643,12 +2681,13 @@ export interface NexusGenFieldTypes {
   }
   SessionFwdRate: { // field return type
     currency: NexusGenRootTypes['Currency']; // Currency!
-    currencyId: number | null; // Int
     cvRate: number | null; // Float
     date: NexusGenScalars['DateTime'] | null; // DateTime
     id: number; // Int!
     marketType: number | null; // Int
     rate: number | null; // Float
+    sessionCurrency: NexusGenRootTypes['SessionCurrency']; // SessionCurrency!
+    sessionCurrencyId: number | null; // Int
     sessionId: number | null; // Int
     state: number | null; // Int
     tenor: NexusGenRootTypes['Tenor']; // Tenor!
@@ -2943,6 +2982,19 @@ export interface NexusGenFieldTypes {
     sessionRateId: number | null; // Int
     time: NexusGenScalars['DateTime'] | null; // DateTime
     type: boolean | null; // Boolean
+  }
+  SpotUserScoreView: { // field return type
+    amount: number | null; // Int
+    avgBuy: number | null; // Float
+    avgSell: number | null; // Float
+    buyCount: number | null; // Float
+    currency: NexusGenRootTypes['Currency'] | null; // Currency
+    currencyId: number | null; // Int
+    id: number; // Int!
+    sellCount: number | null; // Float
+    staticPnl: number | null; // Float
+    userSession: NexusGenRootTypes['UserSession'] | null; // UserSession
+    userSessionId: number | null; // Int
   }
   Spread: { // field return type
     date: NexusGenScalars['DateTime'] | null; // DateTime
@@ -3614,6 +3666,21 @@ export interface NexusGenFieldTypeNames {
     staticPnl: 'Float'
     tenor: 'Tenor'
     userSession: 'UserSession'
+  }
+  FwdUserScoreView: { // field return type name
+    amount: 'Int'
+    askCount: 'Float'
+    avgAsk: 'Float'
+    avgBid: 'Float'
+    bidCount: 'Float'
+    currency: 'Currency'
+    currencyId: 'Int'
+    id: 'Int'
+    staticPnl: 'Float'
+    tenor: 'Tenor'
+    tenorId: 'Int'
+    userSession: 'UserSession'
+    userSessionId: 'Int'
   }
   FxSessionCurrency: { // field return type name
     currency: 'Currency'
@@ -4308,12 +4375,13 @@ export interface NexusGenFieldTypeNames {
   }
   SessionFwdRate: { // field return type name
     currency: 'Currency'
-    currencyId: 'Int'
     cvRate: 'Float'
     date: 'DateTime'
     id: 'Int'
     marketType: 'Int'
     rate: 'Float'
+    sessionCurrency: 'SessionCurrency'
+    sessionCurrencyId: 'Int'
     sessionId: 'Int'
     state: 'Int'
     tenor: 'Tenor'
@@ -4608,6 +4676,19 @@ export interface NexusGenFieldTypeNames {
     sessionRateId: 'Int'
     time: 'DateTime'
     type: 'Boolean'
+  }
+  SpotUserScoreView: { // field return type name
+    amount: 'Int'
+    avgBuy: 'Float'
+    avgSell: 'Float'
+    buyCount: 'Float'
+    currency: 'Currency'
+    currencyId: 'Int'
+    id: 'Int'
+    sellCount: 'Float'
+    staticPnl: 'Float'
+    userSession: 'UserSession'
+    userSessionId: 'Int'
   }
   Spread: { // field return type name
     date: 'DateTime'

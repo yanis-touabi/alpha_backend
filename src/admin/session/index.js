@@ -308,7 +308,6 @@ const Mutation = objectType({
             prisma: context.prisma,
             userSessionsId: list_userSession,
             sessionId: args.sid,
-            defaultCurrencyId: session.defaultCurrencyId,
             currencyId: currencyId,
             market: args.currentMarket,
           })
@@ -417,9 +416,9 @@ const Mutation = objectType({
         for (let i = 0; i < data.length; i++) {
           const currencyId = data[i].currencyId
           const baseCurrencyId = session.defaultCurrencyId
-          let sessionCurrency = null
           const spotRate = data[i].spotRate
           const mmkRate = data[i].mmkRate
+          let sessionCurrency = null
 
           // get the sessionCurrency
           sessionCurrency = await context.prisma.sessionCurrency.findUnique({
@@ -432,11 +431,7 @@ const Mutation = objectType({
             },
           })
 
-          if (
-            !sessionCurrency &&
-            currencyId !== session.defaultCurrencyId &&
-            spotRate
-          ) {
+          if (!sessionCurrency && currencyId !== session.defaultCurrencyId) {
             sessionCurrency = await context.prisma.sessionCurrency.create({
               data: {
                 sessionId: args.sid,
@@ -455,9 +450,8 @@ const Mutation = objectType({
               prisma: context.prisma,
               userSessionsId: list_userSession,
               sessionId: args.sid,
-              defaultCurrencyId: session.defaultCurrencyId,
+              sessionCurrencyId: sessionCurrency.Id,
               market: 1,
-              currencyId: currencyId,
             })
           }
 
@@ -478,19 +472,19 @@ const Mutation = objectType({
               prisma: context.prisma,
               userSessionsId: list_userSession,
               sessionId: args.sid,
-              defaultCurrencyId: session.defaultCurrencyId,
               market: args.marketId,
               currencyId: currencyId,
             })
 
-            await initGame({
-              prisma: context.prisma,
-              userSessionsId: list_userSession,
-              sessionId: args.sid,
-              defaultCurrencyId: session.defaultCurrencyId,
-              market: 2,
-              currencyId: currencyId,
-            })
+            if (currencyId !== session.defaultCurrencyId) {
+              await initGame({
+                prisma: context.prisma,
+                userSessionsId: list_userSession,
+                sessionId: args.sid,
+                sessionCurrencyId: sessionCurrency.id,
+                market: 2,
+              })
+            }
           }
         }
 
@@ -546,7 +540,7 @@ const initGame = async ({
   market,
   userSessionsId,
   sessionId,
-  sessionCurrencyId,
+  sessionCurrencyId = null,
   currencyId = null,
 }) => {
   const data = []

@@ -1383,7 +1383,7 @@ const SessionFwdRate = objectType({
     t.float('cvRate')
     t.int('state')
     t.int('sessionId')
-    t.int('currencyId')
+    t.int('sessionCurrencyId')
     t.int('tenorId')
     t.field('date', { type: 'DateTime' })
     t.nonNull.field('currency', {
@@ -1392,6 +1392,16 @@ const SessionFwdRate = objectType({
         return context.prisma.currency.findUnique({
           where: {
             id: parent.currencyId,
+          },
+        })
+      },
+    })
+    t.nonNull.field('sessionCurrency', {
+      type: 'SessionCurrency',
+      resolve: (parent, _, context) => {
+        return context.prisma.sessionCurrency.findUnique({
+          where: {
+            id: parent.sessionCurrencyId,
           },
         })
       },

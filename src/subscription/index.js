@@ -77,11 +77,14 @@ const Subscription = subscriptionType({
         return pipe(
           ctx.pubsub.asyncIterator('SPOT_BLOTTER'),
           filter((payload) => {
+            console.log(payload.senderId)
+            console.log('userId', userId)
             return payload.senderId == userId
           }),
         )
       },
       resolve: (payload) => {
+        console.log('payload', payload)
         return payload.data
       },
     })

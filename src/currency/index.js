@@ -103,11 +103,10 @@ const Mutation = extendType({
         // Update users' game and fetch inserted rates
         const insertedRates = await Promise.all(
           sessionCurrencies.map(
-            async ({ sessionCurrencyId, baseCurrencyId, currencyId }) => {
+            async ({ sessionCurrencyId, baseCurrencyId }) => {
               if (baseCurrencyId === session.defaultCurrencyId) {
                 await updateUsersGame({
                   prisma: context.prisma,
-                  currencyId,
                   sessionId: sid,
                   sessionCurrencyId: sessionCurrencyId,
                   marketId: 1,
@@ -132,8 +131,7 @@ const Mutation = extendType({
               spotPosition = await context.prisma.spotPosition.findMany({
                 where: {
                   sessionId: sid,
-                  baseCurrencyId: baseCurrencyId,
-                  currencyId: currencyId,
+                  sessionCurrencyId: sessionCurrencyId,
                   userSessionId: {
                     in: list_userSession,
                   },
