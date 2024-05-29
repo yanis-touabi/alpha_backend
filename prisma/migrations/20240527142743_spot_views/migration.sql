@@ -663,7 +663,6 @@ CREATE OR REPLACE VIEW public."SpotCentralRate"
         END AS sell,
     sr."sessionId",
 	sr."sessionCurrencyId",
-    sr."currencyId",
     sr.state
    FROM ( SELECT DISTINCT
                 CASE
@@ -675,9 +674,7 @@ CREATE OR REPLACE VIEW public."SpotCentralRate"
                     ELSE bmn.sell
                 END AS sell,
             bm_1."sessionId",
-		 	bm_1."sessionCurrencyId",
-            bm_1."currencyId",
-		 	bm_1."baseCurrencyId"
+		 	bm_1."sessionCurrencyId"
            FROM "SpotBestMarketRate" bm_1
              JOIN "SpotBestMarketRate" bmn ON bmn."sessionId" = bm_1."sessionId" AND bmn."sessionCurrencyId" = bm_1."sessionCurrencyId" AND bmn.type <> bm_1.type) bm
      JOIN "Session" s ON s.id = bm."sessionId"
@@ -686,7 +683,6 @@ CREATE OR REPLACE VIEW public."SpotCentralRate"
             sr_1.state,
             sr_1."sessionId",
 			sc."id" AS "sessionCurrencyId",
-            sc."currencyId",
             sr_1.date
            FROM "SessionRate" sr_1
 		   JOIN "SessionCurrencyView" sc ON (sr_1."sessionCurrencyId" = sc."id")
@@ -701,7 +697,7 @@ CREATE OR REPLACE VIEW public."SpotDynamicRate" AS  SELECT fd."usId",
             ELSE (0)::double precision
         END AS "dynamicPnl",
     sc."sessionId",
-    sc."currencyId",
+    fd."currencyId",
     fd.amount
    FROM ("SpotFullUserDynamicView" fd
      JOIN "SpotCentralRate" sc ON (((fd."sessionId" = sc."sessionId") AND (fd."sessionCurrencyId" = sc."sessionCurrencyId"))));
