@@ -77,14 +77,11 @@ const Subscription = subscriptionType({
         return pipe(
           ctx.pubsub.asyncIterator('SPOT_BLOTTER'),
           filter((payload) => {
-            console.log(payload.senderId)
-            console.log('userId', userId)
             return payload.senderId == userId
           }),
         )
       },
       resolve: (payload) => {
-        console.log('payload', payload)
         return payload.data
       },
     })
@@ -200,6 +197,27 @@ const Subscription = subscriptionType({
         return payload
       },
     })
+
+    // Begin Change
+    t.nonNull.list.nonNull.field('subscribeSessionFwdRate', {
+      type: 'SessionFwdRate',
+      subscribe: (payload, args, ctx) => {
+        const session = getSocketSession(ctx)
+        return pipe(
+          ctx.pubsub.asyncIterator('SESSION_FWD_RATE'),
+          map((payload) => {
+            return payload.data
+          }),
+          filter((payload) => {
+            return payload[0].sessionId == session.id
+          }),
+        )
+      },
+      resolve: (payload) => {
+        return payload
+      },
+    })
+    // End change
 
     t.list.field('subscribeSpotPosition', {
       type: 'SpotPosition',

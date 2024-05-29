@@ -39,8 +39,6 @@ const Mutation = extendType({
           },
         })
 
-        console.log('session', session)
-
         // Create a new Transaction
         const sessionRate = await context.prisma.spotLastSessionRate.findFirst({
           where: {

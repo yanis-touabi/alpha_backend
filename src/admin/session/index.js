@@ -136,7 +136,7 @@ const Query = objectType({
               },
               distinct: ['sessionCurrencyId'],
               include: {
-                currency: true,
+                sessionCurrency: true,
               },
               orderBy: {
                 sessionCurrencyId: 'desc',
@@ -245,8 +245,8 @@ const Mutation = objectType({
 
         const list_userSession = []
 
-        userSessions.map(async (userSession) => {
-          list_userSession.push(userSession.id)
+        await userSessions.map(async (userSession) => {
+          await list_userSession.push(userSession.id)
         })
 
         let sessionCurrency = null
@@ -257,7 +257,17 @@ const Mutation = objectType({
           const spotRate = data[i].spotRate
           const mmkRate = data[i].mmkRate
 
-          if (spotRate) {
+          sessionCurrency = await context.prisma.sessionCurrency.findUnique({
+            where: {
+              sessionId_currencyId_baseCurrencyId: {
+                sessionId: args.sid,
+                currencyId: currencyId,
+                baseCurrencyId: session.defaultCurrencyId,
+              },
+            },
+          })
+
+          if (spotRate && !sessionCurrency) {
             sessionCurrency = await context.prisma.sessionCurrency.create({
               data: {
                 sessionId: args.sid,
@@ -265,6 +275,7 @@ const Mutation = objectType({
                 currencyId: currencyId,
               },
             })
+
             value = await context.prisma.sessionRate.create({
               data: {
                 rate: spotRate,
@@ -276,12 +287,20 @@ const Mutation = objectType({
             await context.pubsub.publish('SESSION_RATE', {
               data: value,
             })
+
+            await initGame({
+              prisma: context.prisma,
+              userSessionsId: list_userSession,
+              sessionId: args.sid,
+              sessionCurrencyId: sessionCurrency.id,
+              market: 1,
+            })
           }
 
           if (mmkRate) {
             const data = []
             const tenors = await context.prisma.tenor.findMany({})
-            let item = tenors.map((tenor, i) => ({
+            let item = await tenors.map((tenor, i) => ({
               rate: mmkRate,
               currencyId: currencyId,
               sessionId: args.sid,
@@ -302,61 +321,76 @@ const Mutation = objectType({
             await context.pubsub.publish('SESSION_MMK_RATE', {
               data: value,
             })
+
+            const fwdLastSessionRate =
+              await context.prisma.fwdLastSessionRate.findMany({
+                where: {
+                  sessionId: args.sid,
+                  currencyId: currencyId,
+                  sessionCurrencyId: sessionCurrency.id,
+                },
+              })
+
+            await context.pubsub.publish('SESSION_FWD_RATE', {
+              data: fwdLastSessionRate,
+            })
+
+            await initGame({
+              prisma: context.prisma,
+              userSessionsId: list_userSession,
+              sessionId: args.sid,
+              currencyId: currencyId,
+              market: 3,
+            })
           }
 
           await initGame({
             prisma: context.prisma,
             userSessionsId: list_userSession,
             sessionId: args.sid,
-            currencyId: currencyId,
-            market: args.currentMarket,
+            sessionCurrencyId: sessionCurrency.id,
+            market: 2,
           })
 
-          if (args.currentMarket == 1) {
-            const spotPosition = await context.prisma.spotPosition.findMany({
-              where: {
-                sessionId: args.sid,
-                currencyId: currencyId,
-                userSessionId: {
-                  in: list_userSession,
-                },
+          const spotPosition = await context.prisma.spotPosition.findMany({
+            where: {
+              sessionId: args.sid,
+              currencyId: currencyId,
+              userSessionId: {
+                in: list_userSession,
               },
-            })
-            await context.pubsub.publish('SPOT_POSITION', {
-              data: spotPosition,
-            })
-          }
+            },
+          })
+          await context.pubsub.publish('SPOT_POSITION', {
+            data: spotPosition,
+          })
 
-          if (args.currentMarket == 3) {
-            const mmkPosition = await context.prisma.mmkPosition.findMany({
-              where: {
-                sessionId: args.sid,
-                currencyId: currencyId,
-                userSessionId: {
-                  in: list_userSession,
-                },
+          const mmkPosition = await context.prisma.mmkPosition.findMany({
+            where: {
+              sessionId: args.sid,
+              currencyId: currencyId,
+              userSessionId: {
+                in: list_userSession,
               },
-            })
-            await context.pubsub.publish('MMK_POSITION', {
-              data: mmkPosition,
-            })
-          }
+            },
+          })
+          await context.pubsub.publish('MMK_POSITION', {
+            data: mmkPosition,
+          })
 
-          if (args.currentMarket == 2) {
-            const fwdPosition = await context.prisma.fwdPosition.findMany({
-              where: {
-                sessionId: args.sid,
-                currencyId: currencyId,
-                userSessionId: {
-                  in: list_userSession,
-                },
+          const fwdPosition = await context.prisma.fwdPosition.findMany({
+            where: {
+              sessionId: args.sid,
+              currencyId: currencyId,
+              userSessionId: {
+                in: list_userSession,
               },
-            })
+            },
+          })
 
-            await context.pubsub.publish('FWD_POSITION', {
-              data: fwdPosition,
-            })
-          }
+          await context.pubsub.publish('FWD_POSITION', {
+            data: fwdPosition,
+          })
 
           const currency = await context.prisma.currency.findUnique({
             where: {
