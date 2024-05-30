@@ -3032,6 +3032,7 @@ export interface NexusGenFieldTypes {
     subscribeMmkRate: NexusGenRootTypes['MmkMarketRate'] | null; // MmkMarketRate
     subscribeNews: NexusGenRootTypes['News'] | null; // News
     subscribePauseSession: boolean | null; // Boolean
+    subscribeSessionFwdRate: NexusGenRootTypes['SessionFwdRate'][]; // [SessionFwdRate!]!
     subscribeSessionMmkRate: Array<NexusGenRootTypes['SessionMmkRate'] | null> | null; // [SessionMmkRate]
     subscribeSessionRate: NexusGenRootTypes['SessionRate'] | null; // SessionRate
     subscribeSpotBestMatketRate: Array<NexusGenRootTypes['SpotBestMarketRate'] | null>; // [SpotBestMarketRate]!
@@ -4726,6 +4727,7 @@ export interface NexusGenFieldTypeNames {
     subscribeMmkRate: 'MmkMarketRate'
     subscribeNews: 'News'
     subscribePauseSession: 'Boolean'
+    subscribeSessionFwdRate: 'SessionFwdRate'
     subscribeSessionMmkRate: 'SessionMmkRate'
     subscribeSessionRate: 'SessionRate'
     subscribeSpotBestMatketRate: 'SpotBestMarketRate'
@@ -4889,7 +4891,6 @@ export interface NexusGenArgTypes {
       data?: Array<NexusGenInputs['InputMmkRate'] | null> | null; // [InputMmkRate]
     }
     addSessionRate: { // args
-      currentMarket: number; // Int!
       data?: Array<NexusGenInputs['CurrencyRateInput'] | null> | null; // [CurrencyRateInput]
       sid: number; // Int!
     }

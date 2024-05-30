@@ -1158,7 +1158,7 @@ type Mutation {
   addSession(data: SessionCreateInput!): Session
   addSessionCurrency(data: [SessionRateInput], sid: Int!): [SpotLastSessionRate!]
   addSessionMmkRate(data: [InputMmkRate]): [SessionMmkRate!]!
-  addSessionRate(currentMarket: Int!, data: [CurrencyRateInput], sid: Int!): Boolean
+  addSessionRate(data: [CurrencyRateInput], sid: Int!): Boolean
   addSpotCorporateDeal(corporateId: Int!, price: Float!): SpotBestDealers
   addSpotDirectTransaction(sessionCurrencyId: Int!, spotRateId: Int!, type: Boolean!): SpotBlotter
   addUserFwdRate(buy: Float!, cvDeposit: Float!, cvLoan: Float!, sell: Float!, sessionCurrencyId: Int!, tenorId: Int!, vDeposit: Float!, vLoan: Float!): FwdRate
@@ -1895,6 +1895,7 @@ type Subscription {
   subscribeMmkRate(currencyId: Int!, tenorId: Int!): MmkMarketRate
   subscribeNews: News
   subscribePauseSession: Boolean
+  subscribeSessionFwdRate: [SessionFwdRate!]!
   subscribeSessionMmkRate: [SessionMmkRate]
   subscribeSessionRate: SessionRate
   subscribeSpotBestMatketRate: [SpotBestMarketRate]!

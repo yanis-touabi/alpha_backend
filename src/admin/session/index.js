@@ -209,7 +209,6 @@ const Mutation = objectType({
       args: {
         data: list(arg({ type: 'CurrencyRateInput' })),
         sid: nonNull(intArg()),
-        currentMarket: nonNull(intArg()),
       },
       resolve: async (_, args, context) => {
         let data = args.data.map((obj) => ({ ...obj }))
@@ -288,7 +287,7 @@ const Mutation = objectType({
               data: value,
             })
 
-            await initGame({
+            initGame({
               prisma: context.prisma,
               userSessionsId: list_userSession,
               sessionId: args.sid,
@@ -322,11 +321,18 @@ const Mutation = objectType({
               data: value,
             })
 
+            initGame({
+              prisma: context.prisma,
+              userSessionsId: list_userSession,
+              sessionId: args.sid,
+              currencyId: currencyId,
+              market: 3,
+            })
+
             const fwdLastSessionRate =
               await context.prisma.fwdLastSessionRate.findMany({
                 where: {
                   sessionId: args.sid,
-                  currencyId: currencyId,
                   sessionCurrencyId: sessionCurrency.id,
                 },
               })
@@ -335,22 +341,14 @@ const Mutation = objectType({
               data: fwdLastSessionRate,
             })
 
-            await initGame({
+            initGame({
               prisma: context.prisma,
               userSessionsId: list_userSession,
               sessionId: args.sid,
-              currencyId: currencyId,
-              market: 3,
+              sessionCurrencyId: sessionCurrency.id,
+              market: 2,
             })
           }
-
-          await initGame({
-            prisma: context.prisma,
-            userSessionsId: list_userSession,
-            sessionId: args.sid,
-            sessionCurrencyId: sessionCurrency.id,
-            market: 2,
-          })
 
           const spotPosition = await context.prisma.spotPosition.findMany({
             where: {
@@ -392,15 +390,15 @@ const Mutation = objectType({
             data: fwdPosition,
           })
 
-          const currency = await context.prisma.currency.findUnique({
-            where: {
-              id: currencyId,
-            },
-          })
+          // const currency = await context.prisma.currency.findUnique({
+          //   where: {
+          //     id: currencyId,
+          //   },
+          // })
 
-          await context.pubsub.publish('CURRENCY', {
-            data: { ...currency, marketId: args.currentMarket },
-          })
+          // await context.pubsub.publish('CURRENCY', {
+          //   data: { ...currency, marketId: args.currentMarket },
+          // })
         }
 
         return value ? true : false
@@ -484,7 +482,7 @@ const Mutation = objectType({
               prisma: context.prisma,
               userSessionsId: list_userSession,
               sessionId: args.sid,
-              sessionCurrencyId: sessionCurrency.Id,
+              sessionCurrencyId: sessionCurrency.id,
               market: 1,
             })
           }

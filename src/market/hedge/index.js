@@ -168,7 +168,7 @@ const HedgedMutation = extendType({
           },
         })
 
-        const session = await context.prisma.fwdBlotter.findUnique({
+        const session = await context.prisma.session.findUnique({
           where: {
             id: blotter.sessionId,
           },
@@ -305,6 +305,7 @@ const HedgedMutation = extendType({
             data: spotBlotter,
             senderId: spotBlotter.senderId,
           })
+
           await updateSpotScore({
             prisma: context.prisma,
             usersId: [
