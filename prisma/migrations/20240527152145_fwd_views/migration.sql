@@ -535,7 +535,16 @@ CREATE OR REPLACE VIEW public."FwdCentralRate" AS  SELECT forward_formula(sp.buy
      JOIN "Session" s ON ((s.id = mc1."sessionId")))
      JOIN "Tenor" t ON ((mc1."tenorId" = t.id)))
      JOIN "MmkCentralRate" mc2 ON (((mc2."currencyId" = s."defaultCurrencyId") AND (mc1."sessionId" = mc2."sessionId") AND (mc1."tenorId" = mc2."tenorId"))))
-     JOIN "SpotCentralRate" sp ON (((mc1."currencyId" = sp."currencyId") AND (mc1."sessionId" = sp."sessionId"))));
+     JOIN (SELECT 
+		 	scr.buy, 
+		 	scr.sell,
+		 	scr."sessionId",
+		 	scr."sessionCurrencyId",
+		 	scr.state,
+		 	sc."currencyId",
+		 	sc."baseCurrencyId"
+	 	 FROM "SpotCentralRate" scr
+		 JOIN "SessionCurrency" sc ON (scr."sessionCurrencyId"=sc."id")) sp ON (((mc1."currencyId" = sp."currencyId") AND (mc1."sessionId" = sp."sessionId"))));
 
 CREATE OR REPLACE VIEW public."FwdDynamicRate" AS  SELECT fd."usId",
         CASE
