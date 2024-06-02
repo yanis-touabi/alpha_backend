@@ -238,6 +238,34 @@ const Subscription = subscriptionType({
       },
     })
 
+    t.list.field('subscribeSpotUserScore', {
+      type: 'SpotUserScore',
+      subscribe: (payload, args, ctx) => {
+        const userId = getSocketUserId(ctx)
+        const session = getSocketSession(ctx)
+        return pipe(
+          ctx.pubsub.asyncIterator('SPOT_USER_SCORE'),
+          map((payload) => {
+            return payload.data
+          }),
+          filter((payload) => {
+            // Filter the spotBlotterList based on userId
+            filteredList = payload.spotUserScore.filter((payload) => {
+              return payload.userSessionId == userId
+            })
+
+            return (
+              payload[0]?.sessionId == session.id &&
+              filteredList[0]?.userSessionId == userId
+            )
+          }),
+        )
+      },
+      resolve: (payload) => {
+        return payload?.spotUserScore
+      },
+    })
+
     //END SPOT
 
     //MMK

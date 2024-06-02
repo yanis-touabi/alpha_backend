@@ -948,6 +948,39 @@ const SpotLastSessionRate = objectType({
   },
 })
 
+const SpotUserScore = objectType({
+  name: 'SpotUserScore',
+  definition(t) {
+    t.nonNull.int('id')
+    t.float('avgBuy')
+    t.float('avgSell')
+    t.float('staticPnl')
+    t.float('buyCount')
+    t.float('sellCount')
+    t.int('amount')
+    t.int('sessionCurrencyId')
+    t.int('userSessionId')
+
+    t.field('sessionCurrency', {
+      type: 'SessionCurrency',
+      resolve: (parent, _, context) => {
+        return context.prisma.sessionCurrency.findUnique({
+          where: { id: parent.sessionCurrencyId },
+        })
+      },
+    })
+
+    t.field('userSession', {
+      type: 'UserSession',
+      resolve: (parent, _, context) => {
+        return context.prisma.userSession.findUnique({
+          where: { id: parent.userSessionId },
+        })
+      },
+    })
+  },
+})
+
 const SpotUserScoreView = objectType({
   name: 'SpotUserScoreView',
   definition(t) {
@@ -1005,5 +1038,6 @@ module.exports = {
   SpotBestDealers,
   SpotRank,
   SpotLastSessionRate,
+  SpotUserScore,
   SpotUserScoreView,
 }

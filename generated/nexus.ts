@@ -1334,6 +1334,17 @@ export interface NexusGenObjects {
     time?: NexusGenScalars['DateTime'] | null; // DateTime
     type?: boolean | null; // Boolean
   }
+  SpotUserScore: { // root type
+    amount?: number | null; // Int
+    avgBuy?: number | null; // Float
+    avgSell?: number | null; // Float
+    buyCount?: number | null; // Float
+    id: number; // Int!
+    sellCount?: number | null; // Float
+    sessionCurrencyId?: number | null; // Int
+    staticPnl?: number | null; // Float
+    userSessionId?: number | null; // Int
+  }
   SpotUserScoreView: { // root type
     amount?: number | null; // Int
     avgBuy?: number | null; // Float
@@ -2605,6 +2616,7 @@ export interface NexusGenFieldTypes {
     loadSpotUserRank: number | null; // Int
     loadSpotUserRate: NexusGenRootTypes['SpotMarketRate'][]; // [SpotMarketRate!]!
     loadSpotUserRateById: NexusGenRootTypes['SpotMarketRate'][]; // [SpotMarketRate!]!
+    loadSpotUserScore: NexusGenRootTypes['SpotUserScore'][]; // [SpotUserScore!]!
     loadUserFwdPosition: NexusGenRootTypes['FwdPosition'][]; // [FwdPosition!]!
     loadUserFwdPositionByTenor: NexusGenRootTypes['FwdPosition'][]; // [FwdPosition!]!
     loadUserMmkPosition: NexusGenRootTypes['MmkPosition'][]; // [MmkPosition!]!
@@ -2983,6 +2995,19 @@ export interface NexusGenFieldTypes {
     time: NexusGenScalars['DateTime'] | null; // DateTime
     type: boolean | null; // Boolean
   }
+  SpotUserScore: { // field return type
+    amount: number | null; // Int
+    avgBuy: number | null; // Float
+    avgSell: number | null; // Float
+    buyCount: number | null; // Float
+    id: number; // Int!
+    sellCount: number | null; // Float
+    sessionCurrency: NexusGenRootTypes['SessionCurrency'] | null; // SessionCurrency
+    sessionCurrencyId: number | null; // Int
+    staticPnl: number | null; // Float
+    userSession: NexusGenRootTypes['UserSession'] | null; // UserSession
+    userSessionId: number | null; // Int
+  }
   SpotUserScoreView: { // field return type
     amount: number | null; // Int
     avgBuy: number | null; // Float
@@ -3041,6 +3066,7 @@ export interface NexusGenFieldTypes {
     subscribeSpotNegotiate: NexusGenRootTypes['NegotiateSpot'] | null; // NegotiateSpot
     subscribeSpotPosition: Array<NexusGenRootTypes['SpotPosition'] | null> | null; // [SpotPosition]
     subscribeSpotRate: NexusGenRootTypes['SpotMarketRate'] | null; // SpotMarketRate
+    subscribeSpotUserScore: Array<NexusGenRootTypes['SpotUserScore'] | null> | null; // [SpotUserScore]
   }
   SuperUser: { // field return type
     admin: NexusGenRootTypes['Admin'] | null; // Admin
@@ -4300,6 +4326,7 @@ export interface NexusGenFieldTypeNames {
     loadSpotUserRank: 'Int'
     loadSpotUserRate: 'SpotMarketRate'
     loadSpotUserRateById: 'SpotMarketRate'
+    loadSpotUserScore: 'SpotUserScore'
     loadUserFwdPosition: 'FwdPosition'
     loadUserFwdPositionByTenor: 'FwdPosition'
     loadUserMmkPosition: 'MmkPosition'
@@ -4678,6 +4705,19 @@ export interface NexusGenFieldTypeNames {
     time: 'DateTime'
     type: 'Boolean'
   }
+  SpotUserScore: { // field return type name
+    amount: 'Int'
+    avgBuy: 'Float'
+    avgSell: 'Float'
+    buyCount: 'Float'
+    id: 'Int'
+    sellCount: 'Float'
+    sessionCurrency: 'SessionCurrency'
+    sessionCurrencyId: 'Int'
+    staticPnl: 'Float'
+    userSession: 'UserSession'
+    userSessionId: 'Int'
+  }
   SpotUserScoreView: { // field return type name
     amount: 'Int'
     avgBuy: 'Float'
@@ -4736,6 +4776,7 @@ export interface NexusGenFieldTypeNames {
     subscribeSpotNegotiate: 'NegotiateSpot'
     subscribeSpotPosition: 'SpotPosition'
     subscribeSpotRate: 'SpotMarketRate'
+    subscribeSpotUserScore: 'SpotUserScore'
   }
   SuperUser: { // field return type name
     admin: 'Admin'

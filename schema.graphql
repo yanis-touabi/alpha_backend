@@ -1362,6 +1362,7 @@ type Query {
   loadSpotUserRank: Int
   loadSpotUserRate: [SpotMarketRate!]!
   loadSpotUserRateById(userSessionId: Int): [SpotMarketRate!]!
+  loadSpotUserScore: [SpotUserScore!]!
   loadUserFwdPosition: [FwdPosition!]!
   loadUserFwdPositionByTenor(sessionCurrencyId: Int!, tenorId: Int!): [FwdPosition!]!
   loadUserMmkPosition: [MmkPosition!]!
@@ -1836,6 +1837,20 @@ type SpotTransactionRate {
   type: Boolean
 }
 
+type SpotUserScore {
+  amount: Int
+  avgBuy: Float
+  avgSell: Float
+  buyCount: Float
+  id: Int!
+  sellCount: Float
+  sessionCurrency: SessionCurrency
+  sessionCurrencyId: Int
+  staticPnl: Float
+  userSession: UserSession
+  userSessionId: Int
+}
+
 type SpotUserScoreView {
   amount: Int
   avgBuy: Float
@@ -1904,6 +1919,7 @@ type Subscription {
   subscribeSpotNegotiate: NegotiateSpot
   subscribeSpotPosition: [SpotPosition]
   subscribeSpotRate(sessionCurrencyId: Int!): SpotMarketRate
+  subscribeSpotUserScore: [SpotUserScore]
 }
 
 type SuperUser {

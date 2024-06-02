@@ -125,6 +125,28 @@ const Query = extendType({
       },
     })
     /**
+     * Retrieves a list of spot user score for the current user.
+     * @returns {SpotUserScore[]} List of spot user score for the current user.
+     * @memberOf SpotRate
+     * @name loadSpotUserScore
+     * @function
+     */
+    t.nonNull.list.nonNull.field('loadSpotUserScore', {
+      type: 'SpotUserScore',
+      resolve: async (_, args, context) => {
+        const userId = getUserId(context)
+        if (userId) {
+          const item = await context.prisma.spotUserScore.findMany({
+            where: {
+              userSessionId: userId,
+            },
+          })
+          return item
+        }
+        return []
+      },
+    })
+    /**
      * Retrieves a list of spot positions for the current user.
      * @returns {SpotPosition[]} List of spot positions for the current user.
      * @memberOf SpotRate

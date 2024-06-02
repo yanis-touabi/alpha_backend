@@ -7,6 +7,7 @@ const {
   arg,
   list,
 } = require('nexus')
+const { getUserId } = require('../auth/jwt')
 const { updateUsersGame } = require('../utils/types')
 
 const Mutation = extendType({
@@ -20,6 +21,7 @@ const Mutation = extendType({
       },
       resolve: async (_, args, context) => {
         const { sid, data } = args
+        const userId = getUserId(context)
 
         if (data.length === 0) {
           throw new Error('You must provide at least one exchange rate.')
@@ -34,6 +36,19 @@ const Mutation = extendType({
 
         if (!session) {
           throw new Error(`Session with id ${sid} does not exist.`)
+        }
+
+        // check if  he is an admin
+        const admin = await context.prisma.admin.findUnique({
+          where: {
+            userId: userId,
+          },
+        })
+
+        if (!admin) {
+          return new GraphQLError(
+            'you do not have a permission to add a session rate',
+          )
         }
 
         const sessionRateToInsert = []
@@ -98,20 +113,19 @@ const Mutation = extendType({
         })
 
         let sessionRate = null
+        let spotUserScore = null
         let spotPosition = []
 
         // Update users' game and fetch inserted rates
         const insertedRates = await Promise.all(
           sessionCurrencies.map(
             async ({ sessionCurrencyId, baseCurrencyId }) => {
-              if (baseCurrencyId === session.defaultCurrencyId) {
-                await updateUsersGame({
-                  prisma: context.prisma,
-                  sessionId: sid,
-                  sessionCurrencyId: sessionCurrencyId,
-                  marketId: 1,
-                })
-              }
+              await updateUsersGame({
+                prisma: context.prisma,
+                sessionId: sid,
+                sessionCurrencyId: sessionCurrencyId,
+                marketId: 1,
+              })
 
               sessionRate = await context.prisma.spotLastSessionRate.findFirst({
                 where: {
@@ -126,6 +140,23 @@ const Mutation = extendType({
                 })
               } catch (e) {
                 console.log('sessionRate e', e)
+              }
+
+              spotUserScore = await context.prisma.spotUserScore.findMany({
+                where: {
+                  sessionCurrencyId: sessionCurrencyId,
+                  userSessionId: {
+                    in: list_userSession,
+                  },
+                },
+              })
+
+              try {
+                await context.pubsub.publish('SPOT_USER_SCORE', {
+                  data: { spotUserScore, sessionId: sid },
+                })
+              } catch (e) {
+                console.log('spotUserScore e', e)
               }
 
               spotPosition = await context.prisma.spotPosition.findMany({
@@ -154,6 +185,7 @@ const Mutation = extendType({
         return insertedRates
       },
     })
+
     t.nonNull.field('updateSessionCurrency', {
       type: 'SessionRate',
       args: {

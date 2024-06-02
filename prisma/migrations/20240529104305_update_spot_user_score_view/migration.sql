@@ -31,28 +31,21 @@ cte2 AS (
     JOIN "SessionCurrency" sc ON a."sessionCurrencyId" = sc."id"
     JOIN "Session" s ON sc."sessionId" = s.id
     JOIN "cte1" ct ON a."userSessionId" = ct."userSessionId"
-    JOIN (SELECT 
-		 	scr.buy, 
-		 	scr.sell,
-		 	scr."sessionId",
-		 	scr."sessionCurrencyId",
-		 	scr.state,
-		 	sc."currencyId",
-		 	sc."baseCurrencyId"
-	 	 FROM "SpotCentralRate" scr
-		 JOIN "SessionCurrency" sc ON (scr."sessionCurrencyId"=sc."id")) scr ON (ct."currencyId"=scr."currencyId")
+    JOIN "SpotCentralRate" scr ON (ct."currencyId"=scr."currencyId")
     WHERE (sc."baseCurrencyId" = s."defaultCurrencyId" AND sc."currencyId" = ct."baseCurrencyId")
 )
 SELECT
-    (a."avgBuy" + cte2."avgBuy") / 2 AS "avgBuy",
-    (a."avgSell" + cte2."avgSell") / 2 AS "avgSell",
-    (a."staticPnl" + cte2."staticPnl") / 2 AS "staticPnl",
-    a."buyCount",
-    a."sellCount",
-    a."amount",
+    AVG((a."avgBuy" + COALESCE(cte2."avgBuy", 0)) / (1 + CASE WHEN cte2."avgBuy" IS NOT NULL THEN 1 ELSE 0 END)) AS "avgBuy",
+    AVG((a."avgSell" + COALESCE(cte2."avgSell", 0)) / (1 + CASE WHEN cte2."avgSell" IS NOT NULL THEN 1 ELSE 0 END)) AS "avgSell",
+    SUM(a."staticPnl" + COALESCE(cte2."staticPnl", 0)) AS "staticPnl",
+    SUM(a."buyCount" + COALESCE(cte2."buyCount", 0)) AS "buyCount",
+    SUM(a."sellCount" + COALESCE(cte2."sellCount", 0)) AS "sellCount",
+    SUM(a."amount" + COALESCE(cte2."amount", 0))::INT AS "amount",
     sc."currencyId",
     a."userSessionId"
 FROM "SpotUserScore" a
 JOIN "SessionCurrency" sc ON a."sessionCurrencyId" = sc."id"
 JOIN "Session" s ON sc."sessionId" = s.id
-JOIN cte2 ON a."userSessionId" = cte2."userSessionId" AND sc."currencyId" = cte2."currencyId";
+LEFT JOIN cte2 ON a."userSessionId" = cte2."userSessionId" AND sc."currencyId" = cte2."currencyId"
+WHERE sc."baseCurrencyId" = s."defaultCurrencyId"
+GROUP BY sc."currencyId", a."userSessionId";
