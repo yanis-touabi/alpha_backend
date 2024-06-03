@@ -96,8 +96,6 @@ const Mutation = extendType({
           data: sessionRateToInsert,
         })
 
-        const insertedRate = []
-
         // get the UserSession that are inside the Session
         const userSessions = await context.prisma.userSession.findMany({
           where: {
@@ -113,7 +111,6 @@ const Mutation = extendType({
         })
 
         let sessionRate = null
-        let spotUserScore = null
         let spotPosition = []
 
         // Update users' game and fetch inserted rates
@@ -134,30 +131,22 @@ const Mutation = extendType({
                 },
               })
 
-              try {
-                await context.pubsub.publish('SESSION_RATE', {
-                  data: sessionRate,
-                })
-              } catch (e) {
-                console.log('sessionRate e', e)
-              }
-
-              spotUserScore = await context.prisma.spotUserScore.findMany({
-                where: {
-                  sessionCurrencyId: sessionCurrencyId,
-                  userSessionId: {
-                    in: list_userSession,
-                  },
-                },
+              context.pubsub.publish('SESSION_RATE', {
+                data: sessionRate,
               })
 
-              try {
-                await context.pubsub.publish('SPOT_USER_SCORE', {
-                  data: { spotUserScore, sessionId: sid },
-                })
-              } catch (e) {
-                console.log('spotUserScore e', e)
-              }
+              // spotUserScore = await context.prisma.spotUserScore.findMany({
+              //   where: {
+              //     sessionCurrencyId: sessionCurrencyId,
+              //     userSessionId: {
+              //       in: list_userSession,
+              //     },
+              //   },
+              // })
+
+              // context.pubsub.publish('SPOT_USER_SCORE', {
+              //   data: { spotUserScore, sessionId: sid },
+              // })
 
               spotPosition = await context.prisma.spotPosition.findMany({
                 where: {
@@ -169,13 +158,9 @@ const Mutation = extendType({
                 },
               })
 
-              try {
-                await context.pubsub.publish('SPOT_POSITION', {
-                  data: spotPosition,
-                })
-              } catch (e) {
-                console.log('spotPosition e', e)
-              }
+              await context.pubsub.publish('SPOT_POSITION', {
+                data: spotPosition,
+              })
 
               return sessionRate
             },

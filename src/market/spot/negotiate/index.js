@@ -221,24 +221,25 @@ const NegotiateSpotMutation = extendType({
               ' not found or finished',
           )
         }
-        if (existingNegotiation.sell == 0 && existingNegotiation.buy == 0) {
-          // Update the negotiation with finished: true
-          const newNego = await context.prisma.negotiateSpot.update({
-            where: {
-              id: args.id,
-            },
-            data: {
-              sell: args.sell,
-              buy: args.buy,
-            },
-          })
 
-          context.pubsub.publish('SPOT_NEGOTIATE', {
-            data: newNego,
-            id: newNego.recipientId,
-          })
-          return newNego
-        }
+        //if (existingNegotiation.sell == 0 && existingNegotiation.buy == 0) {
+        // Update the negotiation with finished: true
+        const newNego = await context.prisma.negotiateSpot.update({
+          where: {
+            id: args.id,
+          },
+          data: {
+            sell: args.sell,
+            buy: args.buy,
+          },
+        })
+        console.log(newNego)
+        context.pubsub.publish('SPOT_NEGOTIATE', {
+          data: newNego,
+          id: newNego.recipientId,
+        })
+        return newNego
+        //}
         // set a publish function here
 
         return existingNegotiation

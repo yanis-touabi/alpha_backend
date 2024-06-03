@@ -143,12 +143,12 @@ const Mutation = extendType({
               market: 1,
             })
 
-            await context.pubsub.publish('SPOT_BLOTTER', {
+            context.pubsub.publish('SPOT_BLOTTER', {
               data: blotter,
               senderId: blotter.recipientId,
             })
 
-            await context.pubsub.publish('ADMIN_BLOTTER', {
+            context.pubsub.publish('ADMIN_BLOTTER', {
               data: blotter,
               marketId: 1,
             })

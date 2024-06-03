@@ -133,6 +133,7 @@ const Subscription = subscriptionType({
         return pipe(
           ctx.pubsub.asyncIterator('SPOT_NEGOTIATE'),
           filter((payload) => {
+            console.log(payload.id == userId)
             return payload.id == userId
           }),
         )
@@ -162,6 +163,7 @@ const Subscription = subscriptionType({
       },
     })
 
+    // BEGIN CHANGE
     t.field('subscribeSessionRate', {
       type: 'SessionRate',
       subscribe: (payload, args, ctx) => {
@@ -180,45 +182,9 @@ const Subscription = subscriptionType({
         return payload
       },
     })
+    // END CHANGE
 
-    t.list.field('subscribeSessionMmkRate', {
-      type: 'SessionMmkRate',
-      subscribe: (payload, args, ctx) => {
-        const session = getSocketSession(ctx)
-        return pipe(
-          ctx.pubsub.asyncIterator('SESSION_MMK_RATE'),
-          map((payload) => payload.data),
-          filter((payload) => {
-            return payload[0].sessionId == session.id
-          }),
-        )
-      },
-      resolve: (payload) => {
-        return payload
-      },
-    })
-
-    // Begin Change
-    t.nonNull.list.nonNull.field('subscribeSessionFwdRate', {
-      type: 'SessionFwdRate',
-      subscribe: (payload, args, ctx) => {
-        const session = getSocketSession(ctx)
-        return pipe(
-          ctx.pubsub.asyncIterator('SESSION_FWD_RATE'),
-          map((payload) => {
-            return payload.data
-          }),
-          filter((payload) => {
-            return payload[0].sessionId == session.id
-          }),
-        )
-      },
-      resolve: (payload) => {
-        return payload
-      },
-    })
-    // End change
-
+    // BEGIN CHANGE
     t.list.field('subscribeSpotPosition', {
       type: 'SpotPosition',
       subscribe: (payload, args, ctx) => {
@@ -245,26 +211,23 @@ const Subscription = subscriptionType({
         const session = getSocketSession(ctx)
         return pipe(
           ctx.pubsub.asyncIterator('SPOT_USER_SCORE'),
-          map((payload) => {
-            return payload.data
-          }),
-          filter((payload) => {
+          map(async (payload) => {
             // Filter the spotBlotterList based on userId
-            filteredList = payload.spotUserScore.filter((payload) => {
+            return await payload.data.spotUserScore.filter((payload) => {
               return payload.userSessionId == userId
             })
-
-            return (
-              payload[0]?.sessionId == session.id &&
-              filteredList[0]?.userSessionId == userId
-            )
+          }),
+          filter((payload) => {
+            return payload[0]?.userSessionId == userId
           }),
         )
       },
       resolve: (payload) => {
-        return payload?.spotUserScore
+        return payload
       },
     })
+
+    // END CHANGE
 
     //END SPOT
 
@@ -405,6 +368,7 @@ const Subscription = subscriptionType({
       },
     })
 
+    // BEGIN CHANGE
     t.list.field('subscribeMmkPosition', {
       type: 'MmkPosition',
       subscribe: (payload, args, ctx) => {
@@ -423,6 +387,26 @@ const Subscription = subscriptionType({
         return payload
       },
     })
+    // END CHANGE
+
+    // BEGIN CHANGE
+    t.list.field('subscribeSessionMmkRate', {
+      type: 'SessionMmkRate',
+      subscribe: (payload, args, ctx) => {
+        const session = getSocketSession(ctx)
+        return pipe(
+          ctx.pubsub.asyncIterator('SESSION_MMK_RATE'),
+          map((payload) => payload.data),
+          filter((payload) => {
+            return payload[0].sessionId == session.id
+          }),
+        )
+      },
+      resolve: (payload) => {
+        return payload
+      },
+    })
+    // END CHANGE
 
     //END MMK
 
@@ -579,6 +563,7 @@ const Subscription = subscriptionType({
       },
     })
 
+    // BEGIN CHANGE
     t.list.field('subscribeFwdPosition', {
       type: 'FwdPosition',
       subscribe: (payload, args, ctx) => {
@@ -597,6 +582,28 @@ const Subscription = subscriptionType({
         return payload
       },
     })
+    //END CHANGE
+
+    // Begin Change
+    t.nonNull.list.nonNull.field('subscribeSessionFwdRate', {
+      type: 'SessionFwdRate',
+      subscribe: (payload, args, ctx) => {
+        const session = getSocketSession(ctx)
+        return pipe(
+          ctx.pubsub.asyncIterator('SESSION_FWD_RATE'),
+          map((payload) => {
+            return payload.data
+          }),
+          filter((payload) => {
+            return payload[0].sessionId == session.id
+          }),
+        )
+      },
+      resolve: (payload) => {
+        return payload
+      },
+    })
+    // End change
 
     // End Code
 

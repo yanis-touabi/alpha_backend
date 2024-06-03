@@ -283,7 +283,7 @@ const Mutation = objectType({
               },
             })
 
-            await context.pubsub.publish('SESSION_RATE', {
+            context.pubsub.publish('SESSION_RATE', {
               data: value,
             })
 
@@ -317,7 +317,7 @@ const Mutation = objectType({
               },
             })
 
-            await context.pubsub.publish('SESSION_MMK_RATE', {
+            context.pubsub.publish('SESSION_MMK_RATE', {
               data: value,
             })
 
@@ -337,7 +337,7 @@ const Mutation = objectType({
                 },
               })
 
-            await context.pubsub.publish('SESSION_FWD_RATE', {
+            context.pubsub.publish('SESSION_FWD_RATE', {
               data: fwdLastSessionRate,
             })
 
@@ -359,7 +359,7 @@ const Mutation = objectType({
               },
             },
           })
-          await context.pubsub.publish('SPOT_POSITION', {
+          context.pubsub.publish('SPOT_POSITION', {
             data: spotPosition,
           })
 
@@ -372,7 +372,7 @@ const Mutation = objectType({
               },
             },
           })
-          await context.pubsub.publish('MMK_POSITION', {
+          context.pubsub.publish('MMK_POSITION', {
             data: mmkPosition,
           })
 
@@ -386,7 +386,7 @@ const Mutation = objectType({
             },
           })
 
-          await context.pubsub.publish('FWD_POSITION', {
+          context.pubsub.publish('FWD_POSITION', {
             data: fwdPosition,
           })
 
@@ -520,7 +520,7 @@ const Mutation = objectType({
           }
         }
 
-        await context.pubsub.publish('ADD_MARKET', {
+        context.pubsub.publish('ADD_MARKET', {
           data: new_market,
         })
 
@@ -553,7 +553,7 @@ const Mutation = objectType({
               positionLimit: args.amount ? args.amount : 0,
             },
           })
-          await context.pubsub.publish('SESSION_CONFIG', {
+          context.pubsub.publish('SESSION_CONFIG', {
             data: session,
           })
           return session

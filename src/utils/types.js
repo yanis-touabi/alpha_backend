@@ -395,20 +395,22 @@ const updateSpotScore = async ({
       if (data2 && shouldInsert) {
         let pnl = (data2.avgSell - price) * amount
         if (pnl > 0) pnl = pnl * market
-        prisma.spotUserScore.update({
-          where: {
-            id: data2.id,
-          },
-          data: {
-            buyCount: {
-              increment: 1,
+        queries.push(
+          prisma.spotUserScore.update({
+            where: {
+              id: data2.id,
             },
-            amount: data2.amount + amount,
-            avgBuy:
-              (data2.avgBuy * data2.buyCount + price) / (data2.buyCount + 1),
-            staticPnl: data2.staticPnl + pnl,
-          },
-        })
+            data: {
+              buyCount: {
+                increment: 1,
+              },
+              amount: data2.amount + amount,
+              avgBuy:
+                (data2.avgBuy * data2.buyCount + price) / (data2.buyCount + 1),
+              staticPnl: data2.staticPnl + pnl,
+            },
+          }),
+        )
       }
     } else {
       let pnl = (data1.avgSell - price) * amount
@@ -432,7 +434,7 @@ const updateSpotScore = async ({
       if (data2 && shouldInsert) {
         let pnl = (price - data2.avgBuy) * amount
         if (pnl > 0) pnl = pnl * market
-        query.push(
+        queries.push(
           prisma.spotUserScore.update({
             where: {
               id: data2.id,
