@@ -112,11 +112,12 @@ const Mutation = extendType({
 
         let sessionRate = null
         let spotPosition = []
+        let currencyIds = null
 
         // Update users' game and fetch inserted rates
         const insertedRates = await Promise.all(
           sessionCurrencies.map(
-            async ({ sessionCurrencyId, baseCurrencyId }) => {
+            async ({ sessionCurrencyId, baseCurrencyId, currencyId }) => {
               await updateUsersGame({
                 prisma: context.prisma,
                 sessionId: sid,
@@ -162,12 +163,78 @@ const Mutation = extendType({
                 data: spotPosition,
               })
 
-              return sessionRate
+              // check if the currency of the cross exists in the mmk so we can initialize them in forward
+
+              currencyIds = await context.prisma.sessionMmkRate.findMany({
+                where: {
+                  sessionId: args.sessionId,
+                },
+                distinct: ['currencyId'],
+                include: {
+                  currency: true,
+                },
+                orderBy: {
+                  currencyId: 'desc',
+                },
+              })
+
+              let mmkCurrencies = []
+
+              currencyIds.map((v) => mmkCurrencies.push(v.currencyId))
+
+              console.log('currencyIds', mmkCurrencies)
+              console.log('currencyId', currencyId)
+              console.log('baseCurrencyId', baseCurrencyId)
+
+              if (
+                mmkCurrencies.includes(currencyId) &&
+                mmkCurrencies.includes(baseCurrencyId)
+              ) {
+                console.log('rani hna')
+                await updateUsersGame({
+                  prisma: context.prisma,
+                  sessionId: sid,
+                  sessionCurrencyId: sessionCurrencyId,
+                  marketId: 2,
+                })
+
+                console.log('avancite')
+
+                let sessionFwdRate =
+                  await context.prisma.fwdLastSessionRate.findMany({
+                    where: {
+                      sessionId: sid,
+                      sessionCurrencyId: sessionCurrencyId,
+                    },
+                  })
+
+                console.log('sessionFwdRate', sessionFwdRate)
+
+                context.pubsub.publish('SESSION_FWD_RATE', {
+                  data: sessionFwdRate,
+                })
+
+                let fwdPosition = await context.prisma.fwdPosition.findMany({
+                  where: {
+                    sessionId: sid,
+                    sessionCurrencyId: sessionCurrencyId,
+                    userSessionId: {
+                      in: list_userSession,
+                    },
+                  },
+                })
+
+                await context.pubsub.publish('FWD_POSITION', {
+                  data: fwdPosition,
+                })
+              }
+
+              return spotPosition
             },
           ),
         )
 
-        return insertedRates
+        return sessionRate
       },
     })
 

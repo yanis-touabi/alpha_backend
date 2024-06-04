@@ -125,6 +125,8 @@ const Query = objectType({
                 sessionCurrencyId: 'desc',
               },
             })
+            console.log('7afidha', currencyIds)
+
             return currencyIds.map((v) => ({
               ...v,
               marketType: 1,

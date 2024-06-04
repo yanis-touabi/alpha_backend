@@ -458,12 +458,12 @@ CREATE OR REPLACE VIEW public."SpotRealBestMarket" AS
         JOIN (
             SELECT min(m_2.buy) AS buy,
                    m_2."sessionId",
-                   m_2."currencyId"
+                   m_2."sessionCurrencyId"
             FROM "SpotMarketRate" m_2
             JOIN "SocketToken" s_1 ON s_1."userId" = m_2."userSessionId"
-            GROUP BY m_2."sessionId", m_2."currencyId"
-        ) b ON m_1.buy = b.buy AND m_1."sessionId" = b."sessionId" AND m_1."currencyId" = b."currencyId"
-        GROUP BY m_1."sessionId", m_1."currencyId"
+            GROUP BY m_2."sessionId", m_2."sessionCurrencyId"
+        ) b ON m_1.buy = b.buy AND m_1."sessionId" = b."sessionId" AND m_1."sessionCurrencyId" = b."sessionCurrencyId"
+        GROUP BY m_1."sessionId", m_1."sessionCurrencyId"
     )
     UNION
     SELECT 
@@ -492,12 +492,12 @@ CREATE OR REPLACE VIEW public."SpotRealBestMarket" AS
         JOIN (
             SELECT max(m_2.sell) AS sell,
                    m_2."sessionId",
-                   m_2."currencyId"
+                   m_2."sessionCurrencyId"
             FROM "SpotMarketRate" m_2
             JOIN "SocketToken" s_1 ON s_1."userId" = m_2."userSessionId"
-            GROUP BY m_2."sessionId", m_2."currencyId"
-        ) b ON m_1.sell = b.sell AND m_1."sessionId" = b."sessionId" AND m_1."currencyId" = b."currencyId"
-        GROUP BY m_1."sessionId", m_1."currencyId"
+            GROUP BY m_2."sessionId", m_2."sessionCurrencyId"
+        ) b ON m_1.sell = b.sell AND m_1."sessionId" = b."sessionId" AND m_1."sessionCurrencyId" = b."sessionCurrencyId"
+        GROUP BY m_1."sessionId", m_1."sessionCurrencyId"
     );
 
 

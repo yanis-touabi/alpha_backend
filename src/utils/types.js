@@ -579,6 +579,8 @@ const updateFwdScore = async ({
       },
     })
 
+    console.log('data1', data1)
+
     if (sessionCurrency2) {
       data2 = await prisma.fwdUserScore.findUnique({
         where: {
@@ -590,6 +592,8 @@ const updateFwdScore = async ({
         },
       })
     }
+
+    console.log('data2', data2)
 
     if (user.type) {
       let pnl = (price - data1.avgAsk) * amount
@@ -604,8 +608,8 @@ const updateFwdScore = async ({
               increment: 1,
             },
             amount: data1.amount - amount,
-            avgAsk:
-              (data1.avgAsk * data1.askCount + price) / (data1.askCount + 1),
+            avgBid:
+              (data1.avgBid * data1.bidCount + price) / (data1.bidCount + 1),
             staticPnl: data1.staticPnl + pnl,
           },
         }),
@@ -613,20 +617,22 @@ const updateFwdScore = async ({
       if (data2 && shouldInsert) {
         let pnl = (data2.avgSell - price) * amount
         if (pnl > 0) pnl = pnl * market
-        prisma.fwdUserScore.update({
-          where: {
-            id: data2.id,
-          },
-          data: {
-            buyCount: {
-              increment: 1,
+        queries.push(
+          prisma.fwdUserScore.update({
+            where: {
+              id: data2.id,
             },
-            amount: data2.amount + amount,
-            avgBuy:
-              (data2.avgBuy * data2.buyCount + price) / (data2.buyCount + 1),
-            staticPnl: data2.staticPnl + pnl,
-          },
-        })
+            data: {
+              askCount: {
+                increment: 1,
+              },
+              amount: data2.amount + amount,
+              avgAsk:
+                (data2.avgAsk * data2.askCount + price) / (data2.askCount + 1),
+              staticPnl: data2.staticPnl + pnl,
+            },
+          }),
+        )
       }
     } else {
       let pnl = (data1.avgBid - price) * amount
@@ -641,8 +647,8 @@ const updateFwdScore = async ({
               increment: 1,
             },
             amount: data1.amount + amount,
-            avgBid:
-              (data1.avgBid * data1.bidCount + price) / (data1.bidCount + 1),
+            avgAsk:
+              (data1.avgAsk * data1.askCount + price) / (data1.askCount + 1),
             staticPnl: data1.staticPnl + pnl,
           },
         }),
@@ -650,19 +656,18 @@ const updateFwdScore = async ({
       if (data2 && shouldInsert) {
         let pnl = (price - data2.avgBuy) * amount
         if (pnl > 0) pnl = pnl * market
-        query.push(
+        queries.push(
           prisma.fwdUserScore.update({
             where: {
               id: data2.id,
             },
             data: {
-              sellCount: {
+              bidCount: {
                 increment: 1,
               },
               amount: data2.amount - amount,
-              avgSell:
-                (data2.avgSell * data2.sellCount + price) /
-                (data2.sellCount + 1),
+              avgBid:
+                (data2.avgBid * data2.bidCount + price) / (data2.bidCount + 1),
               staticPnl: data2.staticPnl + pnl,
             },
           }),
