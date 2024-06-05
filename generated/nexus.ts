@@ -2416,7 +2416,7 @@ export interface NexusGenFieldTypes {
     addFwdDirectTransaction: NexusGenRootTypes['FwdBlotter'] | null; // FwdBlotter
     addFwdHedge: NexusGenRootTypes['Hedged'] | null; // Hedged
     addManyFwdHedge: Array<NexusGenRootTypes['Hedged'] | null> | null; // [Hedged]
-    addMarket: boolean | null; // Boolean
+    addMarket: NexusGenRootTypes['MarketSession'] | null; // MarketSession
     addMmkCorporateDeal: NexusGenRootTypes['MmkBestDealers'] | null; // MmkBestDealers
     addMmkDirectTransaction: NexusGenRootTypes['MmkBlotter'] | null; // MmkBlotter
     addNegotiateFwd: NexusGenRootTypes['NegotiateForward'] | null; // NegotiateForward
@@ -2425,7 +2425,7 @@ export interface NexusGenFieldTypes {
     addSession: NexusGenRootTypes['Session'] | null; // Session
     addSessionCurrency: NexusGenRootTypes['SpotLastSessionRate'][] | null; // [SpotLastSessionRate!]
     addSessionMmkRate: NexusGenRootTypes['SessionMmkRate'][]; // [SessionMmkRate!]!
-    addSessionRate: boolean | null; // Boolean
+    addSessionRate: NexusGenRootTypes['SessionMmkRate'][]; // [SessionMmkRate!]!
     addSpotCorporateDeal: NexusGenRootTypes['SpotBestDealers'] | null; // SpotBestDealers
     addSpotDirectTransaction: NexusGenRootTypes['SpotBlotter'] | null; // SpotBlotter
     addUserFwdRate: NexusGenRootTypes['FwdRate'] | null; // FwdRate
@@ -4126,7 +4126,7 @@ export interface NexusGenFieldTypeNames {
     addFwdDirectTransaction: 'FwdBlotter'
     addFwdHedge: 'Hedged'
     addManyFwdHedge: 'Hedged'
-    addMarket: 'Boolean'
+    addMarket: 'MarketSession'
     addMmkCorporateDeal: 'MmkBestDealers'
     addMmkDirectTransaction: 'MmkBlotter'
     addNegotiateFwd: 'NegotiateForward'
@@ -4135,7 +4135,7 @@ export interface NexusGenFieldTypeNames {
     addSession: 'Session'
     addSessionCurrency: 'SpotLastSessionRate'
     addSessionMmkRate: 'SessionMmkRate'
-    addSessionRate: 'Boolean'
+    addSessionRate: 'SessionMmkRate'
     addSpotCorporateDeal: 'SpotBestDealers'
     addSpotDirectTransaction: 'SpotBlotter'
     addUserFwdRate: 'FwdRate'

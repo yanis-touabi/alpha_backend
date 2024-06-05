@@ -521,7 +521,8 @@ CREATE OR REPLACE VIEW public."MmkPosition" AS  SELECT row_number() OVER () AS i
                     "MmkUserScore"."avgDeposit"
                    FROM ("MmkUserScore"
                      JOIN "UserSession" ON (("MmkUserScore"."userSessionId" = "UserSession".id)))) b ON (((a."usId" = b."usId") AND (a."currencyId" = b."currencyId") AND (a."tenorId" = b."tenorId"))))) m
-     LEFT JOIN "SpotCentralRate" s ON (((m."currencyId" = s."currencyId") AND (m."sessionId" = s."sessionId"))));
+     JOIN "Session" se ON (m."sessionId" = se.id)
+     LEFT JOIN "SpotCentralRate" s ON (((m."currencyId" = s."currencyId") AND (m."sessionId" = s."sessionId") AND (se."defaultCurrencyId" = s."baseCurrencyId"))));
 
 
 CREATE OR REPLACE VIEW public."MmkRank" AS  SELECT row_number() OVER (PARTITION BY a."sessionId" ORDER BY (b."staticPnl" + a."dynamicPnl") DESC) AS rank,

@@ -579,8 +579,6 @@ const updateFwdScore = async ({
       },
     })
 
-    console.log('data1', data1)
-
     if (sessionCurrency2) {
       data2 = await prisma.fwdUserScore.findUnique({
         where: {
@@ -592,8 +590,6 @@ const updateFwdScore = async ({
         },
       })
     }
-
-    console.log('data2', data2)
 
     if (user.type) {
       let pnl = (price - data1.avgAsk) * amount
@@ -610,7 +606,7 @@ const updateFwdScore = async ({
             amount: data1.amount - amount,
             avgBid:
               (data1.avgBid * data1.bidCount + price) / (data1.bidCount + 1),
-            staticPnl: data1.staticPnl + pnl,
+            staticPnl: parseFloat((data1?.staticPnl ?? 0) + pnl),
           },
         }),
       )
@@ -629,7 +625,7 @@ const updateFwdScore = async ({
               amount: data2.amount + amount,
               avgAsk:
                 (data2.avgAsk * data2.askCount + price) / (data2.askCount + 1),
-              staticPnl: data2.staticPnl + pnl,
+              staticPnl: parseFloat((data2?.staticPnl ?? 0) + pnl),
             },
           }),
         )
@@ -649,7 +645,7 @@ const updateFwdScore = async ({
             amount: data1.amount + amount,
             avgAsk:
               (data1.avgAsk * data1.askCount + price) / (data1.askCount + 1),
-            staticPnl: data1.staticPnl + pnl,
+            staticPnl: parseFloat((data1?.staticPnl ?? 0) + pnl),
           },
         }),
       )
@@ -668,13 +664,17 @@ const updateFwdScore = async ({
               amount: data2.amount - amount,
               avgBid:
                 (data2.avgBid * data2.bidCount + price) / (data2.bidCount + 1),
-              staticPnl: data2.staticPnl + pnl,
+              staticPnl: parseFloat((data2?.staticPnl ?? 0) + pnl),
             },
           }),
         )
       }
     }
-    await prisma.$transaction(queries)
+    try {
+      await prisma.$transaction(queries)
+    } catch (error) {
+      console.log(error)
+    }
   }
 }
 

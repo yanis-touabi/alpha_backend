@@ -136,19 +136,6 @@ const Mutation = extendType({
                 data: sessionRate,
               })
 
-              // spotUserScore = await context.prisma.spotUserScore.findMany({
-              //   where: {
-              //     sessionCurrencyId: sessionCurrencyId,
-              //     userSessionId: {
-              //       in: list_userSession,
-              //     },
-              //   },
-              // })
-
-              // context.pubsub.publish('SPOT_USER_SCORE', {
-              //   data: { spotUserScore, sessionId: sid },
-              // })
-
               spotPosition = await context.prisma.spotPosition.findMany({
                 where: {
                   sessionId: sid,
@@ -167,7 +154,7 @@ const Mutation = extendType({
 
               currencyIds = await context.prisma.sessionMmkRate.findMany({
                 where: {
-                  sessionId: args.sessionId,
+                  sessionId: sid,
                 },
                 distinct: ['currencyId'],
                 include: {
@@ -182,23 +169,16 @@ const Mutation = extendType({
 
               currencyIds.map((v) => mmkCurrencies.push(v.currencyId))
 
-              console.log('currencyIds', mmkCurrencies)
-              console.log('currencyId', currencyId)
-              console.log('baseCurrencyId', baseCurrencyId)
-
               if (
                 mmkCurrencies.includes(currencyId) &&
                 mmkCurrencies.includes(baseCurrencyId)
               ) {
-                console.log('rani hna')
                 await updateUsersGame({
                   prisma: context.prisma,
                   sessionId: sid,
                   sessionCurrencyId: sessionCurrencyId,
                   marketId: 2,
                 })
-
-                console.log('avancite')
 
                 let sessionFwdRate =
                   await context.prisma.fwdLastSessionRate.findMany({
@@ -207,8 +187,6 @@ const Mutation = extendType({
                       sessionCurrencyId: sessionCurrencyId,
                     },
                   })
-
-                console.log('sessionFwdRate', sessionFwdRate)
 
                 context.pubsub.publish('SESSION_FWD_RATE', {
                   data: sessionFwdRate,
@@ -234,7 +212,7 @@ const Mutation = extendType({
           ),
         )
 
-        return sessionRate
+        return [sessionRate]
       },
     })
 
@@ -279,9 +257,18 @@ const Mutation = extendType({
             rate: args.value,
           },
         })
-        context.pubsub.publish('SPOT_RATE', {
-          data: value,
-        })
+
+        // const spotPosition = await context.prisma.spotPosition.findMany({
+        //   where: {
+        //     sessionId: args.sid,
+        //     sessionCurrencyId: sessionCurrency.id,
+        //   },
+        // })
+
+        // await context.pubsub.publish('SPOT_POSITION', {
+        //   data: spotPosition,
+        // })
+
         return value
       },
     })

@@ -1149,7 +1149,7 @@ type Mutation {
   addFwdDirectTransaction(fwdRateId: Int!, type: Boolean!): FwdBlotter
   addFwdHedge(data: HedgeValue): Hedged
   addManyFwdHedge(data: [HedgeValue]): [Hedged]
-  addMarket(data: [CurrencyRateInput], marketId: Int!, sid: Int!): Boolean
+  addMarket(data: [CurrencyRateInput], marketId: Int!, sid: Int!): MarketSession
   addMmkCorporateDeal(corporateId: Int!, price: Float!): MmkBestDealers
   addMmkDirectTransaction(currencyId: Int!, mmkRateId: Int!, tenorId: Int!, type: Boolean!): MmkBlotter
   addNegotiateFwd(amount: Float!, senderId: Int!, sessionCurrencyId: Int!, tenorId: Int!): NegotiateForward
@@ -1158,7 +1158,7 @@ type Mutation {
   addSession(data: SessionCreateInput!): Session
   addSessionCurrency(data: [SessionRateInput], sid: Int!): [SpotLastSessionRate!]
   addSessionMmkRate(data: [InputMmkRate]): [SessionMmkRate!]!
-  addSessionRate(data: [CurrencyRateInput], sid: Int!): Boolean
+  addSessionRate(data: [CurrencyRateInput], sid: Int!): [SessionMmkRate!]!
   addSpotCorporateDeal(corporateId: Int!, price: Float!): SpotBestDealers
   addSpotDirectTransaction(sessionCurrencyId: Int!, spotRateId: Int!, type: Boolean!): SpotBlotter
   addUserFwdRate(buy: Float!, cvDeposit: Float!, cvLoan: Float!, sell: Float!, sessionCurrencyId: Int!, tenorId: Int!, vDeposit: Float!, vLoan: Float!): FwdRate

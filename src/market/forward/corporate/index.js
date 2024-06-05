@@ -179,6 +179,7 @@ const CorporateMutation = extendType({
               sessionCurrencyId: args.sessionCurrencyId,
             },
           })
+
         const createdForward = await context.prisma.fwdBestDealers.findUnique({
           where: {
             id: createdForwardCorporate.id,

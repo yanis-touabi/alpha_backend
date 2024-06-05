@@ -574,7 +574,7 @@ const Subscription = subscriptionType({
             return payload.data
           }),
           filter((payload) => {
-            return payload[0].sessionId == session.id
+            return payload[0]?.sessionId == session.id
           }),
         )
       },

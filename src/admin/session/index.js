@@ -125,7 +125,6 @@ const Query = objectType({
                 sessionCurrencyId: 'desc',
               },
             })
-            console.log('7afidha', currencyIds)
 
             return currencyIds.map((v) => ({
               ...v,
@@ -206,8 +205,8 @@ const Mutation = objectType({
      * @name addSessionRate
      * @function
      */
-    t.field('addSessionRate', {
-      type: 'Boolean',
+    t.nonNull.list.nonNull.field('addSessionRate', {
+      type: 'SessionMmkRate',
       args: {
         data: list(arg({ type: 'CurrencyRateInput' })),
         sid: nonNull(intArg()),
@@ -267,6 +266,8 @@ const Mutation = objectType({
               },
             },
           })
+
+          console.log(sessionCurrency)
 
           if (spotRate && !sessionCurrency) {
             sessionCurrency = await context.prisma.sessionCurrency.create({
@@ -331,6 +332,26 @@ const Mutation = objectType({
               market: 3,
             })
 
+            sessionCurrency = await context.prisma.sessionCurrency.findMany({
+              where: {
+                sessionId: args.sid,
+                OR: [
+                  { currencyId: currencyId },
+                  { baseCurrencyId: currencyId },
+                ],
+              },
+            })
+
+            sessionCurrency.map((v) => {
+              initGame({
+                prisma: context.prisma,
+                userSessionsId: list_userSession,
+                sessionId: args.sid,
+                sessionCurrencyId: v.id,
+                market: 2,
+              })
+            })
+
             const fwdLastSessionRate =
               await context.prisma.fwdLastSessionRate.findMany({
                 where: {
@@ -343,13 +364,12 @@ const Mutation = objectType({
               data: fwdLastSessionRate,
             })
 
-            initGame({
-              prisma: context.prisma,
-              userSessionsId: list_userSession,
-              sessionId: args.sid,
-              sessionCurrencyId: sessionCurrency.id,
-              market: 2,
-            })
+            // updateUsersGame({
+            //   prisma: context.prisma,
+            //   sessionId: args.sid,
+            //   sessionCurrencyId: sessionCurrency.id,
+            //   market: 2,
+            // })
           }
 
           const spotPosition = await context.prisma.spotPosition.findMany({
@@ -403,12 +423,12 @@ const Mutation = objectType({
           // })
         }
 
-        return value ? true : false
+        return value
       },
     })
 
     t.field('addMarket', {
-      type: 'Boolean',
+      type: 'MarketSession',
       args: {
         data: list(arg({ type: 'CurrencyRateInput' })),
         marketId: nonNull(intArg()),
@@ -526,7 +546,7 @@ const Mutation = objectType({
           data: new_market,
         })
 
-        return new_market ? true : false
+        return new_market
       },
     })
 
@@ -578,6 +598,7 @@ const initGame = async ({
   currencyId = null,
 }) => {
   const data = []
+
   if (market == 1) {
     const rate = await prisma.spotLastSessionRate.findFirst({
       where: {
@@ -603,6 +624,7 @@ const initGame = async ({
         currencyId: currencyId,
       },
     })
+
     const item = rate.flatMap((rateObj) =>
       userSessionsId.map((userSessionId) => ({
         avgLoan: rateObj.rate,
