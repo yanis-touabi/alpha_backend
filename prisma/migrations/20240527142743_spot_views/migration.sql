@@ -411,7 +411,36 @@ UNION
      JOIN "User" u ON ((us."userId" = u.id)))
      JOIN "Session" se ON ((us."sessionId" = se.id)))
      JOIN "SessionRate" sr ON ((sr.id = t."sessionRateId")))
-     JOIN "SessionCurrencyView" sc ON ((sr."sessionCurrencyId" = sc.id)));
+     JOIN "SessionCurrencyView" sc ON ((sr."sessionCurrencyId" = sc.id)))
+UNION
+    'ADMIN_SPOT'::text AS market,
+    t.type AS action,
+    r."userSessionId" AS "senderId",
+    d."adminId" AS "recipientId",
+    u.fullname AS "fullnameSender",
+    uu.fullname AS "fullnameRecipient",
+    t."time",
+    r.buy,
+    r.sell,
+    t."dynamicRate",
+    sc."id" as "sessionCurrencyId",
+    sc."currencyName" AS "currency",
+    sc."baseCurrencyName" AS "baseCurrency",
+    us."sessionId",
+    se.direct AS amount,
+    s.rate AS price,
+    sc."currencyId",
+    sc."baseCurrencyId"
+   FROM ("SpotTransactionRate" t
+     JOIN "AdminSpotTransaction" d ON (t.id = d."transactionId")
+     JOIN "SpotRate" r ON (d."userRateId" = r.id)
+     JOIN "UserSession" us ON (r."userSessionId" = us.id)
+     JOIN "User" u ON (us."userId" = u.id)
+     JOIN "Admin" a ON (d."adminId" = a.id)
+     JOIN "User" uu ON (a."userId" = uu.id)
+     JOIN "SessionRate" s ON (t."sessionRateId" = s.id)
+     JOIN "Session" se ON (s."sessionId" = se.id)
+     JOIN "SessionCurrencyView" sc ON (s."sessionCurrencyId" = sc.id));
 
 CREATE OR REPLACE VIEW public."SpotLastSessionRate" AS  SELECT 
 	s.id,

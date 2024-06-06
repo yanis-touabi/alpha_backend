@@ -189,11 +189,29 @@ export interface NexusGenObjects {
     permissionLevel?: number | null; // Int
     userId?: number | null; // Int
   }
+  AdminMmkTransaction: { // root type
+    adminId?: number | null; // Int
+    amount?: number | null; // Float
+    id: number; // Int!
+    price?: number | null; // Float
+    time?: NexusGenScalars['DateTime'] | null; // DateTime
+    transactionId?: number | null; // Int
+    userMmkRateId?: number | null; // Int
+  }
   AdminSession: { // root type
     adminId?: number | null; // Int
     id: number; // Int!
     sessionId?: number | null; // Int
     type: boolean; // Boolean!
+  }
+  AdminSpotTransaction: { // root type
+    adminId?: number | null; // Int
+    amount?: number | null; // Float
+    id: number; // Int!
+    price?: number | null; // Float
+    time?: NexusGenScalars['DateTime'] | null; // DateTime
+    transactionId?: number | null; // Int
+    userRateId?: number | null; // Int
   }
   AuthAdminPayload: { // root type
     accessToken?: string | null; // String
@@ -1444,6 +1462,18 @@ export interface NexusGenFieldTypes {
     user: NexusGenRootTypes['User']; // User!
     userId: number | null; // Int
   }
+  AdminMmkTransaction: { // field return type
+    admin: NexusGenRootTypes['Admin']; // Admin!
+    adminId: number | null; // Int
+    amount: number | null; // Float
+    id: number; // Int!
+    mmkTransaction: NexusGenRootTypes['MmkTransaction']; // MmkTransaction!
+    mmkUserRate: NexusGenRootTypes['MmkRate']; // MmkRate!
+    price: number | null; // Float
+    time: NexusGenScalars['DateTime'] | null; // DateTime
+    transactionId: number | null; // Int
+    userMmkRateId: number | null; // Int
+  }
   AdminSession: { // field return type
     admin: NexusGenRootTypes['Admin'] | null; // Admin
     adminId: number | null; // Int
@@ -1451,6 +1481,18 @@ export interface NexusGenFieldTypes {
     session: NexusGenRootTypes['Session'] | null; // Session
     sessionId: number | null; // Int
     type: boolean; // Boolean!
+  }
+  AdminSpotTransaction: { // field return type
+    admin: NexusGenRootTypes['Admin']; // Admin!
+    adminId: number | null; // Int
+    amount: number | null; // Float
+    id: number; // Int!
+    price: number | null; // Float
+    spotTransaction: NexusGenRootTypes['SpotTransaction']; // SpotTransaction!
+    spotUserRate: NexusGenRootTypes['SpotRate']; // SpotRate!
+    time: NexusGenScalars['DateTime'] | null; // DateTime
+    transactionId: number | null; // Int
+    userRateId: number | null; // Int
   }
   AuthAdminPayload: { // field return type
     accessToken: string | null; // String
@@ -2411,6 +2453,8 @@ export interface NexusGenFieldTypes {
     acceptNegotiateFwd: NexusGenRootTypes['FwdBlotter'] | null; // FwdBlotter
     acceptNegotiateMmk: NexusGenRootTypes['MmkBlotter'] | null; // MmkBlotter
     acceptNegotiateSpot: NexusGenRootTypes['SpotBlotter'] | null; // SpotBlotter
+    addAdminMmkTransaction: NexusGenRootTypes['AdminMmkTransaction'] | null; // AdminMmkTransaction
+    addAdminSpotTransaction: NexusGenRootTypes['AdminSpotTransaction'] | null; // AdminSpotTransaction
     addCheckPoint: NexusGenRootTypes['CustomCount']; // CustomCount!
     addFwdCorporateDeal: NexusGenRootTypes['FwdBestDealers'] | null; // FwdBestDealers
     addFwdDirectTransaction: NexusGenRootTypes['FwdBlotter'] | null; // FwdBlotter
@@ -3154,6 +3198,18 @@ export interface NexusGenFieldTypeNames {
     user: 'User'
     userId: 'Int'
   }
+  AdminMmkTransaction: { // field return type name
+    admin: 'Admin'
+    adminId: 'Int'
+    amount: 'Float'
+    id: 'Int'
+    mmkTransaction: 'MmkTransaction'
+    mmkUserRate: 'MmkRate'
+    price: 'Float'
+    time: 'DateTime'
+    transactionId: 'Int'
+    userMmkRateId: 'Int'
+  }
   AdminSession: { // field return type name
     admin: 'Admin'
     adminId: 'Int'
@@ -3161,6 +3217,18 @@ export interface NexusGenFieldTypeNames {
     session: 'Session'
     sessionId: 'Int'
     type: 'Boolean'
+  }
+  AdminSpotTransaction: { // field return type name
+    admin: 'Admin'
+    adminId: 'Int'
+    amount: 'Float'
+    id: 'Int'
+    price: 'Float'
+    spotTransaction: 'SpotTransaction'
+    spotUserRate: 'SpotRate'
+    time: 'DateTime'
+    transactionId: 'Int'
+    userRateId: 'Int'
   }
   AuthAdminPayload: { // field return type name
     accessToken: 'String'
@@ -4121,6 +4189,8 @@ export interface NexusGenFieldTypeNames {
     acceptNegotiateFwd: 'FwdBlotter'
     acceptNegotiateMmk: 'MmkBlotter'
     acceptNegotiateSpot: 'SpotBlotter'
+    addAdminMmkTransaction: 'AdminMmkTransaction'
+    addAdminSpotTransaction: 'AdminSpotTransaction'
     addCheckPoint: 'CustomCount'
     addFwdCorporateDeal: 'FwdBestDealers'
     addFwdDirectTransaction: 'FwdBlotter'
@@ -4866,6 +4936,23 @@ export interface NexusGenArgTypes {
     }
     acceptNegotiateSpot: { // args
       id: number; // Int!
+      type: boolean; // Boolean!
+    }
+    addAdminMmkTransaction: { // args
+      amount: number; // Float!
+      currencyId: number; // Int!
+      mmkRateId: number; // Int!
+      price: number; // Float!
+      sessionId: number; // Int!
+      tenorId: number; // Int!
+      type: boolean; // Boolean!
+    }
+    addAdminSpotTransaction: { // args
+      amount: number; // Float!
+      price: number; // Float!
+      sessionCurrencyId: number; // Int!
+      sessionId: number; // Int!
+      spotRateId: number; // Int!
       type: boolean; // Boolean!
     }
     addCheckPoint: { // args

@@ -1014,6 +1014,46 @@ const SpotUserScoreView = objectType({
   },
 })
 
+const AdminSpotTransaction = objectType({
+  name: 'AdminSpotTransaction',
+  definition(t) {
+    t.nonNull.int('id')
+    t.int('transactionId')
+    t.float('amount')
+    t.float('price')
+    t.int('adminId')
+    t.int('userRateId')
+    t.field('time', { type: 'DateTime' })
+
+    t.nonNull.field('spotTransaction', {
+      type: 'SpotTransaction',
+      resolve: (parent, _, context) => {
+        return context.prisma.spotTransaction.findUnique({
+          where: { id: parent.transactionId },
+        })
+      },
+    })
+
+    t.nonNull.field('spotUserRate', {
+      type: 'SpotRate',
+      resolve: (parent, _, context) => {
+        return context.prisma.spotRate.findUnique({
+          where: { id: parent.spotUserRateId },
+        })
+      },
+    })
+
+    t.nonNull.field('admin', {
+      type: 'Admin',
+      resolve: (parent, _, context) => {
+        return context.prisma.admin.findUnique({
+          where: { id: parent.adminId },
+        })
+      },
+    })
+  },
+})
+
 module.exports = {
   // Tables
   Rate,
@@ -1040,4 +1080,5 @@ module.exports = {
   SpotLastSessionRate,
   SpotUserScore,
   SpotUserScoreView,
+  AdminSpotTransaction,
 }

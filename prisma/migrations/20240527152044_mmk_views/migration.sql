@@ -388,7 +388,37 @@ UNION
      JOIN "Session" se ON ((us."sessionId" = se.id)))
      JOIN "SessionMmkRate" smr ON ((smr.id = t."sessionMmkRateId")))
      JOIN "Currency" c ON ((smr."currencyId" = c.id)))
-     JOIN "Tenor" tr ON ((smr."tenorId" = tr.id)));
+     JOIN "Tenor" tr ON ((smr."tenorId" = tr.id)))
+UNION
+SELECT t.id,
+    'ADMIN_MMK'::text AS market,
+    t.type AS action,
+    r."userSessionId" AS "senderId",
+    d."adminId" AS "recipientId",
+    u.fullname AS "fullnameSender",
+    uu.fullname AS "fullnameRecipient",
+    t."time",
+    r.loan,
+    r.deposit,
+    t."dynamicRate",
+    c.name AS currency,
+    us."sessionId",
+    se.direct AS amount,
+    s.rate AS price,
+    c.id AS "currencyId",
+    s."tenorId",
+    tr.tenor
+   FROM (((((((((("MmkTransactionRate" t
+     JOIN "AdminMmkTransaction" d ON ((t.id = d."transactionId")))
+     JOIN "MmkRate" r ON ((d."userMmkRateId" = r.id)))
+     JOIN "UserSession" us ON ((r."userSessionId" = us.id)))
+     JOIN "User" u ON ((us."userId" = u.id)))
+     JOIN "Admin" a ON ((d."adminId" = a.id)))
+     JOIN "User" uu ON ((a."userId" = uu.id)))
+     JOIN "SessionMmkRate" s ON ((t."sessionMmkRateId" = s.id)))
+     JOIN "Session" se ON ((s."sessionId" = se.id)))
+     JOIN "Currency" c ON ((s."currencyId" = c.id)))
+     JOIN "Tenor" tr ON ((s."tenorId" = tr.id)));
     
 
 CREATE OR REPLACE VIEW public."MmkCentralRate" AS  SELECT

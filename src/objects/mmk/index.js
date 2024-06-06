@@ -1363,6 +1363,46 @@ const MmkRealBestMarket = objectType({
   },
 })
 
+const AdminMmkTransaction = objectType({
+  name: 'AdminMmkTransaction',
+  definition(t) {
+    t.nonNull.int('id')
+    t.int('transactionId')
+    t.float('amount')
+    t.float('price')
+    t.int('adminId')
+    t.int('userMmkRateId')
+    t.field('time', { type: 'DateTime' })
+
+    t.nonNull.field('mmkTransaction', {
+      type: 'MmkTransaction',
+      resolve: (parent, _, context) => {
+        return context.prisma.mmkTransaction.findUnique({
+          where: { id: parent.transactionId },
+        })
+      },
+    })
+
+    t.nonNull.field('mmkUserRate', {
+      type: 'MmkRate',
+      resolve: (parent, _, context) => {
+        return context.prisma.mmkRate.findUnique({
+          where: { id: parent.mmkUserRateId },
+        })
+      },
+    })
+
+    t.nonNull.field('admin', {
+      type: 'Admin',
+      resolve: (parent, _, context) => {
+        return context.prisma.admin.findUnique({
+          where: { id: parent.adminId },
+        })
+      },
+    })
+  },
+})
+
 module.exports = {
   // tables
   SessionMmkRate,
@@ -1390,4 +1430,5 @@ module.exports = {
   MmkPosition,
   MmkMarketRate,
   MmkRealBestMarket,
+  AdminMmkTransaction,
 }

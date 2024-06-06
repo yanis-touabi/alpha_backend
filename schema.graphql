@@ -24,6 +24,19 @@ input AdminCreateInput {
   sessions: [Int]
 }
 
+type AdminMmkTransaction {
+  admin: Admin!
+  adminId: Int
+  amount: Float
+  id: Int!
+  mmkTransaction: MmkTransaction!
+  mmkUserRate: MmkRate!
+  price: Float
+  time: DateTime
+  transactionId: Int
+  userMmkRateId: Int
+}
+
 input AdminModifyInput {
   email: String
   fullname: String
@@ -39,6 +52,19 @@ type AdminSession {
   session: Session
   sessionId: Int
   type: Boolean!
+}
+
+type AdminSpotTransaction {
+  admin: Admin!
+  adminId: Int
+  amount: Float
+  id: Int!
+  price: Float
+  spotTransaction: SpotTransaction!
+  spotUserRate: SpotRate!
+  time: DateTime
+  transactionId: Int
+  userRateId: Int
 }
 
 type AuthAdminPayload {
@@ -1144,6 +1170,8 @@ type Mutation {
   acceptNegotiateFwd(id: Int!, type: Boolean!): FwdBlotter
   acceptNegotiateMmk(id: Int!, type: Boolean!): MmkBlotter
   acceptNegotiateSpot(id: Int!, type: Boolean!): SpotBlotter
+  addAdminMmkTransaction(amount: Float!, currencyId: Int!, mmkRateId: Int!, price: Float!, sessionId: Int!, tenorId: Int!, type: Boolean!): AdminMmkTransaction
+  addAdminSpotTransaction(amount: Float!, price: Float!, sessionCurrencyId: Int!, sessionId: Int!, spotRateId: Int!, type: Boolean!): AdminSpotTransaction
   addCheckPoint(date: DateTime, id: Int!, value: Float): CustomCount!
   addFwdCorporateDeal(corporateId: Int!, deposit: Float!, loan: Float!, spot: Float!): FwdBestDealers
   addFwdDirectTransaction(fwdRateId: Int!, type: Boolean!): FwdBlotter

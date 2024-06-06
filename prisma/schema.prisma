@@ -43,9 +43,11 @@ model Admin {
   maxSession      Int     @default(0)
   userId          Int?
 
-  user      User?          @relation(fields: [userId], references: [id])
-  sessions  AdminSession[]
-  superUser SuperUser?
+  user                 User?                  @relation(fields: [userId], references: [id])
+  sessions             AdminSession[]
+  superUser            SuperUser?
+  AdminSpotTransaction AdminSpotTransaction[]
+  AdminMmkTransaction  AdminMmkTransaction[]
 
   @@unique([userId])
 }
@@ -331,16 +333,17 @@ model Tenor {
 //************************************** BEGIN SPOT *************************************//
 
 model SpotRate {
-  id                Int              @id @default(autoincrement())
-  buy               Float
-  sell              Float
-  sessionCurrencyId Int?
-  userSessionId     Int?
-  date              DateTime         @default(now())
-  deal              DirectSpot[]
-  sessionCurrency   SessionCurrency? @relation(fields: [sessionCurrencyId], references: [id])
-  userSession       UserSession?     @relation(fields: [userSessionId], references: [id])
-  bestSpotRate      BestSpotRate[]
+  id                   Int                    @id @default(autoincrement())
+  buy                  Float
+  sell                 Float
+  sessionCurrencyId    Int?
+  userSessionId        Int?
+  date                 DateTime               @default(now())
+  deal                 DirectSpot[]
+  sessionCurrency      SessionCurrency?       @relation(fields: [sessionCurrencyId], references: [id])
+  userSession          UserSession?           @relation(fields: [userSessionId], references: [id])
+  bestSpotRate         BestSpotRate[]
+  AdminSpotTransaction AdminSpotTransaction[]
 }
 
 model SpotTransaction {
@@ -356,10 +359,11 @@ model SpotTransaction {
   negotiateSpot NegotiateSpot?
   offreChat     OffreChat?
 
-  sessionRate     SessionRate?  @relation(fields: [sessionRateId], references: [id])
-  bestSpotAskRate BestSpotRate? @relation("ask", fields: [bestSpotRateAskId], references: [id])
-  bestSpotBidRate BestSpotRate? @relation("bid", fields: [bestSpotRateBidId], references: [id])
-  Hedged          Hedged[]
+  sessionRate          SessionRate?           @relation(fields: [sessionRateId], references: [id])
+  bestSpotAskRate      BestSpotRate?          @relation("ask", fields: [bestSpotRateAskId], references: [id])
+  bestSpotBidRate      BestSpotRate?          @relation("bid", fields: [bestSpotRateBidId], references: [id])
+  Hedged               Hedged[]
+  AdminSpotTransaction AdminSpotTransaction[]
 }
 
 model DirectSpot {
@@ -415,6 +419,21 @@ model BestSpotRate {
   transactionsBid SpotTransaction[] @relation("bid")
 }
 
+// Admin transaction table
+model AdminSpotTransaction {
+  id            Int      @id @default(autoincrement())
+  transactionId Int
+  amount        Float
+  price         Float
+  adminId       Int
+  userRateId    Int?
+  time          DateTime @default(now())
+
+  spotTransaction SpotTransaction? @relation(fields: [transactionId], references: [id])
+  spotUserRate    SpotRate?        @relation(fields: [userRateId], references: [id])
+  admin           Admin?           @relation(fields: [adminId], references: [id])
+}
+
 //******************************** BEGIN MMK ************************//
 
 model MmkUserScore {
@@ -461,11 +480,12 @@ model MmkTransaction {
   mmkCorporate         MmkCorporate[]
   mmkDirectTransaction DirectMmk[]
   negotiateMmk         NegotiateMmk[]
-  sessionMmkRate       SessionMmkRate? @relation(fields: [sessionMmkRateId], references: [id])
-  bestMmkDepositRate   BestMmkRate?    @relation("deposit", fields: [bestMmkRateDepositId], references: [id])
-  bestMmkLoanRate      BestMmkRate?    @relation("loan", fields: [bestMmkRateLoanId], references: [id])
-  hedgedDeposit        Hedged[]        @relation("deposit")
-  hedgedLoan           Hedged[]        @relation("loan")
+  sessionMmkRate       SessionMmkRate?       @relation(fields: [sessionMmkRateId], references: [id])
+  bestMmkDepositRate   BestMmkRate?          @relation("deposit", fields: [bestMmkRateDepositId], references: [id])
+  bestMmkLoanRate      BestMmkRate?          @relation("loan", fields: [bestMmkRateLoanId], references: [id])
+  hedgedDeposit        Hedged[]              @relation("deposit")
+  hedgedLoan           Hedged[]              @relation("loan")
+  AdminMmkTransaction  AdminMmkTransaction[]
 }
 
 model MmkRate {
@@ -477,11 +497,12 @@ model MmkRate {
   userSessionId Int
   date          DateTime @default(now())
 
-  tenor                Tenor?        @relation(fields: [tenorId], references: [id])
-  currency             Currency?     @relation(fields: [currencyId], references: [id])
-  userSession          UserSession?  @relation(fields: [userSessionId], references: [id])
+  tenor                Tenor?                @relation(fields: [tenorId], references: [id])
+  currency             Currency?             @relation(fields: [currencyId], references: [id])
+  userSession          UserSession?          @relation(fields: [userSessionId], references: [id])
   bestMmkRate          BestMmkRate[]
   mmkDirectTransaction DirectMmk[]
+  AdminMmkTransaction  AdminMmkTransaction[]
 }
 
 model DirectMmk {
@@ -498,6 +519,7 @@ model DirectMmk {
 model NegotiateMmk {
   id            Int     @id @default(autoincrement())
   amount        Float
+  price         Float
   loan          Float   @default(0)
   deposit       Float   @default(0)
   notify        Int?
@@ -543,6 +565,21 @@ model MmkCorporateDeal {
 
   mmkCorporate MmkCorporate? @relation(fields: [corporateId], references: [id])
   dealer       UserSession?  @relation(fields: [dealerId], references: [id])
+}
+
+model AdminMmkTransaction {
+  id            Int   @id @default(autoincrement())
+  transactionId Int
+  amount        Float
+  price         Float
+  adminId       Int
+  userMmkRateId Int?
+
+  time DateTime @default(now())
+
+  mmkTransaction MmkTransaction? @relation(fields: [transactionId], references: [id])
+  mmkUserRate    MmkRate?        @relation(fields: [userMmkRateId], references: [id])
+  admin          Admin?          @relation(fields: [adminId], references: [id])
 }
 
 //******************************** END MMK ************************//
