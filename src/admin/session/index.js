@@ -531,12 +531,21 @@ const Mutation = objectType({
             })
 
             if (currencyId !== session.defaultCurrencyId) {
-              await initGame({
-                prisma: context.prisma,
-                userSessionsId: list_userSession,
-                sessionId: args.sid,
-                sessionCurrencyId: sessionCurrency.id,
-                market: 2,
+              sessionCurrency = await context.prisma.sessionCurrency.findMany({
+                where: {
+                  sessionId: args.sid,
+                  currencyId: currencyId,
+                },
+              })
+
+              sessionCurrency.forEach(async (v) => {
+                await initGame({
+                  prisma: context.prisma,
+                  userSessionsId: list_userSession,
+                  sessionId: args.sid,
+                  sessionCurrencyId: v.id,
+                  market: 2,
+                })
               })
             }
           }

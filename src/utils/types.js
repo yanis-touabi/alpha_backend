@@ -606,7 +606,7 @@ const updateFwdScore = async ({
             amount: data1.amount - amount,
             avgBid:
               (data1.avgBid * data1.bidCount + price) / (data1.bidCount + 1),
-            staticPnl: parseFloat((data1?.staticPnl ?? 0) + pnl),
+            staticPnl: parseFloat(data1?.staticPnl + pnl),
           },
         }),
       )
@@ -625,7 +625,7 @@ const updateFwdScore = async ({
               amount: data2.amount + amount,
               avgAsk:
                 (data2.avgAsk * data2.askCount + price) / (data2.askCount + 1),
-              staticPnl: parseFloat((data2?.staticPnl ?? 0) + pnl),
+              staticPnl: parseFloat(data2?.staticPnl + pnl),
             },
           }),
         )
@@ -664,17 +664,13 @@ const updateFwdScore = async ({
               amount: data2.amount - amount,
               avgBid:
                 (data2.avgBid * data2.bidCount + price) / (data2.bidCount + 1),
-              staticPnl: parseFloat((data2?.staticPnl ?? 0) + pnl),
+              staticPnl: parseFloat(data2?.staticPnl + pnl),
             },
           }),
         )
       }
     }
-    try {
-      await prisma.$transaction(queries)
-    } catch (error) {
-      console.log(error)
-    }
+    await prisma.$transaction(queries)
   }
 }
 
