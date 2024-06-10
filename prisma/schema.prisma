@@ -519,14 +519,13 @@ model DirectMmk {
 model NegotiateMmk {
   id            Int     @id @default(autoincrement())
   amount        Float
-  price         Float
   loan          Float   @default(0)
   deposit       Float   @default(0)
   notify        Int?
   finished      Boolean @default(false)
-  recipientId   Int
-  senderId      Int
-  transactionId Int
+  recipientId   Int?
+  senderId      Int?
+  transactionId Int?
   tenorId       Int
 
   recipient      UserSession?    @relation("recipient", fields: [recipientId], references: [id])

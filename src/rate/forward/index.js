@@ -26,7 +26,7 @@ const FwdRateQuery = extendType({
       },
       resolve: async (_, args, context) => {
         const userId = getUserId(context)
-        return context.prisma.fwdMarketRate.findMany({
+        return await context.prisma.fwdMarketRate.findMany({
           where: {
             userSessionId: userId,
             sessionCurrencyId: args.sessionCurrencyId,

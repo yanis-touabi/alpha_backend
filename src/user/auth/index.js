@@ -1025,6 +1025,8 @@ function getJwtRefreshToken(sub, email) {
 
 const initGame = async ({ prisma, markets = [], userSessionId, sessionId }) => {
   const data = []
+  // markets = await markets.sort((a, b) => a - b)
+
   for (let i = 0; i < markets.length; i++) {
     const v = markets[i]
     if (v.id == 1) {
@@ -1093,6 +1095,31 @@ const initGame = async ({ prisma, markets = [], userSessionId, sessionId }) => {
           data: item,
         }),
       )
+      if (!markets[i + 1]) {
+        const rate = await prisma.fwdLastSessionRate.findMany({
+          where: {
+            sessionId: sessionId,
+          },
+        })
+        let item = rate
+          .map((v, i) => {
+            return {
+              avgAsk: v.rate,
+              avgBid: v.rate,
+              sessionCurrencyId: v.sessionCurrencyId,
+              userSessionId: userSessionId,
+              tenorId: v.tenorId,
+            }
+          })
+          .filter(Boolean) // Filter out undefined values
+        if (item.length > 0) {
+          data.push(
+            prisma.fwdUserScore.createMany({
+              data: item,
+            }),
+          )
+        }
+      }
     }
   }
   if (data.length > 0) {

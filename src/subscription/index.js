@@ -340,6 +340,7 @@ const Subscription = subscriptionType({
         return pipe(
           ctx.pubsub.asyncIterator('MMK_NEGOTIATE'),
           filter((payload) => {
+            console.log(payload.id == userId)
             return payload.id == userId
           }),
         )

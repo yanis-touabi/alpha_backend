@@ -413,6 +413,7 @@ UNION
      JOIN "SessionRate" sr ON ((sr.id = t."sessionRateId")))
      JOIN "SessionCurrencyView" sc ON ((sr."sessionCurrencyId" = sc.id)))
 UNION
+    SELECT t.id,
     'ADMIN_SPOT'::text AS market,
     t.type AS action,
     r."userSessionId" AS "senderId",

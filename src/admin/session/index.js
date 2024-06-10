@@ -8,10 +8,14 @@ const {
   stringArg,
   booleanArg,
 } = require('nexus')
-const { DateTime } = require('../../utils/types')
+const { DateTime, updateUsersGame } = require('../../utils/types')
 const { getUserType, getUserId } = require('../../auth/jwt')
 const { GraphQLError } = require('graphql')
 const { Position } = require('../../objects/session')
+
+function delay(milliseconds) {
+  return new Promise((resolve) => setTimeout(resolve, milliseconds))
+}
 
 /**
  * @namespace SessionQueries
@@ -466,6 +470,7 @@ const Mutation = objectType({
         })
 
         let value = null
+        const list_added_currency = []
 
         for (let i = 0; i < data.length; i++) {
           const currencyId = data[i].currencyId
@@ -531,24 +536,32 @@ const Mutation = objectType({
             })
 
             if (currencyId !== session.defaultCurrencyId) {
-              sessionCurrency = await context.prisma.sessionCurrency.findMany({
-                where: {
-                  sessionId: args.sid,
-                  currencyId: currencyId,
-                },
-              })
-
-              sessionCurrency.forEach(async (v) => {
-                await initGame({
-                  prisma: context.prisma,
-                  userSessionsId: list_userSession,
-                  sessionId: args.sid,
-                  sessionCurrencyId: v.id,
-                  market: 2,
-                })
-              })
+              list_added_currency.push(currencyId)
             }
           }
+        }
+
+        // n'ajouiw traitements data.currencies --> list currencies
+
+        if (list_added_currency.length > 0) {
+          sessionCurrency = await context.prisma.sessionCurrency.findMany({
+            where: {
+              sessionId: args.sid,
+              currencyId: {
+                in: list_added_currency,
+              },
+            },
+          })
+
+          sessionCurrency.forEach(async (v) => {
+            await initGame({
+              prisma: context.prisma,
+              userSessionsId: list_userSession,
+              sessionId: args.sid,
+              market: 2,
+              sessionCurrencyId: v.id,
+            })
+          })
         }
 
         context.pubsub.publish('ADD_MARKET', {

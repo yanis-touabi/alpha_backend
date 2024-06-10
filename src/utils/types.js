@@ -611,7 +611,7 @@ const updateFwdScore = async ({
         }),
       )
       if (data2 && shouldInsert) {
-        let pnl = (data2.avgSell - price) * amount
+        let pnl = (data2.avgBid - price) * amount
         if (pnl > 0) pnl = pnl * market
         queries.push(
           prisma.fwdUserScore.update({
@@ -650,7 +650,7 @@ const updateFwdScore = async ({
         }),
       )
       if (data2 && shouldInsert) {
-        let pnl = (price - data2.avgBuy) * amount
+        let pnl = (price - data2.avgAsk) * amount
         if (pnl > 0) pnl = pnl * market
         queries.push(
           prisma.fwdUserScore.update({
