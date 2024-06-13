@@ -22,18 +22,18 @@ model SuperUser {
 }
 
 model User {
-  id          Int           @id @default(autoincrement())
-  fullname    String
-  email       String        @unique
-  pass        String
-  baned       Boolean       @default(false)
-  phone       Int
-  role        Boolean       @default(true)
-  created     DateTime      @default(now())
-  lastLogin   DateTime      @default(now())
-  userSession UserSession[]
-  admin       Admin?
-  token       Token[]
+  id        Int        @id @default(autoincrement())
+  fullname  String
+  email     String     @unique
+  pass      String
+  baned     Boolean    @default(false)
+  phone     Int
+  role      Boolean    @default(true)
+  created   DateTime   @default(now())
+  lastLogin DateTime   @default(now())
+  userTeam  UserTeam[]
+  admin     Admin?
+  token     Token[]
 }
 
 model Admin {
@@ -80,20 +80,21 @@ model Session {
   currency          Currency?          @relation(fields: [defaultCurrencyId], references: [id])
   config            SessionConfig?
   spread            Spread[]
-  users             UserSession[]
   responsible       AdminSession[]
   sessionMmkRate    SessionMmkRate[]
   forwardCorporate  ForwardCorporate[]
   markets           MarketSession[]
-  SessionRate       SessionRate[]
-  SessionCurrency   SessionCurrency[]
+  sessionRate       SessionRate[]
+  sessionCurrency   SessionCurrency[]
+  team              Team[]
 }
 
 model Market {
-  id       Int             @id @default(autoincrement())
-  name     String
-  link     String
-  sessions MarketSession[]
+  id                Int                 @id @default(autoincrement())
+  name              String
+  link              String
+  sessions          MarketSession[]
+  userTeamPrivilege UserTeamPrivilege[]
 }
 
 model MarketSession {
@@ -107,40 +108,65 @@ model MarketSession {
   @@unique([sessionId, marketId])
 }
 
-model UserSession {
-  id                        Int                    @id @default(autoincrement())
-  sessionId                 Int
-  userId                    Int
-  isLoggedIn                Boolean                @default(false)
-  login                     Boolean                @default(false) //LOGGED In TRUE , ELSE FALSE              
-  isBaned                   Boolean                @default(false)
+model Team {
+  id           Int      @id @default(autoincrement())
+  name         String
+  sessionId    Int
+  isLoggedIn   Boolean  @default(false)
+  login        Boolean  @default(false) //LOGGED in TRUE , ELSE FALSE
+  isBanned     Boolean  @default(false)
+  creationDate DateTime @default(now())
+
+  session  Session    @relation(fields: [sessionId], references: [id])
+  userTeam UserTeam[]
+}
+
+model UserTeam {
+  id     Int @id @default(autoincrement())
+  userId Int
+  teamId Int
+
+  UserTeamPrivilege UserTeamPrivilege[]
+
+  user User @relation(fields: [userId], references: [id])
+  team Team @relation(fields: [teamId], references: [id])
+
   chatRecipient             Chat[]
   chatSender                Chat[]                 @relation("sender")
-  CorporateDeal             SpotCorporateDeal[]
+  DealerCorporateSwap       DealerCorporateSwap[]
+  SpotUserScore             SpotUserScore[]
+  SpotRate                  SpotRate[]
   DirectSpot                DirectSpot[]
   negotiateSpotRecipient    NegotiateSpot[]
   negotiateSpotSender       NegotiateSpot[]        @relation("negotiate")
-  rate                      SpotRate[]
-  session                   Session                @relation(fields: [sessionId], references: [id])
-  user                      User                   @relation(fields: [userId], references: [id])
-  // Token                  Token[]
-  userScore                 SpotUserScore[]
-  mmkUserScore              MmkUserScore[]
-  fwdUserScore              FwdUserScore[]
-  mmkRate                   MmkRate[]
-  directForward             DirectForward[]
-  negotiateForwardRecipient NegotiateForward[]     @relation("recipient")
-  negotiateForwardSender    NegotiateForward[]     @relation("sender")
-  forwardCorporateDeal      ForwardCorporateDeal[]
-  dealerCorporateSwap       DealerCorporateSwap[]
-  mmkCorporateDeal          MmkCorporateDeal[]
-  directMmk                 DirectMmk[]
+  SpotCorporateDeal         SpotCorporateDeal[]
+  MmkUserScore              MmkUserScore[]
+  MmkRate                   MmkRate[]
+  DirectMmk                 DirectMmk[]
   negotiateMmkRecipient     NegotiateMmk[]         @relation("recipient")
   negotiateMmkSender        NegotiateMmk[]         @relation("sender")
+  MmkCorporateDeal          MmkCorporateDeal[]
+  FwdUserScore              FwdUserScore[]
   FwdRate                   FwdRate[]
+  DirectForward             DirectForward[]
+  negotiateForwardRecipient NegotiateForward[]     @relation("recipient")
+  negotiateForwardSender    NegotiateForward[]     @relation("sender")
+  ForwardCorporateDeal      ForwardCorporateDeal[]
   Hedged                    Hedged[]
 
-  @@unique([sessionId, userId])
+  @@unique([userId, teamId])
+}
+
+model UserTeamPrivilege {
+  id           Int     @id @default(autoincrement())
+  marketId     Int
+  userTeamId   Int
+  canDirect    Boolean @default(false)
+  canNegotiate Boolean @default(false)
+  canCorporate Boolean @default(false)
+
+  market   Market   @relation(fields: [marketId], references: [id])
+  userTeam UserTeam @relation(fields: [userTeamId], references: [id])
 }
 
 model SpotUserScore {
@@ -152,11 +178,11 @@ model SpotUserScore {
   sellCount         Float            @default(0)
   amount            Int              @default(0)
   sessionCurrencyId Int?
-  userSessionId     Int?
-  userSession       UserSession?     @relation(fields: [userSessionId], references: [id])
+  userTeamId        Int?
+  userTeam          UserTeam?        @relation(fields: [userTeamId], references: [id])
   sessionCurrency   SessionCurrency? @relation(fields: [sessionCurrencyId], references: [id])
 
-  @@unique([userSessionId, sessionCurrencyId])
+  @@unique([userTeamId, sessionCurrencyId])
 }
 
 model News {
@@ -205,13 +231,13 @@ model FullCheckPoint {
 model Currency {
   id                  Int               @id @default(autoincrement())
   name                String            @unique
-  Session             Session[]
-  MmkUserRate         MmkRate[]
-  NegotiateSwap       NegotiateSwap[]
-  SessionMmkRate      SessionMmkRate[]
-  MmkUserScore        MmkUserScore[]
-  SessionCurrency     SessionCurrency[] @relation("currency")
-  SessionBaseCurrency SessionCurrency[] @relation("baseCurrency")
+  session             Session[]
+  mmkUserRate         MmkRate[]
+  negotiateSwap       NegotiateSwap[]
+  sessionMmkRate      SessionMmkRate[]
+  mmkUserScore        MmkUserScore[]
+  sessionCurrency     SessionCurrency[] @relation("currency")
+  sessionBaseCurrency SessionCurrency[] @relation("baseCurrency")
 }
 
 model SessionCurrency {
@@ -229,8 +255,8 @@ model SessionCurrency {
   ForwardCorporate ForwardCorporate[]
   negotiateForward NegotiateForward[]
   fwdRate          FwdRate[]
-  SpotUserScore    SpotUserScore[]
-  FwdUserScore     FwdUserScore[]
+  spotUserScore    SpotUserScore[]
+  fwdUserScore     FwdUserScore[]
 
   @@unique([sessionId, currencyId, baseCurrencyId])
 }
@@ -265,12 +291,12 @@ model Spread {
 }
 
 model Chat {
-  id          Int          @id @default(autoincrement())
+  id          Int         @id @default(autoincrement())
   senderId    Int?
   recipientId Int?
-  date        DateTime     @default(now())
-  recipient   UserSession? @relation(fields: [recipientId], references: [id])
-  sender      UserSession? @relation("sender", fields: [senderId], references: [id])
+  date        DateTime    @default(now())
+  recipient   UserTeam?   @relation(fields: [recipientId], references: [id])
+  sender      UserTeam?   @relation("sender", fields: [senderId], references: [id])
   offre       OffreChat?
   chat        SimpleChat?
 }
@@ -337,13 +363,13 @@ model SpotRate {
   buy                  Float
   sell                 Float
   sessionCurrencyId    Int?
-  userSessionId        Int?
+  userTeamId           Int?
   date                 DateTime               @default(now())
   deal                 DirectSpot[]
   sessionCurrency      SessionCurrency?       @relation(fields: [sessionCurrencyId], references: [id])
-  userSession          UserSession?           @relation(fields: [userSessionId], references: [id])
+  userTeam             UserTeam?              @relation(fields: [userTeamId], references: [id])
   bestSpotRate         BestSpotRate[]
-  AdminSpotTransaction AdminSpotTransaction[]
+  adminSpotTransaction AdminSpotTransaction[]
 }
 
 model SpotTransaction {
@@ -362,8 +388,8 @@ model SpotTransaction {
   sessionRate          SessionRate?           @relation(fields: [sessionRateId], references: [id])
   bestSpotAskRate      BestSpotRate?          @relation("ask", fields: [bestSpotRateAskId], references: [id])
   bestSpotBidRate      BestSpotRate?          @relation("bid", fields: [bestSpotRateBidId], references: [id])
-  Hedged               Hedged[]
-  AdminSpotTransaction AdminSpotTransaction[]
+  hedged               Hedged[]
+  adminSpotTransaction AdminSpotTransaction[]
 }
 
 model DirectSpot {
@@ -372,7 +398,7 @@ model DirectSpot {
   recipientId   Int?
   rateId        Int?
   rate          SpotRate?        @relation(fields: [rateId], references: [id])
-  recipient     UserSession?     @relation(fields: [recipientId], references: [id])
+  recipient     UserTeam?        @relation(fields: [recipientId], references: [id])
   transaction   SpotTransaction? @relation(fields: [transactionId], references: [id])
 }
 
@@ -386,8 +412,8 @@ model NegotiateSpot {
   recipientId   Int?
   senderId      Int?
   transactionId Int?             @unique
-  recipient     UserSession?     @relation(fields: [recipientId], references: [id])
-  sender        UserSession?     @relation("negotiate", fields: [senderId], references: [id])
+  recipient     UserTeam?        @relation(fields: [recipientId], references: [id])
+  sender        UserTeam?        @relation("negotiate", fields: [senderId], references: [id])
   transaction   SpotTransaction? @relation(fields: [transactionId], references: [id])
 }
 
@@ -406,7 +432,7 @@ model SpotCorporateDeal {
   dealerId    Int?
   corporateId Int?
   corporate   SpotCorporate? @relation(fields: [corporateId], references: [id])
-  dealer      UserSession?   @relation(fields: [dealerId], references: [id])
+  dealer      UserTeam?      @relation(fields: [dealerId], references: [id])
 }
 
 model BestSpotRate {
@@ -437,21 +463,21 @@ model AdminSpotTransaction {
 //******************************** BEGIN MMK ************************//
 
 model MmkUserScore {
-  id            Int          @id @default(autoincrement())
-  avgLoan       Float        @default(0)
-  avgDeposit    Float        @default(0)
-  staticPnl     Float        @default(0)
-  loanCount     Float        @default(0)
-  depositCount  Float        @default(0)
-  amount        Int          @default(0)
-  userSession   UserSession? @relation(fields: [userSessionId], references: [id])
-  userSessionId Int?
-  currency      Currency?    @relation(fields: [currencyId], references: [id])
-  currencyId    Int?
-  tenorId       Int?
-  tenor         Tenor?       @relation(fields: [tenorId], references: [id])
+  id           Int       @id @default(autoincrement())
+  avgLoan      Float     @default(0)
+  avgDeposit   Float     @default(0)
+  staticPnl    Float     @default(0)
+  loanCount    Float     @default(0)
+  depositCount Float     @default(0)
+  amount       Int       @default(0)
+  userTeam     UserTeam? @relation(fields: [userTeamId], references: [id])
+  userTeamId   Int?
+  currency     Currency? @relation(fields: [currencyId], references: [id])
+  currencyId   Int?
+  tenorId      Int?
+  tenor        Tenor?    @relation(fields: [tenorId], references: [id])
 
-  @@unique([userSessionId, currencyId, tenorId])
+  @@unique([userTeamId, currencyId, tenorId])
 }
 
 model SessionMmkRate {
@@ -485,24 +511,24 @@ model MmkTransaction {
   bestMmkLoanRate      BestMmkRate?          @relation("loan", fields: [bestMmkRateLoanId], references: [id])
   hedgedDeposit        Hedged[]              @relation("deposit")
   hedgedLoan           Hedged[]              @relation("loan")
-  AdminMmkTransaction  AdminMmkTransaction[]
+  adminMmkTransaction  AdminMmkTransaction[]
 }
 
 model MmkRate {
-  id            Int      @id @default(autoincrement())
-  deposit       Float
-  loan          Float
-  tenorId       Int
-  currencyId    Int
-  userSessionId Int
-  date          DateTime @default(now())
+  id         Int      @id @default(autoincrement())
+  deposit    Float
+  loan       Float
+  tenorId    Int
+  currencyId Int
+  userTeamId Int
+  date       DateTime @default(now())
 
   tenor                Tenor?                @relation(fields: [tenorId], references: [id])
   currency             Currency?             @relation(fields: [currencyId], references: [id])
-  userSession          UserSession?          @relation(fields: [userSessionId], references: [id])
+  UserTeam             UserTeam?             @relation(fields: [userTeamId], references: [id])
   bestMmkRate          BestMmkRate[]
   mmkDirectTransaction DirectMmk[]
-  AdminMmkTransaction  AdminMmkTransaction[]
+  adminMmkTransaction  AdminMmkTransaction[]
 }
 
 model DirectMmk {
@@ -512,7 +538,7 @@ model DirectMmk {
   recipientId   Int
 
   mmkRate        MmkRate?        @relation(fields: [mmkRateId], references: [id])
-  recipient      UserSession?    @relation(fields: [recipientId], references: [id])
+  recipient      UserTeam?       @relation(fields: [recipientId], references: [id])
   mmktransaction MmkTransaction? @relation(fields: [transactionId], references: [id])
 }
 
@@ -528,8 +554,8 @@ model NegotiateMmk {
   transactionId Int?
   tenorId       Int
 
-  recipient      UserSession?    @relation("recipient", fields: [recipientId], references: [id])
-  sender         UserSession?    @relation("sender", fields: [senderId], references: [id])
+  recipient      UserTeam?       @relation("recipient", fields: [recipientId], references: [id])
+  sender         UserTeam?       @relation("sender", fields: [senderId], references: [id])
   mmktransaction MmkTransaction? @relation(fields: [transactionId], references: [id])
   tenor          Tenor?          @relation(fields: [tenorId], references: [id])
 }
@@ -563,7 +589,7 @@ model MmkCorporateDeal {
   corporateId Int
 
   mmkCorporate MmkCorporate? @relation(fields: [corporateId], references: [id])
-  dealer       UserSession?  @relation(fields: [dealerId], references: [id])
+  dealer       UserTeam?     @relation(fields: [dealerId], references: [id])
 }
 
 model AdminMmkTransaction {
@@ -593,14 +619,14 @@ model FwdUserScore {
   askCount          Float            @default(0)
   bidCount          Float            @default(0)
   amount            Int              @default(0)
-  userSessionId     Int?
+  userTeamId        Int?
   sessionCurrencyId Int?
   tenorId           Int?
-  userSession       UserSession?     @relation(fields: [userSessionId], references: [id])
+  userTeam          UserTeam?        @relation(fields: [userTeamId], references: [id])
   sessionCurrency   SessionCurrency? @relation(fields: [sessionCurrencyId], references: [id])
   tenor             Tenor?           @relation(fields: [tenorId], references: [id])
 
-  @@unique([userSessionId, sessionCurrencyId, tenorId])
+  @@unique([userTeamId, sessionCurrencyId, tenorId])
 }
 
 // begin Change
@@ -612,12 +638,12 @@ model FwdRate {
   vLoan             Float
   cvDeposit         Float
   cvLoan            Float
-  userSessionId     Int
+  userTeamId        Int
   sessionCurrencyId Int
   tenorId           Int
   date              DateTime @default(now())
 
-  userSession     UserSession?     @relation(fields: [userSessionId], references: [id])
+  userTeam        UserTeam?        @relation(fields: [userTeamId], references: [id])
   sessionCurrency SessionCurrency? @relation(fields: [sessionCurrencyId], references: [id])
   tenor           Tenor?           @relation(fields: [tenorId], references: [id])
 
@@ -651,7 +677,7 @@ model DirectForward {
   recipientId   Int
 
   fwdRate     FwdRate?        @relation(fields: [fwdRateId], references: [id])
-  recipient   UserSession?    @relation(fields: [recipientId], references: [id])
+  recipient   UserTeam?       @relation(fields: [recipientId], references: [id])
   transaction FwdTransaction? @relation(fields: [transactionId], references: [id])
 }
 
@@ -672,8 +698,8 @@ model NegotiateForward {
   transactionId     Int     @unique
   tenorId           Int
 
-  recipient       UserSession?     @relation("recipient", fields: [recipientId], references: [id])
-  sender          UserSession?     @relation("sender", fields: [senderId], references: [id])
+  recipient       UserTeam?        @relation("recipient", fields: [recipientId], references: [id])
+  sender          UserTeam?        @relation("sender", fields: [senderId], references: [id])
   transaction     FwdTransaction?  @relation(fields: [transactionId], references: [id])
   tenor           Tenor?           @relation(fields: [tenorId], references: [id])
   sessionCurrency SessionCurrency? @relation(fields: [sessionCurrencyId], references: [id])
@@ -703,24 +729,24 @@ model ForwardCorporateDeal {
   corporateId Int
 
   forwardCorporate ForwardCorporate? @relation(fields: [corporateId], references: [id])
-  dealer           UserSession?      @relation(fields: [dealerId], references: [id])
+  dealer           UserTeam?         @relation(fields: [dealerId], references: [id])
 }
 
 model Hedged {
   id                      Int      @id @default(autoincrement())
   mmkTransactionDepositId Int?
   mmkTransactionLoanId    Int?
-  userSessionId           Int
+  userTeamId              Int
   transactionId           Int
   spotTransactionId       Int?
   date                    DateTime @default(now())
 
   mmkTransactionDeposit MmkTransaction?  @relation("deposit", fields: [mmkTransactionDepositId], references: [id])
   mmkTransactionLoan    MmkTransaction?  @relation("loan", fields: [mmkTransactionLoanId], references: [id])
-  userSession           UserSession?     @relation(fields: [userSessionId], references: [id])
+  UserTeam              UserTeam?        @relation(fields: [userTeamId], references: [id])
   spotTransaction       SpotTransaction? @relation(fields: [spotTransactionId], references: [id])
 
-  @@unique([userSessionId, transactionId])
+  @@unique([userTeamId, transactionId])
 }
 
 model BestFwdRate {
@@ -791,7 +817,7 @@ model DealerCorporateSwap {
   amount_dealer Float
 
   corporate CorporateSwap? @relation(fields: [corporateId], references: [id])
-  dealer    UserSession?   @relation(fields: [dealerId], references: [id])
+  dealer    UserTeam?      @relation(fields: [dealerId], references: [id])
 }
 
 //********************************END SWAP************************//
@@ -818,7 +844,7 @@ view SpotBestRateHistory {
   baseCurrencyId    Int
   currencyName      String
   baseCurrencyName  String
-  userSessionId     Int
+  userTeamId        Int
   type              Boolean
 }
 
@@ -831,7 +857,7 @@ view SpotMarketRate {
   baseCurrencyId    Int
   currencyName      String
   baseCurrencyName  String
-  userSessionId     Int
+  userTeamId        Int
   userId            Int
   fullname          String
   email             String
@@ -850,7 +876,7 @@ view SpotLastQuotation {
   baseCurrencyId    Int
   currencyName      String
   baseCurrencyName  String
-  userSessionId     Int
+  userTeamId        Int
   userId            Int
   fullname          String
   email             String
@@ -869,7 +895,7 @@ view SpotFirstQuotation {
   baseCurrencyId    Int
   currencyName      String
   baseCurrencyName  String
-  userSessionId     Int
+  userTeamId        Int
   userId            Int
   fullname          String
   email             String
@@ -880,15 +906,15 @@ view SpotFirstQuotation {
 }
 
 view SpotUserScoreView {
-  id            Int   @unique
-  avgBuy        Float
-  avgSell       Float
-  staticPnl     Float
-  buyCount      Float
-  sellCount     Float
-  amount        Int
-  currencyId    Int?
-  userSessionId Int?
+  id         Int   @unique
+  avgBuy     Float
+  avgSell    Float
+  staticPnl  Float
+  buyCount   Float
+  sellCount  Float
+  amount     Int
+  currencyId Int?
+  userTeamId Int?
 }
 
 view SpotActiveMarketRate {
@@ -900,7 +926,7 @@ view SpotActiveMarketRate {
   baseCurrencyId    Int
   currencyName      String
   baseCurrencyName  String
-  userSessionId     Int
+  userTeamId        Int
   userId            Int
   fullname          String
   email             String
@@ -932,7 +958,7 @@ view SpotBestMarketRate {
   baseCurrencyId    Int
   currencyName      String
   baseCurrencyName  String
-  userSessionId     Int
+  userTeamId        Int
   sessionId         Int
   userId            Int
   fullname          String
@@ -952,7 +978,7 @@ view SpotRealBestMarket {
   baseCurrencyId    Int
   currencyName      String
   baseCurrencyName  String
-  userSessionId     Int
+  userTeamId        Int
   sessionId         Int
   userId            Int
   fullname          String
@@ -1026,7 +1052,7 @@ view FxSessionCurrency {
 
 view SpotPosition {
   id                Int    @unique
-  userSessionId     Int
+  userTeamId        Int
   sessionCurrencyId Int
   currencyId        Int
   baseCurrencyId    Int
@@ -1041,12 +1067,12 @@ view SpotPosition {
 }
 
 view SpotRank {
-  rank          Int
-  userSessionId Int   @unique
-  sessionId     Int
-  staticPnl     Float
-  dynamicPnl    Float
-  position      Float
+  rank       Int
+  userTeamId Int   @unique
+  sessionId  Int
+  staticPnl  Float
+  dynamicPnl Float
+  position   Float
 }
 
 view SpotDynamicRate {
@@ -1057,16 +1083,16 @@ view SpotDynamicRate {
 /// ******************************* FWD VIEWS *******************************///
 
 view FwdUserScoreView {
-  id            Int   @unique
-  avgAsk        Float
-  avgBid        Float
-  staticPnl     Float
-  askCount      Float
-  bidCount      Float
-  amount        Int
-  userSessionId Int?
-  currencyId    Int?
-  tenorId       Int?
+  id         Int   @unique
+  avgAsk     Float
+  avgBid     Float
+  staticPnl  Float
+  askCount   Float
+  bidCount   Float
+  amount     Int
+  userTeamId Int?
+  currencyId Int?
+  tenorId    Int?
 }
 
 view FwdRateView {
@@ -1079,7 +1105,7 @@ view FwdRateView {
   vLoan             Float
   buy               Float
   sell              Float
-  userSessionId     Int
+  userTeamId        Int
   sessionCurrencyId Int
   currencyId        Int
   baseCurrencyId    Int
@@ -1102,7 +1128,7 @@ view FwdBestRateHistory {
   baseCurrencyId    Int
   currencyName      String
   baseCurrencyName  String
-  userSessionId     Int
+  userTeamId        Int
   type              Boolean
   sessionId         Int
 }
@@ -1119,7 +1145,7 @@ view FwdBestMarketRate {
   baned             Boolean
   created           DateTime
   lastLogin         DateTime
-  userSessionId     Int
+  userTeamId        Int
   sessionId         Int
   sessionCurrencyId Int
   currencyId        Int
@@ -1145,7 +1171,7 @@ view FwdFirstQuotation {
   baseCurrencyId     Int
   currencyName       String
   baseCurrencyName   String
-  userSessionId      Int
+  userTeamId         Int
   userId             Int
   email              String
   baned              Boolean
@@ -1255,7 +1281,7 @@ view FwdLastQuotation {
   baseCurrencyId    Int
   currencyName      String
   baseCurrencyName  String
-  userSessionId     Int
+  userTeamId        Int
   userId            Int
   email             String
   baned             Boolean
@@ -1304,7 +1330,7 @@ view FwdMarketRate {
   baseCurrencyId    Int
   currencyName      String
   baseCurrencyName  String
-  userSessionId     Int
+  userTeamId        Int
   userId            Int
   email             String
   baned             Boolean
@@ -1324,7 +1350,7 @@ view FwdActiveMarketRate {
   baseCurrencyId    Int
   currencyName      String
   baseCurrencyName  String
-  userSessionId     Int
+  userTeamId        Int
   userId            Int
   email             String
   baned             Boolean
@@ -1337,7 +1363,7 @@ view FwdActiveMarketRate {
 
 view FwdPosition {
   id                Int    @unique
-  userSessionId     Int
+  userTeamId        Int
   sessionCurrencyId Int
   currencyId        Int
   baseCurrencyId    Int
@@ -1354,12 +1380,12 @@ view FwdPosition {
 
 // FwdRank view
 view FwdRank {
-  rank          Int   @unique
-  userSessionId Int
-  dynamicPnl    Float
-  staticPnl     Float
-  sessionId     Int
-  position      Float
+  rank       Int   @unique
+  userTeamId Int
+  dynamicPnl Float
+  staticPnl  Float
+  sessionId  Int
+  position   Float
 }
 
 // FwdRealBestMarket view
@@ -1372,7 +1398,7 @@ view FwdRealBestMarket {
   baseCurrencyId    Int
   currencyName      String
   baseCurrencyName  String
-  userSessionId     Int
+  userTeamId        Int
   userId            Int
   email             String
   baned             Boolean
@@ -1411,7 +1437,7 @@ view RealForwardRate {
   mmkUserRateValueId Int
   mmkUserRateCvId    Int
   rateId             Int
-  userSessionId      Int
+  userTeamId         Int
 }
 
 // view PhoneCallDelear {
@@ -1464,7 +1490,7 @@ view FwdBlotterHedge {
   isLoan            Boolean
   isSpot            Boolean
   hedgedId          Int?
-  userSessionId     Int?
+  userTeamId        Int?
 }
 
 view FwdHedged {
@@ -1543,66 +1569,66 @@ view SwapCorporateBestDealer {
 /// ******************************* MMK VIEWS *******************************///
 
 view MmkFirstQuotation {
-  id            Int      @unique
-  deposit       Float
-  loan          Float
-  currencyId    Int
-  userSessionId Int
-  userId        Int
-  email         String
-  baned         Boolean
-  created       DateTime
-  lastLogin     DateTime
-  currencyName  String
-  fullname      String
-  tenorId       Int
-  tenor         Int
-  sessionId     Int
+  id           Int      @unique
+  deposit      Float
+  loan         Float
+  currencyId   Int
+  userTeamId   Int
+  userId       Int
+  email        String
+  baned        Boolean
+  created      DateTime
+  lastLogin    DateTime
+  currencyName String
+  fullname     String
+  tenorId      Int
+  tenor        Int
+  sessionId    Int
 }
 
 view MmkLastQuotation {
-  id            Int       @unique
-  deposit       Float
-  loan          Float
-  currencyId    Int
-  userSessionId Int
-  userId        Int
-  email         String
-  baned         Boolean
-  created       DateTime
-  lastLogin     DateTime?
-  currencyName  String
-  fullname      String
-  sessionId     Int
-  tenorId       Int
-  tenor         Int
+  id           Int       @unique
+  deposit      Float
+  loan         Float
+  currencyId   Int
+  userTeamId   Int
+  userId       Int
+  email        String
+  baned        Boolean
+  created      DateTime
+  lastLogin    DateTime?
+  currencyName String
+  fullname     String
+  sessionId    Int
+  tenorId      Int
+  tenor        Int
 }
 
 view MmkBestRateHistory {
-  id            Int     @unique
-  mmkRateId     Int
-  deposit       Float
-  loan          Float
-  tenorId       Int
-  currencyId    Int
-  userSessionId Int
-  type          Boolean
-  sessionId     Int
+  id         Int     @unique
+  mmkRateId  Int
+  deposit    Float
+  loan       Float
+  tenorId    Int
+  currencyId Int
+  userTeamId Int
+  type       Boolean
+  sessionId  Int
 }
 
 view MmkBestMarketRate {
-  id            Int     @unique
-  bestMmkId     Int
-  sessionId     Int
-  deposit       Float
-  loan          Float
-  tenorId       Int
-  currencyId    Int
-  userSessionId Int
-  type          Boolean
-  currency      String
-  fullname      String
-  tenor         Int
+  id         Int     @unique
+  bestMmkId  Int
+  sessionId  Int
+  deposit    Float
+  loan       Float
+  tenorId    Int
+  currencyId Int
+  userTeamId Int
+  type       Boolean
+  currency   String
+  fullname   String
+  tenor      Int
 
   // Add a unique constraint for bestFwdRateHistoryId and fwdRateId
   @@unique([id, bestMmkId])
@@ -1718,26 +1744,26 @@ view MmkDynamicRate {
 }
 
 view MmkMarketRate {
-  id            Int       @unique
-  deposit       Float
-  loan          Float
-  currencyId    Int
-  userSessionId Int
-  userId        Int
-  email         String
-  baned         Boolean
-  created       DateTime
-  lastLogin     DateTime?
-  currencyName  String
-  fullname      String
-  sessionId     Int
-  tenorId       Int
-  tenor         Int
+  id           Int       @unique
+  deposit      Float
+  loan         Float
+  currencyId   Int
+  userTeamId   Int
+  userId       Int
+  email        String
+  baned        Boolean
+  created      DateTime
+  lastLogin    DateTime?
+  currencyName String
+  fullname     String
+  sessionId    Int
+  tenorId      Int
+  tenor        Int
 }
 
 view MmkPosition {
   id             Int   @unique
-  userSessionId  Int
+  userTeamId     Int
   currencyId     Int
   tenorId        Int
   sessionId      Int
@@ -1752,47 +1778,47 @@ view MmkPosition {
 }
 
 view MmkRank {
-  rank          Int   @unique
-  userSessionId Int
-  dynamicPnl    Float
-  staticPnl     Float
-  sessionId     Int
-  position      Float
+  rank       Int   @unique
+  userTeamId Int
+  dynamicPnl Float
+  staticPnl  Float
+  sessionId  Int
+  position   Float
 }
 
 view MmkRealBestMarket {
-  id            Int       @unique
-  deposit       Float
-  loan          Float
-  currencyId    Int
-  userSessionId Int
-  userId        Int
-  email         String
-  baned         Boolean
-  created       DateTime
-  lastLogin     DateTime?
-  currencyName  String
-  fullname      String
-  sessionId     Int
-  tenorId       Int
-  type          Boolean
+  id           Int       @unique
+  deposit      Float
+  loan         Float
+  currencyId   Int
+  userTeamId   Int
+  userId       Int
+  email        String
+  baned        Boolean
+  created      DateTime
+  lastLogin    DateTime?
+  currencyName String
+  fullname     String
+  sessionId    Int
+  tenorId      Int
+  type         Boolean
 }
 
 view MmkActiveMarketRate {
-  id            Int       @unique
-  loan          Float
-  deposit       Float
-  currencyId    Int
-  userSessionId Int
-  userId        Int
-  email         String
-  baned         Boolean
-  created       DateTime
-  lastLogin     DateTime?
-  currencyName  String
-  fullname      String
-  sessionId     Int
-  tenorId       Int
+  id           Int       @unique
+  loan         Float
+  deposit      Float
+  currencyId   Int
+  userTeamId   Int
+  userId       Int
+  email        String
+  baned        Boolean
+  created      DateTime
+  lastLogin    DateTime?
+  currencyName String
+  fullname     String
+  sessionId    Int
+  tenorId      Int
 }
 
 /// ******************************* HEDGE VIEWS *******************************///
@@ -1807,5 +1833,5 @@ view HedgedDetails {
   buy                     Float
   sell                    Float
   transactionId           Int
-  userSessionId           Int
+  userTeamId              Int
 }
