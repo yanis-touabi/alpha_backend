@@ -210,12 +210,17 @@ const Query = extendType({
       },
       resolve: async (_, args, context) => {
         const session = getSession(context)
-        const value = await context.prisma.spotMarketRate.findMany({
+        const value = await context.prisma.spotLastQuotation.findMany({
           where: {
             userSessionId: args.userSessionId,
             sessionId: session.id,
           },
         })
+
+        context.pubsub.publish('SPOT_MARKET', {
+          data: { ...value },
+        })
+
         return value
       },
     })

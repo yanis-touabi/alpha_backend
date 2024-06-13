@@ -258,16 +258,23 @@ const Mutation = extendType({
           },
         })
 
-        // const spotPosition = await context.prisma.spotPosition.findMany({
-        //   where: {
-        //     sessionId: args.sid,
-        //     sessionCurrencyId: sessionCurrency.id,
-        //   },
-        // })
+        const spotLastSessionRate = await context.prisma.spotRate.findFirst({
+          where: {
+            sessionCurrencyId: sessionCurrency.id,
+          },
+        })
 
-        // await context.pubsub.publish('SPOT_POSITION', {
-        //   data: spotPosition,
-        // })
+        if (!spotLastSessionRate) {
+          const sessionRate = await context.prisma.sessionRate.findFirst({
+            where: {
+              sessionId: args.sid,
+              sessionCurrencyId: sessionCurrency.id,
+            },
+          })
+          await context.pubsub.publish('UPDATE_CROSS_SESSION_RATE', {
+            data: sessionRate,
+          })
+        }
 
         return value
       },

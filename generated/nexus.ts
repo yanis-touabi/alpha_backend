@@ -3082,6 +3082,7 @@ export interface NexusGenFieldTypes {
     subscribeAdminMarketRate: NexusGenRootTypes['MarketRateType'] | null; // MarketRateType
     subscribeAdminTraders: NexusGenRootTypes['TraderType'] | null; // TraderType
     subscribeCloseSession: NexusGenRootTypes['SessionCloseRate'] | null; // SessionCloseRate
+    subscribeCrossSessionRate: NexusGenRootTypes['SessionRate'] | null; // SessionRate
     subscribeEditSpread: NexusGenRootTypes['Spread']; // Spread!
     subscribeFairValue: Array<NexusGenRootTypes['FairValue'] | null>; // [FairValue]!
     subscribeFwdBestMatketRate: Array<NexusGenRootTypes['FwdBestMarketRate'] | null>; // [FwdBestMarketRate]!
@@ -4818,6 +4819,7 @@ export interface NexusGenFieldTypeNames {
     subscribeAdminMarketRate: 'MarketRateType'
     subscribeAdminTraders: 'TraderType'
     subscribeCloseSession: 'SessionCloseRate'
+    subscribeCrossSessionRate: 'SessionRate'
     subscribeEditSpread: 'Spread'
     subscribeFairValue: 'FairValue'
     subscribeFwdBestMatketRate: 'FwdBestMarketRate'

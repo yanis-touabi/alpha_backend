@@ -185,6 +185,27 @@ const Subscription = subscriptionType({
     // END CHANGE
 
     // BEGIN CHANGE
+    t.field('subscribeCrossSessionRate', {
+      type: 'SessionRate',
+      subscribe: (payload, args, ctx) => {
+        const session = getSocketSession(ctx)
+        return pipe(
+          ctx.pubsub.asyncIterator('UPDATE_CROSS_SESSION_RATE'),
+          map((payload) => {
+            return payload.data
+          }),
+          filter((payload) => {
+            return payload.sessionId == session.id
+          }),
+        )
+      },
+      resolve: (payload) => {
+        return payload
+      },
+    })
+    // END CHANGE
+
+    // BEGIN CHANGE
     t.list.field('subscribeSpotPosition', {
       type: 'SpotPosition',
       subscribe: (payload, args, ctx) => {

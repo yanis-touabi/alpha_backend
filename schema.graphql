@@ -1919,6 +1919,7 @@ type Subscription {
   subscribeAdminMarketRate(currencyId: Int!, marketId: Int!, sessionId: Int!, tenorId: Int!): MarketRateType
   subscribeAdminTraders(marketId: Int!, sessionId: Int!): TraderType
   subscribeCloseSession: SessionCloseRate
+  subscribeCrossSessionRate: SessionRate
   subscribeEditSpread: Spread!
   subscribeFairValue(sessionCurrencyId: Int!): [FairValue]!
   subscribeFwdBestMatketRate: [FwdBestMarketRate]!

@@ -134,7 +134,7 @@ const MmkAdminMutation = extendType({
               amount: args.amount,
               price: args.price,
               adminId: adminId,
-              userRateId: args.spotRateId,
+              userMmkRateId: args.mmkRateId,
             },
           })
 
