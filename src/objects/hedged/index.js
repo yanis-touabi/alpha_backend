@@ -17,7 +17,7 @@ const Hedged = objectType({
     t.int('mmkTransactionDepositId')
     t.int('mmkTransactionLoanId')
     t.int('transactionId')
-    t.int('userSessionId')
+    t.int('userTeamId')
     t.int('spotTransactionId')
     t.list.string('warnings')
     t.field('date', { type: 'DateTime' })
@@ -46,18 +46,18 @@ const LoadHedge = objectType({
     t.int('sessionId')
 
     t.field('recipient', {
-      type: 'UserSession',
+      type: 'UserTeamDetails',
       resolve: (parent, _, context) => {
-        return context.prisma.UserSession.findUnique({
+        return context.prisma.UserTeam.findUnique({
           where: { id: parent.recipient },
         })
       },
     })
 
     t.field('sender', {
-      type: 'UserSession',
+      type: 'UserTeamDetails',
       resolve: (parent, _, context) => {
-        return context.prisma.UserSession.findUnique({
+        return context.prisma.UserTeam.findUnique({
           where: { id: parent.sender },
         })
       },

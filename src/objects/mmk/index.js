@@ -12,7 +12,7 @@ const { objectType } = require('nexus')
  * @property {number} staticPnl - The static profit and loss associated with the user score.
  * @property {number} loanCount - The count of loans associated with the user score.
  * @property {number} depositCount - The count of deposits associated with the user score.
- * @property {UserSession} userSession - The associated User Session.
+ * @property {UserTeam} userTeamId - The associated User Session.
  * @property {Currency} currency - The associated Currency.
  * @property {Tenor} Tenor - The associated Tenor.
  */
@@ -25,14 +25,14 @@ const MmkUserScore = objectType({
     t.float('staticPnl')
     t.float('loanCount')
     t.float('depositCount')
-    t.int('userSessionId')
+    t.int('userTeamId')
     t.int('currencyId')
     t.int('tenorId')
-    t.field('userSession', {
-      type: 'UserSession',
+    t.field('userTeam', {
+      type: 'UserTeamDetails',
       resolve: (parent, _, context) => {
-        return context.prisma.userSession.findUnique({
-          where: { id: parent.userSessionId || undefined },
+        return context.prisma.userTeamId.findUnique({
+          where: { id: parent.userTeamId || undefined },
         })
       },
     })
@@ -215,11 +215,11 @@ const MmkTransaction = objectType({
  * @property {float} loan - The loan rate associated with the Mmk Rate.
  * @property {int} tenorId - The ID of the associated Tenor.
  * @property {int} currencyId - The ID of the associated Currency.
- * @property {int} userSessionId - The ID of the associated User Session.
+ * @property {int} userTeamId - The ID of the associated User Session.
  * @property {DateTime} date - The date associated with the Mmk Rate.
  * @property {Tenor} tenor - The Tenor associated with the Mmk Rate.
  * @property {Currency} currency - The Currency associated with the Mmk Rate.
- * @property {UserSession} userSession - The User Session associated with the Mmk Rate.
+ * @property {UserTeam} userTeamId - The User Session associated with the Mmk Rate.
  * @property {FwdRate[]} FwdRate - The Fwd Rate associated with the Mmk Rate (Value).
  * @property {FwdRate[]} FwdRateCv - The Fwd Rate associated with the Mmk Rate (Counter value).
  * @property {BestMmkRate[]} BestMmkRate - The Best Mmk Rate associated with the Mmk Rate.
@@ -233,7 +233,7 @@ const MmkRate = objectType({
     t.float('loan')
     t.int('tenorId')
     t.int('currencyId')
-    t.int('userSessionId')
+    t.int('userTeamId')
     t.field('date', { type: 'DateTime' })
 
     t.field('tenor', {
@@ -254,11 +254,11 @@ const MmkRate = objectType({
       },
     })
 
-    t.field('userSession', {
-      type: 'UserSession',
+    t.field('userTeam', {
+      type: 'UserTeamDetails',
       resolve: (parent, _, context) => {
-        return context.prisma.UserSession.findUnique({
-          where: { id: parent.userSessionId },
+        return context.prisma.UserTeam.findUnique({
+          where: { id: parent.userTeamId },
         })
       },
     })
@@ -309,7 +309,7 @@ const MmkRate = objectType({
  * @property {int} mmkRateId - The ID of the associated Mmk Rate.
  * @property {int} recipientId - The ID of the associated Recipient (User Session).
  * @property {MmkRate} mmkUserRate - The Mmk Rate associated with the Direct Mmk.
- * @property {UserSession} recipient - The Recipient (User Session) associated with the Direct Mmk.
+ * @property {UserTeam} recipient - The Recipient (User Session) associated with the Direct Mmk.
  * @property {MmkTransaction} mtransaction - The Mmk Transaction associated with the Direct Mmk.
  */
 const DirectMmk = objectType({
@@ -330,9 +330,9 @@ const DirectMmk = objectType({
     })
 
     t.field('recipient', {
-      type: 'UserSession',
+      type: 'UserTeamDetails',
       resolve: (parent, _, context) => {
-        return context.prisma.UserSession.findUnique({
+        return context.prisma.UserTeam.findUnique({
           where: { id: parent.recipientId },
         })
       },
@@ -362,8 +362,8 @@ const DirectMmk = objectType({
  * @property {int} senderId - The ID of the associated Sender (User Session).
  * @property {int} transactionId - The ID of the associated Mmk Transaction.
  * @property {int} tenorId - The ID of the associated Tenor.
- * @property {UserSession} recipient - The Recipient (User Session) associated with the Negotiate Mmk.
- * @property {UserSession} sender - The Sender (User Session) associated with the Negotiate Mmk.
+ * @property {UserTeam} recipient - The Recipient (User Session) associated with the Negotiate Mmk.
+ * @property {UserTeam} sender - The Sender (User Session) associated with the Negotiate Mmk.
  * @property {MmkTransaction} Mmktransaction - The Mmk Transaction associated with the Negotiate Mmk.
  * @property {Tenor} tenor - The Tenor associated with the Negotiate Mmk.
  */
@@ -382,18 +382,18 @@ const NegotiateMmk = objectType({
     t.int('tenorId')
 
     t.field('recipient', {
-      type: 'UserSession',
+      type: 'UserTeamDetails',
       resolve: (parent, _, context) => {
-        return context.prisma.UserSession.findUnique({
+        return context.prisma.UserTeam.findUnique({
           where: { id: parent.recipientId },
         })
       },
     })
 
     t.field('sender', {
-      type: 'UserSession',
+      type: 'UserTeamDetails',
       resolve: (parent, _, context) => {
-        return context.prisma.UserSession.findUnique({
+        return context.prisma.UserTeam.findUnique({
           where: { id: parent.senderId },
         })
       },
@@ -476,7 +476,7 @@ const MmkCorporate = objectType({
  * @property {int} dealerId - The ID of the dealer involved in the deal.
  * @property {int} corporateId - The ID of the corporate entity involved in the deal.
  * @property {MmkCorporate} corporate - The MmkCorporate associated with the deal.
- * @property {UserSession} dealer - The UserSession representing the dealer involved in the deal.
+ * @property {UserTeam} dealer - The UserTeam representing the dealer involved in the deal.
  */
 const MmkCorporateDeal = objectType({
   name: 'MmkCorporateDeal',
@@ -496,9 +496,9 @@ const MmkCorporateDeal = objectType({
     })
 
     t.field('dealer', {
-      type: 'UserSession', // Assuming you have a UserSession object type defined
+      type: 'UserTeamDetails', // Assuming you have a UserTeam object type defined
       resolve: (parent, _, context) => {
-        return context.prisma.UserSession.findUnique({
+        return context.prisma.UserTeam.findUnique({
           where: { id: parent.dealerId },
         })
       },
@@ -566,7 +566,7 @@ const BestMmkRate = objectType({
  * @property {float} loan - The loan associated with the Mmk Best Market Rate.
  * @property {int} tenorId - The ID of the associated Tenor.
  * @property {int} currencyId - The ID of the associated Currency.
- * @property {int} userSessionId - The ID of the associated User Session.
+ * @property {int} userTeamId - The ID of the associated User Session.
  * @property {boolean} type - The type associated with the Mmk Best Market Rate.
  * @property {string} currency - The currency associated with the Mmk Best Market Rate.
  * @property {string} fullname - The fullname associated with the Mmk Best Market Rate.
@@ -582,8 +582,10 @@ const MmkBestMarketRate = objectType({
     t.float('deposit')
     t.float('loan')
     t.int('tenorId')
+    t.int('teamId')
+    t.int('userId')
     t.int('currencyId')
-    t.int('userSessionId')
+    t.int('userTeamId')
     t.boolean('type')
     t.string('currencyName')
     t.string('fullname')
@@ -606,11 +608,11 @@ const MmkBestMarketRate = objectType({
         })
       },
     })
-    t.field('userSession', {
-      type: 'UserSession',
+    t.field('userTeam', {
+      type: 'UserTeamDetails',
       resolve: (parent, _, context) => {
-        return context.prisma.UserSession.findUnique({
-          where: { id: parent.userSessionId },
+        return context.prisma.UserTeam.findUnique({
+          where: { id: parent.userTeamId },
         })
       },
     })
@@ -633,7 +635,7 @@ const MmkBestMarketRate = objectType({
  * @property {float} deposit - The deposit rate associated with the Mmk Last Quotation.
  * @property {float} loan - The loan rate associated with the Mmk Last Quotation.
  * @property {int} currencyId - The ID of the associated Currency.
- * @property {int} userSessionId - The ID of the associated User Session.
+ * @property {int} userTeamId - The ID of the associated User Session.
  * @property {int} userId - The ID of the associated User.
  * @property {string} email - The email associated with the User.
  * @property {boolean} baned - The baned status associated with the User.
@@ -652,7 +654,8 @@ const MmkLastQuotation = objectType({
     t.float('deposit')
     t.float('loan')
     t.int('currencyId')
-    t.int('userSessionId')
+    t.int('userTeamId')
+    t.int('teamId')
     t.int('userId')
     t.string('email')
     t.boolean('baned')
@@ -664,12 +667,12 @@ const MmkLastQuotation = objectType({
     t.int('tenorId')
     t.int('tenor')
 
-    t.field('userSession', {
-      type: 'UserSession',
+    t.field('userTeam', {
+      type: 'UserTeamDetails',
       resolve: (parent, _, context) => {
-        return context.prisma.userSession.findUnique({
+        return context.prisma.userTeamId.findUnique({
           where: {
-            id: parent.userSessionId,
+            id: parent.userTeamId,
           },
         })
       },
@@ -706,7 +709,7 @@ const MmkLastQuotation = objectType({
  * @property {float} deposit - The deposit rate associated with the Mmk Market Rate.
  * @property {float} loan - The loan rate associated with the Mmk Market Rate.
  * @property {int} currencyId - The ID of the associated Currency.
- * @property {int} userSessionId - The ID of the associated User Session.
+ * @property {int} userTeamId - The ID of the associated User Session.
  * @property {int} userId - The ID of the associated User.
  * @property {string} email - The email associated with the User.
  * @property {boolean} baned - The baned status associated with the User.
@@ -725,7 +728,8 @@ const MmkMarketRate = objectType({
     t.float('deposit')
     t.float('loan')
     t.int('currencyId')
-    t.int('userSessionId')
+    t.int('userTeamId')
+    t.int('teamId')
     t.int('userId')
     t.string('email')
     t.boolean('type')
@@ -747,7 +751,7 @@ const MmkMarketRate = objectType({
  * @property {float} deposit - The deposit associated with the Mmk First Quotation.
  * @property {float} loan - The loan associated with the Mmk First Quotation.
  * @property {int} currencyId - The ID of the associated Currency.
- * @property {int} userSessionId - The ID of the associated User Session.
+ * @property {int} userTeamId - The ID of the associated User Session.
  * @property {int} userId - The ID of the associated User.
  * @property {string} email - The email associated with the User.
  * @property {boolean} baned - The baned status associated with the User.
@@ -759,7 +763,7 @@ const MmkMarketRate = objectType({
  * @property {int} tenor - The tenor associated with the Mmk First Quotation.
  * @property {int} sessionId - The ID of the associated Session.
  * @property {Currency} Currency - The Currency associated with the Mmk First Quotation.
- * @property {UserSession} UserSession - The User Session associated with the Mmk First Quotation.
+ * @property {UserTeam} UserTeam - The User Session associated with the Mmk First Quotation.
  * @property {User} User - The User associated with the Mmk First Quotation.
  * @property {Tenor} Tenor - The Tenor associated with the Mmk First Quotation.
  */
@@ -770,7 +774,8 @@ const MmkQuotation = objectType({
     t.float('deposit')
     t.float('loan')
     t.int('currencyId')
-    t.int('userSessionId')
+    t.int('userTeamId')
+    t.int('teamId')
     t.int('userId')
     t.string('email')
     t.boolean('baned')
@@ -791,11 +796,11 @@ const MmkQuotation = objectType({
       },
     })
 
-    t.field('userSession', {
-      type: 'UserSession',
+    t.field('userTeam', {
+      type: 'UserTeamDetails',
       resolve: (parent, _, context) => {
-        return context.prisma.UserSession.findUnique({
-          where: { id: parent.userSessionId },
+        return context.prisma.UserTeam.findUnique({
+          where: { id: parent.userTeamId },
         })
       },
     })
@@ -968,7 +973,9 @@ const MmkBlotter = objectType({
     t.string('market')
     t.boolean('action')
     t.int('senderId')
+    t.int('senderTeamId')
     t.int('recipientId')
+    t.int('recipientTeamId')
     t.string('fullnameRecipient')
     t.string('fullnameSender')
     t.field('time', { type: 'DateTime' })
@@ -1019,18 +1026,18 @@ const MmkUserBlotter = objectType({
     t.int('tenorId')
 
     t.field('sender', {
-      type: 'UserSession',
+      type: 'UserTeamDetails',
       resolve: (parent, _, context) => {
-        return context.prisma.userSession.findUnique({
+        return context.prisma.userTeamId.findUnique({
           where: { id: parent.senderId },
         })
       },
     })
 
     t.field('recipient', {
-      type: 'UserSession',
+      type: 'UserTeamDetails',
       resolve: (parent, _, context) => {
-        return context.prisma.userSession.findUnique({
+        return context.prisma.userTeamId.findUnique({
           where: { id: parent.recipientId },
         })
       },
@@ -1078,10 +1085,10 @@ const MmkFullUserDynamicView = objectType({
     t.int('currencyId')
     t.int('tenorId')
 
-    t.field('userSession', {
-      type: 'UserSession',
+    t.field('userTeam', {
+      type: 'UserTeamDetails',
       resolve: (parent, _, context) => {
-        return context.prisma.UserSession.findUnique({
+        return context.prisma.UserTeam.findUnique({
           where: { id: parent.usId },
         })
       },
@@ -1227,10 +1234,10 @@ const MmkDynamicRate = objectType({
     t.int('tenorId')
     t.float('amount')
 
-    t.field('userSession', {
-      type: 'UserSession',
+    t.field('userTeam', {
+      type: 'UserTeamDetails',
       resolve: (parent, _, context) => {
-        return context.prisma.UserSession.findUnique({
+        return context.prisma.UserTeam.findUnique({
           where: { id: parent.usId },
         })
       },
@@ -1260,7 +1267,7 @@ const MmkDynamicRate = objectType({
  * Represents Mmk Rank in GraphQL.
  * @typedef {object} MmkRank
  * @property {int} rank - The rank associated with the Mmk Rank.
- * @property {int} userSessionId - The ID of the associated User Session.
+ * @property {int} userTeamId - The ID of the associated User Session.
  * @property {float} dynamicPnl - The dynamic PNL associated with the Mmk Rank.
  * @property {float} staticPnl - The static PNL associated with the Mmk Rank.
  * @property {int} sessionId - The ID of the associated Session.
@@ -1270,17 +1277,17 @@ const MmkRank = objectType({
   name: 'MmkRank',
   definition(t) {
     t.nonNull.int('rank')
-    t.int('userSessionId')
+    t.int('userTeamId')
     t.float('dynamicPnl')
     t.float('staticPnl')
     t.int('sessionId')
     t.float('position')
 
-    t.field('userSession', {
-      type: 'UserSession',
+    t.field('userTeam', {
+      type: 'UserTeamDetails',
       resolve: (parent, _, context) => {
-        return context.prisma.UserSession.findUnique({
-          where: { id: parent.userSessionId },
+        return context.prisma.UserTeam.findUnique({
+          where: { id: parent.userTeamId },
         })
       },
     })
@@ -1300,7 +1307,7 @@ const MmkPosition = objectType({
   name: 'MmkPosition',
   definition(t) {
     t.nonNull.int('id')
-    t.int('userSessionId')
+    t.int('userTeamId')
     t.int('sessionId')
     t.int('currencyId')
     t.int('tenorId')
@@ -1330,7 +1337,7 @@ const MmkPosition = objectType({
  * @property {float} deposit - The deposit rate.
  * @property {float} loan - The loan rate.
  * @property {int} currencyId - The ID of the currency.
- * @property {int} userSessionId - The ID of the user session.
+ * @property {int} userTeamId - The ID of the user session.
  * @property {int} userId - The ID of the user.
  * @property {string} email - The email of the user.
  * @property {boolean} baned - Indicates if the user is banned.
@@ -1349,7 +1356,7 @@ const MmkRealBestMarket = objectType({
     t.float('deposit')
     t.float('loan')
     t.nonNull.int('currencyId')
-    t.nonNull.int('userSessionId')
+    t.nonNull.int('userTeamId')
     t.nonNull.int('userId')
     t.string('email')
     t.boolean('baned')

@@ -9,9 +9,9 @@ const { objectType } = require('nexus')
  * @property {float} buy - The buying rate associated with the Spot Rate.
  * @property {float} sell - The selling rate associated with the Spot Rate.
  * @property {int} currencyId - The ID of the associated Currency.
- * @property {int} userSessionId - The ID of the associated User Session.
+ * @property {int} userTeamId - The ID of the associated User Session.
  * @property {Currency} currency - The Currency associated with the Spot Rate.
- * @property {UserSession} userSession - The User Session associated with the Spot Rate.
+ * @property {UserTeam} userTeam - The User Session associated with the Spot Rate.
  */
 const Rate = objectType({
   name: 'SpotRate',
@@ -20,7 +20,7 @@ const Rate = objectType({
     t.float('buy')
     t.float('sell')
     t.int('sessionCurrencyId')
-    t.int('userSessionId')
+    t.int('userTeamId')
     t.nonNull.list.nonNull.field('deal', {
       type: 'DirectSpot',
       resolve: (parent, _, context) => {
@@ -37,11 +37,11 @@ const Rate = objectType({
         })
       },
     })
-    t.nonNull.field('userSession', {
-      type: 'UserSession',
+    t.nonNull.field('userTeam', {
+      type: 'UserTeamDetails',
       resolve: (parent, _, context) => {
-        return context.prisma.userSession.findUnique({
-          where: { id: parent.userSessionId || undefined },
+        return context.prisma.userTeam.findUnique({
+          where: { id: parent.userTeamId || undefined },
         })
       },
     })
@@ -129,7 +129,7 @@ const SpotTransaction = objectType({
  * @property {int} recipientId - The ID of the recipient User Session.
  * @property {int} rateId - The ID of the associated Spot Rate.
  * @property {SpotTransaction} transaction - The Spot Transaction associated with the Direct Spot.
- * @property {UserSession} recipient - The recipient User Session associated with the Direct Spot.
+ * @property {UserTeam} recipient - The recipient User Session associated with the Direct Spot.
  * @property {SpotRate} rate - The Spot Rate associated with the Direct Spot.
  */
 const DirectSpot = objectType({
@@ -148,9 +148,9 @@ const DirectSpot = objectType({
       },
     })
     t.nonNull.field('recipient', {
-      type: 'UserSession',
+      type: 'UserTeamDetails',
       resolve: (parent, _, context) => {
-        return context.prisma.userSession.findUnique({
+        return context.prisma.userTeam.findUnique({
           where: { id: parent.recipientId },
         })
       },
@@ -178,8 +178,8 @@ const DirectSpot = objectType({
  * @property {int} recipientId - The ID of the recipient User Session.
  * @property {int} transactionId - The ID of the associated Spot Transaction.
  * @property {SpotTransaction} transaction - The Spot Transaction associated with the Negotiated Spot.
- * @property {UserSession} recipient - The recipient User Session associated with the Negotiated Spot.
- * @property {UserSession} sender - The sender User Session associated with the Negotiated Spot.
+ * @property {UserTeam} recipient - The recipient User Session associated with the Negotiated Spot.
+ * @property {UserTeam} sender - The sender User Session associated with the Negotiated Spot.
  */
 const NegotiateSpot = objectType({
   name: 'NegotiateSpot',
@@ -202,17 +202,17 @@ const NegotiateSpot = objectType({
       },
     })
     t.nonNull.field('recipient', {
-      type: 'UserSession',
+      type: 'UserTeamDetails',
       resolve: (parent, _, context) => {
-        return context.prisma.userSession.findUnique({
+        return context.prisma.userTeam.findUnique({
           where: { id: parent.recipientId },
         })
       },
     })
     t.nonNull.field('sender', {
-      type: 'UserSession',
+      type: 'UserTeamDetails',
       resolve: (parent, _, context) => {
-        return context.prisma.userSession.findUnique({
+        return context.prisma.userTeam.findUnique({
           where: { id: parent.senderId },
         })
       },
@@ -310,7 +310,7 @@ const CorporateWithData = objectType({
  * @property {int} dealerId - The ID of the associated User Session (dealer).
  * @property {int} corporateId - The ID of the associated Spot Corporate transaction.
  * @property {SpotCorporate} corporate - The Spot Corporate transaction associated with the Spot Corporate Deal.
- * @property {UserSession} dealer - The User Session (dealer) associated with the Spot Corporate Deal.
+ * @property {UserTeam} dealer - The User Session (dealer) associated with the Spot Corporate Deal.
  */
 const CorporateDeal = objectType({
   name: 'SpotCorporateDeal',
@@ -330,9 +330,9 @@ const CorporateDeal = objectType({
       },
     })
     t.nonNull.field('dealer', {
-      type: 'UserSession',
+      type: 'UserTeamDetails',
       resolve: (parent, _, context) => {
-        return context.prisma.userSession.findUnique({
+        return context.prisma.userTeam.findUnique({
           where: { id: parent.dealerId },
         })
       },
@@ -403,11 +403,11 @@ const BestSpotRate = objectType({
  * @property {float} sell - The sell rate associated with the Spot Best Rate History.
  * @property {float} buy - The buy rate associated with the Spot Best Rate History.
  * @property {int} currencyId - The ID of the associated Currency.
- * @property {int} userSessionId - The ID of the associated User Session.
+ * @property {int} userTeamId - The ID of the associated User Session.
  * @property {boolean} type - The type of the Spot Best Rate History.
  * @property {Rate} rate - The related rate.
  * @property {Currency} currency - The associated Currency.
- * @property {UserSession} userSession - The associated User Session.
+ * @property {UserTeam} userTeam - The associated User Session.
  */
 const SpotBestRateHistory = objectType({
   name: 'SpotBestRateHistory',
@@ -421,7 +421,7 @@ const SpotBestRateHistory = objectType({
     t.int('baseCurrencyId')
     t.string('currencyName')
     t.string('baseCurrencyName')
-    t.int('userSessionId')
+    t.int('userTeamId')
     t.boolean('type')
     t.field('rate', {
       type: 'SpotRate',
@@ -455,11 +455,11 @@ const SpotBestRateHistory = objectType({
         })
       },
     })
-    t.field('userSession', {
-      type: 'UserSession',
+    t.field('userTeam', {
+      type: 'UserTeamDetails',
       resolve: (parent, _, context) => {
-        return context.prisma.userSession.findUnique({
-          where: { id: parent.userSessionId },
+        return context.prisma.userTeam.findUnique({
+          where: { id: parent.userTeamId },
         })
       },
     })
@@ -475,7 +475,8 @@ const MarketRate = objectType({
     t.int('sessionCurrencyId')
     t.int('currencyId')
     t.int('baseCurrencyId')
-    t.int('userSessionId')
+    t.int('userTeamId')
+    t.int('teamId')
     t.int('userId')
     t.int('sessionId')
     t.string('fullname')
@@ -512,7 +513,7 @@ const MarketRate = objectType({
  * @property {float} buy - The buy rate associated with the Spot Last Quotation.
  * @property {float} sell - The sell rate associated with the Spot Last Quotation.
  * @property {int} currencyId - The ID of the associated Currency.
- * @property {int} userSessionId - The ID of the associated User Session.
+ * @property {int} userTeamId - The ID of the associated User Session.
  * @property {int} userId - The ID of the associated User.
  * @property {string} fullname - The full name associated with the User.
  * @property {string} email - The email associated with the User.
@@ -522,7 +523,7 @@ const MarketRate = objectType({
  * @property {string} currencyName - The name of the associated Currency.
  * @property {int} sessionId - The ID of the associated Session.
  * @property {Currency} currency - The associated Currency.
- * @property {UserSession} userSession - The associated User Session.
+ * @property {UserTeam} userTeam - The associated User Session.
  * @property {User} user - The associated User.
  */
 const SpotLastQuotation = objectType({
@@ -534,7 +535,8 @@ const SpotLastQuotation = objectType({
     t.int('sessionCurrencyId')
     t.int('currencyId')
     t.int('baseCurrencyId')
-    t.int('userSessionId')
+    t.int('userTeamId')
+    t.int('teamId')
     t.int('userId')
     t.string('fullname')
     t.string('email')
@@ -568,11 +570,11 @@ const SpotLastQuotation = objectType({
         })
       },
     })
-    t.field('userSession', {
-      type: 'UserSession',
+    t.field('userTeam', {
+      type: 'UserTeamDetails',
       resolve: (parent, _, context) => {
-        return context.prisma.userSession.findUnique({
-          where: { id: parent.userSessionId },
+        return context.prisma.userTeam.findUnique({
+          where: { id: parent.userTeamId },
         })
       },
     })
@@ -594,7 +596,7 @@ const SpotLastQuotation = objectType({
  * @property {float} buy - The buy rate associated with the Spot Active Market Rate.
  * @property {float} sell - The sell rate associated with the Spot Active Market Rate.
  * @property {int} currencyId - The ID of the associated Currency.
- * @property {int} userSessionId - The ID of the associated User Session.
+ * @property {int} userTeamId - The ID of the associated User Session.
  * @property {int} userId - The ID of the associated User.
  * @property {string} fullname - The full name associated with the User.
  * @property {string} email - The email associated with the User.
@@ -604,7 +606,7 @@ const SpotLastQuotation = objectType({
  * @property {string} currencyName - The name of the associated Currency.
  * @property {int} sessionId - The ID of the associated Session.
  * @property {Currency} currency - The associated Currency.
- * @property {UserSession} userSession - The associated User Session.
+ * @property {UserTeam} userTeam - The associated User Session.
  * @property {User} user - The associated User.
  */
 const SpotActiveMarketRate = objectType({
@@ -618,7 +620,7 @@ const SpotActiveMarketRate = objectType({
     t.int('baseCurrencyId')
     t.string('currencyName')
     t.string('baseCurrencyName')
-    t.int('userSessionId')
+    t.int('userTeamId')
     t.int('userId')
     t.string('fullname')
     t.string('email')
@@ -651,11 +653,11 @@ const SpotActiveMarketRate = objectType({
         })
       },
     })
-    t.field('userSession', {
-      type: 'UserSession',
+    t.field('userTeam', {
+      type: 'UserTeamDetails',
       resolve: (parent, _, context) => {
-        return context.prisma.userSession.findUnique({
-          where: { id: parent.userSessionId },
+        return context.prisma.userTeam.findUnique({
+          where: { id: parent.userTeamId },
         })
       },
     })
@@ -709,7 +711,8 @@ const BestMarketRate = objectType({
     t.int('baseCurrencyId')
     t.string('currencyName')
     t.string('baseCurrencyName')
-    t.int('userSessionId')
+    t.int('userTeamId')
+    t.int('teamId')
     t.int('userId')
     t.int('sessionId')
     t.int('market')
@@ -731,7 +734,7 @@ const BestMarketRate = objectType({
  * @property {float} buy - The buy rate associated with the Spot Real Best Market.
  * @property {float} sell - The sell rate associated with the Spot Real Best Market.
  * @property {int} currencyId - The ID of the associated Currency.
- * @property {int} userSessionId - The ID of the associated User Session.
+ * @property {int} userTeamId - The ID of the associated User Session.
  * @property {int} sessionId - The ID of the associated Session.
  * @property {int} userId - The ID of the associated User.
  * @property {string} fullname - The full name associated with the User.
@@ -753,7 +756,7 @@ const SpotRealBestMarket = objectType({
     t.int('baseCurrencyId')
     t.string('currencyName')
     t.string('baseCurrencyName')
-    t.int('userSessionId')
+    t.int('userTeamId')
     t.int('sessionId')
     t.int('userId')
     t.string('fullname')
@@ -796,7 +799,9 @@ const SpotBlotter = objectType({
     t.float('price')
     t.float('dynamicRate')
     t.int('senderId')
+    t.int('senderTeamId')
     t.int('recipientId')
+    t.int('recipientTeamId')
     t.int('sessionId')
     t.int('sessionCurrencyId')
     t.int('currencyId')
@@ -872,7 +877,7 @@ const SpotBestDealers = objectType({
  * Represents Spot Rank in GraphQL.
  * @typedef {object} SpotRank
  * @property {int} rank - The rank associated with the Spot.
- * @property {int} userSessionId - The ID of the user session associated with the Spot.
+ * @property {int} userTeamId - The ID of the user session associated with the Spot.
  * @property {int} sessionId - The ID of the session associated with the Spot.
  * @property {float} staticPnl - The static PnL (Profit and Loss) associated with the Spot.
  * @property {float} dynamicPnl - The dynamic PnL (Profit and Loss) associated with the Spot.
@@ -882,7 +887,7 @@ const SpotRank = objectType({
   name: 'SpotRank',
   definition(t) {
     t.nonNull.int('rank')
-    t.int('userSessionId')
+    t.int('userTeamId')
     t.int('sessionId')
     t.float('staticPnl')
     t.float('dynamicPnl')
@@ -894,7 +899,7 @@ const SpotPosition = objectType({
   name: 'SpotPosition',
   definition(t) {
     t.nonNull.int('id')
-    t.int('userSessionId')
+    t.int('userTeamId')
     t.int('sessionId')
     t.int('sessionCurrencyId')
     t.int('currencyId')
@@ -959,7 +964,7 @@ const SpotUserScore = objectType({
     t.float('sellCount')
     t.int('amount')
     t.int('sessionCurrencyId')
-    t.int('userSessionId')
+    t.int('userTeamId')
 
     t.field('sessionCurrency', {
       type: 'SessionCurrency',
@@ -970,11 +975,11 @@ const SpotUserScore = objectType({
       },
     })
 
-    t.field('userSession', {
-      type: 'UserSession',
+    t.field('userTeam', {
+      type: 'UserTeamDetails',
       resolve: (parent, _, context) => {
-        return context.prisma.userSession.findUnique({
-          where: { id: parent.userSessionId },
+        return context.prisma.userTeam.findUnique({
+          where: { id: parent.userTeamId },
         })
       },
     })
@@ -992,7 +997,7 @@ const SpotUserScoreView = objectType({
     t.float('sellCount')
     t.int('amount')
     t.int('currencyId')
-    t.int('userSessionId')
+    t.int('userTeamId')
 
     t.field('currency', {
       type: 'Currency',
@@ -1003,11 +1008,11 @@ const SpotUserScoreView = objectType({
       },
     })
 
-    t.field('userSession', {
-      type: 'UserSession',
+    t.field('userTeam', {
+      type: 'UserTeamDetails',
       resolve: (parent, _, context) => {
-        return context.prisma.userSession.findUnique({
-          where: { id: parent.userSessionId },
+        return context.prisma.userTeam.findUnique({
+          where: { id: parent.userTeamId },
         })
       },
     })

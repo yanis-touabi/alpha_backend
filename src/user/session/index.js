@@ -22,7 +22,7 @@ const Mutation = extendType({
      * @function
      */
     t.nonNull.field('createUserSession', {
-      type: 'UserSession',
+      type: 'UserTeamDetails',
       args: {
         id: nonNull(intArg()),
         session: nonNull(stringArg()),
@@ -72,7 +72,7 @@ const Query = extendType({
      * @function
      */
     t.nonNull.list.nonNull.field('usersBySession', {
-      type: 'UserSession',
+      type: 'UserTeamDetails',
       args: {
         id: intArg(),
       },
@@ -94,7 +94,7 @@ const Query = extendType({
      * @function
      */
     t.nonNull.field('sessionCurrencies', {
-      type: 'UserSession',
+      type: 'UserTeamDetails',
       resolve: async (_, args, context) => {
         const user = getUserId(context)
         const value = await context.prisma.userSession.findUnique({
@@ -309,7 +309,7 @@ const Query = extendType({
      * @function
      */
     t.nonNull.list.nonNull.field('loadMySessions', {
-      type: 'UserSession',
+      type: 'UserTeamDetails',
       resolve: async (_, args, context) => {
         const user = getUser(context)
         const value = await context.prisma.userSession.findMany({

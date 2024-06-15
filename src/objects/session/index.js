@@ -38,7 +38,7 @@ const SuperUser = objectType({
  * @property {boolean} role - The role of the User.
  * @property {DateTime} created - The creation timestamp of the User.
  * @property {DateTime} lastLogin - The last login timestamp of the User.
- * @property {UserSession[]} userSession - The sessions associated with the User.
+ * @property {UserTeam[]} userTeam - The sessions associated with the User.
  * @property {Admin} admin - The Admin profile associated with the User.
  * @property {Token[]} Token - The tokens associated with the User.
  */
@@ -54,10 +54,10 @@ const User = objectType({
     t.field('role', { type: 'Role' })
     t.field('created', { type: 'DateTime' })
     t.field('lastLogin', { type: 'DateTime' })
-    t.nonNull.list.nonNull.field('userSession', {
-      type: 'UserSession',
+    t.nonNull.list.nonNull.field('userTeam', {
+      type: 'UserTeamDetails',
       resolve: (parent, _, context) => {
-        return context.prisma.userSession.findMany({
+        return context.prisma.userTeam.findMany({
           where: { userId: parent.id || undefined },
         })
       },
@@ -195,7 +195,7 @@ const Admin = objectType({
 
 /**
  * Represents a User Session in GraphQL.
- * @typedef {object} UserSession
+ * @typedef {object} UserTeamDetails
  * @property {int} id - The ID of the User Session.
  * @property {int} userId - The ID of the associated User.
  * @property {boolean} isLoggedIn - Indicates if the user is logged in.
@@ -208,8 +208,8 @@ const Admin = objectType({
  * @property {int} rank - The rank of the User Session based on scores.
  * @property {Position} position - The position information of the User Session.
  */
-const UserSession = objectType({
-  name: 'UserSession',
+const UserTeamDetails = objectType({
+  name: 'UserTeamDetails',
   definition(t) {
     t.nonNull.int('id')
     t.int('userId')
@@ -237,7 +237,7 @@ const UserSession = objectType({
       resolve: (parent, _, context) => {
         return context.prisma.spotMarketRate.findMany({
           where: {
-            userSessionId: parent.id,
+            userTeamId: parent.id,
           },
         })
       },
@@ -247,7 +247,7 @@ const UserSession = objectType({
       resolve: (parent, _, context) => {
         return context.prisma.spotLastQuotation.findMany({
           where: {
-            userSessionId: parent.id,
+            userTeamId: parent.id,
           },
         })
       },
@@ -316,7 +316,7 @@ const UserSession = objectType({
       resolve: async (parent, _, context) => {
         const rank = await context.prisma.spotRank.findFirst({
           where: {
-            userSessionId: parent.id,
+            userTeamId: parent.id,
           },
         })
         return rank?.rank ?? 0
@@ -328,7 +328,7 @@ const UserSession = objectType({
       resolve: (parent, _, context) => {
         return context.prisma.mmkRate.findMany({
           where: {
-            userSessionId: parent.id,
+            userTeamId: parent.id,
           },
         })
       },
@@ -348,7 +348,7 @@ const UserSession = objectType({
       resolve: (parent, _, context) => {
         return context.prisma.directSpot.findMany({
           where: {
-            userSessionId: parent.id,
+            userTeamId: parent.id,
           },
         })
       },
@@ -358,7 +358,7 @@ const UserSession = objectType({
       resolve: (parent, _, context) => {
         return context.prisma.directMmk.findMany({
           where: {
-            userSessionId: parent.id,
+            userTeamId: parent.id,
           },
         })
       },
@@ -434,7 +434,7 @@ const SpotTrader = objectType({
       type: 'SpotRank',
       resolve: (parent, _, context) => {
         return context.prisma.spotRank.findFirst({
-          where: { userSessionId: parent.id },
+          where: { userTeamId: parent.id },
         })
       },
     })
@@ -459,7 +459,7 @@ const FwdTrader = objectType({
       type: 'FwdRank',
       resolve: (parent, _, context) => {
         return context.prisma.fwdRank.findFirst({
-          where: { userSessionId: parent.id },
+          where: { userTeamId: parent.id },
         })
       },
     })
@@ -484,7 +484,7 @@ const MmkTrader = objectType({
       type: 'MmkRank',
       resolve: (parent, _, context) => {
         return context.prisma.mmkRank.findFirst({
-          where: { userSessionId: parent.id },
+          where: { userTeamId: parent.id },
         })
       },
     })
@@ -513,7 +513,7 @@ const MmkTrader = objectType({
  * @property {SessionRate[]} sessionRate - List of Session Rate associated with the Session.
  * @property {SessionMmkRate[]} sessionMmkRate - List of Session Mmk Rate associated with the Session.
  * @property {MarketSession[]} markets - List of markets associated with the Session.
- * @property {UserSession[]} users - List of users associated with the Session.
+ * @property {UserTeamDetails[]} users - List of users associated with the Session.
  * @property {AdminSession[]} responsible - List of adminSession associated with the Session.
  * @property {ForwardCorporate[]} forwardCorporate - List of forwardCorporate associated with the Session.
  */
@@ -531,7 +531,7 @@ const Session = objectType({
     t.int('interval')
     t.int('defaultCurrencyId')
     t.int('positionLimit')
-    t.int('userSessionId') // I use it in the signInUserCheck (not in relation with the session)
+    t.int('userTeamId') // I use it in the signInUserCheck (not in relation with the session)
     t.nonNull.list.nonNull.field('news', {
       type: 'News',
       resolve: (parent, _, context) => {
@@ -646,9 +646,9 @@ const Session = objectType({
       },
     })
     t.nonNull.list.nonNull.field('users', {
-      type: 'UserSession',
+      type: 'UserTeamDetails',
       resolve: (parent, _, context) => {
-        return context.prisma.userSession.findMany({
+        return context.prisma.userTeam.findMany({
           where: { sessionId: parent.id || undefined },
         })
       },
@@ -1088,7 +1088,7 @@ const AuthPayload = objectType({
     t.string('refreshToken')
     t.string('tokenId')
     t.field('accessTokenExpires', { type: 'DateTime' })
-    t.field('user', { type: 'UserSession' })
+    t.field('user', { type: 'UserTeamDetails' })
   },
 })
 
@@ -1115,11 +1115,11 @@ const Token = objectType({
   },
 })
 
-const UserSessionLogin = objectType({
-  name: 'UserSessionLogin',
+const UserTeamLogin = objectType({
+  name: 'UserTeamLogin',
   definition(t) {
     t.nonNull.string('id')
-    t.int('userSessionId')
+    t.int('userTeamId')
     // t.list.field('markets', { type: 'Market' })
     t.list.field('markets', {
       type: 'MarketSession',
@@ -1229,13 +1229,63 @@ const MarketSession = objectType({
   },
 })
 
+const Team = objectType({
+  name: 'Team',
+  definition(t) {
+    t.nonNull.int('id')
+    t.string('name')
+    t.int('sessionId')
+    t.boolean('isLoggedIn')
+    t.boolean('login')
+    t.boolean('isBanned')
+    t.field('date', { type: 'DateTime' })
+
+    t.field('session', {
+      type: 'Session',
+      resolve: async (parent, _, context) => {
+        const value = await context.prisma.session.findUnique({
+          where: { id: parent.sessionId || undefined },
+        })
+        return value
+      },
+    })
+  },
+})
+
+const UserTeam = objectType({
+  name: 'UserTeam',
+  definition(t) {
+    t.nonNull.int('id')
+    t.int('userId')
+    t.int('teamId')
+
+    t.nonNull.field('user', {
+      type: 'User',
+      resolve: (parent, _, context) => {
+        return context.prisma.user.findFirst({
+          where: { id: parent.userId },
+        })
+      },
+    })
+
+    t.nonNull.field('team', {
+      type: 'Team',
+      resolve: (parent, _, context) => {
+        return context.prisma.team.findFirst({
+          where: { id: parent.teamId },
+        })
+      },
+    })
+  },
+})
+
 module.exports = {
   SuperUser,
   User,
   UserAdmin, // to check, there is not a table for this
   AdminSession,
   Admin,
-  UserSession,
+  UserTeam,
   Session,
   Currency,
   SessionConfig,
@@ -1260,7 +1310,7 @@ module.exports = {
   AuthPayload,
   AuthAdminPayload,
   Token,
-  UserSessionLogin,
+  UserTeamLogin,
   ConfigType,
   ConfigData,
   CustomSessionItems,
@@ -1276,4 +1326,6 @@ module.exports = {
   Market,
   MarketSession,
   SessionCurrency,
+  Team,
+  UserTeamDetails,
 }

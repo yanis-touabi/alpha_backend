@@ -89,7 +89,7 @@ const Query = extendType({
      * @function
      */
     t.nonNull.list.nonNull.field('allOnlineUsers', {
-      type: 'UserSession',
+      type: 'UserTeamDetails',
       resolve: async (_, args, context) => {
         const userId = getUserId(context)
         const data = await context.prisma.userSession.findUnique({
@@ -127,7 +127,7 @@ const Query = extendType({
      * @function
      */
     t.nullable.field('me', {
-      type: 'UserSession',
+      type: 'UserTeamDetails',
       resolve: async (parent, args, context) => {
         const userId = getUserId(context)
         const user = await context.prisma.userSession.findFirst({
@@ -154,7 +154,7 @@ const Query = extendType({
      * @function
      */
     t.nullable.field('check', {
-      type: 'UserSession',
+      type: 'UserTeamDetails',
       resolve: (parent, args, context) => {
         const userId = getUserId(context)
 
@@ -228,7 +228,7 @@ const Query = extendType({
      * @function
      */
     t.nonNull.field('sessionCheck', {
-      type: 'UserSession',
+      type: 'UserTeamDetails',
       resolve: async (parent, args, context) => {
         const userId = getUserId(context)
         const session = await context.prisma.userSession.findUnique({
@@ -761,7 +761,7 @@ const Mutation = extendType({
      * @function
      */
     t.nonNull.field('signInUserCheck', {
-      type: 'UserSessionLogin',
+      type: 'UserTeamLogin',
       args: {
         email: nonNull(stringArg()),
         password: nonNull(stringArg()),

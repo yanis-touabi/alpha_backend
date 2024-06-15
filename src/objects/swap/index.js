@@ -10,7 +10,7 @@ const { objectType } = require('nexus')
  * @property {int} transactionId - The ID of the associated Transaction.
  * @property {boolean} type - The type of the transaction (true for sell, false for buy).
  * @property {Date} date - The date of the swap.
- * @property {userSession} fwdRateRecipient - The UserSession associated with the recipient.
+ * @property {UserTeam} fwdRateRecipient - The UserTeam associated with the recipient.
  * @property {fwdRate} fwdRateSender - The FwdRate associated with the sender.
  * @property {transaction} transaction - The Transaction associated with this DirectSwap.
  */
@@ -27,16 +27,16 @@ const DirectSwap = objectType({
     t.field('date', { type: 'DateTime' })
 
     t.field('fwdRateRecipient', {
-      type: 'UserSession',
+      type: 'UserTeamDetails',
       resolve: (parent, _, context) => {
-        return context.prisma.UserSession.findUnique({
+        return context.prisma.UserTeam.findUnique({
           where: { id: parent.fwdRateRecipientId },
         })
       },
     })
 
     t.field('fwdRateSender', {
-      type: "FwdRate",
+      type: 'FwdRate',
       resolve: (parent, _, context) => {
         return context.prisma.FwdRateView.findUnique({
           where: { id: parent.fwdRateSenderId },
@@ -45,7 +45,7 @@ const DirectSwap = objectType({
     })
 
     t.field('transaction', {
-      type: "SpotTransaction",
+      type: 'SpotTransaction',
       resolve: (parent, _, context) => {
         return context.prisma.Transaction.findUnique({
           where: { id: parent.transactionId },
@@ -70,7 +70,7 @@ const DirectSwap = objectType({
  * @property {int} tenorId - The ID of the tenor.
  * @property {boolean} type - The type of the transaction (true for sell, false for buy).
  * @property {currency} Currency - The Currency associated with this swap.
- * @property {userSession} fwdRecipient - The UserSession associated with the recipient.
+ * @property {UserTeam} fwdRecipient - The UserTeam associated with the recipient.
  * @property {fwdRate} fwdSender - The FwdRate associated with the sender.
  * @property {transaction} transaction - The Transaction associated with this NegotiateSwap.
  * @property {tenor} tenor - The Tenor associated with this swap.
@@ -103,16 +103,16 @@ const NegotiateSwap = objectType({
     })
 
     t.field('fwdRecipient', {
-      type: 'UserSession',
+      type: 'UserTeamDetails',
       resolve: (parent, _, context) => {
-        return context.prisma.UserSession.findUnique({
+        return context.prisma.UserTeam.findUnique({
           where: { id: parent.fwdRecipientId },
         })
       },
     })
 
     t.field('fwdSender', {
-      type: "FwdRate",
+      type: 'FwdRate',
       resolve: (parent, _, context) => {
         return context.prisma.FwdRateView.findUnique({
           where: { id: parent.fwdSenderId },
@@ -121,7 +121,7 @@ const NegotiateSwap = objectType({
     })
 
     t.field('transaction', {
-      type: "SpotTransaction",
+      type: 'SpotTransaction',
       resolve: (parent, _, context) => {
         return context.prisma.Transaction.findUnique({
           where: { id: parent.transactionId },
@@ -164,7 +164,7 @@ const CorporateSwap = objectType({
     t.boolean('isFinished')
 
     t.field('spotBestMarketRate', {
-      type: "SpotRate",
+      type: 'SpotRate',
       resolve: (parent, _, context) => {
         return context.prisma.Rate.findUnique({
           where: { id: parent.spotBestMarketRateId },
@@ -182,7 +182,7 @@ const CorporateSwap = objectType({
     })
 
     t.field('transaction', {
-      type: "SpotTransaction",
+      type: 'SpotTransaction',
       resolve: (parent, _, context) => {
         return context.prisma.Transaction.findUnique({
           where: { id: parent.transactionId },
@@ -200,7 +200,7 @@ const CorporateSwap = objectType({
  * @property {int} dealerId - The ID of the dealer.
  * @property {int} corporateId - The ID of the associated CorporateSwap.
  * @property {CorporateSwap} corporate - The CorporateSwap associated with this deal.
- * @property {UserSession} dealer - The UserSession associated with the dealer.
+ * @property {UserTeam} dealer - The UserTeam associated with the dealer.
  */
 const SwapCorporateDeal = objectType({
   name: 'SwapCorporateDeal',
@@ -220,9 +220,9 @@ const SwapCorporateDeal = objectType({
     })
 
     t.field('dealer', {
-      type: 'UserSession', // Assuming you have a UserSession object type defined
+      type: 'UserTeamDetails', // Assuming you have a UserTeam object type defined
       resolve: (parent, _, context) => {
-        return context.prisma.UserSession.findUnique({
+        return context.prisma.userTeam.findUnique({
           where: { id: parent.dealerId },
         })
       },

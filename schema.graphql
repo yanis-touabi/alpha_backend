@@ -80,7 +80,7 @@ type AuthPayload {
   accessTokenExpires: DateTime
   refreshToken: String
   tokenId: String
-  user: UserSession
+  user: UserTeamDetails
 }
 
 type AuthPayloadV2 {
@@ -198,7 +198,7 @@ type DirectForward {
   fwdRate: FwdRateView
   fwdRateId: Int
   id: Int
-  recipient: UserSession
+  recipient: UserTeamDetails
   recipientId: Int
   transaction: FwdTransaction
   transactionId: Int
@@ -209,7 +209,7 @@ type DirectMmk {
   mmkRate: MmkRate
   mmkRateId: Int
   mmkTransaction: MmkTransaction
-  recipient: UserSession
+  recipient: UserTeamDetails
   recipientId: Int
   transactionId: Int
 }
@@ -218,7 +218,7 @@ type DirectSpot {
   id: Int!
   rate: SpotRate!
   rateId: Int
-  recipient: UserSession!
+  recipient: UserTeamDetails!
   recipientId: Int
   transaction: SpotTransaction!
   transactionId: Int
@@ -268,7 +268,7 @@ type ForwardCorporate {
 
 type ForwardCorporateDeal {
   corporateId: Int
-  dealer: UserSession
+  dealer: UserTeamDetails
   dealerId: Int
   deposit: Float
   forwardCorporate: ForwardCorporate
@@ -285,7 +285,7 @@ type FwdBestDealers {
   currency: Currency
   currencyId: Int
   currencyName: String
-  dealer: UserSession
+  dealer: UserTeamDetails
   dealerId: Int
   deposit: Float
   finished: Boolean
@@ -331,8 +331,8 @@ type FwdBestMarketRate {
   tenorId: Int
   type: Boolean
   userId: Int
-  userSession: UserSession
-  userSessionId: Int
+  userTeam: UserTeamDetails
+  userTeamId: Int
 }
 
 type FwdBestRateHistory {
@@ -353,8 +353,8 @@ type FwdBestRateHistory {
   tenor: Tenor
   tenorId: Int
   type: Boolean
-  userSession: UserSession
-  userSessionId: Int
+  userTeam: UserTeamDetails
+  userTeamId: Int
 }
 
 type FwdBlotter {
@@ -382,10 +382,10 @@ type FwdBlotter {
   loan: Float
   market: String
   marketType: Int
-  recipient: UserSession
+  recipient: UserTeamDetails
   recipientId: Int
   sell: Float
-  sender: UserSession
+  sender: UserTeamDetails
   senderId: Int
   sessionCurrencyId: Int
   sessionId: Int
@@ -418,7 +418,7 @@ type FwdDynamicRate {
   tenor: Tenor
   tenorId: Int
   usId: Int
-  userSession: UserSession
+  userTeam: UserTeamDetails
 }
 
 type FwdFirstQuotation {
@@ -444,7 +444,7 @@ type FwdFirstQuotation {
   tenor: String
   tenorId: Int
   userId: Int
-  userSessionId: Int
+  userTeamId: Int
   vDeposit: Float
   vLoan: Float
 }
@@ -485,7 +485,7 @@ type FwdLastQuotation {
   tenor: Int
   tenorId: Int
   userId: Int
-  userSessionId: Int
+  userTeamId: Int
   vDeposit: Float
   vLoan: Float
 }
@@ -514,7 +514,7 @@ type FwdMarketRate {
   tenorId: Int
   type: Boolean
   userId: Int
-  userSessionId: Int
+  userTeamId: Int
   vDeposit: Float
   vLoan: Float
 }
@@ -534,7 +534,7 @@ type FwdPosition {
   staticPnl: Float
   tenor: Tenor
   tenorId: Int
-  userSessionId: Int
+  userTeamId: Int
 }
 
 type FwdRank {
@@ -544,8 +544,8 @@ type FwdRank {
   session: Session
   sessionId: Int
   staticPnl: Float
-  userSession: UserSession
-  userSessionId: Int
+  userTeam: UserTeamDetails
+  userTeamId: Int
 }
 
 type FwdRate {
@@ -561,7 +561,7 @@ type FwdRate {
   sell: Float
   sessionCurrencyId: Int
   tenorId: Int
-  userSessionId: Int
+  userTeamId: Int
   vDeposit: Float
   vLoan: Float
 }
@@ -584,8 +584,8 @@ type FwdRateView {
   sessionId: Int
   tenor: Tenor
   tenorId: Int
-  userSession: UserSession
-  userSessionId: Int
+  userTeam: UserTeamDetails
+  userTeamId: Int
   vDeposit: Float
   vLoan: Float
 }
@@ -608,7 +608,7 @@ type FwdRealBestMarket {
   tenorId: Int!
   type: Boolean
   userId: Int!
-  userSessionId: Int!
+  userTeamId: Int!
 }
 
 type FwdTrader {
@@ -654,7 +654,7 @@ type FwdUserBlotter {
   tenor: Tenor
   tenorId: Int
   usId: Int
-  userSession: UserSession
+  userTeam: UserTeamDetails
 }
 
 type FwdUserScore {
@@ -669,7 +669,7 @@ type FwdUserScore {
   sessionCurrencyId: Int
   staticPnl: Float
   tenor: Tenor
-  userSession: UserSession
+  userTeam: UserTeamDetails
 }
 
 type FwdUserScoreView {
@@ -684,8 +684,8 @@ type FwdUserScoreView {
   staticPnl: Float
   tenor: Tenor
   tenorId: Int
-  userSession: UserSession
-  userSessionId: Int
+  userTeam: UserTeamDetails
+  userTeamId: Int
 }
 
 type FxSessionCurrency {
@@ -761,7 +761,7 @@ type Hedged {
   mmkTransactionLoanId: Int
   spotTransactionId: Int
   transactionId: Int
-  userSessionId: Int
+  userTeamId: Int
   warnings: [String]
 }
 
@@ -784,9 +784,9 @@ type LoadHedge {
   fullnameSender: String
   id: Int
   market: String
-  recipient: UserSession
+  recipient: UserTeamDetails
   recipientId: Int
-  sender: UserSession
+  sender: UserTeamDetails
   senderId: Int
   sessionId: Int
   tenor: String
@@ -854,11 +854,13 @@ type MmkBestMarketRate {
   mmkRateId: Int
   session: Session
   sessionId: Int
+  teamId: Int
   tenor: Tenor
   tenorId: Int
   type: Boolean
-  userSession: UserSession
-  userSessionId: Int
+  userId: Int
+  userTeam: UserTeamDetails
+  userTeamId: Int
 }
 
 type MmkBlotter {
@@ -877,7 +879,9 @@ type MmkBlotter {
   marketType: Int
   price: Float
   recipientId: Int
+  recipientTeamId: Int
   senderId: Int
+  senderTeamId: Int
   sessionId: Int
   tenor: Int
   tenorId: Int
@@ -915,7 +919,7 @@ type MmkCorporate {
 
 type MmkCorporateDeal {
   corporateId: Int
-  dealer: UserSession
+  dealer: UserTeamDetails
   dealerId: Int
   id: Int
   mmkcorporate: MmkCorporate
@@ -931,7 +935,7 @@ type MmkDynamicRate {
   tenor: Tenor
   tenorId: Int
   usId: Int
-  userSession: UserSession
+  userTeam: UserTeamDetails
 }
 
 type MmkFirstQuotation {
@@ -947,12 +951,13 @@ type MmkFirstQuotation {
   lastLogin: DateTime
   loan: Float
   sessionId: Int
+  teamId: Int
   tenor: Tenor
   tenorId: Int
   user: User
   userId: Int
-  userSession: UserSession
-  userSessionId: Int
+  userTeam: UserTeamDetails
+  userTeamId: Int
 }
 
 type MmkFullUserDynamicView {
@@ -965,7 +970,7 @@ type MmkFullUserDynamicView {
   tenor: Tenor
   tenorId: Int
   usId: Int
-  userSession: UserSession
+  userTeam: UserTeamDetails
 }
 
 type MmkLastQuotation {
@@ -981,11 +986,12 @@ type MmkLastQuotation {
   lastLogin: DateTime
   loan: Float
   sessionId: Int
+  teamId: Int
   tenor: Tenor
   tenorId: Int
   userId: Int
-  userSession: UserSession
-  userSessionId: Int
+  userTeam: UserTeamDetails
+  userTeamId: Int
 }
 
 type MmkLastSessionRate {
@@ -1014,11 +1020,12 @@ type MmkMarketRate {
   loan: Float
   market: Int
   sessionId: Int
+  teamId: Int
   tenor: Int
   tenorId: Int
   type: Boolean
   userId: Int
-  userSessionId: Int
+  userTeamId: Int
 }
 
 type MmkPosition {
@@ -1035,7 +1042,7 @@ type MmkPosition {
   staticPnl: Float
   tenor: Tenor
   tenorId: Int
-  userSessionId: Int
+  userTeamId: Int
 }
 
 type MmkRank {
@@ -1045,8 +1052,8 @@ type MmkRank {
   session: Session
   sessionId: Int
   staticPnl: Float
-  userSession: UserSession
-  userSessionId: Int
+  userTeam: UserTeamDetails
+  userTeamId: Int
 }
 
 type MmkRate {
@@ -1062,8 +1069,8 @@ type MmkRate {
   mmkDirectTransaction: [DirectMmk]
   tenor: Tenor
   tenorId: Int
-  userSession: UserSession
-  userSessionId: Int
+  userTeam: UserTeamDetails
+  userTeamId: Int
 }
 
 type MmkRealBestMarket {
@@ -1081,7 +1088,7 @@ type MmkRealBestMarket {
   tenorId: Int!
   type: Boolean
   userId: Int!
-  userSessionId: Int!
+  userTeamId: Int!
 }
 
 type MmkSessionCurrency {
@@ -1141,9 +1148,9 @@ type MmkUserBlotter {
   id: Int
   market: String
   price: Float
-  recipient: UserSession
+  recipient: UserTeamDetails
   recipientId: Int
-  sender: UserSession
+  sender: UserTeamDetails
   senderId: Int
   sessionId: Int
   tenor: Tenor
@@ -1162,8 +1169,8 @@ type MmkUserScore {
   staticPnl: Float
   tenor: Tenor
   tenorId: Int
-  userSession: UserSession
-  userSessionId: Int
+  userTeam: UserTeamDetails
+  userTeamId: Int
 }
 
 type Mutation {
@@ -1201,7 +1208,7 @@ type Mutation {
   createMmkCorporate(amount: Int!, currencyId: Int!, sessionId: Int!, tenorId: Int!, type: Boolean!): MmkBestDealers
   createNews(name: String!, sid: Int!): News!
   createSpotCorporate(amount: Int!, sessionCurrencyId: Int!, sessionId: Int!, type: Boolean!): SpotBestDealers
-  createUserSession(code: String!, id: Int!, session: String!): UserSession!
+  createUserSession(code: String!, id: Int!, session: String!): UserTeamDetails!
   heartbreak: Boolean
   isClosedSession(id: Int!): SessionConfig!
   loadSessionById: Session
@@ -1216,7 +1223,7 @@ type Mutation {
   setNegotiateMmk(deposit: Float!, id: Int!, loan: Float!): NegotiateMmk
   setNegotiateSpot(buy: Float!, id: Int!, sell: Float!): NegotiateSpot
   signInUser(code: String!, email: String!, password: String!, session: String!): AuthPayload
-  signInUserCheck(code: String!, email: String!, password: String!, session: String!): UserSessionLogin!
+  signInUserCheck(code: String!, email: String!, password: String!, session: String!): UserTeamLogin!
   signOutUser: Token
   signUpUser(data: UserCreateInput!): User
   updateSessionConfigLimit(amount: Int, sessionId: Int!): Session
@@ -1234,10 +1241,10 @@ type NegotiateForward {
   finished: Boolean
   id: Int
   notify: Int
-  recipient: UserSession
+  recipient: UserTeamDetails
   recipientId: Int
   sell: Float
-  sender: UserSession
+  sender: UserTeamDetails
   senderId: Int
   sessionCurrency: SessionCurrency
   sessionCurrencyId: Int
@@ -1256,9 +1263,9 @@ type NegotiateMmk {
   id: Int
   loan: Float
   notify: Int
-  recipient: UserSession
+  recipient: UserTeamDetails
   recipientId: Int
-  sender: UserSession
+  sender: UserTeamDetails
   senderId: Int
   tenor: Tenor
   tenorId: Int
@@ -1272,10 +1279,10 @@ type NegotiateSpot {
   finished: Boolean
   id: Int!
   notif: Int
-  recipient: UserSession!
+  recipient: UserTeamDetails!
   recipientId: Int
   sell: Float
-  sender: UserSession!
+  sender: UserTeamDetails!
   senderId: Int
   transaction: SpotTransaction!
   transactionId: Int
@@ -1316,13 +1323,13 @@ type Query {
   alfaGraphs: [Graphs!]!
   allAdmins: [UserAdmin!]!
   allCalls(id: Int!, marketId: Int!): [BlotterType!]!
-  allOnlineUsers: [UserSession!]!
+  allOnlineUsers: [UserTeamDetails!]!
   allSessionNews: [News!]!
   allTraders(id: Int!, marketId: Int!): [TraderType!]!
   allTransactions(id: Int!, marketId: Int!): [BlotterType!]!
   allUsers: [User!]!
   bestmarketBySession(id: Int, marketId: Int, tenorId: Int): [BestMarketType!]!
-  check: UserSession
+  check: UserTeamDetails
   checkIfSessionCurrencyExist(baseCurrencyId: Int!, currencyId: Int!, sessionId: Int!): SessionRate
   getCurrency(sessionId: Int!): [Currency!]!
   getCurrencyBySession(id: Int): [Currency!]!
@@ -1372,7 +1379,7 @@ type Query {
   loadMmkUserRate(currencyId: Int): [MmkMarketRate!]!
   loadMmkUserRateById(userSessionId: Int): [MmkMarketRate!]!
   loadMySession: Session
-  loadMySessions: [UserSession!]!
+  loadMySessions: [UserTeamDetails!]!
   loadSession(id: Int): Session
   loadSessionCurrencies(sessionId: Int!): [Int!]!
   loadSessionCurrenciesByMarket(marketId: Int!, sessionId: Int!): [SessionRates!]!
@@ -1400,16 +1407,16 @@ type Query {
   loadUserNegotiateSpot: [NegotiateSpot]
   loadUserSpotPosition: [SpotPosition!]!
   loadUserSpotPositionByCurrency(sessionCurrencyId: Int): SpotPosition
-  me: UserSession
+  me: UserTeamDetails
   meAdmin: UserAdminWithType
   rateBySession(currencyId: Int, id: Int, marketId: Int, tenorId: Int): [MarketRateType!]!
-  sessionCheck: UserSession!
-  sessionCurrencies: UserSession!
+  sessionCheck: UserTeamDetails!
+  sessionCurrencies: UserTeamDetails!
   sessionRateByMarketId(id: Int!, marketId: Int!): [SessionRates!]!
   userCalls(id: Int!, marketId: Int!): [BlotterType!]!
   userTransactions(id: Int!, marketId: Int!): [BlotterType!]!
   usersById(id: Int): User
-  usersBySession(id: Int): [UserSession!]!
+  usersBySession(id: Int): [UserTeamDetails!]!
 }
 
 input RateInput {
@@ -1423,7 +1430,7 @@ type RealForwardRate {
   mmkUserRateCvId: Int!
   mmkUserRateValueId: Int!
   rateId: Int!
-  userSessionId: Int!
+  userTeamId: Int!
 }
 
 enum Role {
@@ -1456,8 +1463,8 @@ type Session {
   spread: Spread!
   startedPos: Int
   starting: DateTime
-  userSessionId: Int
-  users: [UserSession!]!
+  userTeamId: Int
+  users: [UserTeamDetails!]!
 }
 
 type SessionCloseRate {
@@ -1605,8 +1612,8 @@ type SpotActiveMarketRate {
   sessionId: Int
   user: User
   userId: Int
-  userSession: UserSession
-  userSessionId: Int
+  userTeam: UserTeamDetails
+  userTeamId: Int
 }
 
 type SpotBestDealers {
@@ -1644,9 +1651,10 @@ type SpotBestMarketRate {
   sell: Float
   sessionCurrencyId: Int
   sessionId: Int
+  teamId: Int
   type: Boolean
   userId: Int
-  userSessionId: Int
+  userTeamId: Int
 }
 
 type SpotBestRateHistory {
@@ -1664,8 +1672,8 @@ type SpotBestRateHistory {
   sessionCurrency: SessionCurrency
   sessionCurrencyId: Int
   type: Boolean
-  userSession: UserSession
-  userSessionId: Int
+  userTeam: UserTeamDetails
+  userTeamId: Int
 }
 
 type SpotBlotter {
@@ -1684,8 +1692,10 @@ type SpotBlotter {
   marketType: Int
   price: Float
   recipientId: Int
+  recipientTeamId: Int
   sell: Float
   senderId: Int
+  senderTeamId: Int
   sessionCurrencyId: Int
   sessionId: Int
   time: DateTime
@@ -1709,7 +1719,7 @@ type SpotCorporate {
 type SpotCorporateDeal {
   corporate: SpotCorporate!
   corporateId: Int
-  dealer: UserSession!
+  dealer: UserTeamDetails!
   dealerId: Int
   id: Int!
   price: Float
@@ -1733,10 +1743,11 @@ type SpotLastQuotation {
   sessionCurrency: SessionCurrency
   sessionCurrencyId: Int
   sessionId: Int
+  teamId: Int
   user: User
   userId: Int
-  userSession: UserSession
-  userSessionId: Int
+  userTeam: UserTeamDetails
+  userTeamId: Int
 }
 
 type SpotLastSessionRate {
@@ -1768,9 +1779,10 @@ type SpotMarketRate {
   sell: Float
   sessionCurrencyId: Int
   sessionId: Int
+  teamId: Int
   type: Boolean
   userId: Int
-  userSessionId: Int
+  userTeamId: Int
 }
 
 type SpotPosition {
@@ -1787,7 +1799,7 @@ type SpotPosition {
   sessionCurrencyId: Int
   sessionId: Int
   staticPnl: Float
-  userSessionId: Int
+  userTeamId: Int
 }
 
 type SpotRank {
@@ -1796,7 +1808,7 @@ type SpotRank {
   rank: Int!
   sessionId: Int
   staticPnl: Float
-  userSessionId: Int
+  userTeamId: Int
 }
 
 type SpotRate {
@@ -1807,8 +1819,8 @@ type SpotRate {
   sell: Float
   sessionCurrency: SessionCurrency!
   sessionCurrencyId: Int
-  userSession: UserSession!
-  userSessionId: Int
+  userTeam: UserTeamDetails!
+  userTeamId: Int
 }
 
 type SpotRealBestMarket {
@@ -1828,7 +1840,7 @@ type SpotRealBestMarket {
   sessionId: Int
   type: Boolean
   userId: Int
-  userSessionId: Int
+  userTeamId: Int
 }
 
 type SpotTrader {
@@ -1875,8 +1887,8 @@ type SpotUserScore {
   sessionCurrency: SessionCurrency
   sessionCurrencyId: Int
   staticPnl: Float
-  userSession: UserSession
-  userSessionId: Int
+  userTeam: UserTeamDetails
+  userTeamId: Int
 }
 
 type SpotUserScoreView {
@@ -1889,8 +1901,8 @@ type SpotUserScoreView {
   id: Int!
   sellCount: Float
   staticPnl: Float
-  userSession: UserSession
-  userSessionId: Int
+  userTeam: UserTeamDetails
+  userTeamId: Int
 }
 
 type Spread {
@@ -1964,6 +1976,17 @@ input TableFieldsInput {
   isSpot: Boolean!
 }
 
+type Team {
+  date: DateTime
+  id: Int!
+  isBanned: Boolean
+  isLoggedIn: Boolean
+  login: Boolean
+  name: String
+  session: Session
+  sessionId: Int
+}
+
 type Tenor {
   id: Int
   tenor: Int
@@ -2000,7 +2023,7 @@ type User {
   phone: Int
   role: Role
   token: [Token]
-  userSession: [UserSession!]!
+  userTeam: [UserTeamDetails!]!
 }
 
 type UserAdmin {
@@ -2028,7 +2051,15 @@ input UserCreateInput {
   phone: Int
 }
 
-type UserSession {
+type UserTeam {
+  id: Int!
+  team: Team!
+  teamId: Int
+  user: User!
+  userId: Int
+}
+
+type UserTeamDetails {
   directForward: [DirectForward!]!
   directMmk: [DirectMmk!]!
   directSpot: [DirectSpot!]!
@@ -2050,8 +2081,8 @@ type UserSession {
   userSpotRate: [SpotMarketRate!]!
 }
 
-type UserSessionLogin {
+type UserTeamLogin {
   id: String!
   markets: [MarketSession]
-  userSessionId: Int
+  userTeamId: Int
 }

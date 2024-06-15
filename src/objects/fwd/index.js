@@ -12,7 +12,7 @@ const { objectType } = require('nexus')
  * @property {float} staticPnl - The static profit and loss associated with the user score.
  * @property {float} askCount - The count of ask transactions associated with the user score.
  * @property {float} bidCount - The count of bid transactions associated with the user score.
- * @property {UserSession} userSession - The associated User Session.
+ * @property {UserTeam} userTeam - The associated User Session.
  * @property {Currency} currency - The associated Currency.
  * @property {Tenor} Tenor - The associated Tenor.
  */
@@ -27,11 +27,11 @@ const FwdUserScore = objectType({
     t.float('staticPnl')
     t.float('askCount')
     t.float('bidCount')
-    t.field('userSession', {
-      type: 'UserSession',
+    t.field('userTeam', {
+      type: 'UserTeamDetails',
       resolve: (parent, _, context) => {
-        return context.prisma.userSession.findUnique({
-          where: { id: parent.userSessionId || undefined },
+        return context.prisma.userTeam.findUnique({
+          where: { id: parent.userTeamId || undefined },
         })
       },
     })
@@ -76,7 +76,7 @@ const FwdUserScore = objectType({
  * @property {int} currencyIdValue - The currency ID value.
  * @property {int} currencyIdCv - The currency ID CV.
  * @property {int} tenorId - The tenor ID.
- * @property {int} userSessionId - The ID of the user session.
+ * @property {int} userTeamId - The ID of the user session.
  * @property {DateTime} date - The date associated with the Forward Rate.
  * @property {DirectForward[]} directForward - The associated Direct Forwards.
  * @property {BestFwdRate[]} bestFwdRate - The associated Best Forward Rate.
@@ -99,7 +99,7 @@ const FwdRate = objectType({
     t.float('cvLoan')
     t.int('sessionCurrencyId')
     t.int('tenorId')
-    t.int('userSessionId')
+    t.int('userTeamId')
     t.field('date', { type: 'DateTime', defaultValue: 'now()' })
     t.list.field('directForward', {
       type: 'DirectForward',
@@ -192,7 +192,7 @@ const FwdTransaction = objectType({
  * @property {currency} Currency - The Session Currency associated with this direct forward.
  * @property {transaction} Transaction - The Transaction associated with this direct forward.
  * @property {fwdRate} FwdRate - The Forward Rate associated with this direct forward.
- * @property {userSession} UserSession - The User Session associated with this direct forward.
+ * @property {userTeam} UserTeam - The User Session associated with this direct forward.
  */
 const DirectForward = objectType({
   name: 'DirectForward',
@@ -221,9 +221,9 @@ const DirectForward = objectType({
     })
 
     t.field('recipient', {
-      type: 'UserSession',
+      type: 'UserTeamDetails',
       resolve: (parent, _, context) => {
-        return context.prisma.userSession.findUnique({
+        return context.prisma.userTeam.findUnique({
           where: { id: parent.recipientId },
         })
       },
@@ -245,8 +245,8 @@ const DirectForward = objectType({
  * @property {int} transactionId - The ID of the associated transaction.
  * @property {int} tenorId - The ID of the associated tenor.
  * @property {currency} Currency - The Session Currency associated with this negotiation.
- * @property {userSession} recipient - The User Session associated with the recipient.
- * @property {userSession} sender - The User Session associated with the sender.
+ * @property {userTeam} recipient - The User Session associated with the recipient.
+ * @property {userTeam} sender - The User Session associated with the sender.
  * @property {transaction} transaction - The Transaction associated with this negotiation.
  * @property {tenor} tenor - The Tenor associated with this negotiation.
  */
@@ -298,18 +298,18 @@ const NegotiateForward = objectType({
     t.field('date', { type: 'DateTime' })
 
     t.field('recipient', {
-      type: 'UserSession',
+      type: 'UserTeamDetails',
       resolve: (parent, _, context) => {
-        return context.prisma.userSession.findUnique({
+        return context.prisma.userTeam.findUnique({
           where: { id: parent.recipientId },
         })
       },
     })
 
     t.field('sender', {
-      type: 'UserSession',
+      type: 'UserTeamDetails',
       resolve: (parent, _, context) => {
-        return context.prisma.UserSession.findUnique({
+        return context.prisma.UserTeam.findUnique({
           where: { id: parent.senderId },
         })
       },
@@ -434,9 +434,9 @@ const ForwardCorporateDeal = objectType({
     })
 
     t.field('dealer', {
-      type: 'UserSession', // Assuming you have a UserSession object type defined
+      type: 'UserTeamDetails', // Assuming you have a UserTeam object type defined
       resolve: (parent, _, context) => {
-        return context.prisma.userSession.findUnique({
+        return context.prisma.userTeam.findUnique({
           where: { id: parent.dealerId },
         })
       },
@@ -503,11 +503,11 @@ const BestFwdRate = objectType({
  * @property {float} bid - The bid rate.
  * @property {float} ask - The ask rate.
  * @property {int} currencyId - The ID of the associated Session Currency.
- * @property {int} userSessionId - The ID of the associated User Session.
+ * @property {int} userTeamId - The ID of the associated User Session.
  * @property {int} tenorId - The ID of the associated Tenor.
  * @property {Date} date - The date associated with the Forward Rate.
  * @property {currency} Currency - The Session Currency associated with these rate.
- * @property {userSession} UserSession - The User Session associated with these rate.
+ * @property {userTeam} UserTeam - The User Session associated with these rate.
  * @property {tenor} Tenor - The Tenor associated with these rate.
  */
 const FwdRateView = objectType({
@@ -522,7 +522,7 @@ const FwdRateView = objectType({
     t.float('vLoan')
     t.float('buy')
     t.float('sell')
-    t.int('userSessionId')
+    t.int('userTeamId')
     t.int('sessionCurrencyId')
     t.int('currencyId')
     t.int('baseCurrencyId')
@@ -551,11 +551,11 @@ const FwdRateView = objectType({
       },
     })
 
-    t.field('userSession', {
-      type: 'UserSession',
+    t.field('userTeam', {
+      type: 'UserTeamDetails',
       resolve: (parent, _, context) => {
-        return context.prisma.UserSession.findUnique({
-          where: { id: parent.userSessionId },
+        return context.prisma.UserTeam.findUnique({
+          where: { id: parent.userTeamId },
         })
       },
     })
@@ -571,7 +571,7 @@ const FwdRateView = objectType({
  * @property {float} ask - The ask rate.
  * @property {int} tenorId - The ID of the associated Tenor.
  * @property {int} currencyId - The ID of the associated Currency.
- * @property {int} userSessionId - The ID of the associated User Session.
+ * @property {int} userTeamId - The ID of the associated User Session.
  * @property {string} type - The type of the Forward Best Rate History.
  * @property {int} sessionId - The ID of the associated Session.
  */
@@ -588,7 +588,7 @@ const FwdBestRateHistory = objectType({
     t.int('baseCurrencyId')
     t.string('currencyName')
     t.string('baseCurrencyName')
-    t.int('userSessionId')
+    t.int('userTeamId')
     t.boolean('type')
     t.int('sessionId')
 
@@ -635,11 +635,11 @@ const FwdBestRateHistory = objectType({
       },
     })
 
-    t.field('userSession', {
-      type: 'UserSession',
+    t.field('userTeam', {
+      type: 'UserTeamDetails',
       resolve: (parent, _, context) => {
-        return context.prisma.UserSession.findUnique({
-          where: { id: parent.userSessionId },
+        return context.prisma.UserTeam.findUnique({
+          where: { id: parent.userTeamId },
         })
       },
     })
@@ -653,7 +653,7 @@ const FwdBestRateHistory = objectType({
  * @property {float} bid - The bid rate associated with the Forward Market Rate.
  * @property {float} ask - The ask rate associated with the Forward Market Rate.
  * @property {int} currencyId - The ID of the associated Currency.
- * @property {int} userSessionId - The ID of the associated User Session.
+ * @property {int} userTeamId - The ID of the associated User Session.
  * @property {int} userId - The ID of the associated User.
  * @property {string} email - The email associated with the User.
  * @property {boolean} baned - The baned status associated with the User.
@@ -683,7 +683,7 @@ const FwdMarketRate = objectType({
     t.int('baseCurrencyId')
     t.string('currencyName')
     t.string('baseCurrencyName')
-    t.int('userSessionId')
+    t.int('userTeamId')
     t.int('userId')
     t.string('email')
     t.boolean('baned')
@@ -703,7 +703,7 @@ const FwdMarketRate = objectType({
  * @property {float} bid - The bid rate associated with the Forward Last Quotation.
  * @property {float} ask - The ask rate associated with the Forward Last Quotation.
  * @property {int} currencyId - The ID of the associated Currency.
- * @property {int} userSessionId - The ID of the associated User Session.
+ * @property {int} userTeamId - The ID of the associated User Session.
  * @property {int} userId - The ID of the associated User.
  * @property {string} email - The email associated with the User.
  * @property {boolean} baned - The baned status associated with the User.
@@ -732,7 +732,7 @@ const FwdLastQuotation = objectType({
     t.int('baseCurrencyId')
     t.string('currencyName')
     t.string('baseCurrencyName')
-    t.int('userSessionId')
+    t.int('userTeamId')
     t.int('userId')
     t.string('email')
     t.boolean('baned')
@@ -753,7 +753,7 @@ const FwdLastQuotation = objectType({
  * @property {float} bid - The bid rate.
  * @property {float} ask - The ask rate.
  * @property {string} type - The type of the Forward Best Market Rate.
- * @property {int} userSessionId - The ID of the associated User Session.
+ * @property {int} userTeamId - The ID of the associated User Session.
  * @property {int} currencyId - The ID of the associated Currency.
  * @property {int} tenorId - The ID of the associated Tenor.
  * @property {int} sessionId - The ID of the associated Session.
@@ -774,7 +774,7 @@ const FwdBestMarketRate = objectType({
     t.boolean('baned')
     t.field('created', { type: 'DateTime' })
     t.field('lastLogin', { type: 'DateTime' })
-    t.int('userSessionId')
+    t.int('userTeamId')
     t.int('sessionCurrencyId')
     t.int('currencyId')
     t.int('baseCurrencyId')
@@ -793,11 +793,11 @@ const FwdBestMarketRate = objectType({
       },
     })
 
-    t.field('userSession', {
-      type: 'UserSession',
+    t.field('userTeam', {
+      type: 'UserTeamDetails',
       resolve: (parent, _, context) => {
-        return context.prisma.UserSession.findUnique({
-          where: { id: parent.userSessionId },
+        return context.prisma.UserTeam.findUnique({
+          where: { id: parent.userTeamId },
         })
       },
     })
@@ -852,7 +852,7 @@ const FwdBestMarketRate = objectType({
  * @property {float} bid - The bid rate.
  * @property {float} ask - The ask rate.
  * @property {int} currencyId - The ID of the associated Currency.
- * @property {int} userSessionId - The ID of the associated User Session.
+ * @property {int} userTeamId - The ID of the associated User Session.
  * @property {int} userId - The ID of the associated User.
  * @property {string} email - The email associated with the User.
  * @property {boolean} baned - Indicates whether the User is banned.
@@ -881,7 +881,7 @@ const FwdQuotation = objectType({
     t.int('baseCurrencyId')
     t.string('currencyName')
     t.string('baseCurrencyName')
-    t.int('userSessionId')
+    t.int('userTeamId')
     t.int('userId')
     t.string('email')
     t.boolean('baned')
@@ -948,9 +948,9 @@ const FwdBestDealers = objectType({
     })
 
     t.field('dealer', {
-      type: 'UserSession',
+      type: 'UserTeamDetails',
       resolve: (parent, _, context) => {
-        return context.prisma.userSession.findUnique({
+        return context.prisma.userTeam.findUnique({
           where: { id: parent.dealerId },
         })
       },
@@ -1057,18 +1057,18 @@ const FwdBlotter = objectType({
     t.int('hedgedId')
 
     t.field('recipient', {
-      type: 'UserSession',
+      type: 'UserTeamDetails',
       resolve: (parent, _, context) => {
-        return context.prisma.UserSession.findUnique({
+        return context.prisma.UserTeam.findUnique({
           where: { id: parent.recipient },
         })
       },
     })
 
     t.field('sender', {
-      type: 'UserSession',
+      type: 'UserTeamDetails',
       resolve: (parent, _, context) => {
-        return context.prisma.UserSession.findUnique({
+        return context.prisma.UserTeam.findUnique({
           where: { id: parent.sender },
         })
       },
@@ -1110,10 +1110,10 @@ const FwdUserBlotter = objectType({
     t.string('baseCurrencyName')
     t.int('tenorId')
 
-    t.field('userSession', {
-      type: 'UserSession',
+    t.field('userTeam', {
+      type: 'UserTeamDetails',
       resolve: (parent, _, context) => {
-        return context.prisma.UserSession.findUnique({
+        return context.prisma.UserTeam.findUnique({
           where: { id: parent.usId },
         })
       },
@@ -1268,10 +1268,10 @@ const FwdDynamicRate = objectType({
     t.int('tenorId')
     t.float('amount')
 
-    t.field('userSession', {
-      type: 'UserSession',
+    t.field('userTeam', {
+      type: 'UserTeamDetails',
       resolve: (parent, _, context) => {
-        return context.prisma.UserSession.findUnique({
+        return context.prisma.UserTeam.findUnique({
           where: { id: parent.usId },
         })
       },
@@ -1310,7 +1310,7 @@ const FwdDynamicRate = objectType({
  * Represents Forward Rank in GraphQL.
  * @typedef {object} FwdRank
  * @property {int} rank - The rank associated with the Forward Rank.
- * @property {int} userSessionId - The ID of the associated User Session.
+ * @property {int} userTeamId - The ID of the associated User Session.
  * @property {float} dynamicPnl - The dynamic PnL associated with the Forward Rank.
  * @property {float} staticPnl - The static PnL associated with the Forward Rank.
  * @property {int} sessionId - The ID of the associated Session.
@@ -1320,17 +1320,17 @@ const FwdRank = objectType({
   name: 'FwdRank',
   definition(t) {
     t.nonNull.int('rank')
-    t.int('userSessionId')
+    t.int('userTeamId')
     t.float('dynamicPnl')
     t.float('staticPnl')
     t.int('sessionId')
     t.float('position')
 
-    t.field('userSession', {
-      type: 'UserSession',
+    t.field('userTeam', {
+      type: 'UserTeamDetails',
       resolve: (parent, _, context) => {
-        return context.prisma.UserSession.findUnique({
-          where: { id: parent.userSessionId },
+        return context.prisma.UserTeam.findUnique({
+          where: { id: parent.userTeamId },
         })
       },
     })
@@ -1350,7 +1350,7 @@ const FwdPosition = objectType({
   name: 'FwdPosition',
   definition(t) {
     t.nonNull.int('id')
-    t.int('userSessionId')
+    t.int('userTeamId')
     t.int('sessionId')
     t.int('sessionCurrencyId')
     t.int('currencyId')
@@ -1484,7 +1484,7 @@ const FairValue = objectType({
  * @property {int} mmkUserRateValueId - The ID of the related mmkUserRateValue.
  * @property {int} mmkUserRateCvId - The ID of the related mmkUserRateCv.
  * @property {int} rateId - The ID of the related rate.
- * @property {int} userSessionId - The ID of the associated User Session.
+ * @property {int} userTeamId - The ID of the associated User Session.
  */
 const RealForwardRate = objectType({
   name: 'RealForwardRate',
@@ -1493,7 +1493,7 @@ const RealForwardRate = objectType({
     t.nonNull.int('mmkUserRateValueId')
     t.nonNull.int('mmkUserRateCvId')
     t.nonNull.int('rateId')
-    t.nonNull.int('userSessionId')
+    t.nonNull.int('userTeamId')
   },
 })
 
@@ -1504,7 +1504,7 @@ const RealForwardRate = objectType({
  * @property {float} bid - The bid rate.
  * @property {float} ask - The ask rate.
  * @property {int} currencyId - The ID of the currency.
- * @property {int} userSessionId - The ID of the user session.
+ * @property {int} userTeamId - The ID of the user session.
  * @property {int} userId - The ID of the user.
  * @property {string} email - The email of the user.
  * @property {boolean} baned - Indicates if the user is banned.
@@ -1527,7 +1527,7 @@ const FwdRealBestMarket = objectType({
     t.int('baseCurrencyId')
     t.string('currencyName')
     t.string('baseCurrencyName')
-    t.nonNull.int('userSessionId')
+    t.nonNull.int('userTeamId')
     t.nonNull.int('userId')
     t.string('email')
     t.boolean('baned')
@@ -1551,7 +1551,7 @@ const FwdUserScoreView = objectType({
     t.float('bidCount')
     t.int('amount')
     t.int('currencyId')
-    t.int('userSessionId')
+    t.int('userTeamId')
     t.int('tenorId')
 
     t.field('currency', {
@@ -1563,11 +1563,11 @@ const FwdUserScoreView = objectType({
       },
     })
 
-    t.field('userSession', {
-      type: 'UserSession',
+    t.field('userTeam', {
+      type: 'UserTeamDetails',
       resolve: (parent, _, context) => {
-        return context.prisma.userSession.findUnique({
-          where: { id: parent.userSessionId },
+        return context.prisma.userTeam.findUnique({
+          where: { id: parent.userTeamId },
         })
       },
     })
