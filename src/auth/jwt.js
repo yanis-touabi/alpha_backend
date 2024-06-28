@@ -58,14 +58,14 @@ function getSocketUserId(context) {
     return verifiedToken && Number(verifiedToken.sub)
   }
 }
-function getUserSession(req) {
+function getUserTeam(req) {
   const authHeader = req.request.headers.get('authorization')
   if (authHeader) {
     try {
       const token = authHeader.replace('Bearer ', '')
       const verifiedToken = verify(token, APP_SECRET)
       return {
-        userSessionId: verifiedToken.sub,
+        userTeamId: verifiedToken.sub,
         user: verifiedToken?.user ?? false,
       }
     } catch (e) {
@@ -86,13 +86,13 @@ function getTokenData(context) {
   return false
 }
 
-function getSocketUserSession(context) {
+function getSocketUserTeam(context) {
   const authHeader = context.connectionParams.authentication
   if (authHeader) {
     const token = authHeader.replace('Bearer ', '')
     const verifiedToken = verify(token, APP_SECRET)
     return {
-      userSessionId: verifiedToken.sub,
+      userTeamId: verifiedToken.sub,
       user: verifiedToken?.user ?? false,
     }
   }
@@ -108,7 +108,7 @@ module.exports = {
   getUserInformation: getUserInformation,
   getUserType: getUserType,
   getUserIdRefresh,
-  getUserSession,
-  getSocketUserSession,
+  getUserTeam,
+  getSocketUserTeam,
   getTokenData,
 }

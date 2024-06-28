@@ -31,15 +31,19 @@ const xprisma = prisma.$extends({
   query: {
     spotRate: {
       async create({ model, operation, args, query }) {
-        const userSession = await prisma.userSession.findUnique({
-          where: { id: args.data.userSessionId },
+        const userTeam = await prisma.userTeam.findUnique({
+          where: { id: args.data.userTeamId },
+          include: {
+            user: true,
+            team: true,
+          },
         })
 
         const lastMaxBidId = await prisma.spotBestMarketRate.findFirst({
           where: {
             type: true,
             sessionCurrencyId: args.data.sessionCurrencyId,
-            sessionId: userSession.sessionId,
+            sessionId: userTeam.team.sessionId,
           },
           select: {
             sell: true,
@@ -54,7 +58,7 @@ const xprisma = prisma.$extends({
           where: {
             type: false,
             sessionCurrencyId: args.data.sessionCurrencyId,
-            sessionId: userSession.sessionId,
+            sessionId: userTeam.team.sessionId,
           },
           select: {
             buy: true,
@@ -74,7 +78,7 @@ const xprisma = prisma.$extends({
         const lastMaxQotationBid = await prisma.spotActiveMarketRate.findFirst({
           where: {
             sessionCurrencyId: args.sessionCurrencyId,
-            sessionId: userSession.sessionId,
+            sessionId: userTeam.team.sessionId,
           },
           select: {
             id: true,
@@ -105,7 +109,7 @@ const xprisma = prisma.$extends({
         const lastMinQotationAsk = await prisma.spotActiveMarketRate.findFirst({
           where: {
             sessionCurrencyId: args.sessionCurrencyId,
-            sessionId: userSession.sessionId,
+            sessionId: userTeam.team.sessionId,
           },
           select: {
             id: true,
@@ -164,7 +168,7 @@ const xprisma = prisma.$extends({
 
           const fairValue = await prisma.fairValue.findMany({
             where: {
-              sessionId: userSession.sessionId,
+              sessionId: userTeam.team.sessionId,
               sessionCurrencyId: args.sessionCurrencyId,
             },
           })
@@ -176,14 +180,18 @@ const xprisma = prisma.$extends({
     },
     fwdRate: {
       async create({ model, operation, args, query }) {
-        const userSession = await prisma.userSession.findUnique({
-          where: { id: args.data.userSessionId },
+        const userTeam = await prisma.userTeam.findUnique({
+          where: { id: args.data.userTeamId },
+          include: {
+            user: true,
+            team: true,
+          },
         })
 
         const lastMaxBidId = await prisma.fwdBestMarketRate.findFirst({
           where: {
             type: true,
-            sessionId: userSession.sessionId,
+            sessionId: userTeam.team.sessionId,
             sessionCurrencyId: args.data.sessionCurrencyId,
             tenorId: args.data.tenorId,
           },
@@ -198,7 +206,7 @@ const xprisma = prisma.$extends({
 
         const lastMinAskId = await prisma.fwdBestMarketRate.findFirst({
           where: {
-            sessionId: userSession.sessionId,
+            sessionId: userTeam.team.sessionId,
             sessionCurrencyId: args.data.sessionCurrencyId,
             tenorId: args.data.tenorId,
             type: false,
@@ -221,7 +229,7 @@ const xprisma = prisma.$extends({
 
         const lastMaxQotationBid = await prisma.fwdActiveMarketRate.findFirst({
           where: {
-            sessionId: userSession.sessionId,
+            sessionId: userTeam.team.sessionId,
             sessionCurrencyId: args.sessionCurrencyId,
             tenorId: args.tenorId,
           },
@@ -253,7 +261,7 @@ const xprisma = prisma.$extends({
 
         const lastMinQotationAsk = await prisma.fwdActiveMarketRate.findFirst({
           where: {
-            sessionId: userSession.sessionId,
+            sessionId: userTeam.team.sessionId,
             sessionCurrencyId: args.sessionCurrencyId,
             tenorId: args.tenorId,
           },
@@ -489,15 +497,15 @@ const xprisma = prisma.$extends({
 
         args = args.data
 
-        const userSession = await prisma.userSession.findUnique({
-          where: { id: args.userSessionId },
+        const userTeam = await prisma.userTeam.findUnique({
+          where: { id: args.userTeamId },
         })
         let bestFwdRateBid = null
         let bestFwdRateAsk = null
 
         const lastMaxQotationBid = await prisma.mmkActiveMarketRate.findFirst({
           where: {
-            sessionId: userSession.sessionId,
+            sessionId: userTeam.team.sessionId,
             currencyId: args.currencyId,
             tenorId: args.tenorId,
           },
@@ -513,7 +521,7 @@ const xprisma = prisma.$extends({
         const lastMaxBidId = await prisma.mmkBestMarketRate.findFirst({
           where: {
             type: true,
-            sessionId: userSession.sessionId,
+            sessionId: userTeam.team.sessionId,
             currencyId: args.currencyId,
             tenorId: args.tenorId,
           },
@@ -544,7 +552,7 @@ const xprisma = prisma.$extends({
 
         const lastMinQotationAsk = await prisma.mmkActiveMarketRate.findFirst({
           where: {
-            sessionId: userSession.sessionId,
+            sessionId: userTeam.team.sessionId,
             currencyId: args.currencyId,
             tenorId: args.tenorId,
           },
@@ -559,7 +567,7 @@ const xprisma = prisma.$extends({
 
         const lastMinAskId = await prisma.mmkBestRateHistory.findFirst({
           where: {
-            sessionId: userSession.sessionId,
+            sessionId: userTeam.team.sessionId,
             currencyId: args.currencyId,
             tenorId: args.tenorId,
             type: false,
@@ -619,7 +627,7 @@ const xprisma = prisma.$extends({
           const fairValue = await prisma.fairValue.findFirst({
             where: {
               tenorId: args.tenorId,
-              sessionId: userSession.sessionId,
+              sessionId: userTeam.sessionId,
               currencyId: args.currencyId,
             },
           })
@@ -631,16 +639,16 @@ const xprisma = prisma.$extends({
 
         // console.log({
         //   loadBestMmkRate: bestFwdRateBid,
-        //   sessionId: userSession.sessionId,
+        //   sessionId: userTeam.sessionId,
         //   currencyId: args.currencyId,
-        //   id: args.userSessionId,
+        //   id: args.userTeamId,
         //   tenorId: args.tenorId,
         // })
         // console.log({
         //   loadBestMmkRate: bestFwdRateAsk,
-        //   sessionId: userSession.sessionId,
+        //   sessionId: userTeam.sessionId,
         //   currencyId: args.currencyId,
-        //   id: args.userSessionId,
+        //   id: args.userTeamId,
         //   tenorId: args.tenorId,
         // })
         // if (bestFwdRateBid) {
@@ -651,9 +659,9 @@ const xprisma = prisma.$extends({
         //   }).then((e) =>
         //     pubsub.publish('BEST_MMK_RATES', {
         //       loadBestMmkRate: e,
-        //       sessionId: userSession.sessionId,
+        //       sessionId: userTeam.sessionId,
         //       currencyId: args.currencyId,
-        //       id: args.userSessionId,
+        //       id: args.userTeamId,
         //     }),
         //   )
         // }
@@ -666,9 +674,9 @@ const xprisma = prisma.$extends({
         //   }).then((e) =>
         //     pubsub.publish('BEST_MMK_RATES', {
         //       loadBestMmkRate: e,
-        //       sessionId: userSession.sessionId,
+        //       sessionId: userTeam.sessionId,
         //       currencyId: args.currencyId,
-        //       id: args.userSessionId,
+        //       id: args.userTeamId,
         //     }),
         //   )
         // }

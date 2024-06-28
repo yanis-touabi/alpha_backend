@@ -96,18 +96,24 @@ const Mutation = extendType({
           data: sessionRateToInsert,
         })
 
-        // get the UserSession that are inside the Session
-        const userSessions = await context.prisma.userSession.findMany({
+        // get the UserTeam that are inside the Session and logged in
+        const userTeams = await context.prisma.userTeam.findMany({
           where: {
-            sessionId: sid,
-            login: true,
+            team: {
+              sessionId: args.sid,
+              login: true,
+            },
+          },
+          include: {
+            team: true,
+            user: true,
           },
         })
 
-        const list_userSession = []
+        const list_userTeam = []
 
-        userSessions.map(async (userSession) => {
-          list_userSession.push(userSession.id)
+        userTeams.map(async (userTeam) => {
+          list_userTeam.push(userTeam.id)
         })
 
         let sessionRate = null
@@ -140,8 +146,8 @@ const Mutation = extendType({
                 where: {
                   sessionId: sid,
                   sessionCurrencyId: sessionCurrencyId,
-                  userSessionId: {
-                    in: list_userSession,
+                  userTeamId: {
+                    in: list_userTeam,
                   },
                 },
               })
@@ -196,8 +202,8 @@ const Mutation = extendType({
                   where: {
                     sessionId: sid,
                     sessionCurrencyId: sessionCurrencyId,
-                    userSessionId: {
-                      in: list_userSession,
+                    userTeamId: {
+                      in: list_userTeam,
                     },
                   },
                 })

@@ -164,6 +164,16 @@ export interface NexusGenInputs {
     pass?: string | null; // String
     phone?: number | null; // Int
   }
+  UserPrivilegesInput: { // input type
+    canCorporate?: boolean | null; // Boolean
+    canDirectAndNegotiate?: boolean | null; // Boolean
+    isAll?: boolean | null; // Boolean
+    marketId: number; // Int!
+  }
+  UserTeamInput: { // input type
+    data: NexusGenInputs['UserPrivilegesInput']; // UserPrivilegesInput!
+    userId: number; // Int!
+  }
 }
 
 export interface NexusGenEnums {
@@ -2517,6 +2527,7 @@ export interface NexusGenFieldTypes {
     createMmkCorporate: NexusGenRootTypes['MmkBestDealers'] | null; // MmkBestDealers
     createNews: NexusGenRootTypes['News']; // News!
     createSpotCorporate: NexusGenRootTypes['SpotBestDealers'] | null; // SpotBestDealers
+    createTeam: NexusGenRootTypes['Team']; // Team!
     createUserSession: NexusGenRootTypes['UserTeamDetails']; // UserTeamDetails!
     heartbreak: boolean | null; // Boolean
     isClosedSession: NexusGenRootTypes['SessionConfig']; // SessionConfig!
@@ -2694,6 +2705,7 @@ export interface NexusGenFieldTypes {
     loadSpotUserRate: NexusGenRootTypes['SpotMarketRate'][]; // [SpotMarketRate!]!
     loadSpotUserRateById: NexusGenRootTypes['SpotMarketRate'][]; // [SpotMarketRate!]!
     loadSpotUserScore: NexusGenRootTypes['SpotUserScore'][]; // [SpotUserScore!]!
+    loadTeams: NexusGenRootTypes['SpotMarketRate'][]; // [SpotMarketRate!]!
     loadUserFwdPosition: NexusGenRootTypes['FwdPosition'][]; // [FwdPosition!]!
     loadUserFwdPositionByTenor: NexusGenRootTypes['FwdPosition'][]; // [FwdPosition!]!
     loadUserMmkPosition: NexusGenRootTypes['MmkPosition'][]; // [MmkPosition!]!
@@ -4283,6 +4295,7 @@ export interface NexusGenFieldTypeNames {
     createMmkCorporate: 'MmkBestDealers'
     createNews: 'News'
     createSpotCorporate: 'SpotBestDealers'
+    createTeam: 'Team'
     createUserSession: 'UserTeamDetails'
     heartbreak: 'Boolean'
     isClosedSession: 'SessionConfig'
@@ -4460,6 +4473,7 @@ export interface NexusGenFieldTypeNames {
     loadSpotUserRate: 'SpotMarketRate'
     loadSpotUserRateById: 'SpotMarketRate'
     loadSpotUserScore: 'SpotUserScore'
+    loadTeams: 'SpotMarketRate'
     loadUserFwdPosition: 'FwdPosition'
     loadUserFwdPositionByTenor: 'FwdPosition'
     loadUserMmkPosition: 'MmkPosition'
@@ -5177,6 +5191,11 @@ export interface NexusGenArgTypes {
       sessionCurrencyId: number; // Int!
       sessionId: number; // Int!
       type: boolean; // Boolean!
+    }
+    createTeam: { // args
+      data: Array<NexusGenInputs['UserTeamInput'] | null>; // [UserTeamInput]!
+      name: string; // String!
+      sessionId: number; // Int!
     }
     createUserSession: { // args
       code: string; // String!

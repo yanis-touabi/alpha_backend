@@ -1,9 +1,5 @@
 const { intArg, booleanArg, extendType, nonNull, floatArg } = require('nexus')
-const {
-  getUserSessionId,
-  getSession,
-  getUserId,
-} = require('../../../utils/index.js')
+const { getUserId } = require('../../../utils/index.js')
 const { GraphQLError } = require('graphql')
 
 /**

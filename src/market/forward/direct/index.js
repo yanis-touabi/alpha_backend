@@ -1,5 +1,5 @@
 const { extendType, intArg, booleanArg, floatArg, nonNull } = require('nexus')
-const { getUserSessionId, getSession } = require('../../../utils/index.js')
+const { getuserTeamId, getSession } = require('../../../utils/index.js')
 const { updateFwdScore } = require('../../../utils/types.js')
 const { GraphQLError } = require('graphql')
 
@@ -26,16 +26,16 @@ const fwdQuery = extendType({
       },
       resolve: async (_, args, context) => {
         // get the userSession id of the user
-        const userSessionId = getUserSessionId(context)
+        const userTeamId = getuserTeamId(context)
         const loadUserDirectFwdBlotter =
           await context.prisma.fwdBlotter.findMany({
             where: {
               OR: [
                 {
-                  senderId: userSessionId,
+                  senderId: userTeamId,
                 },
                 {
-                  recipientId: userSessionId,
+                  recipientId: userTeamId,
                 },
               ],
               market: 'DIRECT',
@@ -128,7 +128,7 @@ const fwdMutation = extendType({
       },
       resolve: async (_, args, context) => {
         // fetch the recipient id
-        const recipientId = getUserSessionId(context)
+        const recipientId = getuserTeamId(context)
         const session = getSession(context)
 
         const rate = await context.prisma.fwdMarketRate.findFirst({

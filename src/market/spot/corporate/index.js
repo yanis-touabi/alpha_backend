@@ -290,11 +290,11 @@ const Query = extendType({
     t.nonNull.list.nonNull.field('loadSpotUserCorporate', {
       type: 'SpotBlotter',
       resolve: async (_, args, context) => {
-        const userSessionId = getUserId(context)
+        const userTeamId = getUserId(context)
         const value = await context.prisma.spotBlotter.findMany({
           where: {
             market: 'CORPORATE',
-            recipientId: userSessionId,
+            recipientId: userTeamId,
           },
         })
         return value

@@ -1,7 +1,7 @@
 const { extendType, arg, list } = require('nexus')
 const { prisma } = require('../../context.js')
 const { GraphQLError, graphql } = require('graphql')
-const { getUserSessionId } = require('../../utils/index.js')
+const { getuserTeamId } = require('../../utils/index.js')
 const { updateSpotScore, updateMmkScore } = require('../../utils/types.js')
 
 /**
@@ -24,13 +24,13 @@ HedgedQuery = extendType({
       type: 'FwdBlotter',
       resolve: async (_, args, context) => {
         // get the userSeesionId of the user
-        const userSessionId = getUserSessionId(context)
-        if (!userSessionId) {
+        const userTeamId = getuserTeamId(context)
+        if (!userTeamId) {
           return new GraphQLError('invalid Token')
         }
         const loadHedge = await context.prisma.fwdHedged.findMany({
           where: {
-            recipientId: userSessionId,
+            recipientId: userTeamId,
             isHedged: false,
           },
           orderBy: {
@@ -46,14 +46,14 @@ HedgedQuery = extendType({
       type: 'SpotBlotter',
       resolve: async (_, args, context) => {
         // get the userSeesionId of the user
-        const userSessionId = getUserSessionId(context)
-        if (!userSessionId) {
+        const userTeamId = getuserTeamId(context)
+        if (!userTeamId) {
           return new GraphQLError('invalid Token')
         }
 
         const loadSpotHedge = await context.prisma.spotBlotter.findMany({
           where: {
-            OR: [{ recipientId: userSessionId }, { senderId: userSessionId }],
+            OR: [{ recipientId: userTeamId }, { senderId: userTeamId }],
             market: 'HEDGED',
           },
           orderBy: {
@@ -69,14 +69,14 @@ HedgedQuery = extendType({
       type: 'MmkBlotter',
       resolve: async (_, args, context) => {
         // get the userSeesionId of the user
-        const userSessionId = getUserSessionId(context)
-        if (!userSessionId) {
+        const userTeamId = getuserTeamId(context)
+        if (!userTeamId) {
           return new GraphQLError('invalid Token')
         }
 
         const loadMmkHedge = await context.prisma.mmkBlotter.findMany({
           where: {
-            OR: [{ recipientId: userSessionId }, { senderId: userSessionId }],
+            OR: [{ recipientId: userTeamId }, { senderId: userTeamId }],
             OR: [{ market: 'HEDGED_DEPOSIT' }, { market: 'HEDGED_LOAN' }],
           },
           orderBy: {
@@ -95,8 +95,8 @@ HedgedQuery = extendType({
     //   },
     //   resolve: async (_, args, context) => {
     //     // get the userSeesionId of the user
-    //     const userSessionId = getUserSessionId(context)
-    //     if (!userSessionId) {
+    //     const userTeamId = getuserTeamId(context)
+    //     if (!userTeamId) {
     //       return new GraphQLError('invalid Token')
     //     }
 
@@ -104,7 +104,7 @@ HedgedQuery = extendType({
     //     const bestSpotRate = await context.prisma.BestMarketRate.findFirst({
     //       where: {
     //         currencyId: args.currencyId,
-    //         userSessionId: userSessionId,
+    //         userTeamId: userTeamId,
     //       },
     //     })
 
@@ -194,17 +194,17 @@ const HedgedMutation = extendType({
         let type = args.type
 
         if (blotter.action == args.type) {
-          value.userSessionId = blotter.recipientId
+          value.userTeamId = blotter.recipientId
         } else {
-          value.userSessionId = blotter.senderId
+          value.userTeamId = blotter.senderId
           type = !args.type
         }
 
         const HedgedRecipient = await context.prisma.hedged.findUnique({
           where: {
-            userSessionId_transactionId: {
+            userTeamId_transactionId: {
               transactionId: args.transactionId,
-              userSessionId: value.userSessionId,
+              userTeamId: value.userTeamId,
             },
           },
         })
@@ -281,9 +281,9 @@ const HedgedMutation = extendType({
         // insert new field into hedged table
         const newHedged = await context.prisma.hedged.upsert({
           where: {
-            userSessionId_transactionId: {
+            userTeamId_transactionId: {
               transactionId: value.transactionId,
-              userSessionId: value.userSessionId,
+              userTeamId: value.userTeamId,
             },
           },
           update: { ...value },
@@ -471,17 +471,17 @@ const HedgedMutation = extendType({
           }
 
           if (blotter.action == type) {
-            value.userSessionId = blotter.recipientId
+            value.userTeamId = blotter.recipientId
           } else {
-            value.userSessionId = blotter.senderId
+            value.userTeamId = blotter.senderId
             type = !type
           }
 
           const HedgedRecipient = await context.prisma.hedged.findUnique({
             where: {
-              userSessionId_transactionId: {
+              userTeamId_transactionId: {
                 transactionId: transactionId,
-                userSessionId: value.userSessionId,
+                userTeamId: value.userTeamId,
               },
             },
           })
@@ -545,9 +545,9 @@ const HedgedMutation = extendType({
           // insert new field into hedged table
           const newHedged = await context.prisma.hedged.upsert({
             where: {
-              userSessionId_transactionId: {
+              userTeamId_transactionId: {
                 transactionId: value.transactionId,
-                userSessionId: value.userSessionId,
+                userTeamId: value.userTeamId,
               },
             },
             update: { ...value },

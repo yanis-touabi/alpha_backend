@@ -1,5 +1,5 @@
 const { intArg, booleanArg, extendType, nonNull } = require('nexus')
-const { getUserSessionId, getSession } = require('../../../utils/index.js')
+const { getUserTeamId, getSession } = require('../../../utils/index.js')
 const { GraphQLError } = require('graphql')
 const { prisma } = require('../../../context.js')
 const { updateSpotScore } = require('../../../utils/types.js')
@@ -27,8 +27,8 @@ const DirectSpotQuery = extendType({
       },
       resolve: async (_, args, context) => {
         // get the userSeesionId of the user
-        const userSessionId = getUserSessionId(context)
-        if (!userSessionId) {
+        const userTeamId = getUserTeamId(context)
+        if (!userTeamId) {
           return new GraphQLError('invalid Token')
         }
 
@@ -37,10 +37,10 @@ const DirectSpotQuery = extendType({
             where: {
               OR: [
                 {
-                  senderId: userSessionId,
+                  senderId: userTeamId,
                 },
                 {
-                  recipientId: userSessionId,
+                  recipientId: userTeamId,
                 },
               ],
               market: 'DIRECT',
@@ -82,7 +82,7 @@ const SpotMutation = extendType({
       },
       resolve: async (_, args, context) => {
         // fetch the recipient id
-        const recipientId = getUserSessionId(context)
+        const recipientId = getUserTeamId(context)
         const session = getSession(context)
 
         // Fetch the SessionRate associated with the sessionCurrencyId

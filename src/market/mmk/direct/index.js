@@ -1,6 +1,6 @@
 const { intArg, booleanArg, extendType, nonNull } = require('nexus')
 const { prisma } = require('../../../context.js')
-const { getUserSessionId, getSession } = require('../../../utils/index.js')
+const { getuserTeamId, getSession } = require('../../../utils/index.js')
 const { GraphQLError } = require('graphql')
 const { updateMmkScore } = require('../../../utils/types.js')
 
@@ -28,8 +28,8 @@ const DirectMmkQuery = extendType({
       },
       resolve: async (_, args, context) => {
         // get the userSeesionId of the user
-        const userSessionId = getUserSessionId(context)
-        if (!userSessionId) {
+        const userTeamId = getuserTeamId(context)
+        if (!userTeamId) {
           return new GraphQLError('invalid Token')
         }
 
@@ -37,10 +37,10 @@ const DirectMmkQuery = extendType({
           where: {
             OR: [
               {
-                senderId: userSessionId,
+                senderId: userTeamId,
               },
               {
-                recipientId: userSessionId,
+                recipientId: userTeamId,
               },
             ],
             market: 'DIRECT',
@@ -83,7 +83,7 @@ const MmkMutation = extendType({
       },
       resolve: async (_, args, context) => {
         // fetch the recipient id
-        const recipientId = getUserSessionId(context)
+        const recipientId = getuserTeamId(context)
         const session = getSession(context)
 
         // Fetch the SessionRate associated with the sessionCurrencyId

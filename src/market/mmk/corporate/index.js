@@ -8,7 +8,7 @@ const {
 } = require('nexus')
 const { prisma } = require('../../../context.js')
 const { GraphQLError } = require('graphql')
-const { getUserSessionId, getSession } = require('../../../utils/index.js')
+const { getuserTeamId, getSession } = require('../../../utils/index.js')
 const { updateMmkScore } = require('../../../utils/types.js')
 
 /**
@@ -81,14 +81,14 @@ const corporateQuery = extendType({
       },
       resolve: async (_, args, context) => {
         // get the userSeesionId of the user
-        const userSessionId = getUserSessionId(context)
-        if (!userSessionId) {
+        const userTeamId = getuserTeamId(context)
+        if (!userTeamId) {
           return new GraphQLError('invalid Token')
         }
 
         const loadMmkCorporateDeal = await context.prisma.mmkBlotter.findMany({
           where: {
-            recipientId: userSessionId,
+            recipientId: userTeamId,
             market: 'CORPORATE',
           },
         })
@@ -274,7 +274,7 @@ const CorporateMutation = extendType({
       },
       resolve: async (_, args, context) => {
         // fetch the dealerId
-        const dealerId = getUserSessionId(context)
+        const dealerId = getuserTeamId(context)
 
         // Use Prisma to query the MmkCorporate record with the provided corporateId
         const mmkCorporate = await context.prisma.mmkCorporate.findUnique({

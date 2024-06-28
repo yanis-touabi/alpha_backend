@@ -83,14 +83,16 @@ const rules = {
     async (_parent, _args, context) => {
       const userId = getRealUserId(context)
       const sessionId = getSessionId(context)
-      const userSession = await context.prisma.userSession.findFirst({
+      const userTeam = await context.prisma.userTeam.findFirst({
         where: {
           userId: userId,
-          sessionId: sessionId,
-          isBaned: false,
+          team: {
+            sessionId: sessionId,
+            isBaned: false,
+          },
         },
       })
-      return userSession ? true : false
+      return userTeam ? true : false
     },
   ),
 
@@ -135,7 +137,7 @@ const permissions = shield({
     role: or(rules.isUser),
     created: or(rules.isUser),
     lastLogin: or(rules.isUser),
-    userSession: or(rules.isAuthenticatedUser),
+    userTeam: or(rules.isAuthenticatedUser),
   },
   // Admin table fields restrictions
   Admin: {
@@ -239,8 +241,8 @@ const permissions = shield({
       rules.isSuperUser,
     ),
   },
-  // userSession table fields restrictions
-  UserSession: {
+  // Team table fields restrictions
+  Team: {
     id: or(rules.isAuthenticatedUser, rules.isSessionOwner, rules.isSuperUser),
     isLoggedIn: or(
       rules.isAuthenticatedUser,
@@ -252,12 +254,15 @@ const permissions = shield({
       rules.isSessionOwner,
       rules.isSuperUser,
     ),
-    userId: or(
+  },
+  UserTeam: {
+    id: or(rules.isAuthenticatedUser, rules.isSessionOwner, rules.isSuperUser),
+    teamId: or(
       rules.isAuthenticatedUser,
       rules.isSessionOwner,
       rules.isSuperUser,
     ),
-    rate: or(
+    userId: or(
       rules.isAuthenticatedUser,
       rules.isSessionOwner,
       rules.isSuperUser,
@@ -335,7 +340,7 @@ const permissions = shield({
     refrechUserToken: allow,
     updateUser: rules.isUser,
     // userSession
-    createUserSession: rules.isUser,
+    // createUserSession: rules.isUser,
     // Forward Corporate
     createForwardCorporate: or(rules.isSessionOwner, rules.isSuperUser),
     // spot Corporate

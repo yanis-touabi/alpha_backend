@@ -1208,6 +1208,7 @@ type Mutation {
   createMmkCorporate(amount: Int!, currencyId: Int!, sessionId: Int!, tenorId: Int!, type: Boolean!): MmkBestDealers
   createNews(name: String!, sid: Int!): News!
   createSpotCorporate(amount: Int!, sessionCurrencyId: Int!, sessionId: Int!, type: Boolean!): SpotBestDealers
+  createTeam(data: [UserTeamInput]!, name: String!, sessionId: Int!): Team!
   createUserSession(code: String!, id: Int!, session: String!): UserTeamDetails!
   heartbreak: Boolean
   isClosedSession(id: Int!): SessionConfig!
@@ -1398,6 +1399,7 @@ type Query {
   loadSpotUserRate: [SpotMarketRate!]!
   loadSpotUserRateById(userSessionId: Int): [SpotMarketRate!]!
   loadSpotUserScore: [SpotUserScore!]!
+  loadTeams: [SpotMarketRate!]!
   loadUserFwdPosition: [FwdPosition!]!
   loadUserFwdPositionByTenor(sessionCurrencyId: Int!, tenorId: Int!): [FwdPosition!]!
   loadUserMmkPosition: [MmkPosition!]!
@@ -2051,6 +2053,13 @@ input UserCreateInput {
   phone: Int
 }
 
+input UserPrivilegesInput {
+  canCorporate: Boolean
+  canDirectAndNegotiate: Boolean
+  isAll: Boolean
+  marketId: Int!
+}
+
 type UserTeam {
   id: Int!
   team: Team!
@@ -2079,6 +2088,11 @@ type UserTeamDetails {
   user: User!
   userId: Int
   userSpotRate: [SpotMarketRate!]!
+}
+
+input UserTeamInput {
+  data: UserPrivilegesInput!
+  userId: Int!
 }
 
 type UserTeamLogin {

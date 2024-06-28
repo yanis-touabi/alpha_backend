@@ -239,18 +239,24 @@ const Mutation = objectType({
           )
         }
 
-        // get the UserSession that are inside the Session
-        const userSessions = await context.prisma.userSession.findMany({
+        // get the UserTeam that are inside the Session and logged in
+        const userTeams = await context.prisma.userTeam.findMany({
           where: {
-            sessionId: args.sid,
-            login: true,
+            team: {
+              sessionId: args.sid,
+              login: true,
+            },
+          },
+          include: {
+            team: true,
+            user: true,
           },
         })
 
-        const list_userSession = []
+        const list_userTeam = []
 
-        await userSessions.map(async (userSession) => {
-          await list_userSession.push(userSession.id)
+        await userTeams.map(async (userTeam) => {
+          await list_userTeam.push(userTeam.id)
         })
 
         let sessionCurrency = null
@@ -270,8 +276,6 @@ const Mutation = objectType({
               },
             },
           })
-
-          console.log(sessionCurrency)
 
           if (spotRate && !sessionCurrency) {
             sessionCurrency = await context.prisma.sessionCurrency.create({
@@ -296,7 +300,7 @@ const Mutation = objectType({
 
             initGame({
               prisma: context.prisma,
-              userSessionsId: list_userSession,
+              userTeamsId: list_userTeam,
               sessionId: args.sid,
               sessionCurrencyId: sessionCurrency.id,
               market: 1,
@@ -330,7 +334,7 @@ const Mutation = objectType({
 
             initGame({
               prisma: context.prisma,
-              userSessionsId: list_userSession,
+              userTeamsId: list_userTeam,
               sessionId: args.sid,
               currencyId: currencyId,
               market: 3,
@@ -349,7 +353,7 @@ const Mutation = objectType({
             sessionCurrency.map((v) => {
               initGame({
                 prisma: context.prisma,
-                userSessionsId: list_userSession,
+                userTeamsId: list_userTeam,
                 sessionId: args.sid,
                 sessionCurrencyId: v.id,
                 market: 2,
@@ -380,8 +384,8 @@ const Mutation = objectType({
             where: {
               sessionId: args.sid,
               currencyId: currencyId,
-              userSessionId: {
-                in: list_userSession,
+              userTeamId: {
+                in: list_userTeam,
               },
             },
           })
@@ -393,8 +397,8 @@ const Mutation = objectType({
             where: {
               sessionId: args.sid,
               currencyId: currencyId,
-              userSessionId: {
-                in: list_userSession,
+              userTeamId: {
+                in: list_userTeam,
               },
             },
           })
@@ -406,8 +410,8 @@ const Mutation = objectType({
             where: {
               sessionId: args.sid,
               currencyId: currencyId,
-              userSessionId: {
-                in: list_userSession,
+              userTeamId: {
+                in: list_userTeam,
               },
             },
           })
@@ -448,17 +452,17 @@ const Mutation = objectType({
 
         const data = args.data
 
-        // get the userSession that are inside the Session
-        const userSessions = await context.prisma.userSession.findMany({
+        // get the userTeam that are inside the Session
+        const userTeams = await context.prisma.userTeamDeatails.findMany({
           where: {
             sessionId: args.sid,
           },
         })
 
-        const list_userSession = []
+        const list_userTeam = []
 
-        userSessions.map(async (userSession) => {
-          list_userSession.push(userSession.id)
+        userTeams.map(async (userTeam) => {
+          list_userTeam.push(userTeam.id)
         })
 
         // add the new market to the session
@@ -507,7 +511,7 @@ const Mutation = objectType({
             })
             await initGame({
               prisma: context.prisma,
-              userSessionsId: list_userSession,
+              userTeamsId: list_userTeam,
               sessionId: args.sid,
               sessionCurrencyId: sessionCurrency.id,
               market: 1,
@@ -529,7 +533,7 @@ const Mutation = objectType({
 
             await initGame({
               prisma: context.prisma,
-              userSessionsId: list_userSession,
+              userTeamsId: list_userTeam,
               sessionId: args.sid,
               market: args.marketId,
               currencyId: currencyId,
@@ -556,7 +560,7 @@ const Mutation = objectType({
           sessionCurrency.forEach(async (v) => {
             await initGame({
               prisma: context.prisma,
-              userSessionsId: list_userSession,
+              userTeamsId: list_userTeam,
               sessionId: args.sid,
               market: 2,
               sessionCurrencyId: v.id,
@@ -614,7 +618,7 @@ const Mutation = objectType({
 const initGame = async ({
   prisma,
   market,
-  userSessionsId,
+  userTeamsId,
   sessionId,
   sessionCurrencyId = null,
   currencyId = null,
@@ -628,11 +632,11 @@ const initGame = async ({
         sessionCurrencyId: sessionCurrencyId,
       },
     })
-    let item = userSessionsId.map((userSessionId, i) => ({
+    let item = userTeamsId.map((userTeamId, i) => ({
       avgSell: rate.rate,
       avgBuy: rate.rate,
       sessionCurrencyId: sessionCurrencyId,
-      userSessionId: userSessionId,
+      userTeamId: userTeamId,
     }))
     data.push(
       prisma.spotUserScore.createMany({
@@ -648,11 +652,11 @@ const initGame = async ({
     })
 
     const item = rate.flatMap((rateObj) =>
-      userSessionsId.map((userSessionId) => ({
+      userTeamsId.map((userTeamId) => ({
         avgLoan: rateObj.rate,
         avgDeposit: rateObj.rate,
         currencyId: currencyId,
-        userSessionId: userSessionId,
+        userTeamId: userTeamId,
         tenorId: rateObj.tenorId,
       })),
     )
@@ -669,11 +673,11 @@ const initGame = async ({
       },
     })
     const item = rate.flatMap((rateObj) =>
-      userSessionsId.map((userSessionId) => ({
+      userTeamsId.map((userTeamId) => ({
         avgBid: rateObj.rate,
         avgAsk: rateObj.rate,
         sessionCurrencyId: sessionCurrencyId,
-        userSessionId: userSessionId,
+        userTeamId: userTeamId,
         tenorId: rateObj.tenorId,
       })),
     )

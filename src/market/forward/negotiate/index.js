@@ -1,6 +1,6 @@
 const { extendType, intArg, booleanArg, floatArg, nonNull } = require('nexus')
 const { GraphQLError } = require('graphql')
-const { getUserSessionId, getSession } = require('../../../utils/index.js')
+const { getuserTeamId, getSession } = require('../../../utils/index.js')
 const { updateFwdScore } = require('../../../utils/types.js')
 const { getUserId } = require('../../../auth/jwt.js')
 
@@ -23,8 +23,8 @@ const NegotiateForwardQuery = extendType({
       type: 'NegotiateForward',
       resolve: async (_, args, context) => {
         // get the userSeesionId of the user
-        const userSessionId = getUserSessionId(context)
-        if (!userSessionId) {
+        const userTeamId = getuserTeamId(context)
+        if (!userTeamId) {
           return new GraphQLError('invalid Token')
         }
 
@@ -33,7 +33,7 @@ const NegotiateForwardQuery = extendType({
             where: {
               OR: [
                 {
-                  senderId: userSessionId,
+                  senderId: userTeamId,
                   buy: 0,
                   sell: 0,
                   vDeposit: 0,
@@ -42,7 +42,7 @@ const NegotiateForwardQuery = extendType({
                   cvLoan: 0,
                 },
                 {
-                  recipientId: userSessionId,
+                  recipientId: userTeamId,
                 },
               ],
               finished: false,
@@ -160,7 +160,7 @@ const NegotiateForwardMutation = extendType({
             const rate = await context.prisma.fwdLastQuotation.findFirst({
               where: {
                 tenorId: args.tenorId,
-                userSessionId: createdNegotiateForward.senderId,
+                userTeamId: createdNegotiateForward.senderId,
                 sessionCurrencyId: args.sessionCurrencyId,
               },
               select: {

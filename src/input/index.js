@@ -5,6 +5,7 @@ const Mmk = require('./mmk')
 const Fwd = require('./fwd')
 const Hedge = require('./hedge')
 const Session = require('./session')
+const Team = require('./team')
 
 module.exports = {
   Admin,
@@ -14,4 +15,5 @@ module.exports = {
   Fwd,
   Hedge,
   Session,
+  Team,
 }

@@ -19,6 +19,7 @@ const Market = require('./market')
 const Subscription = require('./subscription')
 const { permissions } = require('./auth')
 const Chat = require('./chat')
+const Team = require('./team')
 
 const schemaWithoutPermissions = makeSchema({
   types: [
@@ -40,6 +41,7 @@ const schemaWithoutPermissions = makeSchema({
     Market,
     Subscription,
     Chat,
+    Team,
   ],
   outputs: {
     schema: process.cwd() + '/schema.graphql',

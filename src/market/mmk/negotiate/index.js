@@ -1,7 +1,7 @@
 const { extendType, intArg, booleanArg, floatArg, nonNull } = require('nexus')
 const { prisma } = require('../../../context.js')
 const { GraphQLError } = require('graphql')
-const { getSession, getUserSessionId } = require('../../../utils/index.js')
+const { getSession, getuserTeamId } = require('../../../utils/index.js')
 const { updateMmkScore } = require('../../../utils/types.js')
 
 /**
@@ -25,8 +25,8 @@ const NegotiateMmkQuery = extendType({
       type: 'NegotiateMmk',
       resolve: async (_, args, context) => {
         // get the userSeesionId of the user
-        const userSessionId = getUserSessionId(context)
-        if (!userSessionId) {
+        const userTeamId = getuserTeamId(context)
+        if (!userTeamId) {
           return new GraphQLError('invalid Token')
         }
 
@@ -34,12 +34,12 @@ const NegotiateMmkQuery = extendType({
           where: {
             OR: [
               {
-                senderId: userSessionId,
+                senderId: userTeamId,
                 deposit: 0,
                 loan: 0,
               },
               {
-                recipientId: userSessionId,
+                recipientId: userTeamId,
               },
             ],
             finished: false,
@@ -85,7 +85,7 @@ const NegotiateMmkMutation = extendType({
       },
       resolve: async (_, args, context) => {
         session = getSession(context)
-        recipientId = getUserSessionId(context)
+        recipientId = getuserTeamId(context)
         senderId = args.senderId
 
         const sessionRate = await context.prisma.mmkLastSessionRate.findFirst({
@@ -164,7 +164,7 @@ const NegotiateMmkMutation = extendType({
             const rate = await context.prisma.MmkLastQuotation.findFirst({
               where: {
                 tenorId: args.tenorId,
-                userSessionId: senderId,
+                userTeamId: senderId,
                 currencyId: args.currencyId,
               },
               select: {

@@ -92,7 +92,7 @@ const Query = extendType({
       type: 'UserTeamDetails',
       resolve: async (_, args, context) => {
         const userId = getUserId(context)
-        const data = await context.prisma.userSession.findUnique({
+        const data = await context.prisma.userTeam.findUnique({
           where: {
             id: userId,
           },
@@ -100,7 +100,7 @@ const Query = extendType({
             sessionId: true,
           },
         })
-        return context.prisma.userSession.findMany({
+        return context.prisma.userTeam.findMany({
           where: {
             isLoggedIn: true,
             sessionId: data.sessionId,
@@ -130,7 +130,7 @@ const Query = extendType({
       type: 'UserTeamDetails',
       resolve: async (parent, args, context) => {
         const userId = getUserId(context)
-        const user = await context.prisma.userSession.findFirst({
+        const user = await context.prisma.userTeam.findFirst({
           where: {
             id: Number(userId),
             user: {
@@ -166,7 +166,7 @@ const Query = extendType({
           context.prisma,
         ).then((data) => {
           if (data) {
-            context.prisma.userSession
+            context.prisma.userTeam
               .findUnique({
                 where: {
                   id: userId,
@@ -185,7 +185,7 @@ const Query = extendType({
                     },
                   })
                   .then(() => {
-                    context.prisma.userSession
+                    context.prisma.userTeam
                       .update({
                         data: {
                           isLoggedIn: true,
@@ -231,7 +231,7 @@ const Query = extendType({
       type: 'UserTeamDetails',
       resolve: async (parent, args, context) => {
         const userId = getUserId(context)
-        const session = await context.prisma.userSession.findUnique({
+        const session = await context.prisma.userTeam.findUnique({
           where: {
             id: userId,
           },
@@ -310,7 +310,7 @@ const Mutation = extendType({
         const id = getUserId(context)
         const hashedPassword = args.data.pass
         // const hashedPassword = await hash(args.data.pass, 10)
-        const { userId } = await context.prisma.userSession.findUnique({
+        const { userId } = await context.prisma.userTeam.findUnique({
           where: {
             id: id,
           },
@@ -326,7 +326,7 @@ const Mutation = extendType({
             phone: args.data.phone,
           },
           include: {
-            userSession: true,
+            userTeam: true,
           },
         })
         return {
@@ -351,12 +351,15 @@ const Mutation = extendType({
         }
         const session = getSession(context)
 
-        const userSession = await context.prisma.userSession.findUnique({
+        const userTeam = await context.prisma.userTeam.findUnique({
           where: {
             id: id ?? 0,
           },
+          include: {
+            team: true,
+          },
         })
-        if (userSession?.login) {
+        if (userTeam?.team.login) {
           const value = await context.prisma.socketToken.findFirst({
             where: {
               OR: [
@@ -379,7 +382,7 @@ const Mutation = extendType({
                 },
               })
               .then(() => {
-                context.prisma.userSession
+                context.prisma.userTeam
                   .update({
                     data: {
                       isLoggedIn: true,
@@ -391,23 +394,23 @@ const Mutation = extendType({
                   .then(async (e) => {
                     let values0 = await context.prisma.spotMarketRate.findMany({
                       where: {
-                        userSessionId: userSession.id,
+                        userTeamId: userTeam.id,
                       },
                     })
                     let values1 = await context.prisma.fwdMarketRate.findMany({
                       where: {
-                        userSessionId: userSession.id,
+                        userTeamId: userTeam.id,
                       },
                     })
                     let values2 = await context.prisma.mmkMarketRate.findMany({
                       where: {
-                        userSessionId: userSession.id,
+                        userTeamId: userTeam.id,
                       },
                     })
                     let isBest =
                       await context.prisma.spotBestMarketRate.findMany({
                         where: {
-                          userSessionId: userSession.id,
+                          userTeamId: userTeam.id,
                         },
                       })
                     values0.map((v) => {
@@ -498,7 +501,7 @@ const Mutation = extendType({
       type: 'Token',
       resolve: async (_parent, args, context) => {
         const userId = getUserId(context)
-        await context.prisma.userSession.update({
+        await context.prisma.userTeam.update({
           data: {
             isLoggedIn: false,
             login: false,
@@ -515,24 +518,24 @@ const Mutation = extendType({
         })
         let values0 = await context.prisma.spotMarketRate.findMany({
           where: {
-            userSessionId: userId,
+            userTeamId: userId,
           },
         })
         let values1 = await context.prisma.fwdMarketRate.findMany({
           where: {
-            userSessionId: userId,
+            userTeamId: userId,
           },
         })
         let values2 = await context.prisma.mmkMarketRate.findMany({
           where: {
-            userSessionId: userId,
+            userTeamId: userId,
           },
         })
 
         // check if the user that is going to log out is in the best matket
         const isBest = await context.prisma.spotBestMarketRate.findFirst({
           where: {
-            userSessionId: userId,
+            userTeamId: userId,
           },
         })
 
@@ -639,7 +642,7 @@ const Mutation = extendType({
         if (!passwordValid) {
           return new GraphQLError('Invalid password')
         }
-        let userSession = await context.prisma.userSession.findFirst({
+        let userTeam = await context.prisma.userTeam.findFirst({
           where: {
             sessionId: sessionId.id,
             userId: user.id,
@@ -649,8 +652,8 @@ const Mutation = extendType({
             session: true,
           },
         })
-        if (!userSession) {
-          const { _count } = await context.prisma.userSession.aggregate({
+        if (!userTeam) {
+          const { _count } = await context.prisma.userTeam.aggregate({
             where: {
               sessionId: sessionId.id,
             },
@@ -661,7 +664,7 @@ const Mutation = extendType({
           if (_count._all >= sessionId.numComp) {
             return new GraphQLError(`The Session Reachs Max Competitors`)
           }
-          userSession = await context.prisma.userSession.create({
+          userTeam = await context.prisma.userTeam.create({
             data: {
               sessionId: sessionId.id,
               userId: user.id,
@@ -683,10 +686,10 @@ const Mutation = extendType({
           })
         }
 
-        const value = await handeleSigin(userSession, context.prisma)
+        const value = await handeleSigin(userTeam, context.prisma)
         // context.prisma.socketToken.delete({
         //   where: {
-        //     userId: userSession.id
+        //     userId: userTeam.id
         //   }
         // }).then(() => {
 
@@ -695,28 +698,28 @@ const Mutation = extendType({
             data: {
               token: value.accessToken,
               sessionId: sessionId.id,
-              userId: userSession.id,
+              userId: userTeam.id,
             },
           })
           .then(async (e) => {
             let values0 = await context.prisma.spotMarketRate.findMany({
               where: {
-                userSessionId: userSession.id,
+                userTeamId: userTeam.id,
               },
             })
             let values1 = await context.prisma.fwdMarketRate.findMany({
               where: {
-                userSessionId: userSession.id,
+                userTeamId: userTeam.id,
               },
             })
             let values2 = await context.prisma.mmkMarketRate.findMany({
               where: {
-                userSessionId: userSession.id,
+                userTeamId: userTeam.id,
               },
             })
             let isBest = await context.prisma.spotBestMarketRate.findMany({
               where: {
-                userSessionId: userSession.id,
+                userTeamId: userTeam.id,
               },
             })
             values0.map((v) => {
@@ -814,21 +817,22 @@ const Mutation = extendType({
         if (!passwordValid) {
           return new GraphQLError('Invalid password')
         }
-        let userSession = await context.prisma.userSession.findFirst({
+        let userTeam = await context.prisma.userTeam.findFirst({
           where: {
-            sessionId: sessionId.id,
+            team: {
+              sessionId: sessionId.id,
+            },
             userId: user.id,
           },
           include: {
             user: true,
-            session: true,
           },
         })
-        if (userSession?.isLoggedIn) {
+        if (userTeam?.isLoggedIn) {
           return new GraphQLError('User already logged in')
         }
-        if (!userSession) {
-          const { _count } = await context.prisma.userSession.aggregate({
+        if (!userTeam) {
+          const { _count } = await context.prisma.userTeam.aggregate({
             where: {
               sessionId: sessionId.id,
             },
@@ -839,7 +843,7 @@ const Mutation = extendType({
           if (_count._all >= sessionId.numComp) {
             return new GraphQLError(`The Session Reachs Max Competitors`)
           }
-          userSession = await context.prisma.userSession.create({
+          userTeam = await context.prisma.userTeam.create({
             data: {
               sessionId: sessionId.id,
               userId: user.id,
@@ -851,12 +855,12 @@ const Mutation = extendType({
           })
           initGame({
             prisma: context.prisma,
-            userSessionId: userSession.id,
+            userTeamId: userTeam.id,
             sessionId: sessionId.id,
             markets: sessionId.markets.map((v) => v.market),
           })
         }
-        return userSession
+        return userTeam
       },
     })
 
@@ -873,7 +877,7 @@ const Mutation = extendType({
       resolve: async (_parent, args, context) => {
         try {
           const id = getUserIdRefresh(context)
-          let user = await context.prisma.userSession.findUnique({
+          let user = await context.prisma.userTeam.findUnique({
             where: {
               id: id,
             },
@@ -976,7 +980,7 @@ async function handeleSigin(user, prisma) {
     user?.user?.email,
   )
   try {
-    const value = await prisma.userSession.update({
+    const value = await prisma.userTeam.update({
       data: {
         isLoggedIn: true,
         login: true,
@@ -1023,7 +1027,7 @@ function getJwtRefreshToken(sub, email) {
   }
 }
 
-const initGame = async ({ prisma, markets = [], userSessionId, sessionId }) => {
+const initGame = async ({ prisma, markets = [], userTeamId, sessionId }) => {
   const data = []
   // markets = await markets.sort((a, b) => a - b)
 
@@ -1041,7 +1045,7 @@ const initGame = async ({ prisma, markets = [], userSessionId, sessionId }) => {
             avgBuy: v.rate,
             avgSell: v.rate,
             sessionCurrencyId: v.sessionCurrencyId,
-            userSessionId: userSessionId,
+            userTeamId: userTeamId,
           }
         })
         .filter(Boolean) // Filter out undefined values
@@ -1065,7 +1069,7 @@ const initGame = async ({ prisma, markets = [], userSessionId, sessionId }) => {
             avgAsk: v.rate,
             avgBid: v.rate,
             sessionCurrencyId: v.sessionCurrencyId,
-            userSessionId: userSessionId,
+            userTeamId: userTeamId,
             tenorId: v.tenorId,
           }
         })
@@ -1087,7 +1091,7 @@ const initGame = async ({ prisma, markets = [], userSessionId, sessionId }) => {
         avgLoan: v.rate,
         avgDeposit: v.rate,
         currencyId: v.currencyId,
-        userSessionId: userSessionId,
+        userTeamId: userTeamId,
         tenorId: v.tenorId,
       }))
       data.push(
@@ -1107,7 +1111,7 @@ const initGame = async ({ prisma, markets = [], userSessionId, sessionId }) => {
               avgAsk: v.rate,
               avgBid: v.rate,
               sessionCurrencyId: v.sessionCurrencyId,
-              userSessionId: userSessionId,
+              userTeamId: userTeamId,
               tenorId: v.tenorId,
             }
           })

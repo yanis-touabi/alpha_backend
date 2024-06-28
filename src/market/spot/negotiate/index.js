@@ -1,7 +1,7 @@
 const { extendType, intArg, booleanArg, floatArg, nonNull } = require('nexus')
 const { prisma } = require('../../../context.js')
 const { GraphQLError } = require('graphql')
-const { getSession, getUserSessionId } = require('../../../utils/index.js')
+const { getSession, getuserTeamId } = require('../../../utils/index.js')
 const { updateSpotScore } = require('../../../utils/types.js')
 
 /**
@@ -25,8 +25,8 @@ const NegotiateSpotQuery = extendType({
       type: 'NegotiateSpot',
       resolve: async (_, args, context) => {
         // get the userSeesionId of the user
-        const userSessionId = getUserSessionId(context)
-        if (!userSessionId) {
+        const userTeamId = getuserTeamId(context)
+        if (!userTeamId) {
           return new GraphQLError('invalid Token')
         }
 
@@ -34,12 +34,12 @@ const NegotiateSpotQuery = extendType({
           where: {
             OR: [
               {
-                senderId: userSessionId,
+                senderId: userTeamId,
                 sell: 0,
                 buy: 0,
               },
               {
-                recipientId: userSessionId,
+                recipientId: userTeamId,
               },
             ],
             finished: false,
@@ -82,7 +82,7 @@ const NegotiateSpotMutation = extendType({
       },
       resolve: async (_, args, context) => {
         session = getSession(context)
-        recipientId = getUserSessionId(context)
+        recipientId = getuserTeamId(context)
         senderId = args.senderId
 
         const sessionRate = await context.prisma.sessionRate.findFirst({
@@ -157,7 +157,7 @@ const NegotiateSpotMutation = extendType({
           if (isdealaccepted.buy == 0 && isdealaccepted.sell == 0) {
             const rate = await context.prisma.SpotLastQuotation.findFirst({
               where: {
-                userSessionId: senderId,
+                userTeamId: senderId,
                 sessionCurrencyId: args.sessionCurrencyId,
               },
               select: {
