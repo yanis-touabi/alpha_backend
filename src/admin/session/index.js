@@ -240,12 +240,10 @@ const Mutation = objectType({
         }
 
         // get the UserTeam that are inside the Session and logged in
-        const userTeams = await context.prisma.userTeam.findMany({
+        const userTeams = await context.prisma.userTeamDetails.findMany({
           where: {
-            team: {
-              sessionId: args.sid,
-              login: true,
-            },
+            sessionId: args.sid,
+            login: true,
           },
           include: {
             team: true,

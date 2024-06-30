@@ -83,13 +83,11 @@ const rules = {
     async (_parent, _args, context) => {
       const userId = getRealUserId(context)
       const sessionId = getSessionId(context)
-      const userTeam = await context.prisma.userTeam.findFirst({
+      const userTeam = await context.prisma.userTeamDetails.findFirst({
         where: {
           userId: userId,
-          team: {
-            sessionId: sessionId,
-            isBaned: false,
-          },
+          sessionId: sessionId,
+          isBaned: false,
         },
       })
       return userTeam ? true : false

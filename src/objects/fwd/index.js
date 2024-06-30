@@ -30,7 +30,7 @@ const FwdUserScore = objectType({
     t.field('userTeam', {
       type: 'UserTeamDetails',
       resolve: (parent, _, context) => {
-        return context.prisma.userTeam.findUnique({
+        return context.prisma.userTeamDetails.findUnique({
           where: { id: parent.userTeamId || undefined },
         })
       },
@@ -223,7 +223,7 @@ const DirectForward = objectType({
     t.field('recipient', {
       type: 'UserTeamDetails',
       resolve: (parent, _, context) => {
-        return context.prisma.userTeam.findUnique({
+        return context.prisma.userTeamDetails.findUnique({
           where: { id: parent.recipientId },
         })
       },
@@ -300,7 +300,7 @@ const NegotiateForward = objectType({
     t.field('recipient', {
       type: 'UserTeamDetails',
       resolve: (parent, _, context) => {
-        return context.prisma.userTeam.findUnique({
+        return context.prisma.userTeamDetails.findUnique({
           where: { id: parent.recipientId },
         })
       },
@@ -436,7 +436,7 @@ const ForwardCorporateDeal = objectType({
     t.field('dealer', {
       type: 'UserTeamDetails', // Assuming you have a UserTeam object type defined
       resolve: (parent, _, context) => {
-        return context.prisma.userTeam.findUnique({
+        return context.prisma.userTeamDetails.findUnique({
           where: { id: parent.dealerId },
         })
       },
@@ -554,7 +554,7 @@ const FwdRateView = objectType({
     t.field('userTeam', {
       type: 'UserTeamDetails',
       resolve: (parent, _, context) => {
-        return context.prisma.UserTeam.findUnique({
+        return context.prisma.userTeamDetails.findUnique({
           where: { id: parent.userTeamId },
         })
       },
@@ -638,7 +638,7 @@ const FwdBestRateHistory = objectType({
     t.field('userTeam', {
       type: 'UserTeamDetails',
       resolve: (parent, _, context) => {
-        return context.prisma.UserTeam.findUnique({
+        return context.prisma.userTeamDetails.findUnique({
           where: { id: parent.userTeamId },
         })
       },
@@ -796,7 +796,7 @@ const FwdBestMarketRate = objectType({
     t.field('userTeam', {
       type: 'UserTeamDetails',
       resolve: (parent, _, context) => {
-        return context.prisma.UserTeam.findUnique({
+        return context.prisma.userTeamDetails.findUnique({
           where: { id: parent.userTeamId },
         })
       },
@@ -950,7 +950,7 @@ const FwdBestDealers = objectType({
     t.field('dealer', {
       type: 'UserTeamDetails',
       resolve: (parent, _, context) => {
-        return context.prisma.userTeam.findUnique({
+        return context.prisma.userTeamDetails.findUnique({
           where: { id: parent.dealerId },
         })
       },
@@ -1059,7 +1059,7 @@ const FwdBlotter = objectType({
     t.field('recipient', {
       type: 'UserTeamDetails',
       resolve: (parent, _, context) => {
-        return context.prisma.UserTeam.findUnique({
+        return context.prisma.userTeamDetails.findUnique({
           where: { id: parent.recipient },
         })
       },
@@ -1068,7 +1068,7 @@ const FwdBlotter = objectType({
     t.field('sender', {
       type: 'UserTeamDetails',
       resolve: (parent, _, context) => {
-        return context.prisma.UserTeam.findUnique({
+        return context.prisma.userTeamDetails.findUnique({
           where: { id: parent.sender },
         })
       },
@@ -1113,7 +1113,7 @@ const FwdUserBlotter = objectType({
     t.field('userTeam', {
       type: 'UserTeamDetails',
       resolve: (parent, _, context) => {
-        return context.prisma.UserTeam.findUnique({
+        return context.prisma.userTeamDetails.findUnique({
           where: { id: parent.usId },
         })
       },
@@ -1271,7 +1271,7 @@ const FwdDynamicRate = objectType({
     t.field('userTeam', {
       type: 'UserTeamDetails',
       resolve: (parent, _, context) => {
-        return context.prisma.UserTeam.findUnique({
+        return context.prisma.userTeamDetails.findUnique({
           where: { id: parent.usId },
         })
       },
@@ -1329,7 +1329,7 @@ const FwdRank = objectType({
     t.field('userTeam', {
       type: 'UserTeamDetails',
       resolve: (parent, _, context) => {
-        return context.prisma.UserTeam.findUnique({
+        return context.prisma.userTeamDetails.findUnique({
           where: { id: parent.userTeamId },
         })
       },
@@ -1566,7 +1566,7 @@ const FwdUserScoreView = objectType({
     t.field('userTeam', {
       type: 'UserTeamDetails',
       resolve: (parent, _, context) => {
-        return context.prisma.userTeam.findUnique({
+        return context.prisma.userTeamDetails.findUnique({
           where: { id: parent.userTeamId },
         })
       },

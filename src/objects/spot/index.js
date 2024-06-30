@@ -40,7 +40,7 @@ const Rate = objectType({
     t.nonNull.field('userTeam', {
       type: 'UserTeamDetails',
       resolve: (parent, _, context) => {
-        return context.prisma.userTeam.findUnique({
+        return context.prisma.userTeamDetails.findUnique({
           where: { id: parent.userTeamId || undefined },
         })
       },
@@ -150,7 +150,7 @@ const DirectSpot = objectType({
     t.nonNull.field('recipient', {
       type: 'UserTeamDetails',
       resolve: (parent, _, context) => {
-        return context.prisma.userTeam.findUnique({
+        return context.prisma.userTeamDetails.findUnique({
           where: { id: parent.recipientId },
         })
       },
@@ -204,7 +204,7 @@ const NegotiateSpot = objectType({
     t.nonNull.field('recipient', {
       type: 'UserTeamDetails',
       resolve: (parent, _, context) => {
-        return context.prisma.userTeam.findUnique({
+        return context.prisma.userTeamDetails.findUnique({
           where: { id: parent.recipientId },
         })
       },
@@ -212,7 +212,7 @@ const NegotiateSpot = objectType({
     t.nonNull.field('sender', {
       type: 'UserTeamDetails',
       resolve: (parent, _, context) => {
-        return context.prisma.userTeam.findUnique({
+        return context.prisma.userTeamDetails.findUnique({
           where: { id: parent.senderId },
         })
       },
@@ -332,7 +332,7 @@ const CorporateDeal = objectType({
     t.nonNull.field('dealer', {
       type: 'UserTeamDetails',
       resolve: (parent, _, context) => {
-        return context.prisma.userTeam.findUnique({
+        return context.prisma.userTeamDetails.findUnique({
           where: { id: parent.dealerId },
         })
       },
@@ -458,7 +458,7 @@ const SpotBestRateHistory = objectType({
     t.field('userTeam', {
       type: 'UserTeamDetails',
       resolve: (parent, _, context) => {
-        return context.prisma.userTeam.findUnique({
+        return context.prisma.userTeamDetails.findUnique({
           where: { id: parent.userTeamId },
         })
       },
@@ -573,7 +573,7 @@ const SpotLastQuotation = objectType({
     t.field('userTeam', {
       type: 'UserTeamDetails',
       resolve: (parent, _, context) => {
-        return context.prisma.userTeam.findUnique({
+        return context.prisma.userTeamDetails.findUnique({
           where: { id: parent.userTeamId },
         })
       },
@@ -656,7 +656,7 @@ const SpotActiveMarketRate = objectType({
     t.field('userTeam', {
       type: 'UserTeamDetails',
       resolve: (parent, _, context) => {
-        return context.prisma.userTeam.findUnique({
+        return context.prisma.userTeamDetails.findUnique({
           where: { id: parent.userTeamId },
         })
       },
@@ -978,7 +978,7 @@ const SpotUserScore = objectType({
     t.field('userTeam', {
       type: 'UserTeamDetails',
       resolve: (parent, _, context) => {
-        return context.prisma.userTeam.findUnique({
+        return context.prisma.userTeamDetails.findUnique({
           where: { id: parent.userTeamId },
         })
       },
@@ -1011,7 +1011,7 @@ const SpotUserScoreView = objectType({
     t.field('userTeam', {
       type: 'UserTeamDetails',
       resolve: (parent, _, context) => {
-        return context.prisma.userTeam.findUnique({
+        return context.prisma.userTeamDetails.findUnique({
           where: { id: parent.userTeamId },
         })
       },

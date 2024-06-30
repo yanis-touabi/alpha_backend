@@ -1199,6 +1199,7 @@ type Mutation {
   addUserFwdRate(buy: Float!, cvDeposit: Float!, cvLoan: Float!, sell: Float!, sessionCurrencyId: Int!, tenorId: Int!, vDeposit: Float!, vLoan: Float!): FwdRate
   addUserMmkRate(currencyId: Int!, deposit: Float!, loan: Float!, tenorId: Int!): MmkRate
   addUserSpotRate(data: RateInput!): SpotMarketRate!
+  addUsersTeam(data: [UserTeamInput]!, teamId: Int!): [UserTeam]
   closeSession(data: CloseSessionRate!, id: Int!): SessionCloseRate!
   createAdmin(data: AdminCreateInput!): UserAdmin!
   createChat(msg: String, recipientId: Int!): Chat!
@@ -1399,7 +1400,7 @@ type Query {
   loadSpotUserRate: [SpotMarketRate!]!
   loadSpotUserRateById(userSessionId: Int): [SpotMarketRate!]!
   loadSpotUserScore: [SpotUserScore!]!
-  loadTeams: [SpotMarketRate!]!
+  loadTeams(sessionId: Int!): [SpotMarketRate!]!
   loadUserFwdPosition: [FwdPosition!]!
   loadUserFwdPositionByTenor(sessionCurrencyId: Int!, tenorId: Int!): [FwdPosition!]!
   loadUserMmkPosition: [MmkPosition!]!
@@ -1989,6 +1990,14 @@ type Team {
   sessionId: Int
 }
 
+type TeamInfo {
+  id: Int!
+  name: String
+  nbrUser: Int
+  session: Session!
+  sessionId: Int
+}
+
 type Tenor {
   id: Int
   tenor: Int
@@ -2069,9 +2078,12 @@ type UserTeam {
 }
 
 type UserTeamDetails {
+  baned: Boolean
   directForward: [DirectForward!]!
   directMmk: [DirectMmk!]!
   directSpot: [DirectSpot!]!
+  email: String
+  fullname: String
   fwdBlotter: [FwdBlotter!]!
   id: Int!
   isLoggedIn: Boolean
@@ -2083,8 +2095,10 @@ type UserTeamDetails {
   negotiateSpot: [NegotiateSpot!]!
   rankSpot: Int!
   rate: [SpotMarketRate!]!
+  role: Boolean
   session: Session!
   spotBlotter: [SpotBlotter!]!
+  teamId: Int
   user: User!
   userId: Int
   userSpotRate: [SpotMarketRate!]!

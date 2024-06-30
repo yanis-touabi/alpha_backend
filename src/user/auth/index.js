@@ -92,7 +92,7 @@ const Query = extendType({
       type: 'UserTeamDetails',
       resolve: async (_, args, context) => {
         const userId = getUserId(context)
-        const data = await context.prisma.userTeam.findUnique({
+        const data = await context.prisma.userTeamDetails.findUnique({
           where: {
             id: userId,
           },
@@ -100,7 +100,7 @@ const Query = extendType({
             sessionId: true,
           },
         })
-        return context.prisma.userTeam.findMany({
+        return context.prisma.userTeamDetails.findMany({
           where: {
             isLoggedIn: true,
             sessionId: data.sessionId,
@@ -166,13 +166,15 @@ const Query = extendType({
           context.prisma,
         ).then((data) => {
           if (data) {
-            context.prisma.userTeam
+            context.prisma.userTeamDetails
               .findUnique({
                 where: {
                   id: userId,
                 },
                 select: {
                   sessionId: true,
+                  userId: true,
+                  teamId: true,
                 },
               })
               .then((item) => {
@@ -191,7 +193,8 @@ const Query = extendType({
                           isLoggedIn: true,
                         },
                         where: {
-                          id: userId,
+                          userId: item.userId,
+                          teamId: item.teamId,
                         },
                       })
                       .then(() => {
@@ -231,7 +234,7 @@ const Query = extendType({
       type: 'UserTeamDetails',
       resolve: async (parent, args, context) => {
         const userId = getUserId(context)
-        const session = await context.prisma.userTeam.findUnique({
+        const session = await context.prisma.userTeamDetails.findUnique({
           where: {
             id: userId,
           },
@@ -351,15 +354,13 @@ const Mutation = extendType({
         }
         const session = getSession(context)
 
-        const userTeam = await context.prisma.userTeam.findUnique({
+        const userTeam = await context.prisma.userTeamDetails.findUnique({
           where: {
             id: id ?? 0,
           },
-          include: {
-            team: true,
-          },
         })
-        if (userTeam?.team.login) {
+
+        if (userTeam?.login) {
           const value = await context.prisma.socketToken.findFirst({
             where: {
               OR: [
@@ -501,6 +502,7 @@ const Mutation = extendType({
       type: 'Token',
       resolve: async (_parent, args, context) => {
         const userId = getUserId(context)
+
         await context.prisma.userTeam.update({
           data: {
             isLoggedIn: false,
@@ -516,6 +518,7 @@ const Mutation = extendType({
             id: tokenId,
           },
         })
+
         let values0 = await context.prisma.spotMarketRate.findMany({
           where: {
             userTeamId: userId,
@@ -532,8 +535,22 @@ const Mutation = extendType({
           },
         })
 
-        // check if the user that is going to log out is in the best matket
+        // check if the user that is going to log out is in the best matket in spot
         const isBest = await context.prisma.spotBestMarketRate.findFirst({
+          where: {
+            userTeamId: userId,
+          },
+        })
+
+        // check if the user that is going to log out is in the best matket in mmk
+        const isBestMmk = await context.prisma.mmkBestMarketRate.findFirst({
+          where: {
+            userTeamId: userId,
+          },
+        })
+
+        // check if the user that is going to log out is in the best matket in fwd
+        const isBestFwd = await context.prisma.fwdBestMarketRate.findFirst({
           where: {
             userTeamId: userId,
           },
@@ -546,28 +563,34 @@ const Mutation = extendType({
             },
           })
           .then((e) => {
-            values0.map((v) => {
-              context.pubsub.publish('SPOT_MARKET', {
-                data: { ...v, type: true },
+            if (values0) {
+              values0.map((v) => {
+                context.pubsub.publish('SPOT_MARKET', {
+                  data: { ...v, type: true },
+                })
               })
-            })
-            values1.map((v) => {
-              context.pubsub.publish('FWD_MARKET', {
-                data: { ...v, type: true },
+            }
+            if (values1) {
+              values1.map((v) => {
+                context.pubsub.publish('FWD_MARKET', {
+                  data: { ...v, type: true },
+                })
               })
-            })
-            values2.map((v) => {
-              context.pubsub.publish('MMK_MARKET', {
-                data: { ...v, type: true },
+            }
+            if (values2) {
+              values2.map((v) => {
+                context.pubsub.publish('MMK_MARKET', {
+                  data: { ...v, type: true },
+                })
               })
-            })
+            }
           })
           .catch((e) => {})
 
-        if (isBest) {
-          // find the current session
-          const session = getSession(context)
+        // find the current session
+        const session = getSession(context)
 
+        if (isBest) {
           // get the best market rate from the connected traders in the session
           const value_best = await context.prisma.spotBestMarketRate.findMany({
             where: {
@@ -579,6 +602,35 @@ const Mutation = extendType({
             context.pubsub.publish('SPOT_BEST_MARKET', { data: value_best })
           }
         }
+
+        if (isBestMmk) {
+          // get the best market rate from the connected traders in the session
+          const value_best_mmk =
+            await context.prisma.mmkBestMarketRate.findMany({
+              where: {
+                sessionId: session.id,
+              },
+            })
+
+          if (value_best_mmk.length > 0) {
+            context.pubsub.publish('MMK_BEST_MARKET', { data: value_best_mmk })
+          }
+        }
+
+        if (isBestFwd) {
+          // get the best market rate from the connected traders in the session
+          const value_best_fwd =
+            await context.prisma.fwdBestMarketRate.findMany({
+              where: {
+                sessionId: session.id,
+              },
+            })
+
+          if (value_best_fwd.length > 0) {
+            context.pubsub.publish('FWD_BEST_MARKET', { data: value_best_fwd })
+          }
+        }
+
         return value
       },
     })
@@ -642,7 +694,7 @@ const Mutation = extendType({
         if (!passwordValid) {
           return new GraphQLError('Invalid password')
         }
-        let userTeam = await context.prisma.userTeam.findFirst({
+        let userTeam = await context.prisma.userTeamDetails.findFirst({
           where: {
             sessionId: sessionId.id,
             userId: user.id,
@@ -653,7 +705,7 @@ const Mutation = extendType({
           },
         })
         if (!userTeam) {
-          const { _count } = await context.prisma.userTeam.aggregate({
+          const { _count } = await context.prisma.userTeamDetails.aggregate({
             where: {
               sessionId: sessionId.id,
             },
@@ -722,24 +774,51 @@ const Mutation = extendType({
                 userTeamId: userTeam.id,
               },
             })
-            values0.map((v) => {
-              context.pubsub.publish('SPOT_MARKET', {
-                data: { ...v },
-              })
+            let isMmkBest = await context.prisma.mmkBestMarketRate.findMany({
+              where: {
+                userTeamId: userTeam.id,
+              },
             })
-            values1.map((v) => {
-              context.pubsub.publish('FWD_MARKET', {
-                data: { ...v },
-              })
+            let isFwdBest = await context.prisma.fwdBestMarketRate.findMany({
+              where: {
+                userTeamId: userTeam.id,
+              },
             })
-            values2.map((v) => {
-              context.pubsub.publish('MMK_MARKET', {
-                data: { ...v },
+
+            if (values0) {
+              values0.map((v) => {
+                context.pubsub.publish('SPOT_MARKET', {
+                  data: { ...v },
+                })
               })
-            })
+            }
+            if (values1) {
+              values1.map((v) => {
+                context.pubsub.publish('FWD_MARKET', {
+                  data: { ...v },
+                })
+              })
+            }
+            if (values2) {
+              values2.map((v) => {
+                context.pubsub.publish('MMK_MARKET', {
+                  data: { ...v },
+                })
+              })
+            }
             if (isBest.length > 0) {
               context.pubsub.publish('SPOT_BEST_MARKET', {
                 data: isBest,
+              })
+            }
+            if (isMmkBest.length > 0) {
+              context.pubsub.publish('MMK_BEST_MARKET', {
+                data: isMmkBest,
+              })
+            }
+            if (isFwdBest.length > 0) {
+              context.pubsub.publish('FWD_BEST_MARKET', {
+                data: isFwdBest,
               })
             }
           })

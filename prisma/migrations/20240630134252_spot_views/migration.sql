@@ -26,19 +26,37 @@ CREATE OR REPLACE VIEW public."DefaultSessionCurrencyView" AS
     JOIN "Currency" c ON sc."currencyId" = c.id
     JOIN "Currency" bc ON sc."baseCurrencyId" = bc.id;
 
+CREATE OR REPLACE VIEW public."TeamInfo" AS
+    SELECT 
+        t.id AS "teamId",
+        SUM(ut."userId") AS "nbrUser",
+        t.name,
+        t."sessionId"
+    FROM "Team" t
+    JOIN "UserTeam" ut ON t.id = ut."teamId"
+    GROUP BY (t.id, ut."userId", t.name, t."sessionId");
+
+
 CREATE OR REPLACE VIEW public."UserTeamDetails" AS
     SELECT 
         ut.id,
-        ut."userId",
-        ut."teamId",
         t.name,
         t."sessionId",
-        t."isLoggedIn",
-        t."login",
-        t."isBanned",
-        t."creationDate"
-    FROM "Team" t
-    JOIN "UserTeam" ut ON t.id = ut."teamId";  
+        ut."userId",
+        ut."teamId",
+        ut."isLoggedIn",
+        ut."login",
+        ut."isBanned",
+        ut."creationDate",
+		u."fullname",
+		u."email",
+		u."baned",
+		u."role",
+		u."created",
+		u."lastLogin"
+    FROM "UserTeam" ut
+    JOIN "Team" t ON ut."teamId"=t.id
+	JOIN "User" u ON ut."userId"=u.id; 
 
 CREATE OR REPLACE VIEW public."SpotFirstQuotation" AS  SELECT m.id,
     m.buy,

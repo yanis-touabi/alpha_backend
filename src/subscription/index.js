@@ -20,7 +20,7 @@ const Subscription = subscriptionType({
           filter((payload) => {
             return (
               payload.sessionId == session.id &&
-              payload.userSessionId != userId &&
+              payload.userTeamId != userId &&
               payload.sessionCurrencyId == args.sessionCurrencyId
             )
           }),
@@ -235,11 +235,11 @@ const Subscription = subscriptionType({
           map(async (payload) => {
             // Filter the spotBlotterList based on userId
             return await payload.data.spotUserScore.filter((payload) => {
-              return payload.userSessionId == userId
+              return payload.userTeamId == userId
             })
           }),
           filter((payload) => {
-            return payload[0]?.userSessionId == userId
+            return payload[0]?.userTeamId == userId
           }),
         )
       },
@@ -268,7 +268,7 @@ const Subscription = subscriptionType({
           filter((payload) => {
             return (
               payload.sessionId == session.id &&
-              payload.userSessionId != userId &&
+              payload.userTeamId != userId &&
               args.currencyId == payload.currencyId &&
               args.tenorId == payload.tenorId
             )
@@ -482,7 +482,7 @@ const Subscription = subscriptionType({
           filter((payload) => {
             return (
               payload.sessionId == session.id &&
-              payload.userSessionId != userId &&
+              payload.userTeamId != userId &&
               args.sessionCurrencyId == payload.sessionCurrencyId &&
               args.tenorId == payload.tenorId
             )

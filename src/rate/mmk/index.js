@@ -28,7 +28,7 @@ const mmkRateQuery = extendType({
         const userId = getUserId(context)
         return context.prisma.mmkMarketRate.findMany({
           where: {
-            userSessionId: userId,
+            userTeamId: userId,
             currencyId: args.currencyId,
           },
         })
@@ -46,7 +46,7 @@ const mmkRateQuery = extendType({
         const userId = getUserId(context)
         const item = await context.prisma.mmkRank.findFirst({
           where: {
-            userSessionId: userId,
+            userTeamId: userId,
           },
           select: {
             rank: true,
@@ -68,7 +68,7 @@ const mmkRateQuery = extendType({
         const userId = getUserId(context)
         const item = await context.prisma.mmkPosition.findMany({
           where: {
-            userSessionId: userId,
+            userTeamId: userId,
           },
           orderBy: {
             tenorId: 'asc',
@@ -97,7 +97,7 @@ const mmkRateQuery = extendType({
         const userId = getUserId(context)
         const item = await context.prisma.mmkPosition.findFirst({
           where: {
-            userSessionId: userId,
+            userTeamId: userId,
             currencyId: args.currencyId,
             tenorId: args.tenorId,
           },
@@ -108,7 +108,7 @@ const mmkRateQuery = extendType({
     /**
      * Load MMK market rates by user session ID.
      * @param {object} args - The input arguments for retrieving MMK rates.
-     * @param {number} args.userSessionId - The ID of the user session.
+     * @param {number} args.userTeamId - The ID of the user session.
      * @returns {MmkMarketRate[]} List of MMK rates for the specified user session.
      * @memberOf mmkRateQuery
      * @name loadMmkUserRateById
@@ -117,13 +117,13 @@ const mmkRateQuery = extendType({
     t.nonNull.list.nonNull.field('loadMmkUserRateById', {
       type: 'MmkMarketRate',
       args: {
-        userSessionId: intArg(),
+        userTeamId: intArg(),
       },
       resolve: async (_, args, context) => {
         const session = getSession(context)
         const value = await context.prisma.mmkMarketRate.findMany({
           where: {
-            userSessionId: args.userSessionId,
+            userTeamId: args.userTeamId,
             sessionId: session.id,
           },
         })
@@ -155,7 +155,7 @@ const mmkRateQuery = extendType({
             tenorId: args.tenorId,
             sessionId: session.id,
             NOT: {
-              userSessionId: userId,
+              userTeamId: userId,
             },
           },
         })
@@ -250,8 +250,8 @@ const MmkRateMutation = extendType({
         currencyId: nonNull(intArg()),
       },
       resolve: async (_, args, context) => {
-        // get the userSessionId from userData in the context
-        const userSessionId = getUserId(context)
+        // get the userTeamId from userData in the context
+        const userTeamId = getUserId(context)
         const session = getSession(context)
 
         // create the new mmkUserPosition
@@ -261,7 +261,7 @@ const MmkRateMutation = extendType({
             loan: args.loan,
             tenorId: args.tenorId,
             currencyId: args.currencyId,
-            userSessionId: userSessionId,
+            userTeamId: userTeamId,
           },
         })
         value = await context.prisma.mmkMarketRate.findFirst({
@@ -296,7 +296,7 @@ const MmkRateMutation = extendType({
         //   lastMmkUsersRate: mmkUserRate,
         //   sessionId: session.id,
         //   currencyId: args.currencyId,
-        //   id: userSessionId,
+        //   id: userTeamId,
         // })
         context.pubsub.publish('MMK_MARKET', {
           data: value,

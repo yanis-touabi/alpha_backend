@@ -109,22 +109,22 @@ model MarketSession {
 }
 
 model Team {
-  id           Int      @id @default(autoincrement())
-  name         String
-  sessionId    Int
-  isLoggedIn   Boolean  @default(false)
-  login        Boolean  @default(false) //LOGGED in TRUE , ELSE FALSE
-  isBanned     Boolean  @default(false)
-  creationDate DateTime @default(now())
+  id        Int    @id @default(autoincrement())
+  name      String
+  sessionId Int
 
   session  Session    @relation(fields: [sessionId], references: [id])
   userTeam UserTeam[]
 }
 
 model UserTeam {
-  id     Int @id @default(autoincrement())
-  userId Int
-  teamId Int
+  id           Int      @id @default(autoincrement())
+  userId       Int
+  teamId       Int
+  isLoggedIn   Boolean  @default(false)
+  login        Boolean  @default(false) //LOGGED in TRUE , ELSE FALSE
+  isBanned     Boolean  @default(false)
+  creationDate DateTime @default(now())
 
   UserTeamPrivilege UserTeamPrivilege[]
 
@@ -823,6 +823,33 @@ model DealerCorporateSwap {
 //********************************END SWAP************************//
 
 //********************************BEGIN VIEWS************************//
+
+view TeamInfo {
+  teamId    Int    @unique
+  nbrUser   Int
+  name      String
+  sessionId Int
+}
+
+view UserTeamDetails {
+  id           Int      @unique
+  userId       Int
+  fullname     String
+  email        String
+  baned        Boolean
+  role         Boolean
+  created      DateTime
+  lastLogin    DateTime
+  teamId       Int
+  name         String
+  sessionId    Int
+  isLoggedIn   Boolean
+  login        Boolean
+  isBanned     Boolean
+  creationDate DateTime
+
+  @@unique([teamId, userId])
+}
 
 /// ******************************* SPOT VIEWS *******************************///
 

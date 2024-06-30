@@ -164,7 +164,7 @@ const updateRank = async (context, payload) => {
     let score = v.position
 
     if (v.currency.name == payload.currency) {
-      if (v.userSessionId == payload.senderId) {
+      if (v.userTeamId == payload.senderId) {
         let value = payload.action ? payload.buy : payload.sell
         let item = payload.action
           ? v.avgBuy == 0
@@ -210,7 +210,7 @@ const updateRank = async (context, payload) => {
               //
             })
         }
-      } else if (v.userSessionId == payload.recipientId) {
+      } else if (v.userTeamId == payload.recipientId) {
         let value = payload.action ? payload.sell : payload.buy
         let item = payload.action
           ? v.avgSell == 0
@@ -257,12 +257,12 @@ const updateRank = async (context, payload) => {
         }
       }
     }
-    if (scoreData[v.userSessionId]) {
-      scoreData[v.userSessionId] += score
+    if (scoreData[v.userTeamId]) {
+      scoreData[v.userTeamId] += score
     } else {
       scoreData = {
         ...scoreData,
-        [v.userSessionId]: 0,
+        [v.userTeamId]: 0,
       }
     }
   })
@@ -355,8 +355,8 @@ const updateSpotScore = async ({
 
     const data1 = await prisma.spotUserScore.findUnique({
       where: {
-        userSessionId_sessionCurrencyId: {
-          userSessionId: user.id,
+        userTeamId_sessionCurrencyId: {
+          userTeamId: user.id,
           sessionCurrencyId: sessionCurrency.id,
         },
       },
@@ -365,8 +365,8 @@ const updateSpotScore = async ({
     if (shouldInsert) {
       data2 = await prisma.spotUserScore.findUnique({
         where: {
-          userSessionId_sessionCurrencyId: {
-            userSessionId: user.id,
+          userTeamId_sessionCurrencyId: {
+            userTeamId: user.id,
             sessionCurrencyId: sessionCurrency2?.id,
           },
         },
@@ -471,8 +471,8 @@ const updateMmkScore = async ({
     const user = usersId[i]
     const data = await prisma.mmkUserScore.findUnique({
       where: {
-        userSessionId_currencyId_tenorId: {
-          userSessionId: user.id,
+        userTeamId_currencyId_tenorId: {
+          userTeamId: user.id,
           currencyId: currencyId,
           tenorId: tenorId,
         },
@@ -571,8 +571,8 @@ const updateFwdScore = async ({
 
     const data1 = await prisma.fwdUserScore.findUnique({
       where: {
-        userSessionId_sessionCurrencyId_tenorId: {
-          userSessionId: user.id,
+        userTeamId_sessionCurrencyId_tenorId: {
+          userTeamId: user.id,
           sessionCurrencyId: sessionCurrency.id,
           tenorId: tenorId,
         },
@@ -582,8 +582,8 @@ const updateFwdScore = async ({
     if (sessionCurrency2) {
       data2 = await prisma.fwdUserScore.findUnique({
         where: {
-          userSessionId_sessionCurrencyId_tenorId: {
-            userSessionId: user.id,
+          userTeamId_sessionCurrencyId_tenorId: {
+            userTeamId: user.id,
             sessionCurrencyId: sessionCurrency2?.id,
             tenorId: tenorId,
           },
@@ -680,7 +680,7 @@ const updateUsersGame = async ({
   marketId,
   sessionCurrencyId = null,
 }) => {
-  const userSessionIds = (
+  const userTeamIds = (
     await prisma.userSession.findMany({
       where: {
         sessionId: sessionId,
@@ -700,13 +700,13 @@ const updateUsersGame = async ({
       },
     })
     let item = []
-    userSessionIds.map((userSessionId) => {
+    userTeamIds.map((userTeamId) => {
       rate.map((v, i) => {
         item.push({
           avgBuy: v.rate,
           avgSell: v.rate,
           sessionCurrencyId: v.sessionCurrencyId,
-          userSessionId: userSessionId,
+          userTeamId: userTeamId,
         })
       })
     })
@@ -723,13 +723,13 @@ const updateUsersGame = async ({
       },
     })
     let item = []
-    userSessionIds.map((userSessionId) => {
+    userTeamIds.map((userTeamId) => {
       rate.map((v, i) => {
         item.push({
           avgAsk: v.rate,
           avgBid: v.rate,
           sessionCurrencyId: v.sessionCurrencyId,
-          userSessionId: userSessionId,
+          userTeamId: userTeamId,
           tenorId: v.tenorId,
         })
       })
@@ -747,13 +747,13 @@ const updateUsersGame = async ({
       },
     })
     let item = []
-    userSessionIds.map((userSessionId) => {
+    userTeamIds.map((userTeamId) => {
       rate.map((v, i) => {
         item.push({
           avgLoan: v.rate,
           avgDeposit: v.rate,
           currencyId: v.currencyId,
-          userSessionId: userSessionId,
+          userTeamId: userTeamId,
           tenorId: v.tenorId,
         })
       })
@@ -775,15 +775,15 @@ const forward_formula = ({ spot, quote, base, days }) => {
 const checkLimit = async ({
   prisma,
   positionLimit,
-  userSessionId,
+  userTeamId,
   sessionCurrencyId,
   type,
   amount,
 }) => {
-  // get the spot user postion for the userSessionId and the currencyId
+  // get the spot user postion for the userTeamId and the currencyId
   const data = await prisma.spotPosition.findFirst({
     where: {
-      userSessionId: userSessionId,
+      userTeamId: userTeamId,
       sessionCurrencyId: sessionCurrencyId,
     },
   })
@@ -798,16 +798,16 @@ const checkLimit = async ({
 const checkMmkLimit = async ({
   prisma,
   positionLimit,
-  userSessionId,
+  userTeamId,
   currencyId,
   type,
   tenorId,
   amount,
 }) => {
-  // get the spot user postion for the userSessionId and the currencyId
+  // get the spot user postion for the userTeamId and the currencyId
   const data = await prisma.mmkPosition.findFirst({
     where: {
-      userSessionId: userSessionId,
+      userTeamId: userTeamId,
       currencyId: currencyId,
       tenorId: tenorId,
     },
@@ -823,16 +823,16 @@ const checkMmkLimit = async ({
 const checkFwdLimit = async ({
   prisma,
   positionLimit,
-  userSessionId,
+  userTeamId,
   currencyId,
   type,
   tenorId,
   amount,
 }) => {
-  // get the spot user postion for the userSessionId and the currencyId
+  // get the spot user postion for the userTeamId and the currencyId
   const data = await prisma.fwdPosition.findFirst({
     where: {
-      userSessionId: userSessionId,
+      userTeamId: userTeamId,
       currencyId: currencyId,
       tenorId: tenorId,
     },

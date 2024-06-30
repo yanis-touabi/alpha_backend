@@ -29,7 +29,7 @@ const DirectSwap = objectType({
     t.field('fwdRateRecipient', {
       type: 'UserTeamDetails',
       resolve: (parent, _, context) => {
-        return context.prisma.UserTeam.findUnique({
+        return context.prisma.userTeamDetails.findUnique({
           where: { id: parent.fwdRateRecipientId },
         })
       },
@@ -105,7 +105,7 @@ const NegotiateSwap = objectType({
     t.field('fwdRecipient', {
       type: 'UserTeamDetails',
       resolve: (parent, _, context) => {
-        return context.prisma.UserTeam.findUnique({
+        return context.prisma.userTeamDetails.findUnique({
           where: { id: parent.fwdRecipientId },
         })
       },
@@ -222,7 +222,7 @@ const SwapCorporateDeal = objectType({
     t.field('dealer', {
       type: 'UserTeamDetails', // Assuming you have a UserTeam object type defined
       resolve: (parent, _, context) => {
-        return context.prisma.userTeam.findUnique({
+        return context.prisma.userTeamDetails.findUnique({
           where: { id: parent.dealerId },
         })
       },

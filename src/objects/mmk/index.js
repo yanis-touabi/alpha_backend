@@ -31,7 +31,7 @@ const MmkUserScore = objectType({
     t.field('userTeam', {
       type: 'UserTeamDetails',
       resolve: (parent, _, context) => {
-        return context.prisma.userTeamId.findUnique({
+        return context.prisma.userTeamDetails.findUnique({
           where: { id: parent.userTeamId || undefined },
         })
       },
@@ -257,7 +257,7 @@ const MmkRate = objectType({
     t.field('userTeam', {
       type: 'UserTeamDetails',
       resolve: (parent, _, context) => {
-        return context.prisma.UserTeam.findUnique({
+        return context.prisma.userTeamDetails.findUnique({
           where: { id: parent.userTeamId },
         })
       },
@@ -332,7 +332,7 @@ const DirectMmk = objectType({
     t.field('recipient', {
       type: 'UserTeamDetails',
       resolve: (parent, _, context) => {
-        return context.prisma.UserTeam.findUnique({
+        return context.prisma.userTeamDetails.findUnique({
           where: { id: parent.recipientId },
         })
       },
@@ -384,7 +384,7 @@ const NegotiateMmk = objectType({
     t.field('recipient', {
       type: 'UserTeamDetails',
       resolve: (parent, _, context) => {
-        return context.prisma.UserTeam.findUnique({
+        return context.prisma.userTeamDetails.findUnique({
           where: { id: parent.recipientId },
         })
       },
@@ -393,7 +393,7 @@ const NegotiateMmk = objectType({
     t.field('sender', {
       type: 'UserTeamDetails',
       resolve: (parent, _, context) => {
-        return context.prisma.UserTeam.findUnique({
+        return context.prisma.userTeamDetails.findUnique({
           where: { id: parent.senderId },
         })
       },
@@ -498,7 +498,7 @@ const MmkCorporateDeal = objectType({
     t.field('dealer', {
       type: 'UserTeamDetails', // Assuming you have a UserTeam object type defined
       resolve: (parent, _, context) => {
-        return context.prisma.UserTeam.findUnique({
+        return context.prisma.userTeamDetails.findUnique({
           where: { id: parent.dealerId },
         })
       },
@@ -611,7 +611,7 @@ const MmkBestMarketRate = objectType({
     t.field('userTeam', {
       type: 'UserTeamDetails',
       resolve: (parent, _, context) => {
-        return context.prisma.UserTeam.findUnique({
+        return context.prisma.userTeamDetails.findUnique({
           where: { id: parent.userTeamId },
         })
       },
@@ -670,7 +670,7 @@ const MmkLastQuotation = objectType({
     t.field('userTeam', {
       type: 'UserTeamDetails',
       resolve: (parent, _, context) => {
-        return context.prisma.userTeamId.findUnique({
+        return context.prisma.userTeamDetails.findUnique({
           where: {
             id: parent.userTeamId,
           },
@@ -799,7 +799,7 @@ const MmkQuotation = objectType({
     t.field('userTeam', {
       type: 'UserTeamDetails',
       resolve: (parent, _, context) => {
-        return context.prisma.UserTeam.findUnique({
+        return context.prisma.userTeamDetails.findUnique({
           where: { id: parent.userTeamId },
         })
       },
@@ -1028,7 +1028,7 @@ const MmkUserBlotter = objectType({
     t.field('sender', {
       type: 'UserTeamDetails',
       resolve: (parent, _, context) => {
-        return context.prisma.userTeamId.findUnique({
+        return context.prisma.userTeamDetails.findUnique({
           where: { id: parent.senderId },
         })
       },
@@ -1037,7 +1037,7 @@ const MmkUserBlotter = objectType({
     t.field('recipient', {
       type: 'UserTeamDetails',
       resolve: (parent, _, context) => {
-        return context.prisma.userTeamId.findUnique({
+        return context.prisma.userTeamDetails.findUnique({
           where: { id: parent.recipientId },
         })
       },
@@ -1088,7 +1088,7 @@ const MmkFullUserDynamicView = objectType({
     t.field('userTeam', {
       type: 'UserTeamDetails',
       resolve: (parent, _, context) => {
-        return context.prisma.UserTeam.findUnique({
+        return context.prisma.userTeamDetails.findUnique({
           where: { id: parent.usId },
         })
       },
@@ -1237,7 +1237,7 @@ const MmkDynamicRate = objectType({
     t.field('userTeam', {
       type: 'UserTeamDetails',
       resolve: (parent, _, context) => {
-        return context.prisma.UserTeam.findUnique({
+        return context.prisma.userTeamDetails.findUnique({
           where: { id: parent.usId },
         })
       },
@@ -1286,7 +1286,7 @@ const MmkRank = objectType({
     t.field('userTeam', {
       type: 'UserTeamDetails',
       resolve: (parent, _, context) => {
-        return context.prisma.UserTeam.findUnique({
+        return context.prisma.userTeamDetails.findUnique({
           where: { id: parent.userTeamId },
         })
       },

@@ -35,7 +35,7 @@ const Mutation = extendType({
             code: args.code,
           },
         })
-        let v = await context.prisma.userSession.create({
+        let v = await context.prisma.userTeam.create({
           data: {
             sessionId: a.id,
             userId: args.id,
@@ -77,7 +77,7 @@ const Query = extendType({
         id: intArg(),
       },
       resolve: (_, args, context) => {
-        return context.prisma.userSession.findMany({
+        return context.prisma.userTeam.findMany({
           where: {
             sessionId: args.id,
           },
@@ -97,7 +97,7 @@ const Query = extendType({
       type: 'UserTeamDetails',
       resolve: async (_, args, context) => {
         const user = getUserId(context)
-        const value = await context.prisma.userSession.findUnique({
+        const value = await context.prisma.userTeam.findUnique({
           where: {
             id: user,
           },
@@ -312,7 +312,7 @@ const Query = extendType({
       type: 'UserTeamDetails',
       resolve: async (_, args, context) => {
         const user = getUser(context)
-        const value = await context.prisma.userSession.findMany({
+        const value = await context.prisma.userTeam.findMany({
           where: {
             userId: user.id,
           },

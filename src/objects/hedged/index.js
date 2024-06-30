@@ -48,8 +48,8 @@ const LoadHedge = objectType({
     t.field('recipient', {
       type: 'UserTeamDetails',
       resolve: (parent, _, context) => {
-        return context.prisma.UserTeam.findUnique({
-          where: { id: parent.recipient },
+        return context.prisma.userTeamDetails.findUnique({
+          where: { id: parent.recipientId },
         })
       },
     })
@@ -57,8 +57,8 @@ const LoadHedge = objectType({
     t.field('sender', {
       type: 'UserTeamDetails',
       resolve: (parent, _, context) => {
-        return context.prisma.UserTeam.findUnique({
-          where: { id: parent.sender },
+        return context.prisma.userTeamDetails.findUnique({
+          where: { id: parent.senderId },
         })
       },
     })

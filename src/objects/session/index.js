@@ -1,5 +1,6 @@
 const dayjs = require('dayjs')
 const { objectType, enumType, unionType, list } = require('nexus')
+const { DateTime } = require('../../utils/types')
 
 /**
  * Represents a super user in the system.
@@ -57,7 +58,7 @@ const User = objectType({
     t.nonNull.list.nonNull.field('userTeam', {
       type: 'UserTeamDetails',
       resolve: (parent, _, context) => {
-        return context.prisma.userTeam.findMany({
+        return context.prisma.userTeamDetails.findMany({
           where: { userId: parent.id || undefined },
         })
       },
@@ -193,6 +194,26 @@ const Admin = objectType({
   },
 })
 
+const TeamInfo = objectType({
+  name: 'TeamInfo',
+  definition(t) {
+    t.nonNull.int('id')
+    t.int('nbrUser')
+    t.string('name')
+    t.int('sessionId')
+
+    t.nonNull.field('session', {
+      type: 'Session',
+      resolve: (parent, _, context) => {
+        //
+        return context.prisma.session.findFirst({
+          where: { id: parent.sessionId },
+        })
+      },
+    })
+  },
+})
+
 /**
  * Represents a User Session in GraphQL.
  * @typedef {object} UserTeamDetails
@@ -213,6 +234,13 @@ const UserTeamDetails = objectType({
   definition(t) {
     t.nonNull.int('id')
     t.int('userId')
+    t.string('fullname')
+    t.string('email')
+    t.boolean('baned')
+    t.boolean('role')
+    // t.field("created", type:{DateTime})
+    // t.field("lastLogin")
+    t.int('teamId')
     t.boolean('isLoggedIn')
     t.boolean('login')
     t.nonNull.field('session', {
@@ -648,7 +676,7 @@ const Session = objectType({
     t.nonNull.list.nonNull.field('users', {
       type: 'UserTeamDetails',
       resolve: (parent, _, context) => {
-        return context.prisma.userTeam.findMany({
+        return context.prisma.userTeamDetails.findMany({
           where: { sessionId: parent.id || undefined },
         })
       },
@@ -1235,10 +1263,6 @@ const Team = objectType({
     t.nonNull.int('id')
     t.string('name')
     t.int('sessionId')
-    t.boolean('isLoggedIn')
-    t.boolean('login')
-    t.boolean('isBanned')
-    t.field('date', { type: 'DateTime' })
 
     t.field('session', {
       type: 'Session',
@@ -1258,6 +1282,10 @@ const UserTeam = objectType({
     t.nonNull.int('id')
     t.int('userId')
     t.int('teamId')
+    t.boolean('isLoggedIn')
+    t.boolean('login')
+    t.boolean('isBanned')
+    t.field('date', { type: 'DateTime' })
 
     t.nonNull.field('user', {
       type: 'User',
@@ -1276,6 +1304,18 @@ const UserTeam = objectType({
         })
       },
     })
+  },
+})
+
+const UserTeamPrivilege = objectType({
+  name: 'UserTeamPrivilege',
+  definition(t) {
+    t.nonNull.int('id')
+    t.int('marketId')
+    t.int('userTeamId')
+    t.boolean('canDirect')
+    t.boolean('canNegotiate')
+    t.boolean('canCorporate')
   },
 })
 
@@ -1328,4 +1368,6 @@ module.exports = {
   SessionCurrency,
   Team,
   UserTeamDetails,
+  TeamInfo,
+  UserTeamPrivilege,
 }

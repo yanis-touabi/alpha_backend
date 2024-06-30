@@ -37,7 +37,7 @@ const Mutation = extendType({
             sessionCurrencyId: data.sessionCurrencyId,
             buy: data.buy,
             sell: data.sell,
-            userSessionId: user,
+            userTeamId: user,
           },
         })
 
@@ -97,7 +97,7 @@ const Query = extendType({
         const userId = getUserId(context)
         const value = await context.prisma.spotMarketRate.findMany({
           where: {
-            userSessionId: userId,
+            userTeamId: userId,
           },
         })
         return value
@@ -115,7 +115,7 @@ const Query = extendType({
         const userId = getUserId(context)
         const item = await context.prisma.spotRank.findFirst({
           where: {
-            userSessionId: userId,
+            userTeamId: userId,
           },
           select: {
             rank: true,
@@ -138,7 +138,7 @@ const Query = extendType({
         if (userId) {
           const item = await context.prisma.spotUserScore.findMany({
             where: {
-              userSessionId: userId,
+              userTeamId: userId,
             },
           })
           return item
@@ -160,7 +160,7 @@ const Query = extendType({
         if (userId) {
           const item = await context.prisma.spotPosition.findMany({
             where: {
-              userSessionId: userId,
+              userTeamId: userId,
             },
           })
           return item
@@ -186,7 +186,7 @@ const Query = extendType({
         const userId = getUserId(context)
         const item = await context.prisma.spotPosition.findFirst({
           where: {
-            userSessionId: userId,
+            userTeamId: userId,
             sessionCurrencyId: args.sessionCurrencyId,
           },
         })
@@ -197,7 +197,7 @@ const Query = extendType({
     /**
      * Retrieves a list of spot market rates for a specific user session ID.
      * @param {object} args - The input arguments for retrieving spot market rates.
-     * @param {number} args.userSessionId - The ID of the user session.
+     * @param {number} args.userTeamId - The ID of the user session.
      * @returns {SpotMarketRate[]} List of spot market rates for the specified user session ID.
      * @memberOf SpotRate
      * @name loadSpotUserRateById
@@ -206,13 +206,13 @@ const Query = extendType({
     t.nonNull.list.nonNull.field('loadSpotUserRateById', {
       type: 'SpotMarketRate',
       args: {
-        userSessionId: intArg(),
+        userTeamId: intArg(),
       },
       resolve: async (_, args, context) => {
         const session = getSession(context)
         const value = await context.prisma.spotLastQuotation.findMany({
           where: {
-            userSessionId: args.userSessionId,
+            userTeamId: args.userTeamId,
             sessionId: session.id,
           },
         })
@@ -247,7 +247,7 @@ const Query = extendType({
             sessionId: session.id,
             sessionCurrencyId: args.sessionCurrencyId,
             NOT: {
-              userSessionId: userId,
+              userTeamId: userId,
             },
           },
         })
