@@ -20,6 +20,25 @@ const Mutation = extendType({
         sessionId: nonNull(intArg()),
       },
       resolve: async (_, args, context) => {
+        // get the session info from the sessionId
+        const session = await context.prisma.session.findUnique({
+          where: {
+            id: sessionId,
+          },
+        })
+
+        // check if the team already exist or not
+        const isTeamExist = await context.prisma.team.findFirst({
+          where: {
+            name: args.name,
+            sessionId: args.sessionId,
+          },
+        })
+
+        if (isTeamExist) {
+          return new GraphQLError('team already exist')
+        }
+
         // create the team
         const team = await context.prisma.team.create({
           data: {
@@ -34,6 +53,14 @@ const Mutation = extendType({
 
         // create the user inside the team with their priviliges
         const users = args.data
+
+        const nbrUsers = len(users)
+
+        if (nbrUsers > session.numComp) {
+          return new GraphQLError(
+            'number of users is greater than the number of user that the session allow',
+          )
+        }
 
         const list_userTeam = await Promise.all(
           users.map(async (user) => {
@@ -54,11 +81,9 @@ const Mutation = extendType({
           const userPrivilege = {
             marketId: user.data.marketId,
             userTeamId: list_userTeam[index],
-            canDirect: user.data.isAll ? true : user.data.canDirectAndNegotiate,
-            canNegotiate: user.data.isAll
-              ? true
-              : user.data.canDirectAndNegotiate,
-            canCorporate: user.data.isAll ? true : user.data.canCorporate,
+            canDirect: user.data.canDirectAndNegotiate,
+            canNegotiate: user.data.canDirectAndNegotiate,
+            canCorporate: user.data.canCorporate,
           }
 
           userPrivileges.push(userPrivilege)
@@ -71,7 +96,7 @@ const Mutation = extendType({
         return team
       },
     })
-    t.list.field('addUsersTeam', {
+    t.list.field('addUsersInTeam', {
       type: 'UserTeam',
       args: {
         data: nonNull(
@@ -80,6 +105,7 @@ const Mutation = extendType({
           }),
         ),
         teamId: nonNull(intArg()),
+        sessionId: nonNull(intArg()),
       },
       resolve: async (_, args, context) => {
         // add users inside an existing team
@@ -98,19 +124,15 @@ const Mutation = extendType({
           }),
         )
 
-        console.log('list_userTeam', list_userTeam)
-
         let userPrivileges = []
 
         await users.map(async (user, index) => {
           const userPrivilege = {
             marketId: user.data.marketId,
             userTeamId: list_userTeam[index],
-            canDirect: user.data.isAll ? true : user.data.canDirectAndNegotiate,
-            canNegotiate: user.data.isAll
-              ? true
-              : user.data.canDirectAndNegotiate,
-            canCorporate: user.data.isAll ? true : user.data.canCorporate,
+            canDirect: user.data.canDirectAndNegotiate,
+            canNegotiate: user.data.canDirectAndNegotiate,
+            canCorporate: user.data.canCorporate,
           }
 
           userPrivileges.push(userPrivilege)
@@ -130,9 +152,78 @@ const Mutation = extendType({
           },
         })
 
-        console.log('userTeam', userTeam)
-
         return userTeam
+      },
+    })
+    t.field('updateUserTeam', {
+      type: 'UserTeam',
+      args: {
+        data: nonNull(
+          arg({
+            type: 'UserTeamInput',
+          }),
+        ),
+        teamId: nonNull(intArg()),
+        sessionId: nonNull(intArg()),
+      },
+      resolve: async (_, args, context) => {
+        const userTeam = await context.prisma.userTeam.findFirst({
+          data: {
+            teamId: args.teamId,
+            userId: user.userId,
+          },
+        })
+
+        if (!userTeam) {
+          return new GraphQLError('user or team not found')
+        }
+
+        const updateUserPrivilege = await context.prisma.userPrivilege.update({
+          data: {
+            marketId: user.data.marketId,
+            canDirect: user.data.canDirectAndNegotiate,
+            canNegotiate: user.data.canDirectAndNegotiate,
+            canCorporate: user.data.canCorporate,
+          },
+          where: {
+            userTeamId: userTeam.id,
+          },
+          include: {
+            market: true,
+            userTeam: true,
+          },
+        })
+
+        return updateUserPrivilege
+      },
+    })
+    t.field('deleteUserTeam', {
+      type: 'UserTeam',
+      args: {
+        userId: nonNull(intArg()),
+        teamId: nonNull(intArg()),
+      },
+      resolve: async (_, args, context) => {
+        const userTeam = await context.prisma.userTeam.findFirst({
+          where: {
+            userId: args.userId,
+            teamId: args.teamId,
+          },
+        })
+
+        if (!userTeam) {
+          return new GraphQLError('user team does not exist')
+        }
+
+        if (userTeam.isLoggedIn) {
+          return new GraphQLError('can not delete a user that is loggedIn')
+        } else {
+          return context.prisma.userTeam.delete({
+            where: {
+              id: userTeamId,
+            },
+          })
+        }
       },
     })
   },
@@ -141,8 +232,62 @@ const Mutation = extendType({
 const Query = extendType({
   type: 'Query',
   definition(t) {
+    t.nonNull.list.nonNull.field('loadUserDefaultTeam', {
+      type: 'UserTeam',
+      args: {
+        sessionId: nonNull(intArg()),
+      },
+      resolve: async (_, args, context) => {
+        // get the session from the sessionId
+        const session = await context.prisma.session.findUnique({
+          where: {
+            id: args.sessionId,
+          },
+        })
+
+        // get the default team of the session
+        const team = await context.prisma.team.findUnique({
+          where: {
+            name_sessionId: {
+              name: session.name,
+              sessionId: session.id,
+            },
+          },
+        })
+
+        // get the users that are in the default team inside the session
+        const users = await context.prisma.userTeam.findMany({
+          where: {
+            teamId: team.id,
+          },
+          include: {
+            user: true,
+          },
+        })
+
+        return users
+      },
+    })
+    t.nonNull.list.nonNull.field('loadUserTeam', {
+      type: 'UserTeam',
+      args: {
+        teamId: nonNull(intArg()),
+      },
+      resolve: async (_, args, context) => {
+        // get the users that are in the default team inside the session
+        return await context.prisma.userTeam.findMany({
+          where: {
+            teamId: team.id,
+          },
+          include: {
+            team: true,
+            user: true,
+          },
+        })
+      },
+    })
     t.nonNull.list.nonNull.field('loadTeams', {
-      type: 'SpotMarketRate',
+      type: 'TeamInfo',
       args: {
         sessionId: nonNull(intArg()),
       },

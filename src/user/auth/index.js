@@ -694,18 +694,24 @@ const Mutation = extendType({
         if (!passwordValid) {
           return new GraphQLError('Invalid password')
         }
-        let userTeam = await context.prisma.userTeamDetails.findFirst({
+
+        // get the default team from the session
+        const team = await context.prisma.team.findFirst({
           where: {
+            name: sessionId.name,
             sessionId: sessionId.id,
-            userId: user.id,
-          },
-          include: {
-            user: true,
-            session: true,
           },
         })
+
+        let userTeam = await context.prisma.userTeamDetails.findFirst({
+          where: {
+            teamId: team.id,
+            userId: user.id,
+          },
+        })
+
         if (!userTeam) {
-          const { _count } = await context.prisma.userTeamDetails.aggregate({
+          const { _count } = await context.prisma.userTeam.aggregate({
             where: {
               sessionId: sessionId.id,
             },
@@ -716,17 +722,34 @@ const Mutation = extendType({
           if (_count._all >= sessionId.numComp) {
             return new GraphQLError(`The Session Reachs Max Competitors`)
           }
+          // insert the user to the default team of the session
           userTeam = await context.prisma.userTeam.create({
             data: {
-              sessionId: sessionId.id,
+              teamId: team.id,
               userId: user.id,
             },
             include: {
               user: true,
-              session: true,
+              team: true,
             },
           })
         }
+
+        userTeam = await context.prisma.userTeam.update({
+          data: {
+            isLoggedIn: true,
+            login: true,
+          },
+          where: {
+            userId_teamId: {
+              userId: user.id,
+              teamId: team.id,
+            },
+          },
+          include: {
+            user: true,
+          },
+        })
 
         const tokenId = await context.req.headers['token-id']
 
@@ -737,6 +760,8 @@ const Mutation = extendType({
             },
           })
         }
+
+        userTeam = { ...userTeam, session: sessionId }
 
         const value = await handeleSigin(userTeam, context.prisma)
         // context.prisma.socketToken.delete({
@@ -896,40 +921,45 @@ const Mutation = extendType({
         if (!passwordValid) {
           return new GraphQLError('Invalid password')
         }
-        let userTeam = await context.prisma.userTeam.findFirst({
+
+        // get the default team from the session
+        const team = await context.prisma.team.findFirst({
           where: {
-            team: {
-              sessionId: sessionId.id,
-            },
-            userId: user.id,
-          },
-          include: {
-            user: true,
+            name: sessionId.name,
+            sessionId: sessionId.id,
           },
         })
+
+        let userTeam = await context.prisma.userTeamDetails.findFirst({
+          where: {
+            teamId: team.id,
+            userId: user.id,
+          },
+        })
+
         if (userTeam?.isLoggedIn) {
           return new GraphQLError('User already logged in')
         }
         if (!userTeam) {
-          const { _count } = await context.prisma.userTeam.aggregate({
+          const teamInfo = await context.prisma.teamInfo.findFirst({
             where: {
               sessionId: sessionId.id,
             },
-            _count: {
-              _all: true,
-            },
           })
-          if (_count._all >= sessionId.numComp) {
+
+          if (teamInfo?.nbrUser >= sessionId.numComp) {
             return new GraphQLError(`The Session Reachs Max Competitors`)
           }
+
+          // insert the user to the default team of the session
           userTeam = await context.prisma.userTeam.create({
             data: {
-              sessionId: sessionId.id,
               userId: user.id,
+              teamId: team.id,
             },
             include: {
               user: true,
-              session: true,
+              team: true,
             },
           })
           initGame({
@@ -961,13 +991,24 @@ const Mutation = extendType({
               id: id,
             },
             include: {
-              session: true,
+              team: true,
               user: true,
             },
           })
+
+          // get the session info from the team
+          const session = await context.prisma.session.findUnique({
+            where: {
+              id: userteam.team.sessionId,
+            },
+          })
+
           if (!user) {
             return new GraphQLError('Somthing wrong please login')
           }
+
+          userTeam = { ...userTeam, session: session }
+
           const value = await handeleSigin(user, context.prisma)
           // await context.prisma.socketToken
           //   .findUnique({

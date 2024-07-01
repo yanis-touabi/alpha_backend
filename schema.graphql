@@ -1199,7 +1199,7 @@ type Mutation {
   addUserFwdRate(buy: Float!, cvDeposit: Float!, cvLoan: Float!, sell: Float!, sessionCurrencyId: Int!, tenorId: Int!, vDeposit: Float!, vLoan: Float!): FwdRate
   addUserMmkRate(currencyId: Int!, deposit: Float!, loan: Float!, tenorId: Int!): MmkRate
   addUserSpotRate(data: RateInput!): SpotMarketRate!
-  addUsersTeam(data: [UserTeamInput]!, teamId: Int!): [UserTeam]
+  addUsersInTeam(data: [UserTeamInput]!, sessionId: Int!, teamId: Int!): [UserTeam]
   closeSession(data: CloseSessionRate!, id: Int!): SessionCloseRate!
   createAdmin(data: AdminCreateInput!): UserAdmin!
   createChat(msg: String, recipientId: Int!): Chat!
@@ -1211,6 +1211,7 @@ type Mutation {
   createSpotCorporate(amount: Int!, sessionCurrencyId: Int!, sessionId: Int!, type: Boolean!): SpotBestDealers
   createTeam(data: [UserTeamInput]!, name: String!, sessionId: Int!): Team!
   createUserSession(code: String!, id: Int!, session: String!): UserTeamDetails!
+  deleteUserTeam(teamId: Int!, userId: Int!): UserTeam
   heartbreak: Boolean
   isClosedSession(id: Int!): SessionConfig!
   loadSessionById: Session
@@ -1232,6 +1233,7 @@ type Mutation {
   updateSessionCurrency(baseCurrencyId: Int!, cid: Int!, sid: Int!, value: Float!): SessionRate!
   updateSpread(sid: Int!, value: Int!): Spread!
   updateUser(data: UserCreateInput!): AuthPayload
+  updateUserTeam(data: UserTeamInput!, sessionId: Int!, teamId: Int!): UserTeam
 }
 
 type NegotiateForward {
@@ -1379,7 +1381,7 @@ type Query {
   loadMmkUserDirect(action: Boolean): [MmkBlotter]
   loadMmkUserRank: Int
   loadMmkUserRate(currencyId: Int): [MmkMarketRate!]!
-  loadMmkUserRateById(userSessionId: Int): [MmkMarketRate!]!
+  loadMmkUserRateById(userTeamId: Int): [MmkMarketRate!]!
   loadMySession: Session
   loadMySessions: [UserTeamDetails!]!
   loadSession(id: Int): Session
@@ -1398,9 +1400,10 @@ type Query {
   loadSpotUserDirect(action: Boolean): [SpotBlotter]
   loadSpotUserRank: Int
   loadSpotUserRate: [SpotMarketRate!]!
-  loadSpotUserRateById(userSessionId: Int): [SpotMarketRate!]!
+  loadSpotUserRateById(userTeamId: Int): [SpotMarketRate!]!
   loadSpotUserScore: [SpotUserScore!]!
-  loadTeams(sessionId: Int!): [SpotMarketRate!]!
+  loadTeams(sessionId: Int!): [TeamInfo!]!
+  loadUserDefaultTeam(sessionId: Int!): [UserTeam!]!
   loadUserFwdPosition: [FwdPosition!]!
   loadUserFwdPositionByTenor(sessionCurrencyId: Int!, tenorId: Int!): [FwdPosition!]!
   loadUserMmkPosition: [MmkPosition!]!
@@ -1410,6 +1413,7 @@ type Query {
   loadUserNegotiateSpot: [NegotiateSpot]
   loadUserSpotPosition: [SpotPosition!]!
   loadUserSpotPositionByCurrency(sessionCurrencyId: Int): SpotPosition
+  loadUserTeam(teamId: Int!): [UserTeam!]!
   me: UserTeamDetails
   meAdmin: UserAdminWithType
   rateBySession(currencyId: Int, id: Int, marketId: Int, tenorId: Int): [MarketRateType!]!
@@ -1467,7 +1471,6 @@ type Session {
   startedPos: Int
   starting: DateTime
   userTeamId: Int
-  users: [UserTeamDetails!]!
 }
 
 type SessionCloseRate {
@@ -1980,22 +1983,18 @@ input TableFieldsInput {
 }
 
 type Team {
-  date: DateTime
   id: Int!
-  isBanned: Boolean
-  isLoggedIn: Boolean
-  login: Boolean
   name: String
   session: Session
   sessionId: Int
 }
 
 type TeamInfo {
-  id: Int!
   name: String
   nbrUser: Int
   session: Session!
   sessionId: Int
+  teamId: Int!
 }
 
 type Tenor {
@@ -2065,12 +2064,15 @@ input UserCreateInput {
 input UserPrivilegesInput {
   canCorporate: Boolean
   canDirectAndNegotiate: Boolean
-  isAll: Boolean
   marketId: Int!
 }
 
 type UserTeam {
+  date: DateTime
   id: Int!
+  isBanned: Boolean
+  isLoggedIn: Boolean
+  login: Boolean
   team: Team!
   teamId: Int
   user: User!
@@ -2079,29 +2081,16 @@ type UserTeam {
 
 type UserTeamDetails {
   baned: Boolean
-  directForward: [DirectForward!]!
-  directMmk: [DirectMmk!]!
-  directSpot: [DirectSpot!]!
   email: String
   fullname: String
-  fwdBlotter: [FwdBlotter!]!
   id: Int!
   isLoggedIn: Boolean
   login: Boolean
-  mmkBlotter: [MmkBlotter!]!
-  mmkRate: [MmkRate!]!
-  negotiateForward: [NegotiateForward!]!
-  negotiateMmk: [NegotiateMmk!]!
-  negotiateSpot: [NegotiateSpot!]!
-  rankSpot: Int!
-  rate: [SpotMarketRate!]!
   role: Boolean
-  session: Session!
-  spotBlotter: [SpotBlotter!]!
+  session: Session
   teamId: Int
-  user: User!
+  user: User
   userId: Int
-  userSpotRate: [SpotMarketRate!]!
 }
 
 input UserTeamInput {
@@ -2112,5 +2101,14 @@ input UserTeamInput {
 type UserTeamLogin {
   id: String!
   markets: [MarketSession]
+  userTeamId: Int
+}
+
+type UserTeamPrivilege {
+  canCorporate: Boolean
+  canDirect: Boolean
+  canNegotiate: Boolean
+  id: Int!
+  marketId: Int
   userTeamId: Int
 }

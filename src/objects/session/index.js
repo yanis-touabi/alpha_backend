@@ -197,7 +197,7 @@ const Admin = objectType({
 const TeamInfo = objectType({
   name: 'TeamInfo',
   definition(t) {
-    t.nonNull.int('id')
+    t.nonNull.int('teamId')
     t.int('nbrUser')
     t.string('name')
     t.int('sessionId')
@@ -238,12 +238,10 @@ const UserTeamDetails = objectType({
     t.string('email')
     t.boolean('baned')
     t.boolean('role')
-    // t.field("created", type:{DateTime})
-    // t.field("lastLogin")
     t.int('teamId')
     t.boolean('isLoggedIn')
     t.boolean('login')
-    t.nonNull.field('session', {
+    t.field('session', {
       type: 'Session',
       resolve: (parent, _, context) => {
         //
@@ -252,7 +250,7 @@ const UserTeamDetails = objectType({
         })
       },
     })
-    t.nonNull.field('user', {
+    t.field('user', {
       type: 'User',
       resolve: (parent, _, context) => {
         return context.prisma.user.findFirst({
@@ -260,188 +258,188 @@ const UserTeamDetails = objectType({
         })
       },
     })
-    t.nonNull.list.nonNull.field('rate', {
-      type: 'SpotMarketRate',
-      resolve: (parent, _, context) => {
-        return context.prisma.spotMarketRate.findMany({
-          where: {
-            userTeamId: parent.id,
-          },
-        })
-      },
-    })
-    t.nonNull.list.nonNull.field('userSpotRate', {
-      type: 'SpotMarketRate',
-      resolve: (parent, _, context) => {
-        return context.prisma.spotLastQuotation.findMany({
-          where: {
-            userTeamId: parent.id,
-          },
-        })
-      },
-    })
-    t.nonNull.list.nonNull.field('spotBlotter', {
-      type: 'SpotBlotter',
-      resolve: (parent, _, context) => {
-        return context.prisma.spotBlotter.findMany({
-          where: {
-            OR: [
-              {
-                senderId: parent.id,
-              },
-              {
-                recipientId: parent.id,
-              },
-            ],
-          },
-          orderBy: {
-            id: 'asc',
-          },
-        })
-      },
-    })
-    t.nonNull.list.nonNull.field('mmkBlotter', {
-      type: 'MmkBlotter',
-      resolve: (parent, _, context) => {
-        return context.prisma.mmkBlotter.findMany({
-          where: {
-            OR: [
-              {
-                senderId: parent.id,
-              },
-              {
-                recipientId: parent.id,
-              },
-            ],
-          },
-          orderBy: {
-            id: 'asc',
-          },
-        })
-      },
-    })
-    t.nonNull.list.nonNull.field('fwdBlotter', {
-      type: 'FwdBlotter',
-      resolve: (parent, _, context) => {
-        return context.prisma.fwdBlotter.findMany({
-          where: {
-            OR: [
-              {
-                senderId: parent.id,
-              },
-              {
-                recipientId: parent.id,
-              },
-            ],
-          },
-          orderBy: {
-            id: 'asc',
-          },
-        })
-      },
-    })
-    t.nonNull.int('rankSpot', {
-      resolve: async (parent, _, context) => {
-        const rank = await context.prisma.spotRank.findFirst({
-          where: {
-            userTeamId: parent.id,
-          },
-        })
-        return rank?.rank ?? 0
-      },
-    })
+    // t.nonNull.list.nonNull.field('rate', {
+    //   type: 'SpotMarketRate',
+    //   resolve: (parent, _, context) => {
+    //     return context.prisma.spotMarketRate.findMany({
+    //       where: {
+    //         userTeamId: parent.id,
+    //       },
+    //     })
+    //   },
+    // })
+    // t.nonNull.list.nonNull.field('userSpotRate', {
+    //   type: 'SpotMarketRate',
+    //   resolve: (parent, _, context) => {
+    //     return context.prisma.spotLastQuotation.findMany({
+    //       where: {
+    //         userTeamId: parent.id,
+    //       },
+    //     })
+    //   },
+    // })
+    // t.nonNull.list.nonNull.field('spotBlotter', {
+    //   type: 'SpotBlotter',
+    //   resolve: (parent, _, context) => {
+    //     return context.prisma.spotBlotter.findMany({
+    //       where: {
+    //         OR: [
+    //           {
+    //             senderId: parent.id,
+    //           },
+    //           {
+    //             recipientId: parent.id,
+    //           },
+    //         ],
+    //       },
+    //       orderBy: {
+    //         id: 'asc',
+    //       },
+    //     })
+    //   },
+    // })
+    // t.nonNull.list.nonNull.field('mmkBlotter', {
+    //   type: 'MmkBlotter',
+    //   resolve: (parent, _, context) => {
+    //     return context.prisma.mmkBlotter.findMany({
+    //       where: {
+    //         OR: [
+    //           {
+    //             senderId: parent.id,
+    //           },
+    //           {
+    //             recipientId: parent.id,
+    //           },
+    //         ],
+    //       },
+    //       orderBy: {
+    //         id: 'asc',
+    //       },
+    //     })
+    //   },
+    // })
+    // t.nonNull.list.nonNull.field('fwdBlotter', {
+    //   type: 'FwdBlotter',
+    //   resolve: (parent, _, context) => {
+    //     return context.prisma.fwdBlotter.findMany({
+    //       where: {
+    //         OR: [
+    //           {
+    //             senderId: parent.id,
+    //           },
+    //           {
+    //             recipientId: parent.id,
+    //           },
+    //         ],
+    //       },
+    //       orderBy: {
+    //         id: 'asc',
+    //       },
+    //     })
+    //   },
+    // })
+    // t.nonNull.int('rankSpot', {
+    //   resolve: async (parent, _, context) => {
+    //     const rank = await context.prisma.spotRank.findFirst({
+    //       where: {
+    //         userTeamId: parent.id,
+    //       },
+    //     })
+    //     return rank?.rank ?? 0
+    //   },
+    // })
 
-    t.nonNull.list.nonNull.field('mmkRate', {
-      type: 'MmkRate',
-      resolve: (parent, _, context) => {
-        return context.prisma.mmkRate.findMany({
-          where: {
-            userTeamId: parent.id,
-          },
-        })
-      },
-    })
-    t.nonNull.list.nonNull.field('directForward', {
-      type: 'DirectForward',
-      resolve: (parent, _, context) => {
-        return context.prisma.directForward.findMany({
-          where: {
-            recipientId: parent.id,
-          },
-        })
-      },
-    })
-    t.nonNull.list.nonNull.field('directSpot', {
-      type: 'DirectSpot',
-      resolve: (parent, _, context) => {
-        return context.prisma.directSpot.findMany({
-          where: {
-            userTeamId: parent.id,
-          },
-        })
-      },
-    })
-    t.nonNull.list.nonNull.field('directMmk', {
-      type: 'DirectMmk',
-      resolve: (parent, _, context) => {
-        return context.prisma.directMmk.findMany({
-          where: {
-            userTeamId: parent.id,
-          },
-        })
-      },
-    })
-    t.nonNull.list.nonNull.field('negotiateForward', {
-      type: 'NegotiateForward',
-      resolve: (parent, _, context) => {
-        return context.prisma.negotiateForward.findMany({
-          where: {
-            OR: [
-              {
-                recipientId: parent.id,
-              },
-              {
-                senderId: parent.id,
-              },
-            ],
-          },
-        })
-      },
-    })
-    t.nonNull.list.nonNull.field('negotiateSpot', {
-      type: 'NegotiateSpot',
-      resolve: (parent, _, context) => {
-        return context.prisma.negotiateSpot.findMany({
-          where: {
-            OR: [
-              {
-                recipientId: parent.id,
-              },
-              {
-                senderId: parent.id,
-              },
-            ],
-          },
-        })
-      },
-    })
-    t.nonNull.list.nonNull.field('negotiateMmk', {
-      type: 'NegotiateMmk',
-      resolve: (parent, _, context) => {
-        return context.prisma.negotiateMmk.findMany({
-          where: {
-            OR: [
-              {
-                recipientId: parent.id,
-              },
-              {
-                senderId: parent.id,
-              },
-            ],
-          },
-        })
-      },
-    })
+    // t.nonNull.list.nonNull.field('mmkRate', {
+    //   type: 'MmkRate',
+    //   resolve: (parent, _, context) => {
+    //     return context.prisma.mmkRate.findMany({
+    //       where: {
+    //         userTeamId: parent.id,
+    //       },
+    //     })
+    //   },
+    // })
+    // t.nonNull.list.nonNull.field('directForward', {
+    //   type: 'DirectForward',
+    //   resolve: (parent, _, context) => {
+    //     return context.prisma.directForward.findMany({
+    //       where: {
+    //         recipientId: parent.id,
+    //       },
+    //     })
+    //   },
+    // })
+    // t.nonNull.list.nonNull.field('directSpot', {
+    //   type: 'DirectSpot',
+    //   resolve: (parent, _, context) => {
+    //     return context.prisma.directSpot.findMany({
+    //       where: {
+    //         userTeamId: parent.id,
+    //       },
+    //     })
+    //   },
+    // })
+    // t.nonNull.list.nonNull.field('directMmk', {
+    //   type: 'DirectMmk',
+    //   resolve: (parent, _, context) => {
+    //     return context.prisma.directMmk.findMany({
+    //       where: {
+    //         userTeamId: parent.id,
+    //       },
+    //     })
+    //   },
+    // })
+    // t.nonNull.list.nonNull.field('negotiateForward', {
+    //   type: 'NegotiateForward',
+    //   resolve: (parent, _, context) => {
+    //     return context.prisma.negotiateForward.findMany({
+    //       where: {
+    //         OR: [
+    //           {
+    //             recipientId: parent.id,
+    //           },
+    //           {
+    //             senderId: parent.id,
+    //           },
+    //         ],
+    //       },
+    //     })
+    //   },
+    // })
+    // t.nonNull.list.nonNull.field('negotiateSpot', {
+    //   type: 'NegotiateSpot',
+    //   resolve: (parent, _, context) => {
+    //     return context.prisma.negotiateSpot.findMany({
+    //       where: {
+    //         OR: [
+    //           {
+    //             recipientId: parent.id,
+    //           },
+    //           {
+    //             senderId: parent.id,
+    //           },
+    //         ],
+    //       },
+    //     })
+    //   },
+    // })
+    // t.nonNull.list.nonNull.field('negotiateMmk', {
+    //   type: 'NegotiateMmk',
+    //   resolve: (parent, _, context) => {
+    //     return context.prisma.negotiateMmk.findMany({
+    //       where: {
+    //         OR: [
+    //           {
+    //             recipientId: parent.id,
+    //           },
+    //           {
+    //             senderId: parent.id,
+    //           },
+    //         ],
+    //       },
+    //     })
+    //   },
+    // })
   },
 })
 const SpotTrader = objectType({
@@ -673,14 +671,14 @@ const Session = objectType({
         return value
       },
     })
-    t.nonNull.list.nonNull.field('users', {
-      type: 'UserTeamDetails',
-      resolve: (parent, _, context) => {
-        return context.prisma.userTeamDetails.findMany({
-          where: { sessionId: parent.id || undefined },
-        })
-      },
-    })
+    // t.nonNull.list.nonNull.field('users', {
+    //   type: 'UserTeamDetails',
+    //   resolve: (parent, _, context) => {
+    //     return context.prisma.userTeamDetails.findMany({
+    //       where: { sessionId: parent.id || undefined },
+    //     })
+    //   },
+    // })
     t.nonNull.list.nonNull.field('responsible', {
       type: 'AdminSession',
       resolve: (parent, _, context) => {

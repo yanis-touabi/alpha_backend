@@ -191,6 +191,19 @@ const Mutation = extendType({
             return new GraphQLError('Could not create the admin Session')
           }
 
+          // create a default team for the new session session created
+          // name of the team will have a convention like (sessionName_team)
+          const team = await context.prisma.team.create({
+            data: {
+              name: sessionCreated.name,
+              sessionId: sessionCreated.id,
+            },
+          })
+
+          if (!team) {
+            return new GraphQLError('default team of the session not created')
+          }
+
           return sessionCreated
         } catch (e) {
           return new GraphQLError(e)

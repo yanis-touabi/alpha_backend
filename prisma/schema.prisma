@@ -115,6 +115,8 @@ model Team {
 
   session  Session    @relation(fields: [sessionId], references: [id])
   userTeam UserTeam[]
+
+  @@unique([name, sessionId])
 }
 
 model UserTeam {
@@ -848,7 +850,7 @@ view UserTeamDetails {
   isBanned     Boolean
   creationDate DateTime
 
-  @@unique([teamId, userId])
+  @@unique([sessionId, teamId, userId])
 }
 
 /// ******************************* SPOT VIEWS *******************************///

@@ -44,7 +44,7 @@ const Query = objectType({
               news: true,
               spread: true,
               graph: true,
-              users: true,
+              // users: true,
             },
             orderBy: {
               id: 'desc',
@@ -66,7 +66,7 @@ const Query = objectType({
                 news: true,
                 spread: true,
                 graph: true,
-                users: true,
+                // users: true,
               },
             },
           },
