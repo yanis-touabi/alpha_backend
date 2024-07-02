@@ -26,7 +26,7 @@ const DirectSpotQuery = extendType({
         action: booleanArg(),
       },
       resolve: async (_, args, context) => {
-        // get the userSeesionId of the user
+        // get the userTeamId of the user
         const userTeamId = getUserTeamId(context)
         if (!userTeamId) {
           return new GraphQLError('invalid Token')

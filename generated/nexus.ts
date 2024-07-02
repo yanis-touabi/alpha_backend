@@ -2546,7 +2546,7 @@ export interface NexusGenFieldTypes {
     createMmkCorporate: NexusGenRootTypes['MmkBestDealers'] | null; // MmkBestDealers
     createNews: NexusGenRootTypes['News']; // News!
     createSpotCorporate: NexusGenRootTypes['SpotBestDealers'] | null; // SpotBestDealers
-    createTeam: NexusGenRootTypes['Team']; // Team!
+    createTeam: Array<NexusGenRootTypes['UserTeam'] | null>; // [UserTeam]!
     createUserSession: NexusGenRootTypes['UserTeamDetails']; // UserTeamDetails!
     deleteUserTeam: NexusGenRootTypes['UserTeam'] | null; // UserTeam
     heartbreak: boolean | null; // Boolean
@@ -2655,7 +2655,7 @@ export interface NexusGenFieldTypes {
     allSessionNews: NexusGenRootTypes['News'][]; // [News!]!
     allTraders: NexusGenRootTypes['TraderType'][]; // [TraderType!]!
     allTransactions: NexusGenRootTypes['BlotterType'][]; // [BlotterType!]!
-    allUsers: NexusGenRootTypes['User'][]; // [User!]!
+    allUsers: Array<NexusGenRootTypes['User'] | null> | null; // [User]
     bestmarketBySession: NexusGenRootTypes['BestMarketType'][]; // [BestMarketType!]!
     check: NexusGenRootTypes['UserTeamDetails'] | null; // UserTeamDetails
     checkIfSessionCurrencyExist: NexusGenRootTypes['SessionRate'] | null; // SessionRate
@@ -2781,6 +2781,7 @@ export interface NexusGenFieldTypes {
     spread: NexusGenRootTypes['Spread']; // Spread!
     startedPos: number | null; // Int
     starting: NexusGenScalars['DateTime'] | null; // DateTime
+    team: Array<NexusGenRootTypes['Team'] | null> | null; // [Team]
     userTeamId: number | null; // Int
   }
   SessionCloseRate: { // field return type
@@ -3196,6 +3197,7 @@ export interface NexusGenFieldTypes {
     name: string | null; // String
     session: NexusGenRootTypes['Session'] | null; // Session
     sessionId: number | null; // Int
+    userTeam: Array<NexusGenRootTypes['UserTeam'] | null> | null; // [UserTeam]
   }
   TeamInfo: { // field return type
     name: string | null; // String
@@ -4325,7 +4327,7 @@ export interface NexusGenFieldTypeNames {
     createMmkCorporate: 'MmkBestDealers'
     createNews: 'News'
     createSpotCorporate: 'SpotBestDealers'
-    createTeam: 'Team'
+    createTeam: 'UserTeam'
     createUserSession: 'UserTeamDetails'
     deleteUserTeam: 'UserTeam'
     heartbreak: 'Boolean'
@@ -4560,6 +4562,7 @@ export interface NexusGenFieldTypeNames {
     spread: 'Spread'
     startedPos: 'Int'
     starting: 'DateTime'
+    team: 'Team'
     userTeamId: 'Int'
   }
   SessionCloseRate: { // field return type name
@@ -4975,6 +4978,7 @@ export interface NexusGenFieldTypeNames {
     name: 'String'
     session: 'Session'
     sessionId: 'Int'
+    userTeam: 'UserTeam'
   }
   TeamInfo: { // field return type name
     name: 'String'
@@ -5238,7 +5242,7 @@ export interface NexusGenArgTypes {
       type: boolean; // Boolean!
     }
     createTeam: { // args
-      data: Array<NexusGenInputs['UserTeamInput'] | null>; // [UserTeamInput]!
+      data?: Array<NexusGenInputs['UserTeamInput'] | null> | null; // [UserTeamInput]
       name: string; // String!
       sessionId: number; // Int!
     }
@@ -5443,7 +5447,7 @@ export interface NexusGenArgTypes {
       sessionCurrencyId?: number | null; // Int
     }
     loadFwdUserRateById: { // args
-      userSessionId?: number | null; // Int
+      userTeamId?: number | null; // Int
     }
     loadGraphNewValues: { // args
       gid: number; // Int!

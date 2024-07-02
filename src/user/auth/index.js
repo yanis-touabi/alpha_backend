@@ -16,6 +16,7 @@ const {
 } = require('../../auth/jwt')
 const { GraphQLError } = require('graphql')
 const { getSession } = require('../../utils')
+const { IBANMock } = require('graphql-scalars')
 
 const getAccessExpiry = () => dayjs().add(1, 'd').toDate()
 const getRefreshExpiry = () => dayjs().add(30, 'd').toDate()
@@ -37,7 +38,7 @@ const Query = extendType({
      * @name allUsers
      * @function
      */
-    t.nonNull.list.nonNull.field('allUsers', {
+    t.list.field('allUsers', {
       type: 'User',
       resolve: async (_, args, context) => {
         const adminType = getUserType(context)
@@ -50,6 +51,23 @@ const Query = extendType({
           })
         } else {
           let data = []
+          const session = await context.prisma.session.findUnique({
+            where: {
+              id: 1,
+            },
+            include: {
+              team: {
+                include: {
+                  userTeam: {
+                    include: {
+                      user: true,
+                    },
+                  },
+                },
+              },
+            },
+          })
+          console.log('session', session)
           let value = await context.prisma.admin.findUnique({
             where: {
               id: admin,
@@ -59,9 +77,13 @@ const Query = extendType({
                 include: {
                   session: {
                     include: {
-                      users: {
+                      team: {
                         include: {
-                          user: true,
+                          userTeam: {
+                            include: {
+                              user: true,
+                            },
+                          },
                         },
                       },
                     },
@@ -70,9 +92,10 @@ const Query = extendType({
               },
             },
           })
+          console.log('value', value)
           value.sessions.map((v1, i) => {
-            v1.session.users.map((v2, i) => {
-              data.push(v2.user)
+            v1.session.team.map((v2, i) => {
+              data.push(v2.userTeam.user)
             })
           })
           return data
@@ -1255,7 +1278,7 @@ function getJwtAccessToken(
   user,
   // session,
   email,
-  type = 0,
+  type = null,
   isSecondFactorAuthenticated = false,
 ) {
   const payload = {

@@ -1,5 +1,5 @@
 const { extendType, intArg, floatArg, nonNull } = require('nexus')
-const { getUserSessionId, getSession } = require('../../utils/index.js')
+const { getuserTeamId, getSession } = require('../../utils/index.js')
 const { GraphQLError } = require('graphql')
 const { getUserId } = require('../../auth/jwt.js')
 
@@ -28,7 +28,7 @@ const FwdRateQuery = extendType({
         const userId = getUserId(context)
         return await context.prisma.fwdMarketRate.findMany({
           where: {
-            userSessionId: userId,
+            userTeamId: userId,
             sessionCurrencyId: args.sessionCurrencyId,
           },
         })
@@ -46,7 +46,7 @@ const FwdRateQuery = extendType({
         const userId = getUserId(context)
         const item = await context.prisma.fwdRank.findFirst({
           where: {
-            userSessionId: userId,
+            userTeamId: userId,
           },
           select: {
             rank: true,
@@ -68,7 +68,7 @@ const FwdRateQuery = extendType({
         const userId = getUserId(context)
         const item = await context.prisma.fwdPosition.findMany({
           where: {
-            userSessionId: userId,
+            userTeamId: userId,
           },
           orderBy: {
             tenorId: 'asc',
@@ -97,7 +97,7 @@ const FwdRateQuery = extendType({
         const userId = getUserId(context)
         const item = await context.prisma.fwdPosition.findMany({
           where: {
-            userSessionId: userId,
+            userTeamId: userId,
             sessionCurrencyId: args.sessionCurrencyId,
             tenorId: args.tenorId,
           },
@@ -108,7 +108,7 @@ const FwdRateQuery = extendType({
     /**
      * Load Fwd user rate by ID.
      * @param {object} args - The input arguments for loading Fwd user rate by ID.
-     * @param {number} args.userSessionId - The ID of the user session.
+     * @param {number} args.userTeamId - The ID of the user session.
      * @returns {FwdMarketRate[]} - A list of Fwd user rates by ID.
      * @memberOf Rate
      * @name loadFwdUserRateById
@@ -117,13 +117,13 @@ const FwdRateQuery = extendType({
     t.nonNull.list.nonNull.field('loadFwdUserRateById', {
       type: 'FwdMarketRate',
       args: {
-        userSessionId: intArg(),
+        userTeamId: intArg(),
       },
       resolve: async (_, args, context) => {
         const session = getSession(context)
         const value = await context.prisma.fwdMarketRate.findMany({
           where: {
-            userSessionId: args.userSessionId,
+            userTeamId: args.userTeamId,
             sessionId: session.id,
           },
         })
@@ -155,7 +155,7 @@ const FwdRateQuery = extendType({
             tenorId: args.tenorId,
             sessionId: session.id,
             NOT: {
-              userSessionId: userId,
+              userTeamId: userId,
             },
           },
         })
@@ -282,7 +282,7 @@ const FwdRateMutation = extendType({
       },
       resolve: async (_, args, context) => {
         // get the userSeesionId of the user
-        const userSessionId = getUserSessionId(context)
+        const userTeamId = getuserTeamId(context)
         const session = getSession(context)
 
         const data = {
@@ -294,7 +294,7 @@ const FwdRateMutation = extendType({
           cvLoan: args.cvLoan,
           sessionCurrencyId: args.sessionCurrencyId,
           tenorId: args.tenorId,
-          userSessionId: userSessionId,
+          userTeamId: userTeamId,
         }
 
         const newFwdRate = await context.prisma.fwdRate.create({ data })
@@ -327,14 +327,14 @@ const FwdRateMutation = extendType({
         //   fairValue: loadFairValue,
         //   sessionId: session.id,
         //   currencyId: args.currencyCvId,
-        //   id: userSessionId
+        //   id: userTeamId
         // });
 
         // context.pubsub.publish("BEST_FWD_RATES", {
         //   loadBestFwdRate: loadBestFwdRate,
         //   sessionId: session.id,
         //   currencyId: args.currencyCvId,
-        //   id: userSessionId
+        //   id: userTeamId
         // });
 
         // Publish a message to the "FWD_RATES_ADDED" channel

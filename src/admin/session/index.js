@@ -44,7 +44,15 @@ const Query = objectType({
               news: true,
               spread: true,
               graph: true,
-              // users: true,
+              team: {
+                include: {
+                  userTeam: {
+                    include: {
+                      user: true,
+                    },
+                  },
+                },
+              },
             },
             orderBy: {
               id: 'desc',
@@ -86,6 +94,8 @@ const Query = objectType({
       },
       resolve: async (_, args, context) => {
         const userType = getUserType(context)
+        console.log('session', args.sessionId)
+        console.log('userType', userType)
         if (userType == 2) {
           return context.prisma.marketSession.findMany({
             where: {

@@ -1,23 +1,24 @@
-const { getUserSession, getSocketUserSession } = require('../auth/jwt.js')
+const { getUserTeam, getSocketUserTeam } = require('../auth/jwt.js')
 const { GraphQLError } = require('graphql')
 
 const getSocketuserTeamId = (context) => {
-  userData = getSocketUserSession(context)
+  userData = getSocketUserTeam(context)
   userTeamId = userData.userTeamId
   return userTeamId // Return the user ID
 }
 
 const getSocketSession = (context) => {
-  userData = getSocketUserSession(context)
+  userData = getSocketUserTeam(context)
   if (!userData) {
     return new GraphQLError('invalid Token')
   }
   session = userData.user.session
+  console.log('session', session)
   return session // Return the user ID
 }
 
 const getSocketUserId = (context) => {
-  userData = getSocketUserSession(context)
+  userData = getSocketUserTeam(context)
   if (!userData) {
     return new GraphQLError('invalid Token')
   }
@@ -26,7 +27,7 @@ const getSocketUserId = (context) => {
 }
 
 const getSocketUser = (context) => {
-  userData = getSocketUserSession(context)
+  userData = getSocketUserTeam(context)
   if (!userData) {
     return new GraphQLError('Invalid Token')
   }
@@ -34,14 +35,16 @@ const getSocketUser = (context) => {
   return user
 }
 
+// function that return the userTeamId from the given token
 const getuserTeamId = (context) => {
-  userData = getUserSession(context)
+  userData = getUserTeam(context)
   userTeamId = userData.userTeamId
   return userTeamId // Return the user ID
 }
 
+// function that return the current session object from the given token
 const getSession = (context) => {
-  userData = getUserSession(context)
+  userData = getUserTeam(context)
   if (!userData) {
     return new GraphQLError('invalid Token')
   }
@@ -49,8 +52,9 @@ const getSession = (context) => {
   return session // Return the user ID
 }
 
+// function that return the userId of the trader from the given token
 const getUserId = (context) => {
-  userData = getUserSession(context)
+  userData = getUserTeam(context)
   if (!userData) {
     return new GraphQLError('invalid Token')
   }
@@ -58,8 +62,9 @@ const getUserId = (context) => {
   return user.id // Return the user ID
 }
 
+// function that return the user object of the trader from the given token
 const getUser = (context) => {
-  userData = getUserSession(context)
+  userData = getUserTeam(context)
   if (!userData) {
     return new GraphQLError('Invalid Token')
   }

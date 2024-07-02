@@ -3,9 +3,9 @@ const { verify } = require('jsonwebtoken')
 const APP_SECRET = 'appsecret321'
 const REFRECH_SECRET = 'alfaRefrech'
 
+// this function return the userTeamId from the token
 function getUserId(context) {
   const authHeader = context.req.headers.authorization
-  // console.log(context.req)
   if (authHeader) {
     try {
       const token = authHeader.replace('Bearer ', '')
@@ -17,6 +17,7 @@ function getUserId(context) {
   }
 }
 
+// get the userTeamId from the refresh token
 function getUserIdRefresh(context) {
   const authHeader = context.req.headers.authorization
   if (authHeader) {
@@ -26,15 +27,18 @@ function getUserIdRefresh(context) {
   }
 }
 
+// (admin) --> return the type of the admin
 function getUserType(context) {
   const authHeader = context.req.headers.authorization
   if (authHeader) {
     const token = authHeader.replace('Bearer ', '')
     const verifiedToken = verify(token, APP_SECRET)
+    console.log('verifiedToken.type', verifiedToken.type)
     return verifiedToken && Number(verifiedToken.type)
   }
 }
 
+// get the userId from from the token
 function getUserIdAuth(req) {
   const authHeader = req.get('Authorization')
   if (authHeader) {
@@ -44,11 +48,11 @@ function getUserIdAuth(req) {
   }
 }
 
-function getUserInformation(authHeader) {
-  const token = authHeader.replace('Bearer ', '')
-  const verifiedToken = verify(token, APP_SECRET)
-  return verifiedToken && Number(verifiedToken.userId)
-}
+// function getUserInformation(authHeader) {
+//   const token = authHeader.replace('Bearer ', '')
+//   const verifiedToken = verify(token, APP_SECRET)
+//   return verifiedToken && Number(verifiedToken.userId)
+// }
 
 function getSocketUserId(context) {
   const authHeader = context.connectionParams.authentication
@@ -58,6 +62,8 @@ function getSocketUserId(context) {
     return verifiedToken && Number(verifiedToken.sub)
   }
 }
+
+// return an object which contains the userTeamId + userTeam object
 function getUserTeam(req) {
   const authHeader = req.request.headers.get('authorization')
   if (authHeader) {
@@ -86,11 +92,14 @@ function getTokenData(context) {
   return false
 }
 
+// get the userTeamId + the userTeam object
 function getSocketUserTeam(context) {
   const authHeader = context.connectionParams.authentication
   if (authHeader) {
     const token = authHeader.replace('Bearer ', '')
     const verifiedToken = verify(token, APP_SECRET)
+    console.log('verifiedToken.sub', verifiedToken.sub)
+    console.log('user', verifiedToken.user)
     return {
       userTeamId: verifiedToken.sub,
       user: verifiedToken?.user ?? false,
@@ -105,7 +114,7 @@ module.exports = {
   getUserId: getUserId,
   getSocketUserId: getSocketUserId,
   getUserIdAuth: getUserIdAuth,
-  getUserInformation: getUserInformation,
+  // getUserInformation: getUserInformation,
   getUserType: getUserType,
   getUserIdRefresh,
   getUserTeam,

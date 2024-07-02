@@ -1209,7 +1209,7 @@ type Mutation {
   createMmkCorporate(amount: Int!, currencyId: Int!, sessionId: Int!, tenorId: Int!, type: Boolean!): MmkBestDealers
   createNews(name: String!, sid: Int!): News!
   createSpotCorporate(amount: Int!, sessionCurrencyId: Int!, sessionId: Int!, type: Boolean!): SpotBestDealers
-  createTeam(data: [UserTeamInput]!, name: String!, sessionId: Int!): Team!
+  createTeam(data: [UserTeamInput], name: String!, sessionId: Int!): [UserTeam]!
   createUserSession(code: String!, id: Int!, session: String!): UserTeamDetails!
   deleteUserTeam(teamId: Int!, userId: Int!): UserTeam
   heartbreak: Boolean
@@ -1331,7 +1331,7 @@ type Query {
   allSessionNews: [News!]!
   allTraders(id: Int!, marketId: Int!): [TraderType!]!
   allTransactions(id: Int!, marketId: Int!): [BlotterType!]!
-  allUsers: [User!]!
+  allUsers: [User]
   bestmarketBySession(id: Int, marketId: Int, tenorId: Int): [BestMarketType!]!
   check: UserTeamDetails
   checkIfSessionCurrencyExist(baseCurrencyId: Int!, currencyId: Int!, sessionId: Int!): SessionRate
@@ -1366,7 +1366,7 @@ type Query {
   loadFwdUserDirect(action: Boolean): [FwdBlotter]
   loadFwdUserRank: Int
   loadFwdUserRate(sessionCurrencyId: Int): [FwdMarketRate!]!
-  loadFwdUserRateById(userSessionId: Int): [FwdMarketRate!]!
+  loadFwdUserRateById(userTeamId: Int): [FwdMarketRate!]!
   loadGraphNewValues(gid: Int!, id: Int!, skip: Int!): [GraphData!]!
   loadHedge: [FwdBlotter]
   loadMarketBySessionId(sessionId: Int!): [MarketSession!]!
@@ -1470,6 +1470,7 @@ type Session {
   spread: Spread!
   startedPos: Int
   starting: DateTime
+  team: [Team]
   userTeamId: Int
 }
 
@@ -1987,6 +1988,7 @@ type Team {
   name: String
   session: Session
   sessionId: Int
+  userTeam: [UserTeam]
 }
 
 type TeamInfo {

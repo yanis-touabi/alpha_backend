@@ -671,14 +671,15 @@ const Session = objectType({
         return value
       },
     })
-    // t.nonNull.list.nonNull.field('users', {
-    //   type: 'UserTeamDetails',
-    //   resolve: (parent, _, context) => {
-    //     return context.prisma.userTeamDetails.findMany({
-    //       where: { sessionId: parent.id || undefined },
-    //     })
-    //   },
-    // })
+    t.list.field('team', {
+      type: 'Team',
+      resolve: async (parent, _, context) => {
+        const team = await context.prisma.team.findMany({
+          where: { sessionId: parent.id || undefined },
+        })
+        return team ? team : []
+      },
+    })
     t.nonNull.list.nonNull.field('responsible', {
       type: 'AdminSession',
       resolve: (parent, _, context) => {
@@ -1269,6 +1270,17 @@ const Team = objectType({
           where: { id: parent.sessionId || undefined },
         })
         return value
+      },
+    })
+
+    t.list.field('userTeam', {
+      type: 'UserTeam',
+      resolve: async (parent, _, context) => {
+        return await context.prisma.userTeam.findMany({
+          where: {
+            teamId: { id: parent.id || undefined },
+          },
+        })
       },
     })
   },
