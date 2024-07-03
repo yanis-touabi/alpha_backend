@@ -1211,7 +1211,7 @@ type Mutation {
   createSpotCorporate(amount: Int!, sessionCurrencyId: Int!, sessionId: Int!, type: Boolean!): SpotBestDealers
   createTeam(data: [UserTeamInput], name: String!, sessionId: Int!): [UserTeam]!
   createUserSession(code: String!, id: Int!, session: String!): UserTeamDetails!
-  deleteUserTeam(teamId: Int!, userId: Int!): UserTeam
+  deleteTeam(teamId: Int!): Team
   heartbreak: Boolean
   isClosedSession(id: Int!): SessionConfig!
   loadSessionById: Session
@@ -2079,6 +2079,7 @@ type UserTeam {
   teamId: Int
   user: User!
   userId: Int
+  userTeamPrivilege: [UserTeamPrivilege!]!
 }
 
 type UserTeamDetails {
@@ -2096,7 +2097,7 @@ type UserTeamDetails {
 }
 
 input UserTeamInput {
-  data: UserPrivilegesInput!
+  data: [UserPrivilegesInput]!
   userId: Int!
 }
 

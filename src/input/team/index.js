@@ -1,4 +1,4 @@
-const { inputObjectType } = require('nexus')
+const { inputObjectType, list } = require('nexus')
 
 //****************************** TEAM INPUT OBJECTS *******************************/
 
@@ -14,7 +14,7 @@ const UserPrivilegesInput = inputObjectType({
 const UserTeamInput = inputObjectType({
   name: 'UserTeamInput',
   definition(t) {
-    t.nonNull.field('data', { type: 'UserPrivilegesInput' })
+    t.nonNull.field('data', { type: list('UserPrivilegesInput') })
     t.nonNull.int('userId')
   },
 })

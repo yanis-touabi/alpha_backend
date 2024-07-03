@@ -1314,6 +1314,16 @@ const UserTeam = objectType({
         })
       },
     })
+
+    t.nonNull.list.nonNull.field('userTeamPrivilege', {
+      type: 'UserTeamPrivilege',
+      resolve: async (parent, _, context) => {
+        const value = await context.prisma.userTeamPrivilege.findMany({
+          where: { userTeamId: parent.id || undefined },
+        })
+        return value
+      },
+    })
   },
 })
 

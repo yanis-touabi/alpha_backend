@@ -170,7 +170,7 @@ export interface NexusGenInputs {
     marketId: number; // Int!
   }
   UserTeamInput: { // input type
-    data: NexusGenInputs['UserPrivilegesInput']; // UserPrivilegesInput!
+    data: Array<NexusGenInputs['UserPrivilegesInput'] | null>; // [UserPrivilegesInput]!
     userId: number; // Int!
   }
 }
@@ -2548,7 +2548,7 @@ export interface NexusGenFieldTypes {
     createSpotCorporate: NexusGenRootTypes['SpotBestDealers'] | null; // SpotBestDealers
     createTeam: Array<NexusGenRootTypes['UserTeam'] | null>; // [UserTeam]!
     createUserSession: NexusGenRootTypes['UserTeamDetails']; // UserTeamDetails!
-    deleteUserTeam: NexusGenRootTypes['UserTeam'] | null; // UserTeam
+    deleteTeam: NexusGenRootTypes['Team'] | null; // Team
     heartbreak: boolean | null; // Boolean
     isClosedSession: NexusGenRootTypes['SessionConfig']; // SessionConfig!
     loadSessionById: NexusGenRootTypes['Session'] | null; // Session
@@ -3258,6 +3258,7 @@ export interface NexusGenFieldTypes {
     teamId: number | null; // Int
     user: NexusGenRootTypes['User']; // User!
     userId: number | null; // Int
+    userTeamPrivilege: NexusGenRootTypes['UserTeamPrivilege'][]; // [UserTeamPrivilege!]!
   }
   UserTeamDetails: { // field return type
     baned: boolean | null; // Boolean
@@ -4329,7 +4330,7 @@ export interface NexusGenFieldTypeNames {
     createSpotCorporate: 'SpotBestDealers'
     createTeam: 'UserTeam'
     createUserSession: 'UserTeamDetails'
-    deleteUserTeam: 'UserTeam'
+    deleteTeam: 'Team'
     heartbreak: 'Boolean'
     isClosedSession: 'SessionConfig'
     loadSessionById: 'Session'
@@ -5039,6 +5040,7 @@ export interface NexusGenFieldTypeNames {
     teamId: 'Int'
     user: 'User'
     userId: 'Int'
+    userTeamPrivilege: 'UserTeamPrivilege'
   }
   UserTeamDetails: { // field return type name
     baned: 'Boolean'
@@ -5251,9 +5253,8 @@ export interface NexusGenArgTypes {
       id: number; // Int!
       session: string; // String!
     }
-    deleteUserTeam: { // args
+    deleteTeam: { // args
       teamId: number; // Int!
-      userId: number; // Int!
     }
     isClosedSession: { // args
       id: number; // Int!

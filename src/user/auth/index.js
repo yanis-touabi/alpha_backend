@@ -67,7 +67,6 @@ const Query = extendType({
               },
             },
           })
-          console.log('session', session)
           let value = await context.prisma.admin.findUnique({
             where: {
               id: admin,
@@ -92,7 +91,6 @@ const Query = extendType({
               },
             },
           })
-          console.log('value', value)
           value.sessions.map((v1, i) => {
             v1.session.team.map((v2, i) => {
               data.push(v2.userTeam.user)
@@ -1111,17 +1109,12 @@ const Mutation = extendType({
 async function handeleSigin(user, prisma) {
   const { refreshToken } = getJwtRefreshToken(
     user.id,
-    user,
+    // user,
     user?.user?.email,
-    user.session.id,
+    // user.session.id,
   )
 
-  const { accessToken } = getJwtAccessToken(
-    user.id,
-    user,
-    user?.session,
-    user?.user?.email,
-  )
+  const { accessToken } = getJwtAccessToken(user.id, user, user?.user?.email)
   try {
     const value = await prisma.userTeam.update({
       data: {
@@ -1158,6 +1151,30 @@ async function handeleSigin(user, prisma) {
       user,
     }
   } catch (error) {}
+}
+
+function getJwtAccessToken(
+  sub,
+  user,
+  // session,
+  email,
+  type = 0,
+  isSecondFactorAuthenticated = false,
+) {
+  const payload = {
+    sub,
+    user,
+    email,
+    // session,
+    type,
+    isSecondFactorAuthenticated,
+  }
+  const accessToken = sign(payload, APP_SECRET, {
+    expiresIn: '1d',
+  })
+  return {
+    accessToken,
+  }
 }
 
 function getJwtRefreshToken(sub, email) {
@@ -1273,29 +1290,7 @@ const initGame = async ({ prisma, markets = [], userTeamId, sessionId }) => {
     await prisma.$transaction(data)
   }
 }
-function getJwtAccessToken(
-  sub,
-  user,
-  // session,
-  email,
-  type = null,
-  isSecondFactorAuthenticated = false,
-) {
-  const payload = {
-    sub,
-    user,
-    email,
-    // session,
-    type,
-    isSecondFactorAuthenticated,
-  }
-  const accessToken = sign(payload, APP_SECRET, {
-    expiresIn: '1d',
-  })
-  return {
-    accessToken,
-  }
-}
+
 const IsSubscribed = async ({ userId }, prisma) => {
   const value = await prisma.socketToken.findUnique({
     where: {

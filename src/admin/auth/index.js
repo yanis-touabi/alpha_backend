@@ -147,7 +147,6 @@ const Mutation = extendType({
             user: true,
           },
         })
-        console.log('admin', admin)
         if (!admin) {
           return new GraphQLError(`No Admin found for email: ${email}`)
         }
@@ -162,7 +161,6 @@ const Mutation = extendType({
             adminId: admin.id,
           },
         })
-        console.log('type', type)
 
         const value = await handeleAdminSigin(
           admin,
@@ -328,7 +326,6 @@ const Mutation = extendType({
 })
 
 async function handeleAdminSigin(user, prisma, type) {
-  console.log('type', type)
   const { refreshToken } = getJwtRefreshToken(
     user.id,
     user.user.id,

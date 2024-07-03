@@ -128,33 +128,32 @@ model UserTeam {
   isBanned     Boolean  @default(false)
   creationDate DateTime @default(now())
 
-  UserTeamPrivilege UserTeamPrivilege[]
-
   user User @relation(fields: [userId], references: [id])
   team Team @relation(fields: [teamId], references: [id])
 
+  userTeamPrivilege         UserTeamPrivilege[]
   chatRecipient             Chat[]
   chatSender                Chat[]                 @relation("sender")
-  DealerCorporateSwap       DealerCorporateSwap[]
-  SpotUserScore             SpotUserScore[]
-  SpotRate                  SpotRate[]
-  DirectSpot                DirectSpot[]
+  dealerCorporateSwap       DealerCorporateSwap[]
+  spotUserScore             SpotUserScore[]
+  spotRate                  SpotRate[]
+  directSpot                DirectSpot[]
   negotiateSpotRecipient    NegotiateSpot[]
   negotiateSpotSender       NegotiateSpot[]        @relation("negotiate")
-  SpotCorporateDeal         SpotCorporateDeal[]
-  MmkUserScore              MmkUserScore[]
-  MmkRate                   MmkRate[]
-  DirectMmk                 DirectMmk[]
+  spotCorporateDeal         SpotCorporateDeal[]
+  mmkUserScore              MmkUserScore[]
+  mmkRate                   MmkRate[]
+  directMmk                 DirectMmk[]
   negotiateMmkRecipient     NegotiateMmk[]         @relation("recipient")
   negotiateMmkSender        NegotiateMmk[]         @relation("sender")
-  MmkCorporateDeal          MmkCorporateDeal[]
-  FwdUserScore              FwdUserScore[]
-  FwdRate                   FwdRate[]
-  DirectForward             DirectForward[]
+  mmkCorporateDeal          MmkCorporateDeal[]
+  fwdUserScore              FwdUserScore[]
+  fwdRate                   FwdRate[]
+  directForward             DirectForward[]
   negotiateForwardRecipient NegotiateForward[]     @relation("recipient")
   negotiateForwardSender    NegotiateForward[]     @relation("sender")
-  ForwardCorporateDeal      ForwardCorporateDeal[]
-  Hedged                    Hedged[]
+  forwardCorporateDeal      ForwardCorporateDeal[]
+  hedged                    Hedged[]
 
   @@unique([userId, teamId])
 }
@@ -168,7 +167,7 @@ model UserTeamPrivilege {
   canCorporate Boolean @default(false)
 
   market   Market   @relation(fields: [marketId], references: [id])
-  userTeam UserTeam @relation(fields: [userTeamId], references: [id])
+  userTeam UserTeam @relation(fields: [userTeamId], references: [id], onDelete: Cascade)
 }
 
 model SpotUserScore {
@@ -192,7 +191,7 @@ model News {
   detail    String
   date      DateTime @default(now())
   sessionId Int?
-  Session   Session? @relation(fields: [sessionId], references: [id])
+  session   Session? @relation(fields: [sessionId], references: [id])
 }
 
 model Graphs {
@@ -254,7 +253,7 @@ model SessionCurrency {
 
   rate             SpotRate[]
   sessionRate      SessionRate[]
-  ForwardCorporate ForwardCorporate[]
+  forwardCorporate ForwardCorporate[]
   negotiateForward NegotiateForward[]
   fwdRate          FwdRate[]
   spotUserScore    SpotUserScore[]

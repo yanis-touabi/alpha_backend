@@ -13,7 +13,6 @@ const getSocketSession = (context) => {
     return new GraphQLError('invalid Token')
   }
   session = userData.user.session
-  console.log('session', session)
   return session // Return the user ID
 }
 

@@ -33,7 +33,6 @@ function getUserType(context) {
   if (authHeader) {
     const token = authHeader.replace('Bearer ', '')
     const verifiedToken = verify(token, APP_SECRET)
-    console.log('verifiedToken.type', verifiedToken.type)
     return verifiedToken && Number(verifiedToken.type)
   }
 }
@@ -98,8 +97,6 @@ function getSocketUserTeam(context) {
   if (authHeader) {
     const token = authHeader.replace('Bearer ', '')
     const verifiedToken = verify(token, APP_SECRET)
-    console.log('verifiedToken.sub', verifiedToken.sub)
-    console.log('user', verifiedToken.user)
     return {
       userTeamId: verifiedToken.sub,
       user: verifiedToken?.user ?? false,

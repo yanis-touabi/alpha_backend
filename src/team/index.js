@@ -14,11 +14,12 @@ const Mutation = extendType({
         data: arg({
           type: list('UserTeamInput'),
         }),
-
         name: nonNull(stringArg()),
         sessionId: nonNull(intArg()),
       },
       resolve: async (_, args, context) => {
+        console.log('args', args)
+
         // get the session info from the sessionId
         const session = await context.prisma.session.findUnique({
           where: {
@@ -53,15 +54,7 @@ const Mutation = extendType({
         // create the user inside the team with their priviliges
         const users = args.data
 
-        // const nbrUsers = users.len
-
-        // if (nbrUsers > session.numComp) {
-        //   return new GraphQLError(
-        //     'number of users is greater than the number of user that the session allow',
-        //   )
-        // }
-
-        // delete the users from the default team
+        // get the default team and delete the users from it
         const defaultTeam = await context.prisma.team.findUnique({
           where: {
             name_sessionId: {
@@ -91,6 +84,7 @@ const Mutation = extendType({
               return new GraphQLError('unable to delete users')
             }
 
+            // insert the user inside the new team
             const userTeam = await context.prisma.userTeam.create({
               data: {
                 teamId: team.id,
@@ -104,17 +98,23 @@ const Mutation = extendType({
 
         let userPrivileges = []
 
-        await users.map(async (user, index) => {
-          const userPrivilege = {
-            marketId: user.data.marketId,
-            userTeamId: list_userTeam[index],
-            canDirect: user.data.canDirectAndNegotiate,
-            canNegotiate: user.data.canDirectAndNegotiate,
-            canCorporate: user.data.canCorporate,
-          }
+        await Promise.all(
+          users.map(async (user, index) => {
+            await Promise.all(
+              user.data.map(async (v) => {
+                const userPrivilege = {
+                  marketId: v.marketId,
+                  userTeamId: list_userTeam[index],
+                  canDirect: v.canDirectAndNegotiate,
+                  canNegotiate: v.canDirectAndNegotiate,
+                  canCorporate: v.canCorporate,
+                }
 
-          userPrivileges.push(userPrivilege)
-        })
+                userPrivileges.push(userPrivilege)
+              }),
+            )
+          }),
+        )
 
         await context.prisma.userTeamPrivilege.createMany({
           data: userPrivileges,
@@ -122,9 +122,10 @@ const Mutation = extendType({
 
         const createdUserTeam = await context.prisma.userTeam.findMany({
           where: { id: { in: list_userTeam } },
+          include: {
+            userTeamPrivilege: true,
+          },
         })
-
-        console.log(createdUserTeam)
 
         return createdUserTeam
       },
@@ -141,11 +142,47 @@ const Mutation = extendType({
         sessionId: nonNull(intArg()),
       },
       resolve: async (_, args, context) => {
+        // get the session info from the sessionId
+        const session = await context.prisma.session.findUnique({
+          where: {
+            id: args.sessionId,
+          },
+        })
+
         // add users inside an existing team
         const users = args.data
 
+        // get the default team and delete the users from it
+        const defaultTeam = await context.prisma.team.findUnique({
+          where: {
+            name_sessionId: {
+              name: session.name,
+              sessionId: session.id,
+            },
+          },
+        })
+
+        if (!defaultTeam) {
+          return new GraphQLError('cant find the dafault team of the session')
+        }
+
         const list_userTeam = await Promise.all(
           users.map(async (user) => {
+            // delete the user from the default team
+            const deleted_userTeam = await context.prisma.userTeam.delete({
+              where: {
+                userId_teamId: {
+                  teamId: defaultTeam.id,
+                  userId: user.userId,
+                },
+              },
+            })
+
+            if (!deleted_userTeam) {
+              return new GraphQLError('unable to delete users')
+            }
+
+            // insert the user inside the new team
             const userTeam = await context.prisma.userTeam.create({
               data: {
                 teamId: args.teamId,
@@ -159,17 +196,23 @@ const Mutation = extendType({
 
         let userPrivileges = []
 
-        await users.map(async (user, index) => {
-          const userPrivilege = {
-            marketId: user.data.marketId,
-            userTeamId: list_userTeam[index],
-            canDirect: user.data.canDirectAndNegotiate,
-            canNegotiate: user.data.canDirectAndNegotiate,
-            canCorporate: user.data.canCorporate,
-          }
+        await Promise.all(
+          users.map(async (user, index) => {
+            await Promise.all(
+              user.data.map(async (v) => {
+                const userPrivilege = {
+                  marketId: v.marketId,
+                  userTeamId: list_userTeam[index],
+                  canDirect: v.canDirectAndNegotiate,
+                  canNegotiate: v.canDirectAndNegotiate,
+                  canCorporate: v.canCorporate,
+                }
 
-          userPrivileges.push(userPrivilege)
-        })
+                userPrivileges.push(userPrivilege)
+              }),
+            )
+          }),
+        )
 
         await context.prisma.userTeamPrivilege.createMany({
           data: userPrivileges,
@@ -182,6 +225,7 @@ const Mutation = extendType({
           include: {
             user: true,
             team: true,
+            userTeamPrivilege: true,
           },
         })
 
@@ -223,40 +267,54 @@ const Mutation = extendType({
           },
           include: {
             market: true,
-            userTeam: true,
+            userTeam: {
+              include: {
+                team: true,
+                user: true,
+              },
+            },
           },
         })
 
         return updateUserPrivilege
       },
     })
-    t.field('deleteUserTeam', {
-      type: 'UserTeam',
+    t.field('deleteTeam', {
+      type: 'Team',
       args: {
-        userId: nonNull(intArg()),
         teamId: nonNull(intArg()),
       },
       resolve: async (_, args, context) => {
-        const userTeam = await context.prisma.userTeam.findFirst({
+        const userTeams = await context.prisma.userTeam.findMany({
           where: {
-            userId: args.userId,
             teamId: args.teamId,
           },
         })
 
-        if (!userTeam) {
-          return new GraphQLError('user team does not exist')
+        if (!userTeams) {
+          const deleted_team = await context.prisma.team.delete({
+            where: { teamId: args.teamId },
+          })
+          return deleted_team
         }
 
-        if (userTeam.isLoggedIn) {
-          return new GraphQLError('can not delete a user that is loggedIn')
-        } else {
-          return context.prisma.userTeam.delete({
-            where: {
-              id: userTeamId,
-            },
-          })
-        }
+        userTeams.map(async (userTeam) => {
+          if (userTeam.isLoggedIn) {
+            return new GraphQLError(
+              'can not delete the team cause they are user that is already loggedIn',
+            )
+          } else {
+            await context.prisma.userTeam.delete({
+              where: {
+                id: userTeam.id,
+              },
+            })
+          }
+        })
+
+        return await context.prisma.team.delete({
+          where: { id: args.teamId },
+        })
       },
     })
   },
@@ -325,8 +383,6 @@ const Query = extendType({
         sessionId: nonNull(intArg()),
       },
       resolve: async (_, args, context) => {
-        const userId = getUserId(context)
-
         const teams = await context.prisma.teamInfo.findMany({
           where: {
             sessionId: args.sessionId,
