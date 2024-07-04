@@ -1411,6 +1411,7 @@ export interface NexusGenObjects {
     id: number; // Int!
     name?: string | null; // String
     sessionId?: number | null; // Int
+    status?: boolean | null; // Boolean
   }
   TeamInfo: { // root type
     markets?: Array<number | null> | null; // [Int]
@@ -3198,6 +3199,7 @@ export interface NexusGenFieldTypes {
     name: string | null; // String
     session: NexusGenRootTypes['Session'] | null; // Session
     sessionId: number | null; // Int
+    status: boolean | null; // Boolean
     userTeam: Array<NexusGenRootTypes['UserTeam'] | null> | null; // [UserTeam]
   }
   TeamInfo: { // field return type
@@ -4981,6 +4983,7 @@ export interface NexusGenFieldTypeNames {
     name: 'String'
     session: 'Session'
     sessionId: 'Int'
+    status: 'Boolean'
     userTeam: 'UserTeam'
   }
   TeamInfo: { // field return type name
@@ -5327,7 +5330,7 @@ export interface NexusGenArgTypes {
       data: NexusGenInputs['UserCreateInput']; // UserCreateInput!
     }
     updateUserTeam: { // args
-      data: Array<NexusGenInputs['UserTeamInput'] | null>; // [UserTeamInput]!
+      data?: Array<NexusGenInputs['UserTeamInput'] | null> | null; // [UserTeamInput]
       sessionId: number; // Int!
       teamId: number; // Int!
     }

@@ -1232,7 +1232,7 @@ type Mutation {
   updateSpread(sid: Int!, value: Int!): Spread!
   updateTeamStatus(status: Boolean!, teamId: Int!): Team
   updateUser(data: UserCreateInput!): AuthPayload
-  updateUserTeam(data: [UserTeamInput]!, sessionId: Int!, teamId: Int!): [UserTeam]!
+  updateUserTeam(data: [UserTeamInput], sessionId: Int!, teamId: Int!): [UserTeam]!
 }
 
 type NegotiateForward {
@@ -1987,6 +1987,7 @@ type Team {
   name: String
   session: Session
   sessionId: Int
+  status: Boolean
   userTeam: [UserTeam]
 }
 

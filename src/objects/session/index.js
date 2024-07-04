@@ -1264,7 +1264,7 @@ const Team = objectType({
     t.nonNull.int('id')
     t.string('name')
     t.int('sessionId')
-
+    t.boolean('status')
     t.field('session', {
       type: 'Session',
       resolve: async (parent, _, context) => {

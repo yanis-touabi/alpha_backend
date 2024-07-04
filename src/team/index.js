@@ -57,6 +57,8 @@ const Mutation = extendType({
           return new GraphQLError('cant create the team')
         }
 
+        console.log('args', args)
+
         // create the user inside the team with their priviliges
         const users = args.data
 
@@ -122,6 +124,8 @@ const Mutation = extendType({
           }),
         )
 
+        console.log('userPrivileges', userPrivileges)
+
         await context.prisma.userTeamPrivilege.createMany({
           data: userPrivileges,
         })
@@ -139,11 +143,10 @@ const Mutation = extendType({
     t.nonNull.list.field('updateUserTeam', {
       type: 'UserTeam',
       args: {
-        data: nonNull(
-          arg({
-            type: list('UserTeamInput'),
-          }),
-        ),
+        data: arg({
+          type: list('UserTeamInput'),
+        }),
+
         teamId: nonNull(intArg()),
         sessionId: nonNull(intArg()),
       },
@@ -290,7 +293,7 @@ const Mutation = extendType({
         }
 
         const update_team_status = await context.prisma.team.update({
-          where: { teamId: args.teamId },
+          where: { id: args.teamId },
           data: {
             status: args.status,
           },
@@ -368,10 +371,7 @@ const Query = extendType({
         // get the users that are in the default team inside the session
         return await context.prisma.userTeam.findMany({
           where: {
-            or: {
-              teamId: team.id,
-              teamId: args.teamId,
-            },
+            OR: [{ teamId: team.id }, { teamId: args.teamId }],
           },
           include: {
             team: true,
