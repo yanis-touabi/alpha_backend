@@ -1,11 +1,14 @@
 -- SQLBook: Code
 -- This is an empty migration.
 
+-- This is an empty migration.
+
 CREATE OR REPLACE VIEW public."MmkFirstQuotation" AS  SELECT m.id,
     m.deposit,
     m.loan,
     m."currencyId",
-    m."userSessionId",
+    m."userTeamId",
+    us."teamId",
     us."userId",
     u.email,
     u.baned,
@@ -17,20 +20,21 @@ CREATE OR REPLACE VIEW public."MmkFirstQuotation" AS  SELECT m.id,
     m."tenorId",
     t.tenor
    FROM (((("MmkRate" m
-     JOIN "UserSession" us ON ((m."userSessionId" = us.id)))
+     JOIN "UserTeamDetails" us ON ((m."userTeamId" = us.id)))
      JOIN "User" u ON ((us."userId" = u.id)))
      JOIN "Currency" c ON ((m."currencyId" = c.id)))
      JOIN "Tenor" t ON ((m."tenorId" = t.id)))
   WHERE (m.id IN ( SELECT min(m_1.id) AS min
            FROM "MmkRate" m_1
-          GROUP BY m_1."userSessionId", m_1."currencyId", m_1."tenorId"));
+          GROUP BY m_1."userTeamId", m_1."currencyId", m_1."tenorId"));
 
 
 CREATE OR REPLACE VIEW public."MmkLastQuotation" AS  SELECT m.id,
     m.deposit,
     m.loan,
     m."currencyId",
-    m."userSessionId",
+    m."userTeamId",
+    us."teamId",
     us."userId",
     u.email,
     u.baned,
@@ -42,13 +46,13 @@ CREATE OR REPLACE VIEW public."MmkLastQuotation" AS  SELECT m.id,
     m."tenorId",
     t.tenor
    FROM (((("MmkRate" m
-     JOIN "UserSession" us ON ((m."userSessionId" = us.id)))
+     JOIN "UserTeamDetails" us ON ((m."userTeamId" = us.id)))
      JOIN "User" u ON ((us."userId" = u.id)))
      JOIN "Currency" c ON ((m."currencyId" = c.id)))
      JOIN "Tenor" t ON ((m."tenorId" = t.id)))
   WHERE (m.id IN ( SELECT max(m_1.id) AS max
            FROM "MmkRate" m_1
-          GROUP BY m_1."userSessionId", m_1."currencyId", m_1."tenorId"));
+          GROUP BY m_1."userTeamId", m_1."currencyId", m_1."tenorId"));
 
 
 CREATE OR REPLACE VIEW public."MmkBestRateHistory" AS  SELECT (bmur.id)::bigint AS id,
@@ -57,12 +61,12 @@ CREATE OR REPLACE VIEW public."MmkBestRateHistory" AS  SELECT (bmur.id)::bigint 
     mur.loan,
     mur."tenorId",
     mur."currencyId",
-    mur."userSessionId",
+    mur."userTeamId",
     bmur.type,
     us."sessionId"
    FROM (("MmkRate" mur
      RIGHT JOIN "BestMmkRate" bmur ON ((mur.id = bmur."mmkRateId")))
-     JOIN "UserSession" us ON ((us.id = mur."userSessionId")));
+     JOIN "UserTeamDetails" us ON ((us.id = mur."userTeamId")));
 
 
 CREATE OR REPLACE VIEW public."MmkLastSessionRate" AS  SELECT id,
@@ -82,7 +86,8 @@ CREATE OR REPLACE VIEW public."MmkMarketRate" AS  SELECT m.id,
     m.deposit,
     m.loan,
     m."currencyId",
-    m."userSessionId",
+    m."userTeamId",
+    us."teamId",
     us."userId",
     u.email,
     u.baned,
@@ -94,13 +99,13 @@ CREATE OR REPLACE VIEW public."MmkMarketRate" AS  SELECT m.id,
     m."tenorId",
     t.tenor
    FROM (((("MmkRate" m
-     JOIN "UserSession" us ON ((m."userSessionId" = us.id)))
+     JOIN "UserTeamDetails" us ON ((m."userTeamId" = us.id)))
      JOIN "User" u ON ((us."userId" = u.id)))
      JOIN "Currency" c ON ((m."currencyId" = c.id)))
      JOIN "Tenor" t ON ((m."tenorId" = t.id)))
   WHERE (m.id IN ( SELECT max(m_1.id) AS max
            FROM "MmkRate" m_1
-          GROUP BY m_1."userSessionId", m_1."currencyId", m_1."tenorId"));
+          GROUP BY m_1."userTeamId", m_1."currencyId", m_1."tenorId"));
           
 
 CREATE OR REPLACE VIEW public."MmkBestMarketRate" AS  SELECT bmr."mmkRateId" AS id,
@@ -108,7 +113,9 @@ CREATE OR REPLACE VIEW public."MmkBestMarketRate" AS  SELECT bmr."mmkRateId" AS 
     bmr.deposit,
     bmr.loan,
     bmr.type,
-    bmr."userSessionId",
+    bmr."userTeamId",
+    us."teamId",
+    us."userId",
     us."sessionId",
     bmr."currencyId",
     bmr."tenorId",
@@ -118,11 +125,11 @@ CREATE OR REPLACE VIEW public."MmkBestMarketRate" AS  SELECT bmr."mmkRateId" AS 
    FROM (((("MmkBestRateHistory" bmr
      LEFT JOIN "Currency" c ON ((bmr."currencyId" = c.id)))
      LEFT JOIN "Tenor" t ON ((bmr."tenorId" = t.id)))
-     LEFT JOIN "UserSession" us ON ((bmr."userSessionId" = us.id)))
+     LEFT JOIN "UserTeamDetails" us ON ((bmr."userTeamId" = us.id)))
      JOIN "User" u ON ((us."userId" = u.id)))
   WHERE (bmr.id IN ( SELECT max("MmkBestRateHistory".id) AS max
            FROM ("MmkBestRateHistory"
-             JOIN "SocketToken" st ON (("MmkBestRateHistory"."userSessionId" = st."userId")))
+             JOIN "SocketToken" st ON (("MmkBestRateHistory"."userTeamId" = st."userId")))
           GROUP BY "MmkBestRateHistory".type, "MmkBestRateHistory"."sessionId", "MmkBestRateHistory"."currencyId", "MmkBestRateHistory"."tenorId"));
 
 
@@ -243,8 +250,10 @@ UNION
 CREATE OR REPLACE VIEW public."MmkBlotter" AS  SELECT t.id,
     'DIRECT'::text AS market,
     t.type AS action,
-    r."userSessionId" AS "senderId",
+    r."userTeamId" AS "senderId",
+    us."teamId" AS "senderTeamId",
     d."recipientId",
+    uss."teamId" AS "recipientTeamId",
     u.fullname AS "fullnameSender",
     uu.fullname AS "fullnameRecipient",
     t."time",
@@ -261,9 +270,9 @@ CREATE OR REPLACE VIEW public."MmkBlotter" AS  SELECT t.id,
    FROM (((((((((("MmkTransactionRate" t
      JOIN "DirectMmk" d ON ((t.id = d."transactionId")))
      JOIN "MmkRate" r ON ((d."mmkRateId" = r.id)))
-     JOIN "UserSession" us ON ((r."userSessionId" = us.id)))
+     JOIN "UserTeamDetails" us ON ((r."userTeamId" = us.id)))
      JOIN "User" u ON ((us."userId" = u.id)))
-     JOIN "UserSession" uss ON ((d."recipientId" = uss.id)))
+     JOIN "UserTeamDetails" uss ON ((d."recipientId" = uss.id)))
      JOIN "User" uu ON ((uss."userId" = uu.id)))
      JOIN "SessionMmkRate" s ON ((t."sessionMmkRateId" = s.id)))
      JOIN "Session" se ON ((s."sessionId" = se.id)))
@@ -274,7 +283,9 @@ UNION
     'NIGOCIATE'::text AS market,
     t.type AS action,
     d."senderId",
+    us."teamId" AS "senderTeamId",
     d."recipientId",
+    uss."teamId" AS "recipientTeamId",
     u.fullname AS "fullnameSender",
     uu.fullname AS "fullnameRecipient",
     t."time",
@@ -290,9 +301,9 @@ UNION
     tr.tenor
    FROM ((((((((("MmkTransactionRate" t
      JOIN "NegotiateMmk" d ON ((t.id = d."transactionId")))
-     JOIN "UserSession" us ON ((d."senderId" = us.id)))
+     JOIN "UserTeamDetails" us ON ((d."senderId" = us.id)))
      JOIN "User" u ON ((us."userId" = u.id)))
-     JOIN "UserSession" uss ON ((d."recipientId" = uss.id)))
+     JOIN "UserTeamDetails" uss ON ((d."recipientId" = uss.id)))
      JOIN "User" uu ON ((uss."userId" = uu.id)))
      JOIN "SessionMmkRate" s ON ((t."sessionMmkRateId" = s.id)))
      JOIN "Session" se ON ((s."sessionId" = se.id)))
@@ -304,7 +315,9 @@ UNION
     'CORPORATE'::text AS market,
     d.type AS action,
     '-1'::integer AS "senderId",
+    '-1'::integer AS "senderTeamId",
     d."dealerId" AS "recipientId",
+	us."teamId" AS "recipientTeamId",
     'Corporate'::text AS "fullnameSender",
     u.fullname AS "fullnameRecipient",
     d."time",
@@ -319,7 +332,7 @@ UNION
     d."tenorId",
     tr.tenor
    FROM (((((("MmkBestDealers" d
-     JOIN "UserSession" us ON ((d."dealerId" = us.id)))
+     JOIN "UserTeamDetails" us ON ((d."dealerId" = us.id)))
      JOIN "User" u ON ((us."userId" = u.id)))
      JOIN "SessionMmkRate" s ON ((d."sessionMmkRateId" = s.id)))
      JOIN "Session" se ON ((s."sessionId" = se.id)))
@@ -330,7 +343,9 @@ UNION
     'HEDGED_DEPOSIT'::text AS market,
     t.type AS action,
     usd.id AS "senderId",
+    usd."teamId" AS "senderTeamId",
     us.id AS "recipientId",
+    us."teamId" AS "recipientTeamId",
     ud.fullname AS "fullnameSender",
     u.fullname AS "fullnameRecipient",
     t."time",
@@ -349,9 +364,9 @@ UNION
      LEFT JOIN "MmkTransaction" mtd ON ((h."mmkTransactionDepositId" = mtd.id)))
      LEFT JOIN "BestMmkRate" bmd ON ((mtd."bestMmkRateDepositId" = bmd.id)))
      LEFT JOIN "MmkRate" mrd ON ((bmd."mmkRateId" = mrd.id)))
-     LEFT JOIN "UserSession" usd ON ((mrd."userSessionId" = usd.id)))
+     LEFT JOIN "UserTeamDetails" usd ON ((mrd."userTeamId" = usd.id)))
      LEFT JOIN "User" ud ON ((usd."userId" = ud.id)))
-     JOIN "UserSession" us ON ((h."userSessionId" = us.id)))
+     JOIN "UserTeamDetails" us ON ((h."userTeamId" = us.id)))
      JOIN "User" u ON ((us."userId" = u.id)))
      JOIN "Session" se ON ((us."sessionId" = se.id)))
      JOIN "SessionMmkRate" smr ON ((smr.id = t."sessionMmkRateId")))
@@ -362,7 +377,9 @@ UNION
     'HEDGED_LOAN'::text AS market,
     t.type AS action,
     usl.id AS "senderId",
+    usl.id AS "senderTeamId",
     us.id AS "recipientId",
+    us.id AS "recipientTeamId",
     ul.fullname AS "fullnameSender",
     u.fullname AS "fullnameRecipient",
     t."time",
@@ -381,9 +398,9 @@ UNION
      LEFT JOIN "MmkTransaction" mtl ON ((h."mmkTransactionLoanId" = mtl.id)))
      JOIN "BestMmkRate" bml ON ((mtl."bestMmkRateLoanId" = bml.id)))
      JOIN "MmkRate" mrl ON ((bml."mmkRateId" = mrl.id)))
-     LEFT JOIN "UserSession" usl ON ((mrl."userSessionId" = usl.id)))
+     LEFT JOIN "UserTeamDetails" usl ON ((mrl."userTeamId" = usl.id)))
      LEFT JOIN "User" ul ON ((usl."userId" = ul.id)))
-     JOIN "UserSession" us ON ((h."userSessionId" = us.id)))
+     JOIN "UserTeamDetails" us ON ((h."userTeamId" = us.id)))
      JOIN "User" u ON ((us."userId" = u.id)))
      JOIN "Session" se ON ((us."sessionId" = se.id)))
      JOIN "SessionMmkRate" smr ON ((smr.id = t."sessionMmkRateId")))
@@ -393,8 +410,10 @@ UNION
 SELECT t.id,
     'ADMIN_MMK'::text AS market,
     t.type AS action,
-    r."userSessionId" AS "senderId",
+    r."userTeamId" AS "senderId",
+    us."teamId" AS "senderTeamId",
     d."adminId" AS "recipientId",
+    '-1'::integer AS "recipientTeamId",
     u.fullname AS "fullnameSender",
     uu.fullname AS "fullnameRecipient",
     t."time",
@@ -411,7 +430,7 @@ SELECT t.id,
    FROM (((((((((("MmkTransactionRate" t
      JOIN "AdminMmkTransaction" d ON ((t.id = d."transactionId")))
      JOIN "MmkRate" r ON ((d."userMmkRateId" = r.id)))
-     JOIN "UserSession" us ON ((r."userSessionId" = us.id)))
+     JOIN "UserTeamDetails" us ON ((r."userTeamId" = us.id)))
      JOIN "User" u ON ((us."userId" = u.id)))
      JOIN "Admin" a ON ((d."adminId" = a.id)))
      JOIN "User" uu ON ((a."userId" = uu.id)))
@@ -482,11 +501,11 @@ CREATE OR REPLACE VIEW public."MmkUserBlotter" AS  SELECT mb.id,
     mb."sessionId",
     mb."currencyId",
     mb."tenorId"
-   FROM ("UserSession" us
+   FROM ("UserTeamDetails" us
      JOIN "MmkBlotter" mb ON (((us.id = mb."recipientId") OR (us.id = mb."senderId"))));
 
 
-CREATE OR REPLACE VIEW public."MmkFullUserDynamicView" AS  SELECT a."userSessionId" AS "usId",
+CREATE OR REPLACE VIEW public."MmkFullUserDynamicView" AS  SELECT a."userTeamId" AS "usId",
     (s."startedPos" + (a.amount)::double precision) AS amount,
     a."avgLoan",
     a."avgDeposit",
@@ -494,7 +513,7 @@ CREATE OR REPLACE VIEW public."MmkFullUserDynamicView" AS  SELECT a."userSession
     a."currencyId",
     a."tenorId"
    FROM (("MmkUserScore" a
-     JOIN "UserSession" us ON ((us.id = a."userSessionId")))
+     JOIN "UserTeamDetails" us ON ((us.id = a."userTeamId")))
      JOIN "Session" s ON ((us."sessionId" = s.id)));
 
 
@@ -513,7 +532,7 @@ CREATE OR REPLACE VIEW public."MmkDynamicRate" AS  SELECT fd."usId",
 
   
 CREATE OR REPLACE VIEW public."MmkPosition" AS  SELECT row_number() OVER () AS id,
-    m."userSessionId",
+    m."userTeamId",
     m."dynamicPnl",
     m."staticPnl",
     m."sessionId",
@@ -526,7 +545,7 @@ CREATE OR REPLACE VIEW public."MmkPosition" AS  SELECT row_number() OVER () AS i
     (m."dynamicPnl" * ((COALESCE(s.sell, (1)::double precision) + COALESCE(s.buy, (1)::double precision)) / (2)::double precision)) AS "realDynamicPnl",
     (m."position" * ((COALESCE(s.sell, (1)::double precision) + COALESCE(s.buy, (1)::double precision)) / (2)::double precision)) AS "realPosition"
    FROM (( SELECT row_number() OVER () AS id,
-            a."usId" AS "userSessionId",
+            a."usId" AS "userTeamId",
             a."dynamicPnl",
             b."staticPnl",
             a."sessionId",
@@ -542,21 +561,21 @@ CREATE OR REPLACE VIEW public."MmkPosition" AS  SELECT row_number() OVER () AS i
                     "MmkDynamicRate".amount,
                     "MmkDynamicRate"."sessionId"
                    FROM "MmkDynamicRate") a
-             JOIN ( SELECT "MmkUserScore"."userSessionId" AS "usId",
+             JOIN ( SELECT "MmkUserScore"."userTeamId" AS "usId",
                     "MmkUserScore"."staticPnl",
                     "MmkUserScore"."currencyId",
                     "MmkUserScore"."tenorId",
-                    "UserSession"."sessionId",
+                    "UserTeamDetails"."sessionId",
                     "MmkUserScore"."avgLoan",
                     "MmkUserScore"."avgDeposit"
                    FROM ("MmkUserScore"
-                     JOIN "UserSession" ON (("MmkUserScore"."userSessionId" = "UserSession".id)))) b ON (((a."usId" = b."usId") AND (a."currencyId" = b."currencyId") AND (a."tenorId" = b."tenorId"))))) m
+                     JOIN "UserTeamDetails" ON (("MmkUserScore"."userTeamId" = "UserTeamDetails".id)))) b ON (((a."usId" = b."usId") AND (a."currencyId" = b."currencyId") AND (a."tenorId" = b."tenorId"))))) m
      JOIN "Session" se ON (m."sessionId" = se.id)
      LEFT JOIN "SpotCentralRate" s ON (((m."currencyId" = s."currencyId") AND (m."sessionId" = s."sessionId") AND (se."defaultCurrencyId" = s."baseCurrencyId"))));
 
 
 CREATE OR REPLACE VIEW public."MmkRank" AS  SELECT row_number() OVER (PARTITION BY a."sessionId" ORDER BY (b."staticPnl" + a."dynamicPnl") DESC) AS rank,
-    a."usId" AS "userSessionId",
+    a."usId" AS "userTeamId",
     a."dynamicPnl",
     b."staticPnl",
     a."sessionId",
@@ -566,19 +585,19 @@ CREATE OR REPLACE VIEW public."MmkRank" AS  SELECT row_number() OVER (PARTITION 
             "MmkDynamicRate"."sessionId"
            FROM "MmkDynamicRate"
           GROUP BY "MmkDynamicRate"."usId", "MmkDynamicRate"."sessionId") a
-     JOIN ( SELECT "MmkUserScore"."userSessionId" AS "usId",
+     JOIN ( SELECT "MmkUserScore"."userTeamId" AS "usId",
             sum("MmkUserScore"."staticPnl") AS "staticPnl",
-            "UserSession"."sessionId"
+            "UserTeamDetails"."sessionId"
            FROM ("MmkUserScore"
-             JOIN "UserSession" ON (("MmkUserScore"."userSessionId" = "UserSession".id)))
-          GROUP BY "MmkUserScore"."userSessionId", "UserSession"."sessionId") b ON ((a."usId" = b."usId")));
+             JOIN "UserTeamDetails" ON (("MmkUserScore"."userTeamId" = "UserTeamDetails".id)))
+          GROUP BY "MmkUserScore"."userTeamId", "UserTeamDetails"."sessionId") b ON ((a."usId" = b."usId")));
 
 
 CREATE OR REPLACE VIEW public."MmkRealBestMarket" AS  SELECT m.id,
     m.deposit,
     m.loan,
     m."currencyId",
-    m."userSessionId",
+    m."userTeamId",
     m."userId",
     m.email,
     m.baned,
@@ -592,13 +611,13 @@ CREATE OR REPLACE VIEW public."MmkRealBestMarket" AS  SELECT m.id,
    FROM "MmkMarketRate" m
   WHERE (m.id IN ( SELECT max(m_1.id) AS id
            FROM (("MmkMarketRate" m_1
-             JOIN "SocketToken" s ON ((s."userId" = m_1."userSessionId")))
+             JOIN "SocketToken" s ON ((s."userId" = m_1."userTeamId")))
              JOIN ( SELECT min(m_2.deposit) AS deposit,
                     m_2."sessionId",
                     m_2."currencyId",
                     m_2."tenorId"
                    FROM ("MmkMarketRate" m_2
-                     JOIN "SocketToken" s_1 ON ((s_1."userId" = m_2."userSessionId")))
+                     JOIN "SocketToken" s_1 ON ((s_1."userId" = m_2."userTeamId")))
                   GROUP BY m_2."sessionId", m_2."currencyId", m_2."tenorId") b ON (((m_1.deposit = b.deposit) AND (m_1."sessionId" = b."sessionId") AND (m_1."currencyId" = b."currencyId") AND (m_1."tenorId" = b."tenorId"))))
           GROUP BY m_1."sessionId", m_1."currencyId", m_1."tenorId"))
 UNION
@@ -606,7 +625,7 @@ UNION
     m.deposit,
     m.loan,
     m."currencyId",
-    m."userSessionId",
+    m."userTeamId",
     m."userId",
     m.email,
     m.baned,
@@ -620,13 +639,13 @@ UNION
    FROM "MmkMarketRate" m
   WHERE (m.id IN ( SELECT max(m_1.id) AS id
            FROM (("MmkMarketRate" m_1
-             JOIN "SocketToken" s ON ((s."userId" = m_1."userSessionId")))
+             JOIN "SocketToken" s ON ((s."userId" = m_1."userTeamId")))
              JOIN ( SELECT max(m_2.loan) AS loan,
                     m_2."sessionId",
                     m_2."currencyId",
                     m_2."tenorId"
                    FROM ("MmkMarketRate" m_2
-                     JOIN "SocketToken" s_1 ON ((s_1."userId" = m_2."userSessionId")))
+                     JOIN "SocketToken" s_1 ON ((s_1."userId" = m_2."userTeamId")))
                   GROUP BY m_2."sessionId", m_2."currencyId", m_2."tenorId") b ON (((m_1.loan = b.loan) AND (m_1."sessionId" = b."sessionId") AND (m_1."currencyId" = b."currencyId") AND (m_1."tenorId" = b."tenorId"))))
           GROUP BY m_1."sessionId", m_1."currencyId", m_1."tenorId"));
 
@@ -634,7 +653,7 @@ CREATE OR REPLACE VIEW public."MmkActiveMarketRate" AS  SELECT m.id,
     m.loan,
     m.deposit,
     m."currencyId",
-    m."userSessionId",
+    m."userTeamId",
     m."userId",
     m.email,
     m.baned,
@@ -645,7 +664,7 @@ CREATE OR REPLACE VIEW public."MmkActiveMarketRate" AS  SELECT m.id,
     m."sessionId",
     m."tenorId"
    FROM ("MmkMarketRate" m
-     JOIN "SocketToken" s ON ((m."userSessionId" = s."userId")));
+     JOIN "SocketToken" s ON ((m."userTeamId" = s."userId")));
 
 CREATE OR REPLACE VIEW public."MmkSessionCurrency" AS  SELECT row_number() OVER () AS id,
     "sessionId",

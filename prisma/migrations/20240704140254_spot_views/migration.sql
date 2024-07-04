@@ -29,12 +29,20 @@ CREATE OR REPLACE VIEW public."DefaultSessionCurrencyView" AS
 CREATE OR REPLACE VIEW public."TeamInfo" AS
     SELECT 
         t.id AS "teamId",
-        SUM(ut."userId") AS "nbrUser",
         t.name,
-        t."sessionId"
+        COUNT(DISTINCT ut."userId") AS "nbrUser",
+        COALESCE( 
+            ARRAY_AGG(DISTINCT utp."marketId") FILTER (WHERE utp."marketId" IS NOT NULL), 
+            '{}' ) 
+        AS "markets",
+        t."sessionId",
+        s."name" AS "sessionName"
     FROM "Team" t
+    JOIN "Session" s ON t."sessionId" = s.id
     JOIN "UserTeam" ut ON t.id = ut."teamId"
-    GROUP BY (t.id, ut."userId", t.name, t."sessionId");
+    LEFT JOIN "UserTeamPrivilege" utp ON ut.id = utp."userTeamId"
+    GROUP BY t.id, t.name, t."sessionId", s.name;
+
 
 
 CREATE OR REPLACE VIEW public."UserTeamDetails" AS

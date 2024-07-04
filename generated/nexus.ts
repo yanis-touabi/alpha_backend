@@ -1413,9 +1413,11 @@ export interface NexusGenObjects {
     sessionId?: number | null; // Int
   }
   TeamInfo: { // root type
+    markets?: Array<number | null> | null; // [Int]
     name?: string | null; // String
     nbrUser?: number | null; // Int
     sessionId?: number | null; // Int
+    sessionName?: string | null; // String
     teamId: number; // Int!
   }
   Tenor: { // root type
@@ -2536,7 +2538,6 @@ export interface NexusGenFieldTypes {
     addUserFwdRate: NexusGenRootTypes['FwdRate'] | null; // FwdRate
     addUserMmkRate: NexusGenRootTypes['MmkRate'] | null; // MmkRate
     addUserSpotRate: NexusGenRootTypes['SpotMarketRate']; // SpotMarketRate!
-    addUsersInTeam: Array<NexusGenRootTypes['UserTeam'] | null> | null; // [UserTeam]
     closeSession: NexusGenRootTypes['SessionCloseRate']; // SessionCloseRate!
     createAdmin: NexusGenRootTypes['UserAdmin']; // UserAdmin!
     createChat: NexusGenRootTypes['Chat']; // Chat!
@@ -2548,7 +2549,6 @@ export interface NexusGenFieldTypes {
     createSpotCorporate: NexusGenRootTypes['SpotBestDealers'] | null; // SpotBestDealers
     createTeam: Array<NexusGenRootTypes['UserTeam'] | null>; // [UserTeam]!
     createUserSession: NexusGenRootTypes['UserTeamDetails']; // UserTeamDetails!
-    deleteTeam: NexusGenRootTypes['Team'] | null; // Team
     heartbreak: boolean | null; // Boolean
     isClosedSession: NexusGenRootTypes['SessionConfig']; // SessionConfig!
     loadSessionById: NexusGenRootTypes['Session'] | null; // Session
@@ -2569,8 +2569,9 @@ export interface NexusGenFieldTypes {
     updateSessionConfigLimit: NexusGenRootTypes['Session'] | null; // Session
     updateSessionCurrency: NexusGenRootTypes['SessionRate']; // SessionRate!
     updateSpread: NexusGenRootTypes['Spread']; // Spread!
+    updateTeamStatus: NexusGenRootTypes['Team'] | null; // Team
     updateUser: NexusGenRootTypes['AuthPayload'] | null; // AuthPayload
-    updateUserTeam: NexusGenRootTypes['UserTeam'] | null; // UserTeam
+    updateUserTeam: Array<NexusGenRootTypes['UserTeam'] | null>; // [UserTeam]!
   }
   NegotiateForward: { // field return type
     amount: number | null; // Float
@@ -3200,10 +3201,12 @@ export interface NexusGenFieldTypes {
     userTeam: Array<NexusGenRootTypes['UserTeam'] | null> | null; // [UserTeam]
   }
   TeamInfo: { // field return type
+    markets: Array<number | null> | null; // [Int]
     name: string | null; // String
     nbrUser: number | null; // Int
     session: NexusGenRootTypes['Session']; // Session!
     sessionId: number | null; // Int
+    sessionName: string | null; // String
     teamId: number; // Int!
   }
   Tenor: { // field return type
@@ -4318,7 +4321,6 @@ export interface NexusGenFieldTypeNames {
     addUserFwdRate: 'FwdRate'
     addUserMmkRate: 'MmkRate'
     addUserSpotRate: 'SpotMarketRate'
-    addUsersInTeam: 'UserTeam'
     closeSession: 'SessionCloseRate'
     createAdmin: 'UserAdmin'
     createChat: 'Chat'
@@ -4330,7 +4332,6 @@ export interface NexusGenFieldTypeNames {
     createSpotCorporate: 'SpotBestDealers'
     createTeam: 'UserTeam'
     createUserSession: 'UserTeamDetails'
-    deleteTeam: 'Team'
     heartbreak: 'Boolean'
     isClosedSession: 'SessionConfig'
     loadSessionById: 'Session'
@@ -4351,6 +4352,7 @@ export interface NexusGenFieldTypeNames {
     updateSessionConfigLimit: 'Session'
     updateSessionCurrency: 'SessionRate'
     updateSpread: 'Spread'
+    updateTeamStatus: 'Team'
     updateUser: 'AuthPayload'
     updateUserTeam: 'UserTeam'
   }
@@ -4982,10 +4984,12 @@ export interface NexusGenFieldTypeNames {
     userTeam: 'UserTeam'
   }
   TeamInfo: { // field return type name
+    markets: 'Int'
     name: 'String'
     nbrUser: 'Int'
     session: 'Session'
     sessionId: 'Int'
+    sessionName: 'String'
     teamId: 'Int'
   }
   Tenor: { // field return type name
@@ -5196,11 +5200,6 @@ export interface NexusGenArgTypes {
     addUserSpotRate: { // args
       data: NexusGenInputs['RateInput']; // RateInput!
     }
-    addUsersInTeam: { // args
-      data: Array<NexusGenInputs['UserTeamInput'] | null>; // [UserTeamInput]!
-      sessionId: number; // Int!
-      teamId: number; // Int!
-    }
     closeSession: { // args
       data: NexusGenInputs['CloseSessionRate']; // CloseSessionRate!
       id: number; // Int!
@@ -5252,9 +5251,6 @@ export interface NexusGenArgTypes {
       code: string; // String!
       id: number; // Int!
       session: string; // String!
-    }
-    deleteTeam: { // args
-      teamId: number; // Int!
     }
     isClosedSession: { // args
       id: number; // Int!
@@ -5323,11 +5319,15 @@ export interface NexusGenArgTypes {
       sid: number; // Int!
       value: number; // Int!
     }
+    updateTeamStatus: { // args
+      status: boolean; // Boolean!
+      teamId: number; // Int!
+    }
     updateUser: { // args
       data: NexusGenInputs['UserCreateInput']; // UserCreateInput!
     }
     updateUserTeam: { // args
-      data: NexusGenInputs['UserTeamInput']; // UserTeamInput!
+      data: Array<NexusGenInputs['UserTeamInput'] | null>; // [UserTeamInput]!
       sessionId: number; // Int!
       teamId: number; // Int!
     }
@@ -5532,6 +5532,7 @@ export interface NexusGenArgTypes {
       sessionCurrencyId?: number | null; // Int
     }
     loadUserTeam: { // args
+      sessionId: number; // Int!
       teamId: number; // Int!
     }
     rateBySession: { // args

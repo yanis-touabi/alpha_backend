@@ -1,5 +1,5 @@
 const { rule, shield, allow, and, or, deny, not } = require('graphql-shield')
-const { getRealUserId, getSessionId } = require('./jwt')
+const { getUserId, getSessionId } = require('./jwt')
 
 // Begin change
 
@@ -15,7 +15,7 @@ const rules = {
   }),
 
   isAdmin: rule({ cache: 'contextual' })(async (parent, args, context) => {
-    const userId = getRealUserId(context)
+    const userId = getUserId(context)
     const isAdmin = await context.prisma.admin.findUnique({
       where: {
         userId: userId,
@@ -289,6 +289,9 @@ const permissions = shield({
     ),
     // Admin
     meAdmin: rules.isAdmin,
+    loadUserDefaultTeam: rules.isAdmin,
+    loadUserTeams: rules.isAdmin,
+    loadTeams: rules.isAdmin,
     allAdmins: rules.isSuperUser,
     // session
     sessionCheck: allow,
@@ -313,6 +316,9 @@ const permissions = shield({
     refrechAdmin: rules.isAdmin,
     CreateAdmin: rules.isSuperUser,
     modifyAdmin: rules.isSuperUser,
+    createTeam: rules.isAdmin,
+    updateUserTeam: rules.isAdmin,
+    updateTeamStatus: rules.isSuperUser,
     // Session
     addSession: or(rules.isAdminCreate, rules.isSuperUser),
     addSessionCurrency: or(rules.isSessionOwner, rules.isSuperUser),

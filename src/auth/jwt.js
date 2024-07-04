@@ -3,7 +3,8 @@ const { verify } = require('jsonwebtoken')
 const APP_SECRET = 'appsecret321'
 const REFRECH_SECRET = 'alfaRefrech'
 
-// this function return the userTeamId from the token
+// this function return the userTeamId from the token if trader
+// return the adminId if Admin
 function getUserId(context) {
   const authHeader = context.req.headers.authorization
   if (authHeader) {

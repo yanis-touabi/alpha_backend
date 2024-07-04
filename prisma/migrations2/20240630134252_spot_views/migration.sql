@@ -25,7 +25,46 @@ CREATE OR REPLACE VIEW public."DefaultSessionCurrencyView" AS
     JOIN "Session" s ON s."defaultCurrencyId" = sc."baseCurrencyId"
     JOIN "Currency" c ON sc."currencyId" = c.id
     JOIN "Currency" bc ON sc."baseCurrencyId" = bc.id;
-        
+
+CREATE OR REPLACE VIEW public."TeamInfo" AS
+    SELECT 
+        t.id AS "teamId",
+        t.name,
+        COUNT(DISTINCT ut."userId") AS "nbrUser",
+        COALESCE( 
+            ARRAY_AGG(DISTINCT utp."marketId") FILTER (WHERE utp."marketId" IS NOT NULL), 
+            '{}' ) 
+        AS "markets",
+        t."sessionId",
+        s."name" AS "sessionName"
+    FROM "Team" t
+    JOIN "Session" s ON t."sessionId" = s.id
+    JOIN "UserTeam" ut ON t.id = ut."teamId"
+    LEFT JOIN "UserTeamPrivilege" utp ON ut.id = utp."userTeamId"
+    GROUP BY t.id, t.name, t."sessionId", s.name;
+
+
+
+CREATE OR REPLACE VIEW public."UserTeamDetails" AS
+    SELECT 
+        ut.id,
+        t.name,
+        t."sessionId",
+        ut."userId",
+        ut."teamId",
+        ut."isLoggedIn",
+        ut."login",
+        ut."isBanned",
+        ut."creationDate",
+		u."fullname",
+		u."email",
+		u."baned",
+		u."role",
+		u."created",
+		u."lastLogin"
+    FROM "UserTeam" ut
+    JOIN "Team" t ON ut."teamId"=t.id
+	JOIN "User" u ON ut."userId"=u.id; 
 
 CREATE OR REPLACE VIEW public."SpotFirstQuotation" AS  SELECT m.id,
     m.buy,
@@ -33,8 +72,10 @@ CREATE OR REPLACE VIEW public."SpotFirstQuotation" AS  SELECT m.id,
     m."sessionCurrencyId",
     c."currencyId",
     c."baseCurrencyId",
-    m."userSessionId",
+    m."userTeamId",
     us."userId",
+    us."teamId",
+    us.name,
     u.email,
     u.baned,
     u.created,
@@ -44,13 +85,12 @@ CREATE OR REPLACE VIEW public."SpotFirstQuotation" AS  SELECT m.id,
     u.fullname,
     us."sessionId"
    FROM ((("SpotRate" m
-     JOIN "UserSession" us ON ((m."userSessionId" = us.id)))
+     JOIN "UserTeamDetails" us ON ((m."userTeamId" = us.id)))
      JOIN "User" u ON ((us."userId" = u.id)))
      JOIN "SessionCurrencyView" c ON ((m."sessionCurrencyId" = c.id)))
   WHERE (m.id IN ( SELECT min(m_1.id) AS min
            FROM "SpotRate" m_1
-          GROUP BY m_1."userSessionId", m_1."sessionCurrencyId"));
-
+          GROUP BY m_1."userTeamId", m_1."sessionCurrencyId"));
 
 CREATE OR REPLACE VIEW public."SpotLastQuotation" AS  SELECT m.id,
     m.buy,
@@ -58,7 +98,8 @@ CREATE OR REPLACE VIEW public."SpotLastQuotation" AS  SELECT m.id,
     m."sessionCurrencyId",
     c."currencyId",
     c."baseCurrencyId",
-    m."userSessionId",
+    m."userTeamId",
+    us."teamId",
     us."userId",
     u.email,
     u.baned,
@@ -69,13 +110,12 @@ CREATE OR REPLACE VIEW public."SpotLastQuotation" AS  SELECT m.id,
     u.fullname,
     us."sessionId"
    FROM ((("SpotRate" m
-     JOIN "UserSession" us ON ((m."userSessionId" = us.id)))
+     JOIN "UserTeamDetails" us ON ((m."userTeamId" = us.id)))
      JOIN "User" u ON ((us."userId" = u.id)))
      JOIN "SessionCurrencyView" c ON ((m."sessionCurrencyId" = c.id)))
   WHERE (m.id IN ( SELECT max(m_1.id) AS max
            FROM "SpotRate" m_1
-          GROUP BY m_1."userSessionId", m_1."sessionCurrencyId"));
-
+          GROUP BY m_1."userTeamId", m_1."sessionCurrencyId"));
 
 CREATE OR REPLACE VIEW public."SpotMarketRate" AS  SELECT m.id,
     m.buy,
@@ -83,7 +123,8 @@ CREATE OR REPLACE VIEW public."SpotMarketRate" AS  SELECT m.id,
     m."sessionCurrencyId",
     m."currencyId",
     m."baseCurrencyId",
-    m."userSessionId",
+    m."userTeamId",
+    m."teamId",
     m."userId",
     m.email,
     m.baned,
@@ -99,7 +140,8 @@ CREATE OR REPLACE VIEW public."SpotMarketRate" AS  SELECT m.id,
             m_1."sessionCurrencyId",
             c."currencyId",
             c."baseCurrencyId",
-            m_1."userSessionId",
+            m_1."userTeamId",
+            us."teamId",
             us."userId",
             u.email,
             u.baned,
@@ -110,14 +152,15 @@ CREATE OR REPLACE VIEW public."SpotMarketRate" AS  SELECT m.id,
             u.fullname,
             us."sessionId"
            FROM ((("SpotRate" m_1
-             JOIN "UserSession" us ON ((m_1."userSessionId" = us.id)))
+             JOIN "UserTeamDetails" us ON ((m_1."userTeamId" = us.id)))
              JOIN "User" u ON ((us."userId" = u.id)))
              JOIN "SessionCurrencyView" c ON ((m_1."sessionCurrencyId" = c.id)))
           WHERE (m_1.id IN ( SELECT max(m_1_1.id) AS max
                    FROM "SpotRate" m_1_1
-                  GROUP BY m_1_1."userSessionId", m_1_1."sessionCurrencyId"))) m
-     JOIN "SocketToken" st ON ((m."userSessionId" = st."userId")));
-    
+                  GROUP BY m_1_1."userTeamId", m_1_1."sessionCurrencyId"))) m
+     JOIN "SocketToken" st ON ((m."userTeamId" = st."userId")));
+
+
 CREATE OR REPLACE VIEW public."SpotBestRateHistory" AS  SELECT (bf.id)::bigint AS id,
     fr.id AS "rateId",
     fr.sell,
@@ -127,12 +170,13 @@ CREATE OR REPLACE VIEW public."SpotBestRateHistory" AS  SELECT (bf.id)::bigint A
     fr."baseCurrencyId",
     fr."currencyName",
     fr."baseCurrencyName",
-    fr."userSessionId",
+    fr."userTeamId",
+    fr."teamId",
+    fr."userId", 
     bf.type,
     fr."sessionId"
    FROM ("SpotMarketRate" fr
      RIGHT JOIN "BestSpotRate" bf ON ((fr.id = bf."spotRateId")));;
-
 
 
 CREATE OR REPLACE VIEW public."SpotBestMarketRate" AS  SELECT bfr."rateId" AS id,
@@ -140,7 +184,8 @@ CREATE OR REPLACE VIEW public."SpotBestMarketRate" AS  SELECT bfr."rateId" AS id
     bfr.sell,
     bfr.buy,
     bfr.type,
-    bfr."userSessionId",
+    bfr."userTeamId",
+    us."teamId",
     us."userId",
     u.email,
     u.baned,
@@ -154,11 +199,11 @@ CREATE OR REPLACE VIEW public."SpotBestMarketRate" AS  SELECT bfr."rateId" AS id
     bfr."baseCurrencyName",
     u.fullname
    FROM ((("SpotBestRateHistory" bfr
-     JOIN "UserSession" us ON ((bfr."userSessionId" = us.id)))
+     JOIN "UserTeamDetails" us ON ((bfr."userTeamId" = us.id)))
      JOIN "User" u ON ((us."userId" = u.id))))
   WHERE (bfr.id IN ( SELECT max("SpotBestRateHistory".id) AS max
            FROM ("SpotBestRateHistory"
-             JOIN "SocketToken" st ON (("SpotBestRateHistory"."userSessionId" = st."userId")))
+             JOIN "SocketToken" st ON (("SpotBestRateHistory"."userTeamId" = st."userId")))
           GROUP BY "SpotBestRateHistory".type, "SpotBestRateHistory"."sessionId", "SpotBestRateHistory"."sessionCurrencyId"));
 
 
@@ -294,8 +339,10 @@ UNION
 CREATE OR REPLACE VIEW public."SpotBlotter" AS  SELECT t.id,
     'DIRECT'::text AS market,
     t.type AS action,
-    r."userSessionId" AS "senderId",
+    r."userTeamId" AS "senderId",
+    us."teamId" AS "senderTeamId",
     d."recipientId",
+    uss."teamId" AS "recipientTeamId",
     u.fullname AS "fullnameSender",
     uu.fullname AS "fullnameRecipient",
     t."time",
@@ -313,9 +360,9 @@ CREATE OR REPLACE VIEW public."SpotBlotter" AS  SELECT t.id,
    FROM ("SpotTransactionRate" t
      JOIN "DirectSpot" d ON (t.id = d."transactionId")
      JOIN "SpotRate" r ON (d."rateId" = r.id)
-     JOIN "UserSession" us ON (r."userSessionId" = us.id)
+     JOIN "UserTeamDetails" us ON (r."userTeamId" = us.id)
      JOIN "User" u ON (us."userId" = u.id)
-     JOIN "UserSession" uss ON (d."recipientId" = uss.id)
+     JOIN "UserTeamDetails" uss ON (d."recipientId" = uss.id)
      JOIN "User" uu ON (uss."userId" = uu.id)
      JOIN "SessionRate" s ON (t."sessionRateId" = s.id)
      JOIN "Session" se ON (s."sessionId" = se.id)
@@ -325,7 +372,9 @@ UNION
     'NIGOCIATE'::text AS market,
     t.type AS action,
     d."senderId",
+    us."teamId" AS "senderTeamId",
     d."recipientId",
+    uss."teamId" AS "recipientTeamId",
     u.fullname AS "fullnameSender",
     uu.fullname AS "fullnameRecipient",
     t."time",
@@ -342,9 +391,9 @@ UNION
     sc."baseCurrencyId"
    FROM (((((((("SpotTransactionRate" t
      JOIN "NegotiateSpot" d ON ((t.id = d."transactionId")))
-     JOIN "UserSession" us ON ((d."senderId" = us.id)))
+     JOIN "UserTeamDetails" us ON ((d."senderId" = us.id)))
      JOIN "User" u ON ((us."userId" = u.id)))
-     JOIN "UserSession" uss ON ((d."recipientId" = uss.id)))
+     JOIN "UserTeamDetails" uss ON ((d."recipientId" = uss.id)))
      JOIN "User" uu ON ((uss."userId" = uu.id)))
      JOIN "SessionRate" s ON ((t."sessionRateId" = s.id)))
      JOIN "Session" se ON ((s."sessionId" = se.id)))
@@ -355,7 +404,9 @@ UNION
     'CORPORATE'::text AS market,
     d.type AS action,
     '-1'::integer AS "senderId",
+    '-1'::integer AS "senderTeamId",
     d."dealerId" AS "recipientId",
+    us."teamId" AS "recipientTeamId",
     'Corporate'::text AS "fullnameSender",
     u.fullname AS "fullnameRecipient",
     d."time",
@@ -371,7 +422,7 @@ UNION
     sc."currencyId",
     sc."baseCurrencyId"
    FROM ((((("SpotBestDealers" d
-     JOIN "UserSession" us ON ((d."dealerId" = us.id)))
+     JOIN "UserTeamDetails" us ON ((d."dealerId" = us.id)))
      JOIN "User" u ON ((us."userId" = u.id)))
      JOIN "SessionRate" s ON ((d."sessionRateId" = s.id)))
      JOIN "Session" se ON ((s."sessionId" = se.id)))
@@ -380,11 +431,16 @@ UNION
  SELECT t.id,
     'HEDGED'::text AS market,
     t.type AS action,
-        CASE
-            WHEN (t.type IS TRUE) THEN uss.id
-            ELSE usb.id
-        END AS "senderId",
-    h."userSessionId" AS "recipientId",
+    CASE
+        WHEN (t.type IS TRUE) THEN uss.id
+        ELSE usb.id
+    END AS "senderId",
+    CASE
+        WHEN (t.type IS TRUE) THEN uss."teamId"
+        ELSE usb."teamId"
+    END AS "senderTeamId",
+    h."userTeamId" AS "recipientId",
+    us."teamId" AS "recipientTeamId",
     'Corporate'::text AS "fullnameSender",
     u.fullname AS "fullnameRecipient",
     t."time",
@@ -403,11 +459,11 @@ UNION
      JOIN "Hedged" h ON ((h."spotTransactionId" = t.id)))
      LEFT JOIN "BestSpotRate" bsb ON ((t."bestSpotRateBidId" = bsb.id)))
      LEFT JOIN "SpotRate" srb ON ((bsb."spotRateId" = srb.id)))
-     LEFT JOIN "UserSession" usb ON ((srb."userSessionId" = usb.id)))
+     LEFT JOIN "UserTeamDetails" usb ON ((srb."userTeamId" = usb.id)))
      LEFT JOIN "BestSpotRate" bss ON ((t."bestSpotRateAskId" = bss.id)))
      LEFT JOIN "SpotRate" srs ON ((bss."spotRateId" = srs.id)))
-     LEFT JOIN "UserSession" uss ON ((srs."userSessionId" = uss.id)))
-     JOIN "UserSession" us ON ((h."userSessionId" = us.id)))
+     LEFT JOIN "UserTeamDetails" uss ON ((srs."userTeamId" = uss.id)))
+     JOIN "UserTeamDetails" us ON ((h."userTeamId" = us.id)))
      JOIN "User" u ON ((us."userId" = u.id)))
      JOIN "Session" se ON ((us."sessionId" = se.id)))
      JOIN "SessionRate" sr ON ((sr.id = t."sessionRateId")))
@@ -416,8 +472,10 @@ UNION
     SELECT t.id,
     'ADMIN_SPOT'::text AS market,
     t.type AS action,
-    r."userSessionId" AS "senderId",
+    r."userTeamId" AS "senderId",
+    us."teamId" AS "senderTeamId",
     d."adminId" AS "recipientId",
+    '-1'::integer AS "recipientTeamId",
     u.fullname AS "fullnameSender",
     uu.fullname AS "fullnameRecipient",
     t."time",
@@ -435,13 +493,14 @@ UNION
    FROM ("SpotTransactionRate" t
      JOIN "AdminSpotTransaction" d ON (t.id = d."transactionId")
      JOIN "SpotRate" r ON (d."userRateId" = r.id)
-     JOIN "UserSession" us ON (r."userSessionId" = us.id)
+     JOIN "UserTeamDetails" us ON (r."userTeamId" = us.id)
      JOIN "User" u ON (us."userId" = u.id)
      JOIN "Admin" a ON (d."adminId" = a.id)
      JOIN "User" uu ON (a."userId" = uu.id)
      JOIN "SessionRate" s ON (t."sessionRateId" = s.id)
      JOIN "Session" se ON (s."sessionId" = se.id)
      JOIN "SessionCurrencyView" sc ON (s."sessionCurrencyId" = sc.id));
+
 
 CREATE OR REPLACE VIEW public."SpotLastSessionRate" AS  SELECT 
 	s.id,
@@ -459,7 +518,7 @@ CREATE OR REPLACE VIEW public."SpotLastSessionRate" AS  SELECT
   WHERE (s.id IN ( SELECT max(s_1.id) AS max
            FROM "SessionRate" s_1
           GROUP BY s_1."sessionId", s_1."sessionCurrencyId"));
-    
+
 
 CREATE OR REPLACE VIEW public."SpotRealBestMarket" AS  
     SELECT 
@@ -469,7 +528,7 @@ CREATE OR REPLACE VIEW public."SpotRealBestMarket" AS
         m."sessionCurrencyId",
         m."currencyId",
         m."baseCurrencyId",
-        m."userSessionId",
+        m."userTeamId",
         m."currencyName",
         m."baseCurrencyName",
         m."userId",
@@ -484,13 +543,13 @@ CREATE OR REPLACE VIEW public."SpotRealBestMarket" AS
     WHERE m.id IN (
         SELECT max(m_1.id) AS id
         FROM "SpotMarketRate" m_1
-        JOIN "SocketToken" s ON s."userId" = m_1."userSessionId"
+        JOIN "SocketToken" s ON s."userId" = m_1."userTeamId"
         JOIN (
             SELECT min(m_2.buy) AS buy,
                    m_2."sessionId",
                    m_2."sessionCurrencyId"
             FROM "SpotMarketRate" m_2
-            JOIN "SocketToken" s_1 ON s_1."userId" = m_2."userSessionId"
+            JOIN "SocketToken" s_1 ON s_1."userId" = m_2."userTeamId"
             GROUP BY m_2."sessionId", m_2."sessionCurrencyId"
         ) b ON m_1.buy = b.buy AND m_1."sessionId" = b."sessionId" AND m_1."sessionCurrencyId" = b."sessionCurrencyId"
         GROUP BY m_1."sessionId", m_1."sessionCurrencyId"
@@ -503,7 +562,7 @@ CREATE OR REPLACE VIEW public."SpotRealBestMarket" AS
         m."sessionCurrencyId",
         m."currencyId",
         m."baseCurrencyId",
-        m."userSessionId",
+        m."userTeamId",
         m."currencyName",
         m."baseCurrencyName",
         m."userId",
@@ -518,13 +577,13 @@ CREATE OR REPLACE VIEW public."SpotRealBestMarket" AS
     WHERE m.id IN (
         SELECT max(m_1.id) AS id
         FROM "SpotMarketRate" m_1
-        JOIN "SocketToken" s ON s."userId" = m_1."userSessionId"
+        JOIN "SocketToken" s ON s."userId" = m_1."userTeamId"
         JOIN (
             SELECT max(m_2.sell) AS sell,
                    m_2."sessionId",
                    m_2."sessionCurrencyId"
             FROM "SpotMarketRate" m_2
-            JOIN "SocketToken" s_1 ON s_1."userId" = m_2."userSessionId"
+            JOIN "SocketToken" s_1 ON s_1."userId" = m_2."userTeamId"
             GROUP BY m_2."sessionId", m_2."sessionCurrencyId"
         ) b ON m_1.sell = b.sell AND m_1."sessionId" = b."sessionId" AND m_1."sessionCurrencyId" = b."sessionCurrencyId"
         GROUP BY m_1."sessionId", m_1."sessionCurrencyId"
@@ -552,7 +611,7 @@ CREATE OR REPLACE VIEW public."SpotUserBlotter" AS  SELECT fx.id,
     fx."baseCurrencyId",
     fx."currency",
     fx."baseCurrency"
-   FROM ("UserSession" us
+   FROM ("UserTeamDetails" us
      JOIN "SpotBlotter" fx ON (((us.id = fx."recipientId") OR (us.id = fx."senderId"))));
 
 
@@ -605,6 +664,7 @@ CREATE OR REPLACE VIEW public."SpotCentralRate"
                   GROUP BY sr_2."sessionId", sr_2."sessionCurrencyId"))) sr ON sr."sessionId" = bm."sessionId" AND sr."sessionCurrencyId" = bm."sessionCurrencyId";
 
 
+
 -- Begin change -> Create SpotUserScoreView
 CREATE OR REPLACE VIEW public."SpotUserScoreView" AS  
 WITH cte1 AS (
@@ -616,7 +676,7 @@ WITH cte1 AS (
         a."sellCount",
         a."amount",
         sc."currencyId",
-        a."userSessionId",
+        a."userTeamId",
         sc."baseCurrencyId",
         s."defaultCurrencyId"
     FROM "SpotUserScore" a
@@ -633,11 +693,11 @@ cte2 AS (
         a."sellCount",
         a."amount",
         ct."currencyId",
-        a."userSessionId"
+        a."userTeamId"
     FROM "SpotUserScore" a
     JOIN "SessionCurrency" sc ON a."sessionCurrencyId" = sc."id"
     JOIN "Session" s ON sc."sessionId" = s.id
-    JOIN "cte1" ct ON a."userSessionId" = ct."userSessionId"
+    JOIN "cte1" ct ON a."userTeamId" = ct."userTeamId"
     JOIN "SpotCentralRate" scr ON (ct."currencyId"=scr."currencyId")
     WHERE (sc."baseCurrencyId" = s."defaultCurrencyId" AND sc."currencyId" = ct."baseCurrencyId")
 )
@@ -649,27 +709,27 @@ SELECT
     SUM(a."sellCount" + COALESCE(cte2."sellCount", 0)) AS "sellCount",
     SUM(a."amount" + COALESCE(cte2."amount", 0))::INT AS "amount",
     sc."currencyId",
-    a."userSessionId"
+    a."userTeamId"
 FROM "SpotUserScore" a
 JOIN "SessionCurrency" sc ON a."sessionCurrencyId" = sc."id"
 JOIN "Session" s ON sc."sessionId" = s.id
-LEFT JOIN cte2 ON a."userSessionId" = cte2."userSessionId" AND sc."currencyId" = cte2."currencyId"
-GROUP BY sc."currencyId", a."userSessionId";
+LEFT JOIN cte2 ON a."userTeamId" = cte2."userTeamId" AND sc."currencyId" = cte2."currencyId"
+GROUP BY sc."currencyId", a."userTeamId";
 
--- 
-CREATE OR REPLACE VIEW public."SpotFullUserDynamicView" AS  SELECT a."userSessionId" AS "usId",
+
+CREATE OR REPLACE VIEW public."SpotFullUserDynamicView" AS  SELECT a."userTeamId" AS "usId",
     (s."startedPos" + (a.amount)::double precision) AS amount,
     a."avgBuy",
     a."avgSell",
     s.id AS "sessionId",
     sc.id AS "sessionCurrencyId",
-    a."userSessionId" AS "userSessionId",
+    a."userTeamId" AS "userTeamId",
     sc."currencyId",
     sc."baseCurrencyId",
     sc."currencyName",
     sc."baseCurrencyName"
    FROM ("SpotUserScore" a
-     JOIN "UserSession" us ON ((us.id = a."userSessionId")))
+     JOIN "UserTeamDetails" us ON ((us.id = a."userTeamId")))
      JOIN "Session" s ON ((us."sessionId" = s.id))
      JOIN "SessionCurrencyView" sc ON (a."sessionCurrencyId" = sc.id);
 
@@ -680,7 +740,7 @@ CREATE OR REPLACE VIEW public."SpotActiveMarketRate" AS  SELECT m.id,
     m."sessionCurrencyId",
     m."currencyId",
     m."baseCurrencyId",
-    m."userSessionId",
+    m."userTeamId",
     m."currencyName",
     m."baseCurrencyName",
     m."userId",
@@ -691,7 +751,7 @@ CREATE OR REPLACE VIEW public."SpotActiveMarketRate" AS  SELECT m.id,
     m.fullname,
     m."sessionId"
    FROM ("SpotMarketRate" m
-     JOIN "SocketToken" s ON ((m."userSessionId" = s."userId")));
+     JOIN "SocketToken" s ON ((m."userTeamId" = s."userId")));
 
 CREATE OR REPLACE VIEW public."SpotDynamicRate" AS  SELECT fd."usId",
         CASE
@@ -705,9 +765,8 @@ CREATE OR REPLACE VIEW public."SpotDynamicRate" AS  SELECT fd."usId",
    FROM ("SpotFullUserDynamicView" fd
      JOIN "SpotCentralRate" sc ON (((fd."sessionId" = sc."sessionId") AND (fd."sessionCurrencyId" = sc."sessionCurrencyId"))));
 
-
 CREATE OR REPLACE VIEW public."SpotPosition" AS  SELECT row_number() OVER () AS id,
-    a."usId" AS "userSessionId",
+    a."usId" AS "userTeamId",
     a."dynamicPnl",
     b."staticPnl",
     a."sessionId",
@@ -725,7 +784,7 @@ CREATE OR REPLACE VIEW public."SpotPosition" AS  SELECT row_number() OVER () AS 
             "SpotDynamicRate".amount,
             "SpotDynamicRate"."sessionId"
            FROM "SpotDynamicRate") a
-     JOIN ( SELECT "SpotUserScore"."userSessionId" AS "usId",
+     JOIN ( SELECT "SpotUserScore"."userTeamId" AS "usId",
             "SpotUserScore"."staticPnl",
             "sc".id AS "sessionCurrencyId",
 			sc."currencyId",
@@ -736,13 +795,12 @@ CREATE OR REPLACE VIEW public."SpotPosition" AS  SELECT row_number() OVER () AS 
             "SpotUserScore"."avgBuy",
             "SpotUserScore"."avgSell"
            FROM "SpotUserScore"
-             JOIN "UserSession" us ON ("SpotUserScore"."userSessionId" = us.id)
+             JOIN "UserTeamDetails" us ON ("SpotUserScore"."userTeamId" = us.id)
              JOIN "Session" s ON (s.id = us."sessionId" )
 			 JOIN "SessionCurrencyView" sc ON ("SpotUserScore"."sessionCurrencyId" = sc."id" AND s."id"=sc."sessionId")) b ON ((a."usId" = b."usId") AND (a."sessionCurrencyId" = b."sessionCurrencyId")));
 
-
 CREATE OR REPLACE VIEW public."SpotRank" AS  SELECT row_number() OVER (PARTITION BY a."sessionId" ORDER BY (b."staticPnl" + a."dynamicPnl") DESC) AS rank,
-    a."usId" AS "userSessionId",
+    a."usId" AS "userTeamId",
     a."dynamicPnl",
     b."staticPnl",
     a."sessionId",
@@ -752,12 +810,25 @@ CREATE OR REPLACE VIEW public."SpotRank" AS  SELECT row_number() OVER (PARTITION
             "SpotDynamicRate"."sessionId"
            FROM "SpotDynamicRate"
           GROUP BY "SpotDynamicRate"."usId", "SpotDynamicRate"."sessionId") a
-     JOIN ( SELECT "SpotUserScoreView"."userSessionId" AS "usId",
+     JOIN ( SELECT "SpotUserScoreView"."userTeamId" AS "usId",
             sum("SpotUserScoreView"."staticPnl") AS "staticPnl",
-            "UserSession"."sessionId"
+            "UserTeamDetails"."sessionId"
            FROM ("SpotUserScoreView"
-             JOIN "UserSession" ON (("SpotUserScoreView"."userSessionId" = "UserSession".id)))
-          GROUP BY "SpotUserScoreView"."userSessionId", "UserSession"."sessionId") b ON ((a."usId" = b."usId")));
+             JOIN "UserTeamDetails" ON (("SpotUserScoreView"."userTeamId" = "UserTeamDetails".id)))
+          GROUP BY "SpotUserScoreView"."userTeamId", "UserTeamDetails"."sessionId") b ON ((a."usId" = b."usId")));
+
+
+CREATE OR REPLACE VIEW public."FxSessionCurrency" AS  SELECT row_number() OVER () AS id,
+    m."sessionId",
+	m."sessionCurrencyId",
+    m."currencyId",
+	m."baseCurrencyId"
+   FROM ( SELECT DISTINCT sr."sessionId",
+            sr."sessionCurrencyId",
+			sc."currencyId",
+			sc."baseCurrencyId"
+           FROM "SessionRate" sr
+		   JOIN "SessionCurrencyView" sc ON (sr."sessionCurrencyId" = sc."id")) m;
     
 
 CREATE OR REPLACE VIEW public."FxSessionCurrency" AS  SELECT row_number() OVER () AS id,

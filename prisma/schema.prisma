@@ -109,9 +109,10 @@ model MarketSession {
 }
 
 model Team {
-  id        Int    @id @default(autoincrement())
+  id        Int     @id @default(autoincrement())
   name      String
   sessionId Int
+  status    Boolean @default(true)
 
   session  Session    @relation(fields: [sessionId], references: [id])
   userTeam UserTeam[]
@@ -826,10 +827,12 @@ model DealerCorporateSwap {
 //********************************BEGIN VIEWS************************//
 
 view TeamInfo {
-  teamId    Int    @unique
-  nbrUser   Int
-  name      String
-  sessionId Int
+  teamId      Int    @unique
+  name        String
+  nbrUser     Int
+  markets     Int[]
+  sessionId   Int
+  sessionName String
 }
 
 view UserTeamDetails {

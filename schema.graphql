@@ -1199,7 +1199,6 @@ type Mutation {
   addUserFwdRate(buy: Float!, cvDeposit: Float!, cvLoan: Float!, sell: Float!, sessionCurrencyId: Int!, tenorId: Int!, vDeposit: Float!, vLoan: Float!): FwdRate
   addUserMmkRate(currencyId: Int!, deposit: Float!, loan: Float!, tenorId: Int!): MmkRate
   addUserSpotRate(data: RateInput!): SpotMarketRate!
-  addUsersInTeam(data: [UserTeamInput]!, sessionId: Int!, teamId: Int!): [UserTeam]
   closeSession(data: CloseSessionRate!, id: Int!): SessionCloseRate!
   createAdmin(data: AdminCreateInput!): UserAdmin!
   createChat(msg: String, recipientId: Int!): Chat!
@@ -1211,7 +1210,6 @@ type Mutation {
   createSpotCorporate(amount: Int!, sessionCurrencyId: Int!, sessionId: Int!, type: Boolean!): SpotBestDealers
   createTeam(data: [UserTeamInput], name: String!, sessionId: Int!): [UserTeam]!
   createUserSession(code: String!, id: Int!, session: String!): UserTeamDetails!
-  deleteTeam(teamId: Int!): Team
   heartbreak: Boolean
   isClosedSession(id: Int!): SessionConfig!
   loadSessionById: Session
@@ -1232,8 +1230,9 @@ type Mutation {
   updateSessionConfigLimit(amount: Int, sessionId: Int!): Session
   updateSessionCurrency(baseCurrencyId: Int!, cid: Int!, sid: Int!, value: Float!): SessionRate!
   updateSpread(sid: Int!, value: Int!): Spread!
+  updateTeamStatus(status: Boolean!, teamId: Int!): Team
   updateUser(data: UserCreateInput!): AuthPayload
-  updateUserTeam(data: UserTeamInput!, sessionId: Int!, teamId: Int!): UserTeam
+  updateUserTeam(data: [UserTeamInput]!, sessionId: Int!, teamId: Int!): [UserTeam]!
 }
 
 type NegotiateForward {
@@ -1413,7 +1412,7 @@ type Query {
   loadUserNegotiateSpot: [NegotiateSpot]
   loadUserSpotPosition: [SpotPosition!]!
   loadUserSpotPositionByCurrency(sessionCurrencyId: Int): SpotPosition
-  loadUserTeam(teamId: Int!): [UserTeam!]!
+  loadUserTeam(sessionId: Int!, teamId: Int!): [UserTeam!]!
   me: UserTeamDetails
   meAdmin: UserAdminWithType
   rateBySession(currencyId: Int, id: Int, marketId: Int, tenorId: Int): [MarketRateType!]!
@@ -1992,10 +1991,12 @@ type Team {
 }
 
 type TeamInfo {
+  markets: [Int]
   name: String
   nbrUser: Int
   session: Session!
   sessionId: Int
+  sessionName: String
   teamId: Int!
 }
 

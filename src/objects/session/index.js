@@ -198,9 +198,11 @@ const TeamInfo = objectType({
   name: 'TeamInfo',
   definition(t) {
     t.nonNull.int('teamId')
-    t.int('nbrUser')
     t.string('name')
+    t.int('nbrUser')
+    t.list.int('markets')
     t.int('sessionId')
+    t.string('sessionName')
 
     t.nonNull.field('session', {
       type: 'Session',
