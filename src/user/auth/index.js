@@ -104,7 +104,7 @@ const Query = extendType({
     /**
      * Retrieve all online users.
      *
-     * @returns {UserSession[]} - A list of all online users.
+     * @returns {UserTeam[]} - A list of all online users.
      * @memberOf UserAuthQuery
      * @name allOnlineUsers
      * @function
@@ -142,7 +142,7 @@ const Query = extendType({
     /**
      * Retrieve information about the current user.
      *
-     * @returns {UserSession} - Information about the current user.
+     * @returns {UserTeam} - Information about the current user.
      * @memberOf UserAuthQuery
      * @name me
      * @function
@@ -169,7 +169,7 @@ const Query = extendType({
     /**
      * Check user subscription status.
      *
-     * @returns {UserSession} - User subscription status.
+     * @returns {UserTeam} - User subscription status.
      * @memberOf UserAuthQuery
      * @name check
      * @function
@@ -246,7 +246,7 @@ const Query = extendType({
     /**
      * Check session status for the current user.
      *
-     * @returns {UserSession} - Session status for the current user.
+     * @returns {UserTeam} - Session status for the current user.
      * @memberOf UserAuthQuery
      * @name sessionCheck
      * @function
@@ -883,7 +883,7 @@ const Mutation = extendType({
      * @param {string} args.password - The user's password.
      * @param {string} args.session - The session name.
      * @param {string} args.code - The session code.
-     * @returns {UserSessionLogin} - The user's session login status.
+     * @returns {UserTeamLogin} - The user's session login status.
      * @memberOf UserAuthMutation
      * @name signInUserCheck
      * @function

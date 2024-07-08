@@ -39,7 +39,7 @@ CREATE OR REPLACE VIEW public."TeamInfo" AS
         s."name" AS "sessionName"
     FROM "Team" t
     JOIN "Session" s ON t."sessionId" = s.id
-    JOIN "UserTeam" ut ON t.id = ut."teamId"
+    LEFT JOIN "UserTeam" ut ON t.id = ut."teamId"
     LEFT JOIN "UserTeamPrivilege" utp ON ut.id = utp."userTeamId"
     GROUP BY t.id, t.name, t."sessionId", s.name;
 
@@ -64,7 +64,28 @@ CREATE OR REPLACE VIEW public."UserTeamDetails" AS
 		u."lastLogin"
     FROM "UserTeam" ut
     JOIN "Team" t ON ut."teamId"=t.id
-	JOIN "User" u ON ut."userId"=u.id; 
+	JOIN "User" u ON ut."userId"=u.id;
+
+CREATE OR REPLACE VIEW public."LastUserTeamPrivilege" AS
+    SELECT
+        utp.id,
+        utp."marketId",
+        utp."userTeamId",
+        t.id AS "teamId",
+        t."name" AS "teamName",
+        u."id" AS "userId",
+        utp."canDirect",
+        utp."canNegotiate",
+        utp."canCorporate",
+        utp."created"
+    FROM "UserTeamPrivilege" utp
+    JOIN "UserTeam" ut ON utp."userTeamId" = ut.id
+    JOIN "Team" t ON ut."teamId" = t.id
+    JOIN "User" u ON ut."userId" = u.id
+    WHERE (utp.id IN (SELECT max(utp_1.id) AS max
+                FROM "UserTeamPrivilege" utp_1
+                GROUP BY utp_1."marketId", utp_1."userTeamId"));
+
 
 CREATE OR REPLACE VIEW public."SpotFirstQuotation" AS  SELECT m.id,
     m.buy,

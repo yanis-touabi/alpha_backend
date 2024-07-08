@@ -74,7 +74,15 @@ const Query = objectType({
                 news: true,
                 spread: true,
                 graph: true,
-                // users: true,
+                team: {
+                  include: {
+                    userTeam: {
+                      include: {
+                        user: true,
+                      },
+                    },
+                  },
+                },
               },
             },
           },
@@ -83,6 +91,7 @@ const Query = objectType({
         values.map((v, i) => {
           sessions.push(v.session)
         })
+        console.log('sessions', sessions)
         return sessions
       },
     })
@@ -459,7 +468,7 @@ const Mutation = objectType({
         const data = args.data
 
         // get the userTeam that are inside the Session
-        const userTeams = await context.prisma.userTeamDeatails.findMany({
+        const userTeams = await context.prisma.userTeamDetails.findMany({
           where: {
             sessionId: args.sid,
           },

@@ -203,6 +203,7 @@ const TeamInfo = objectType({
     t.list.int('markets')
     t.int('sessionId')
     t.string('sessionName')
+    t.boolean('status')
 
     t.nonNull.field('session', {
       type: 'Session',
@@ -1291,7 +1292,7 @@ const Team = objectType({
 const UserTeam = objectType({
   name: 'UserTeam',
   definition(t) {
-    t.nonNull.int('id')
+    t.int('id')
     t.int('userId')
     t.int('teamId')
     t.boolean('isLoggedIn')
@@ -1318,12 +1319,12 @@ const UserTeam = objectType({
     })
 
     t.nonNull.list.nonNull.field('userTeamPrivilege', {
-      type: 'UserTeamPrivilege',
+      type: 'LastUserTeamPrivilege',
       resolve: async (parent, _, context) => {
-        const value = await context.prisma.userTeamPrivilege.findMany({
+        const value = await context.prisma.lastUserTeamPrivilege.findMany({
           where: { userTeamId: parent.id || undefined },
         })
-        return value
+        return value ? value : []
       },
     })
   },
@@ -1335,6 +1336,21 @@ const UserTeamPrivilege = objectType({
     t.nonNull.int('id')
     t.int('marketId')
     t.int('userTeamId')
+    t.boolean('canDirect')
+    t.boolean('canNegotiate')
+    t.boolean('canCorporate')
+  },
+})
+
+const LastUserTeamPrivilege = objectType({
+  name: 'LastUserTeamPrivilege',
+  definition(t) {
+    t.nonNull.int('id')
+    t.int('marketId')
+    t.int('userTeamId')
+    t.int('teamId')
+    t.string('teamName')
+    t.int('userId')
     t.boolean('canDirect')
     t.boolean('canNegotiate')
     t.boolean('canCorporate')
@@ -1392,4 +1408,5 @@ module.exports = {
   UserTeamDetails,
   TeamInfo,
   UserTeamPrivilege,
+  LastUserTeamPrivilege,
 }

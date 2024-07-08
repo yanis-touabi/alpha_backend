@@ -729,6 +729,17 @@ export interface NexusGenObjects {
     userTeamId?: number | null; // Int
     warnings?: Array<string | null> | null; // [String]
   }
+  LastUserTeamPrivilege: { // root type
+    canCorporate?: boolean | null; // Boolean
+    canDirect?: boolean | null; // Boolean
+    canNegotiate?: boolean | null; // Boolean
+    id: number; // Int!
+    marketId?: number | null; // Int
+    teamId?: number | null; // Int
+    teamName?: string | null; // String
+    userId?: number | null; // Int
+    userTeamId?: number | null; // Int
+  }
   LoadHedge: { // root type
     action?: boolean | null; // Boolean
     amount?: number | null; // Float
@@ -1419,6 +1430,7 @@ export interface NexusGenObjects {
     nbrUser?: number | null; // Int
     sessionId?: number | null; // Int
     sessionName?: string | null; // String
+    status?: boolean | null; // Boolean
     teamId: number; // Int!
   }
   Tenor: { // root type
@@ -1460,7 +1472,7 @@ export interface NexusGenObjects {
   }
   UserTeam: { // root type
     date?: NexusGenScalars['DateTime'] | null; // DateTime
-    id: number; // Int!
+    id?: number | null; // Int
     isBanned?: boolean | null; // Boolean
     isLoggedIn?: boolean | null; // Boolean
     login?: boolean | null; // Boolean
@@ -2154,6 +2166,17 @@ export interface NexusGenFieldTypes {
     userTeamId: number | null; // Int
     warnings: Array<string | null> | null; // [String]
   }
+  LastUserTeamPrivilege: { // field return type
+    canCorporate: boolean | null; // Boolean
+    canDirect: boolean | null; // Boolean
+    canNegotiate: boolean | null; // Boolean
+    id: number; // Int!
+    marketId: number | null; // Int
+    teamId: number | null; // Int
+    teamName: string | null; // String
+    userId: number | null; // Int
+    userTeamId: number | null; // Int
+  }
   LoadHedge: { // field return type
     action: boolean | null; // Boolean
     amount: number | null; // Float
@@ -2570,9 +2593,9 @@ export interface NexusGenFieldTypes {
     updateSessionConfigLimit: NexusGenRootTypes['Session'] | null; // Session
     updateSessionCurrency: NexusGenRootTypes['SessionRate']; // SessionRate!
     updateSpread: NexusGenRootTypes['Spread']; // Spread!
-    updateTeamStatus: NexusGenRootTypes['Team'] | null; // Team
+    updateTeamStatus: NexusGenRootTypes['TeamInfo'] | null; // TeamInfo
     updateUser: NexusGenRootTypes['AuthPayload'] | null; // AuthPayload
-    updateUserTeam: Array<NexusGenRootTypes['UserTeam'] | null>; // [UserTeam]!
+    updateUserTeam: Array<NexusGenRootTypes['LastUserTeamPrivilege'] | null>; // [LastUserTeamPrivilege]!
   }
   NegotiateForward: { // field return type
     amount: number | null; // Float
@@ -3209,6 +3232,7 @@ export interface NexusGenFieldTypes {
     session: NexusGenRootTypes['Session']; // Session!
     sessionId: number | null; // Int
     sessionName: string | null; // String
+    status: boolean | null; // Boolean
     teamId: number; // Int!
   }
   Tenor: { // field return type
@@ -3255,7 +3279,7 @@ export interface NexusGenFieldTypes {
   }
   UserTeam: { // field return type
     date: NexusGenScalars['DateTime'] | null; // DateTime
-    id: number; // Int!
+    id: number | null; // Int
     isBanned: boolean | null; // Boolean
     isLoggedIn: boolean | null; // Boolean
     login: boolean | null; // Boolean
@@ -3263,7 +3287,7 @@ export interface NexusGenFieldTypes {
     teamId: number | null; // Int
     user: NexusGenRootTypes['User']; // User!
     userId: number | null; // Int
-    userTeamPrivilege: NexusGenRootTypes['UserTeamPrivilege'][]; // [UserTeamPrivilege!]!
+    userTeamPrivilege: NexusGenRootTypes['LastUserTeamPrivilege'][]; // [LastUserTeamPrivilege!]!
   }
   UserTeamDetails: { // field return type
     baned: boolean | null; // Boolean
@@ -3938,6 +3962,17 @@ export interface NexusGenFieldTypeNames {
     userTeamId: 'Int'
     warnings: 'String'
   }
+  LastUserTeamPrivilege: { // field return type name
+    canCorporate: 'Boolean'
+    canDirect: 'Boolean'
+    canNegotiate: 'Boolean'
+    id: 'Int'
+    marketId: 'Int'
+    teamId: 'Int'
+    teamName: 'String'
+    userId: 'Int'
+    userTeamId: 'Int'
+  }
   LoadHedge: { // field return type name
     action: 'Boolean'
     amount: 'Float'
@@ -4354,9 +4389,9 @@ export interface NexusGenFieldTypeNames {
     updateSessionConfigLimit: 'Session'
     updateSessionCurrency: 'SessionRate'
     updateSpread: 'Spread'
-    updateTeamStatus: 'Team'
+    updateTeamStatus: 'TeamInfo'
     updateUser: 'AuthPayload'
-    updateUserTeam: 'UserTeam'
+    updateUserTeam: 'LastUserTeamPrivilege'
   }
   NegotiateForward: { // field return type name
     amount: 'Float'
@@ -4993,6 +5028,7 @@ export interface NexusGenFieldTypeNames {
     session: 'Session'
     sessionId: 'Int'
     sessionName: 'String'
+    status: 'Boolean'
     teamId: 'Int'
   }
   Tenor: { // field return type name
@@ -5047,7 +5083,7 @@ export interface NexusGenFieldTypeNames {
     teamId: 'Int'
     user: 'User'
     userId: 'Int'
-    userTeamPrivilege: 'UserTeamPrivilege'
+    userTeamPrivilege: 'LastUserTeamPrivilege'
   }
   UserTeamDetails: { // field return type name
     baned: 'Boolean'
@@ -5323,6 +5359,7 @@ export interface NexusGenArgTypes {
       value: number; // Int!
     }
     updateTeamStatus: { // args
+      sessionId: number; // Int!
       status: boolean; // Boolean!
       teamId: number; // Int!
     }

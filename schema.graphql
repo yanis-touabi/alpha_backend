@@ -772,6 +772,18 @@ input InputMmkRate {
   tenorId: Int
 }
 
+type LastUserTeamPrivilege {
+  canCorporate: Boolean
+  canDirect: Boolean
+  canNegotiate: Boolean
+  id: Int!
+  marketId: Int
+  teamId: Int
+  teamName: String
+  userId: Int
+  userTeamId: Int
+}
+
 type LoadHedge {
   action: Boolean
   amount: Float
@@ -1230,9 +1242,9 @@ type Mutation {
   updateSessionConfigLimit(amount: Int, sessionId: Int!): Session
   updateSessionCurrency(baseCurrencyId: Int!, cid: Int!, sid: Int!, value: Float!): SessionRate!
   updateSpread(sid: Int!, value: Int!): Spread!
-  updateTeamStatus(status: Boolean!, teamId: Int!): Team
+  updateTeamStatus(sessionId: Int!, status: Boolean!, teamId: Int!): TeamInfo
   updateUser(data: UserCreateInput!): AuthPayload
-  updateUserTeam(data: [UserTeamInput], sessionId: Int!, teamId: Int!): [UserTeam]!
+  updateUserTeam(data: [UserTeamInput], sessionId: Int!, teamId: Int!): [LastUserTeamPrivilege]!
 }
 
 type NegotiateForward {
@@ -1998,6 +2010,7 @@ type TeamInfo {
   session: Session!
   sessionId: Int
   sessionName: String
+  status: Boolean
   teamId: Int!
 }
 
@@ -2073,7 +2086,7 @@ input UserPrivilegesInput {
 
 type UserTeam {
   date: DateTime
-  id: Int!
+  id: Int
   isBanned: Boolean
   isLoggedIn: Boolean
   login: Boolean
@@ -2081,7 +2094,7 @@ type UserTeam {
   teamId: Int
   user: User!
   userId: Int
-  userTeamPrivilege: [UserTeamPrivilege!]!
+  userTeamPrivilege: [LastUserTeamPrivilege!]!
 }
 
 type UserTeamDetails {

@@ -109,10 +109,11 @@ model MarketSession {
 }
 
 model Team {
-  id        Int     @id @default(autoincrement())
+  id        Int      @id @default(autoincrement())
   name      String
   sessionId Int
-  status    Boolean @default(true)
+  status    Boolean  @default(true)
+  created   DateTime @default(now())
 
   session  Session    @relation(fields: [sessionId], references: [id])
   userTeam UserTeam[]
@@ -160,12 +161,13 @@ model UserTeam {
 }
 
 model UserTeamPrivilege {
-  id           Int     @id @default(autoincrement())
+  id           Int      @id @default(autoincrement())
   marketId     Int
   userTeamId   Int
-  canDirect    Boolean @default(false)
-  canNegotiate Boolean @default(false)
-  canCorporate Boolean @default(false)
+  canDirect    Boolean  @default(false)
+  canNegotiate Boolean  @default(false)
+  canCorporate Boolean  @default(false)
+  created      DateTime @default(now())
 
   market   Market   @relation(fields: [marketId], references: [id])
   userTeam UserTeam @relation(fields: [userTeamId], references: [id], onDelete: Cascade)
@@ -863,6 +865,19 @@ view sessionCurrencyView {
   currencyId       Int
   currencyName     String
   baseCurrencyName String
+}
+
+view LastUserTeamPrivilege {
+  id           Int      @id @default(autoincrement())
+  marketId     Int
+  userTeamId   Int
+  teamId       Int
+  userId       Int
+  teamName     String
+  canDirect    Boolean
+  canNegotiate Boolean
+  canCorporate Boolean
+  created      DateTime
 }
 
 view SpotBestRateHistory {
