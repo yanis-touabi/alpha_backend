@@ -1149,7 +1149,7 @@ const UserTeamLogin = objectType({
   name: 'UserTeamLogin',
   definition(t) {
     t.nonNull.string('id')
-    t.int('userTeamId')
+    // t.int('userTeamId')
     // t.list.field('markets', { type: 'Market' })
     t.list.field('markets', {
       type: 'MarketSession',

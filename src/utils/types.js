@@ -280,6 +280,7 @@ const updateRank = async (context, payload) => {
     }
   }
 }
+
 function ExcelDateToJSDate(serial) {
   var utc_days = Math.floor(serial - 25569)
   var utc_value = utc_days * 86400
@@ -681,13 +682,9 @@ const updateUsersGame = async ({
   sessionCurrencyId = null,
 }) => {
   const userTeamIds = (
-    await prisma.userSession.findMany({
+    await prisma.userTeamDetails.findMany({
       where: {
         sessionId: sessionId,
-      },
-      select: {
-        id: true,
-        sessionId: true,
       },
     })
   ).map((v) => v.id)
@@ -845,6 +842,22 @@ const checkFwdLimit = async ({
   }
 }
 
+const checkUserPrivilege = async ({ prisma, userTeamId, marketId }) => {
+  const userPrivilege = await prisma.userPrivilege.lastUserTeamPrivilege({
+    where: {
+      userTeamId: userTeamId,
+      marketId: marketId,
+    },
+    select: {
+      canDirect: true,
+      canNegotiate: true,
+      canCorporate: true,
+    },
+  })
+
+  return userPrivilege
+}
+
 module.exports = {
   DateTime,
   combineAndUpdateLists,
@@ -866,4 +879,5 @@ module.exports = {
   checkMmkLimit,
   checkFwdLimit,
   // updateBaseSpotScore,
+  checkUserPrivilege,
 }

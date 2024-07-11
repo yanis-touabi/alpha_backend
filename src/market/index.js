@@ -248,7 +248,7 @@ const Query = extendType({
       resolve: async (_, args, context) => {
         switch (args.marketId) {
           case 1: {
-            const value = await context.prisma.userSession.findMany({
+            const value = await context.prisma.userTeamDetails.findMany({
               where: {
                 sessionId: args.id,
               },
@@ -262,7 +262,7 @@ const Query = extendType({
             }))
           }
           case 2: {
-            const value = await context.prisma.userSession.findMany({
+            const value = await context.prisma.userTeamDetails.findMany({
               where: {
                 sessionId: args.id,
               },
@@ -276,7 +276,7 @@ const Query = extendType({
             }))
           }
         }
-        const value = await context.prisma.userSession.findMany({
+        const value = await context.prisma.userTeamDetails.findMany({
           where: {
             sessionId: args.id,
           },

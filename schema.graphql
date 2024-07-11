@@ -1235,16 +1235,18 @@ type Mutation {
   setNegotiateFwd(buy: Float!, cvDeposit: Float!, cvLoan: Float!, id: Int!, sell: Float!, vDeposit: Float!, vLoan: Float!): NegotiateForward
   setNegotiateMmk(deposit: Float!, id: Int!, loan: Float!): NegotiateMmk
   setNegotiateSpot(buy: Float!, id: Int!, sell: Float!): NegotiateSpot
-  signInUser(code: String!, email: String!, password: String!, session: String!): AuthPayload
-  signInUserCheck(code: String!, email: String!, password: String!, session: String!): UserTeamLogin!
+  signInUser(code: String!, session: String!): AuthPayload
+  signInUserAccount(email: String!, password: String!): AuthPayload
+  signInUserCheck(code: String!, session: String!): UserTeamLogin!
   signOutUser: Token
+  signOutUserAccount: Token
   signUpUser(data: UserCreateInput!): User
   updateSessionConfigLimit(amount: Int, sessionId: Int!): Session
   updateSessionCurrency(baseCurrencyId: Int!, cid: Int!, sid: Int!, value: Float!): SessionRate!
   updateSpread(sid: Int!, value: Int!): Spread!
-  updateTeamStatus(sessionId: Int!, status: Boolean!, teamId: Int!): TeamInfo
-  updateUser(data: UserCreateInput!): AuthPayload
-  updateUserTeam(data: [UserTeamInput], sessionId: Int!, teamId: Int!): [LastUserTeamPrivilege]!
+  updateTeamStatus(sessionId: Int!, status: Boolean!, teamId: Int!): Team
+  updateUserAccount(data: UserCreateInput!): AuthPayload
+  updateUserTeam(data: [UserTeamInput], sessionId: Int!, teamId: Int!): [UserTeam]!
 }
 
 type NegotiateForward {
@@ -1342,6 +1344,7 @@ type Query {
   allSessionNews: [News!]!
   allTraders(id: Int!, marketId: Int!): [TraderType!]!
   allTransactions(id: Int!, marketId: Int!): [BlotterType!]!
+  allUserSessions: [Team]
   allUsers: [User]
   bestmarketBySession(id: Int, marketId: Int, tenorId: Int): [BestMarketType!]!
   check: UserTeamDetails
@@ -2119,7 +2122,6 @@ input UserTeamInput {
 type UserTeamLogin {
   id: String!
   markets: [MarketSession]
-  userTeamId: Int
 }
 
 type UserTeamPrivilege {

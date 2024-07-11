@@ -137,7 +137,7 @@ const Mutation = extendType({
       },
     })
     t.nonNull.list.field('updateUserTeam', {
-      type: 'LastUserTeamPrivilege',
+      type: 'UserTeam',
       args: {
         data: arg({
           type: list('UserTeamInput'),
@@ -260,14 +260,13 @@ const Mutation = extendType({
       },
     })
     t.field('updateTeamStatus', {
-      type: 'TeamInfo',
+      type: 'Team',
       args: {
         sessionId: nonNull(intArg()),
         teamId: nonNull(intArg()),
         status: nonNull(booleanArg()),
       },
       resolve: async (_, args, context) => {
-        console.log('ani hna')
         const userTeams = await context.prisma.userTeam.findMany({
           where: {
             teamId: args.teamId,
@@ -275,11 +274,8 @@ const Mutation = extendType({
         })
 
         if (userTeams.length === 0) {
-          const updateTeamStatus = await context.prisma.team.update({
+          const updateTeamStatus = await context.prisma.team.delete({
             where: { id: args.teamId },
-            data: {
-              status: args.status,
-            },
           })
           return updateTeamStatus
         }
@@ -299,33 +295,7 @@ const Mutation = extendType({
           },
         })
 
-        // get the session from the sessionId
-        const session = await context.prisma.session.findUnique({
-          where: {
-            id: args.sessionId,
-          },
-        })
-
-        // get the default of the session
-        const defaultTeam = await context.prisma.team.findUnique({
-          where: {
-            name_sessionId: {
-              sessionId: args.sessionId,
-              name: session.name,
-            },
-          },
-        })
-
-        const teams = await context.prisma.teamInfo.findMany({
-          where: {
-            AND: [
-              { sessionId: args.sessionId },
-              { teamId: { not: defaultTeam.id } },
-            ],
-          },
-        })
-
-        return teams
+        return update_team_status
       },
     })
   },

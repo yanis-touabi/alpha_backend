@@ -3,7 +3,8 @@ const { applyMiddleware } = require('graphql-middleware')
 
 const adminAuth = require('./admin/auth')
 const adminSession = require('./admin/session')
-const userAuth = require('./user/auth')
+const userAuth1 = require('./user/auth1')
+const userAuth2 = require('./user/auth2')
 const userSession = require('./user/session')
 const Session = require('./session')
 const input = require('./input')
@@ -27,7 +28,8 @@ const schemaWithoutPermissions = makeSchema({
     Types.Upload,
     adminAuth,
     adminSession,
-    userAuth,
+    userAuth1,
+    userAuth2,
     Session,
     userSession,
     Object,

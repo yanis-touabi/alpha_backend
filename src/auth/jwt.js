@@ -106,6 +106,20 @@ function getSocketUserTeam(context) {
   return false
 }
 
+// this function return the userId + the user object
+function getUserAccount(context) {
+  const authHeader = context.req.headers.authorization
+  if (authHeader) {
+    const token = authHeader.replace('Bearer ', '')
+    const verifiedToken = verify(token, APP_SECRET)
+    return {
+      userId: verifiedToken.user.id,
+      user: verifiedToken?.user ?? false,
+    }
+  }
+  return false
+}
+
 module.exports = {
   APP_SECRET: APP_SECRET,
   REFRECH_SECRET: REFRECH_SECRET,
@@ -118,4 +132,5 @@ module.exports = {
   getUserTeam,
   getSocketUserTeam,
   getTokenData,
+  getUserAccount,
 }

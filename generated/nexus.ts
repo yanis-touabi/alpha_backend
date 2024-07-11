@@ -1492,7 +1492,6 @@ export interface NexusGenObjects {
   }
   UserTeamLogin: { // root type
     id: string; // String!
-    userTeamId?: number | null; // Int
   }
   UserTeamPrivilege: { // root type
     canCorporate?: boolean | null; // Boolean
@@ -2587,15 +2586,17 @@ export interface NexusGenFieldTypes {
     setNegotiateMmk: NexusGenRootTypes['NegotiateMmk'] | null; // NegotiateMmk
     setNegotiateSpot: NexusGenRootTypes['NegotiateSpot'] | null; // NegotiateSpot
     signInUser: NexusGenRootTypes['AuthPayload'] | null; // AuthPayload
+    signInUserAccount: NexusGenRootTypes['AuthPayload'] | null; // AuthPayload
     signInUserCheck: NexusGenRootTypes['UserTeamLogin']; // UserTeamLogin!
     signOutUser: NexusGenRootTypes['Token'] | null; // Token
+    signOutUserAccount: NexusGenRootTypes['Token'] | null; // Token
     signUpUser: NexusGenRootTypes['User'] | null; // User
     updateSessionConfigLimit: NexusGenRootTypes['Session'] | null; // Session
     updateSessionCurrency: NexusGenRootTypes['SessionRate']; // SessionRate!
     updateSpread: NexusGenRootTypes['Spread']; // Spread!
-    updateTeamStatus: NexusGenRootTypes['TeamInfo'] | null; // TeamInfo
-    updateUser: NexusGenRootTypes['AuthPayload'] | null; // AuthPayload
-    updateUserTeam: Array<NexusGenRootTypes['LastUserTeamPrivilege'] | null>; // [LastUserTeamPrivilege]!
+    updateTeamStatus: NexusGenRootTypes['Team'] | null; // Team
+    updateUserAccount: NexusGenRootTypes['AuthPayload'] | null; // AuthPayload
+    updateUserTeam: Array<NexusGenRootTypes['UserTeam'] | null>; // [UserTeam]!
   }
   NegotiateForward: { // field return type
     amount: number | null; // Float
@@ -2680,6 +2681,7 @@ export interface NexusGenFieldTypes {
     allSessionNews: NexusGenRootTypes['News'][]; // [News!]!
     allTraders: NexusGenRootTypes['TraderType'][]; // [TraderType!]!
     allTransactions: NexusGenRootTypes['BlotterType'][]; // [BlotterType!]!
+    allUserSessions: Array<NexusGenRootTypes['Team'] | null> | null; // [Team]
     allUsers: Array<NexusGenRootTypes['User'] | null> | null; // [User]
     bestmarketBySession: NexusGenRootTypes['BestMarketType'][]; // [BestMarketType!]!
     check: NexusGenRootTypes['UserTeamDetails'] | null; // UserTeamDetails
@@ -3305,7 +3307,6 @@ export interface NexusGenFieldTypes {
   UserTeamLogin: { // field return type
     id: string; // String!
     markets: Array<NexusGenRootTypes['MarketSession'] | null> | null; // [MarketSession]
-    userTeamId: number | null; // Int
   }
   UserTeamPrivilege: { // field return type
     canCorporate: boolean | null; // Boolean
@@ -4383,15 +4384,17 @@ export interface NexusGenFieldTypeNames {
     setNegotiateMmk: 'NegotiateMmk'
     setNegotiateSpot: 'NegotiateSpot'
     signInUser: 'AuthPayload'
+    signInUserAccount: 'AuthPayload'
     signInUserCheck: 'UserTeamLogin'
     signOutUser: 'Token'
+    signOutUserAccount: 'Token'
     signUpUser: 'User'
     updateSessionConfigLimit: 'Session'
     updateSessionCurrency: 'SessionRate'
     updateSpread: 'Spread'
-    updateTeamStatus: 'TeamInfo'
-    updateUser: 'AuthPayload'
-    updateUserTeam: 'LastUserTeamPrivilege'
+    updateTeamStatus: 'Team'
+    updateUserAccount: 'AuthPayload'
+    updateUserTeam: 'UserTeam'
   }
   NegotiateForward: { // field return type name
     amount: 'Float'
@@ -4476,6 +4479,7 @@ export interface NexusGenFieldTypeNames {
     allSessionNews: 'News'
     allTraders: 'TraderType'
     allTransactions: 'BlotterType'
+    allUserSessions: 'Team'
     allUsers: 'User'
     bestmarketBySession: 'BestMarketType'
     check: 'UserTeamDetails'
@@ -5101,7 +5105,6 @@ export interface NexusGenFieldTypeNames {
   UserTeamLogin: { // field return type name
     id: 'String'
     markets: 'MarketSession'
-    userTeamId: 'Int'
   }
   UserTeamPrivilege: { // field return type name
     canCorporate: 'Boolean'
@@ -5331,14 +5334,14 @@ export interface NexusGenArgTypes {
     }
     signInUser: { // args
       code: string; // String!
+      session: string; // String!
+    }
+    signInUserAccount: { // args
       email: string; // String!
       password: string; // String!
-      session: string; // String!
     }
     signInUserCheck: { // args
       code: string; // String!
-      email: string; // String!
-      password: string; // String!
       session: string; // String!
     }
     signUpUser: { // args
@@ -5363,7 +5366,7 @@ export interface NexusGenArgTypes {
       status: boolean; // Boolean!
       teamId: number; // Int!
     }
-    updateUser: { // args
+    updateUserAccount: { // args
       data: NexusGenInputs['UserCreateInput']; // UserCreateInput!
     }
     updateUserTeam: { // args

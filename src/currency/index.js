@@ -23,6 +23,8 @@ const Mutation = extendType({
         const { sid, data } = args
         const userId = getUserId(context)
 
+        console.log('data', data)
+
         if (data.length === 0) {
           throw new Error('You must provide at least one exchange rate.')
         }
@@ -400,7 +402,7 @@ const Query = extendType({
         if (!session) {
           throw new Error(`Session with ID ${args.sessionId} not found`)
         }
-        return context.prisma.spotLastSessionRate.findMany({
+        const rates = await context.prisma.spotLastSessionRate.findMany({
           where: {
             sessionId: args.sessionId,
             baseCurrencyId: {
@@ -408,6 +410,7 @@ const Query = extendType({
             },
           },
         })
+        return rates
       },
     })
     t.nonNull.list.nonNull.field('getDefaultSessionCrossCurrency', {

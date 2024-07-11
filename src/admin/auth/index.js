@@ -16,7 +16,7 @@ const {
   getUserType,
   getUserIdRefresh,
 } = require('../../auth/jwt')
-const { getJwtAccessToken, getJwtRefreshToken } = require('../../user/auth')
+const { getJwtAccessToken, getJwtRefreshToken } = require('../../user/auth2')
 const { GraphQLError } = require('graphql')
 
 const getAccessExpiry = () => dayjs().add(1, 'd').toDate()
