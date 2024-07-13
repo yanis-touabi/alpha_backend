@@ -1,25 +1,19 @@
 FROM node:20-alpine
 
-# Create app directory
+# Create and set the working directory
 WORKDIR /usr/src/app
-
-RUN corepack enable
 
 # Copy package.json and package-lock.json
 COPY package*.json ./
 
+# Install the dependencies
+RUN npm install
 
-# Install dependencies
-RUN pnpm install
-
+# Copy the rest of the application code
 COPY . .
 
 # Expose the port the app runs on
-EXPOSE 4000
+EXPOSE 3000
 
-# Wait for the database to be ready before running Prisma migration
-RUN pnpm prisma migrate dev
-RUN pnpm prisma generate --schema=./prisma_sqlite/schema.prisma
-
-# Command to run the app
-CMD [ "pnpm", "run", "dev" ]
+# Command to run the application
+CMD ["node", "index.js"]

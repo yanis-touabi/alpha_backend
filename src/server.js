@@ -8,6 +8,7 @@ const { createContext, pubsub } = require('./context')
 const { PrismaClient } = require('@prisma/client')
 
 // import pkg from 'body-parser';
+
 const prisma = new PrismaClient()
 const { createYoga } = require('graphql-yoga')
 const { getUserId, getSocketUserId } = require('./auth/jwt')
@@ -134,7 +135,7 @@ useServer(
       if (errors.length) return errors
       return args
     },
-    onDisconnect: (ctx, code, reason) => {},
+    onDisconnect: (ctx, code, reason) => { },
   },
   wsServer,
   10_000,
