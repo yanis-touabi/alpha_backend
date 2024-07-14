@@ -91,7 +91,6 @@ const Query = objectType({
         values.map((v, i) => {
           sessions.push(v.session)
         })
-        console.log('sessions', sessions)
         return sessions
       },
     })

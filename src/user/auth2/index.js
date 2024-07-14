@@ -989,7 +989,7 @@ const Mutation = extendType({
           // get the session info from the team
           const session = await context.prisma.session.findUnique({
             where: {
-              id: userteam.team.sessionId,
+              id: user.team.sessionId,
             },
           })
 
@@ -997,9 +997,12 @@ const Mutation = extendType({
             return new GraphQLError('Somthing wrong please login')
           }
 
-          userTeam = { ...userTeam, session: session }
+          user = { ...user, session: session }
 
-          const value = await handeleSigin(user, context.prisma)
+          const tokenId = await context.req.headers['token-id']
+
+          const value = await handeleSigin(user, tokenId, context.prisma)
+
           // await context.prisma.socketToken
           //   .findUnique({
           //     where: {
@@ -1084,6 +1087,7 @@ async function handeleSigin(user, tokenId, prisma) {
   )
 
   const { accessToken } = getJwtAccessToken(user.id, user, user?.user?.email)
+
   try {
     const value = await prisma.userTeam.update({
       data: {
@@ -1100,6 +1104,7 @@ async function handeleSigin(user, tokenId, prisma) {
       },
     })
     const hashValue = await hash(refreshToken, 10)
+
     const token = await prisma.token.update({
       data: {
         expiresAt: getRefreshExpiry(),
@@ -1142,6 +1147,7 @@ function getJwtAccessToken(
   const accessToken = sign(payload, APP_SECRET, {
     expiresIn: '1m',
   })
+
   return {
     accessToken,
   }

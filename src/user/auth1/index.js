@@ -170,8 +170,6 @@ const Mutation = extendType({
       resolve: async (_parent, args, context) => {
         const tokenId = context.req.headers['token-id']
 
-        console.log('tokenId', tokenId)
-
         const value = await context.prisma.token.delete({
           where: {
             id: tokenId,

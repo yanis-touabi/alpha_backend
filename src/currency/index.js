@@ -23,8 +23,6 @@ const Mutation = extendType({
         const { sid, data } = args
         const userId = getUserId(context)
 
-        console.log('data', data)
-
         if (data.length === 0) {
           throw new Error('You must provide at least one exchange rate.')
         }
