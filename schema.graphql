@@ -1225,19 +1225,20 @@ type Mutation {
   heartbreak: Boolean
   isClosedSession(id: Int!): SessionConfig!
   loadSessionById: Session
+  logInUserSession(sessionId: Int!): AuthPayload
   loginAdmin(email: String!, password: String!): AuthAdminPayload
   logoutAdmin: Token
   modifyAdmin(data: AdminModifyInput!, id: Int!, permissionLevel: Int, sessions: [Int]): Admin
   pauseSession(id: Int!): Boolean!
   refrechAdmin: AuthAdminPayload
+  refrechUserAccountToken: AuthPayload
   refrechUserToken: AuthPayload
   removeGraph(id: Int!): Graph!
   setNegotiateFwd(buy: Float!, cvDeposit: Float!, cvLoan: Float!, id: Int!, sell: Float!, vDeposit: Float!, vLoan: Float!): NegotiateForward
   setNegotiateMmk(deposit: Float!, id: Int!, loan: Float!): NegotiateMmk
   setNegotiateSpot(buy: Float!, id: Int!, sell: Float!): NegotiateSpot
-  signInUser(code: String!, session: String!): AuthPayload
+  signInSession(code: String!, session: String!): Session
   signInUserAccount(email: String!, password: String!): AuthPayload
-  signInUserCheck(code: String!, session: String!): UserTeamLogin!
   signOutUser: Token
   signOutUserAccount: Token
   signUpUser(data: UserCreateInput!): User
@@ -1344,7 +1345,7 @@ type Query {
   allSessionNews: [News!]!
   allTraders(id: Int!, marketId: Int!): [TraderType!]!
   allTransactions(id: Int!, marketId: Int!): [BlotterType!]!
-  allUserSessions: [Team]
+  allUserSessions: [Session]
   allUsers: [User]
   bestmarketBySession(id: Int, marketId: Int, tenorId: Int): [BestMarketType!]!
   check: UserTeamDetails
@@ -1434,6 +1435,7 @@ type Query {
   sessionCheck: UserTeamDetails!
   sessionCurrencies: UserTeamDetails!
   sessionRateByMarketId(id: Int!, marketId: Int!): [SessionRates!]!
+  totalBalance: Float
   userCalls(id: Int!, marketId: Int!): [BlotterType!]!
   userTransactions(id: Int!, marketId: Int!): [BlotterType!]!
   usersById(id: Int): User

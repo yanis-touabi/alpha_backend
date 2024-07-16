@@ -7,14 +7,14 @@ const REFRECH_SECRET = 'alfaRefrech'
 // return the adminId if Admin
 function getUserId(context) {
   const authHeader = context.req.headers.authorization
-  if (authHeader) {
-    try {
+  try {
+    if (authHeader) {
       const token = authHeader.replace('Bearer ', '')
       const verifiedToken = verify(token, APP_SECRET)
       return verifiedToken && Number(verifiedToken.sub)
-    } catch (e) {
-      return 0
     }
+  } catch (e) {
+    return false
   }
 }
 
@@ -39,12 +39,12 @@ function getUserType(context) {
 }
 
 // get the userId from from the token
-function getUserIdAuth(req) {
-  const authHeader = req.get('Authorization')
+function getUserIdAuth(context) {
+  const authHeader = context.req.headers.authorization
   if (authHeader) {
     const token = authHeader.replace('Bearer ', '')
     const verifiedToken = verify(token, APP_SECRET)
-    return verifiedToken && Number(verifiedToken.userId)
+    return verifiedToken && Number(verifiedToken.user.userId)
   }
 }
 
@@ -107,18 +107,18 @@ function getSocketUserTeam(context) {
 }
 
 // this function return the userId + the user object
-function getUserAccount(context) {
-  const authHeader = context.req.headers.authorization
-  if (authHeader) {
-    const token = authHeader.replace('Bearer ', '')
-    const verifiedToken = verify(token, APP_SECRET)
-    return {
-      userId: verifiedToken.user.id,
-      user: verifiedToken?.user ?? false,
-    }
-  }
-  return false
-}
+// function getUserAccount(context) {
+//   const authHeader = context.req.headers.authorization
+//   if (authHeader) {
+//     const token = authHeader.replace('Bearer ', '')
+//     const verifiedToken = verify(token, APP_SECRET)
+//     return {
+//       userId: verifiedToken.userAccount.id,
+//       user: verifiedToken?.user ?? false,
+//     }
+//   }
+//   return false
+// }
 
 module.exports = {
   APP_SECRET: APP_SECRET,
@@ -132,5 +132,4 @@ module.exports = {
   getUserTeam,
   getSocketUserTeam,
   getTokenData,
-  getUserAccount,
 }

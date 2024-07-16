@@ -341,7 +341,7 @@ const Query = extendType({
 
         // Find the index of the default currency in the currencies array
         const defaultCurrencyIndex = currencies.findIndex(
-          (currency) => currency.id === session.defaultCurrencyId,
+          (currency) => currency.id === session?.defaultCurrencyId,
         )
 
         // If default currency is found, move it to the beginning of the array

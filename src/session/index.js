@@ -2,7 +2,7 @@ const { extendType, nonNull, intArg, arg } = require('nexus')
 const { getSession } = require('../utils')
 const { GraphQLError } = require('graphql')
 const { getUserId } = require('../auth/jwt')
-
+///////////
 /**
  * @namespace SessionQuery
  */

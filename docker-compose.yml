@@ -12,11 +12,6 @@ services:
       POSTGRES_DB: 'alfa8'
     volumes:
       - postgres:/var/lib/postgresql/data
-    healthcheck:
-      test: ['CMD-SHELL', 'pg_isready -U postgres']
-      interval: 10s
-      timeout: 5s
-      retries: 5
   cache:
     image: redis:latest
     container_name: cache
@@ -28,9 +23,6 @@ services:
       - cache:/data
   app:
     image: node:20-alpine
-    build:
-      context: .
-      dockerfile: Dockerfile
     working_dir: /usr/src/app
     volumes:
       - .:/usr/src/app

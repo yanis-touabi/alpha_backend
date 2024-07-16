@@ -1,6 +1,5 @@
 const { makeSchema } = require('nexus')
 const { applyMiddleware } = require('graphql-middleware')
-
 const adminAuth = require('./admin/auth')
 const adminSession = require('./admin/session')
 const userAuth1 = require('./user/auth1')

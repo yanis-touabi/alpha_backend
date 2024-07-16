@@ -31,6 +31,13 @@ const Mutation = extendType({
           where: {
             id: args.sessionId,
           },
+          include: {
+            markets: {
+              include: {
+                market: true,
+              },
+            },
+          },
         })
 
         // check if the team already exist or not
@@ -98,6 +105,13 @@ const Mutation = extendType({
               },
             })
 
+            initGame({
+              prisma: context.prisma,
+              userTeamId: userTeam.id,
+              sessionId: session.id,
+              markets: session.markets.map((v) => v.market),
+            })
+
             return userTeam.id
           }),
         )
@@ -151,6 +165,13 @@ const Mutation = extendType({
           where: {
             id: args.sessionId,
           },
+          include: {
+            markets: {
+              include: {
+                market: true,
+              },
+            },
+          },
         })
 
         const users = args.data
@@ -201,6 +222,13 @@ const Mutation = extendType({
                   userId: user.userId,
                   teamId: args.teamId,
                 },
+              })
+
+              initGame({
+                prisma: context.prisma,
+                userTeamId: userTeam.id,
+                sessionId: session.id,
+                markets: session.markets.map((v) => v.market),
               })
 
               return userTeam.id
@@ -412,5 +440,109 @@ const Query = extendType({
     })
   },
 })
+
+const initGame = async ({ prisma, markets = [], userTeamId, sessionId }) => {
+  const data = []
+  // markets = await markets.sort((a, b) => a - b)
+
+  for (let i = 0; i < markets.length; i++) {
+    const v = markets[i]
+    if (v.id == 1) {
+      const rate = await prisma.spotLastSessionRate.findMany({
+        where: {
+          sessionId: sessionId,
+        },
+      })
+      let item = rate
+        .map((v, i) => {
+          return {
+            avgBuy: v.rate,
+            avgSell: v.rate,
+            sessionCurrencyId: v.sessionCurrencyId,
+            userTeamId: userTeamId,
+          }
+        })
+        .filter(Boolean) // Filter out undefined values
+
+      if (item.length > 0) {
+        data.push(
+          prisma.spotUserScore.createMany({
+            data: item,
+          }),
+        )
+      }
+    } else if (v.id == 2) {
+      const rate = await prisma.fwdLastSessionRate.findMany({
+        where: {
+          sessionId: sessionId,
+        },
+      })
+      let item = rate
+        .map((v, i) => {
+          return {
+            avgAsk: v.rate,
+            avgBid: v.rate,
+            sessionCurrencyId: v.sessionCurrencyId,
+            userTeamId: userTeamId,
+            tenorId: v.tenorId,
+          }
+        })
+        .filter(Boolean) // Filter out undefined values
+      if (item.length > 0) {
+        data.push(
+          prisma.fwdUserScore.createMany({
+            data: item,
+          }),
+        )
+      }
+    } else if (v.id == 3) {
+      const rate = await prisma.mmkLastSessionRate.findMany({
+        where: {
+          sessionId: sessionId,
+        },
+      })
+      let item = rate.map((v, i) => ({
+        avgLoan: v.rate,
+        avgDeposit: v.rate,
+        currencyId: v.currencyId,
+        userTeamId: userTeamId,
+        tenorId: v.tenorId,
+      }))
+      data.push(
+        prisma.mmkUserScore.createMany({
+          data: item,
+        }),
+      )
+      if (!markets[i + 1]) {
+        const rate = await prisma.fwdLastSessionRate.findMany({
+          where: {
+            sessionId: sessionId,
+          },
+        })
+        let item = rate
+          .map((v, i) => {
+            return {
+              avgAsk: v.rate,
+              avgBid: v.rate,
+              sessionCurrencyId: v.sessionCurrencyId,
+              userTeamId: userTeamId,
+              tenorId: v.tenorId,
+            }
+          })
+          .filter(Boolean) // Filter out undefined values
+        if (item.length > 0) {
+          data.push(
+            prisma.fwdUserScore.createMany({
+              data: item,
+            }),
+          )
+        }
+      }
+    }
+  }
+  if (data.length > 0) {
+    await prisma.$transaction(data)
+  }
+}
 
 module.exports = { Mutation, Query }

@@ -94,6 +94,18 @@ const rules = {
     },
   ),
 
+  isAuthenticatedUserAccount: rule({ cache: 'contextual' })(
+    async (_parent, _args, context) => {
+      const userId = getUserIdAuth(context)
+      const user = await context.prisma.user.findFirst({
+        where: {
+          id: userId,
+        },
+      })
+      return user ? true : false
+    },
+  ),
+
   isAdminCreate: rule({ cache: 'contextual' })(
     async (_parent, _args, context) => {
       const userId = getRealUserId(context)
@@ -242,11 +254,11 @@ const permissions = shield({
   // Team table fields restrictions
   Team: {
     id: or(rules.isAuthenticatedUser, rules.isSessionOwner, rules.isSuperUser),
-    isLoggedIn: or(
-      rules.isAuthenticatedUser,
-      rules.isSessionOwner,
-      rules.isSuperUser,
-    ),
+    // isLoggedIn: or(
+    //   rules.isAuthenticatedUser,
+    //   rules.isSessionOwner,
+    //   rules.isSuperUser,
+    // ),
     session: or(
       rules.isAuthenticatedUser,
       rules.isSessionOwner,
@@ -290,9 +302,12 @@ const permissions = shield({
     // Admin
     meAdmin: rules.isAdmin,
     loadUserDefaultTeam: rules.isAdmin,
-    loadUserTeams: rules.isAdmin,
+    // loadUserTeams: rules.isAdmin,
     loadTeams: rules.isAdmin,
     allAdmins: rules.isSuperUser,
+    // UserAccount
+    allUserSessions: rules.isAuthenticatedUserAccount,
+    totalBalance: rules.isAuthenticatedUserAccount,
     // session
     sessionCheck: allow,
     rateBySession: or(rules.isSessionOwner, rules.isSuperUser),

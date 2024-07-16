@@ -2575,19 +2575,20 @@ export interface NexusGenFieldTypes {
     heartbreak: boolean | null; // Boolean
     isClosedSession: NexusGenRootTypes['SessionConfig']; // SessionConfig!
     loadSessionById: NexusGenRootTypes['Session'] | null; // Session
+    logInUserSession: NexusGenRootTypes['AuthPayload'] | null; // AuthPayload
     loginAdmin: NexusGenRootTypes['AuthAdminPayload'] | null; // AuthAdminPayload
     logoutAdmin: NexusGenRootTypes['Token'] | null; // Token
     modifyAdmin: NexusGenRootTypes['Admin'] | null; // Admin
     pauseSession: boolean; // Boolean!
     refrechAdmin: NexusGenRootTypes['AuthAdminPayload'] | null; // AuthAdminPayload
+    refrechUserAccountToken: NexusGenRootTypes['AuthPayload'] | null; // AuthPayload
     refrechUserToken: NexusGenRootTypes['AuthPayload'] | null; // AuthPayload
     removeGraph: NexusGenRootTypes['Graph']; // Graph!
     setNegotiateFwd: NexusGenRootTypes['NegotiateForward'] | null; // NegotiateForward
     setNegotiateMmk: NexusGenRootTypes['NegotiateMmk'] | null; // NegotiateMmk
     setNegotiateSpot: NexusGenRootTypes['NegotiateSpot'] | null; // NegotiateSpot
-    signInUser: NexusGenRootTypes['AuthPayload'] | null; // AuthPayload
+    signInSession: NexusGenRootTypes['Session'] | null; // Session
     signInUserAccount: NexusGenRootTypes['AuthPayload'] | null; // AuthPayload
-    signInUserCheck: NexusGenRootTypes['UserTeamLogin']; // UserTeamLogin!
     signOutUser: NexusGenRootTypes['Token'] | null; // Token
     signOutUserAccount: NexusGenRootTypes['Token'] | null; // Token
     signUpUser: NexusGenRootTypes['User'] | null; // User
@@ -2681,7 +2682,7 @@ export interface NexusGenFieldTypes {
     allSessionNews: NexusGenRootTypes['News'][]; // [News!]!
     allTraders: NexusGenRootTypes['TraderType'][]; // [TraderType!]!
     allTransactions: NexusGenRootTypes['BlotterType'][]; // [BlotterType!]!
-    allUserSessions: Array<NexusGenRootTypes['Team'] | null> | null; // [Team]
+    allUserSessions: Array<NexusGenRootTypes['Session'] | null> | null; // [Session]
     allUsers: Array<NexusGenRootTypes['User'] | null> | null; // [User]
     bestmarketBySession: NexusGenRootTypes['BestMarketType'][]; // [BestMarketType!]!
     check: NexusGenRootTypes['UserTeamDetails'] | null; // UserTeamDetails
@@ -2771,6 +2772,7 @@ export interface NexusGenFieldTypes {
     sessionCheck: NexusGenRootTypes['UserTeamDetails']; // UserTeamDetails!
     sessionCurrencies: NexusGenRootTypes['UserTeamDetails']; // UserTeamDetails!
     sessionRateByMarketId: NexusGenRootTypes['SessionRates'][]; // [SessionRates!]!
+    totalBalance: number | null; // Float
     userCalls: NexusGenRootTypes['BlotterType'][]; // [BlotterType!]!
     userTransactions: NexusGenRootTypes['BlotterType'][]; // [BlotterType!]!
     usersById: NexusGenRootTypes['User'] | null; // User
@@ -4373,19 +4375,20 @@ export interface NexusGenFieldTypeNames {
     heartbreak: 'Boolean'
     isClosedSession: 'SessionConfig'
     loadSessionById: 'Session'
+    logInUserSession: 'AuthPayload'
     loginAdmin: 'AuthAdminPayload'
     logoutAdmin: 'Token'
     modifyAdmin: 'Admin'
     pauseSession: 'Boolean'
     refrechAdmin: 'AuthAdminPayload'
+    refrechUserAccountToken: 'AuthPayload'
     refrechUserToken: 'AuthPayload'
     removeGraph: 'Graph'
     setNegotiateFwd: 'NegotiateForward'
     setNegotiateMmk: 'NegotiateMmk'
     setNegotiateSpot: 'NegotiateSpot'
-    signInUser: 'AuthPayload'
+    signInSession: 'Session'
     signInUserAccount: 'AuthPayload'
-    signInUserCheck: 'UserTeamLogin'
     signOutUser: 'Token'
     signOutUserAccount: 'Token'
     signUpUser: 'User'
@@ -4479,7 +4482,7 @@ export interface NexusGenFieldTypeNames {
     allSessionNews: 'News'
     allTraders: 'TraderType'
     allTransactions: 'BlotterType'
-    allUserSessions: 'Team'
+    allUserSessions: 'Session'
     allUsers: 'User'
     bestmarketBySession: 'BestMarketType'
     check: 'UserTeamDetails'
@@ -4569,6 +4572,7 @@ export interface NexusGenFieldTypeNames {
     sessionCheck: 'UserTeamDetails'
     sessionCurrencies: 'UserTeamDetails'
     sessionRateByMarketId: 'SessionRates'
+    totalBalance: 'Float'
     userCalls: 'BlotterType'
     userTransactions: 'BlotterType'
     usersById: 'User'
@@ -5297,6 +5301,9 @@ export interface NexusGenArgTypes {
     isClosedSession: { // args
       id: number; // Int!
     }
+    logInUserSession: { // args
+      sessionId: number; // Int!
+    }
     loginAdmin: { // args
       email: string; // String!
       password: string; // String!
@@ -5332,17 +5339,13 @@ export interface NexusGenArgTypes {
       id: number; // Int!
       sell: number; // Float!
     }
-    signInUser: { // args
+    signInSession: { // args
       code: string; // String!
       session: string; // String!
     }
     signInUserAccount: { // args
       email: string; // String!
       password: string; // String!
-    }
-    signInUserCheck: { // args
-      code: string; // String!
-      session: string; // String!
     }
     signUpUser: { // args
       data: NexusGenInputs['UserCreateInput']; // UserCreateInput!

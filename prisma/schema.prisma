@@ -829,9 +829,10 @@ model DealerCorporateSwap {
 //********************************BEGIN VIEWS************************//
 
 view TeamInfo {
-  teamId      Int    @unique
+  teamId      Int     @unique
   name        String
   nbrUser     Int
+  status      Boolean
   markets     Int[]
   sessionId   Int
   sessionName String

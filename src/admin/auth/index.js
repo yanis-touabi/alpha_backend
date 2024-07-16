@@ -167,7 +167,6 @@ const Mutation = extendType({
           context.prisma,
           type ? 2 : 1,
         )
-        context.pubsub.publish('')
         return value
       },
     })

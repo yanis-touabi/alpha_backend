@@ -13,7 +13,7 @@ const {
   REFRECH_SECRET,
   getUserType,
   getUserIdRefresh,
-  getUserAccount,
+  getUserIdAuth,
 } = require('../../auth/jwt')
 const { GraphQLError } = require('graphql')
 const { getSession } = require('../../utils')
@@ -150,15 +150,13 @@ const Query = extendType({
       type: 'UserTeamDetails',
       resolve: async (parent, args, context) => {
         const userId = getUserId(context)
-        const user = await context.prisma.userTeam.findFirst({
+        if (!userId) {
+          return new GraphQLError('invalid or expired token')
+        }
+        const user = await context.prisma.userTeamDetails.findFirst({
           where: {
             id: Number(userId),
-            user: {
-              role: true,
-            },
-          },
-          include: {
-            user: true,
+            role: true,
           },
         })
         return user
@@ -594,27 +592,14 @@ const Mutation = extendType({
       },
     })
 
-    /**
-     * Sign in a user.
-     *
-     * @param {Object} args - Input arguments for signing in a user.
-     * @param {string} args.email - The user's email.
-     * @param {string} args.password - The user's password.
-     * @param {string} args.session - The session name.
-     * @param {string} args.code - The session code.
-     * @returns {AuthPayload} - The signed-in user's information.
-     * @memberOf UserAuthMutation
-     * @name signInUser
-     * @function
-     */
-    t.field('signInUser', {
-      type: 'AuthPayload',
+    t.field('signInSession', {
+      type: 'Session',
       args: {
         session: nonNull(stringArg()),
         code: nonNull(stringArg()),
       },
-      resolve: async (_parent, { email, password, session, code }, context) => {
-        const { userId } = getUserAccount(context)
+      resolve: async (_parent, { session, code }, context) => {
+        const userId = getUserIdAuth(context)
 
         if (!userId) {
           return new GraphQLError(`please you should login before this action`)
@@ -627,6 +612,7 @@ const Mutation = extendType({
           },
           select: {
             id: true,
+            name: true,
             markets: {
               select: {
                 market: true,
@@ -714,6 +700,72 @@ const Mutation = extendType({
           await context.prisma.userTeamPrivilege.createMany({
             data: userPrivileges,
           })
+        } else {
+          return new GraphQLError(
+            'you already have a team in this session, please choose another session',
+          )
+        }
+        return sessionId
+      },
+    })
+
+    /**
+     * Sign in a user.
+     *
+     * @param {Object} args - Input arguments for signing in a user.
+     * @param {string} args.email - The user's email.
+     * @param {string} args.password - The user's password.
+     * @param {string} args.session - The session name.
+     * @param {string} args.code - The session code.
+     * @returns {AuthPayload} - The signed-in user's information.
+     * @memberOf UserAuthMutation
+     * @name signInUser
+     * @function
+     */
+    t.field('logInUserSession', {
+      type: 'AuthPayload',
+      args: {
+        sessionId: nonNull(intArg()),
+      },
+      resolve: async (_parent, args, context) => {
+        const userId = getUserIdAuth(context)
+
+        if (!userId) {
+          return new GraphQLError(`please you should login before this action`)
+        }
+
+        const sessionId = await context.prisma.session.findFirst({
+          where: {
+            id: args.sessionId,
+          },
+          select: {
+            id: true,
+            name: true,
+            markets: {
+              select: {
+                market: true,
+              },
+            },
+          },
+        })
+
+        let userTeam = await context.prisma.userTeamDetails.findFirst({
+          where: {
+            sessionId: sessionId.id,
+            userId: userId,
+          },
+        })
+
+        if (!userTeam) {
+          return new GraphQLError(
+            'you do not have a team to access this session, please see with your admin',
+          )
+        }
+
+        if (sessionId.name == userTeam?.name) {
+          return new GraphQLError(
+            'you cant log to the session cause you dont have a team yet',
+          )
         }
 
         userTeam = await context.prisma.userTeam.update({
@@ -724,7 +776,7 @@ const Mutation = extendType({
           where: {
             userId_teamId: {
               userId: userId,
-              teamId: team.id,
+              teamId: userTeam.teamId,
             },
           },
           include: {
@@ -736,7 +788,7 @@ const Mutation = extendType({
 
         userTeam = { ...userTeam, session: sessionId }
 
-        const value = await handeleSigin(userTeam, tokenId, context.prisma)
+        const value = await handeleSignIn(userTeam, tokenId, context.prisma)
 
         await context.prisma.socketToken
           .create({
@@ -821,148 +873,6 @@ const Mutation = extendType({
     })
 
     /**
-     * Check if a user can sign in.
-     *
-     * @param {Object} args - Input arguments for checking if a user can sign in.
-     * @param {string} args.email - The user's email.
-     * @param {string} args.password - The user's password.
-     * @param {string} args.session - The session name.
-     * @param {string} args.code - The session code.
-     * @returns {UserTeamLogin} - The user's session login status.
-     * @memberOf UserAuthMutation
-     * @name signInUserCheck
-     * @function
-     */
-    t.nonNull.field('signInUserCheck', {
-      type: 'UserTeamLogin',
-      args: {
-        session: nonNull(stringArg()),
-        code: nonNull(stringArg()),
-      },
-      resolve: async (_parent, { session, code }, context) => {
-        const { userId } = getUserAccount(context)
-
-        const sessionId = await context.prisma.session.findFirst({
-          where: {
-            name: session,
-            code: code,
-          },
-          include: {
-            markets: {
-              include: {
-                market: true,
-              },
-            },
-          },
-        })
-        if (sessionId == null) {
-          return new GraphQLError('Session Not valid')
-        }
-        if (
-          dayjs().endOf('day').diff(dayjs(sessionId.starting).startOf('day')) <
-          0
-        ) {
-          return new GraphQLError('Session Not Started Yet')
-        }
-        if (
-          dayjs()
-            .endOf('day')
-            .diff(dayjs(sessionId.starting).startOf('day'), 'd') >
-          sessionId.interval
-        ) {
-          return new GraphQLError('Session is over')
-        }
-
-        if (!userId) {
-          return new GraphQLError(`log in to your user account first`)
-        }
-
-        // get the default team from the session
-        const team = await context.prisma.team.findFirst({
-          where: {
-            name: sessionId.name,
-            sessionId: sessionId.id,
-          },
-        })
-
-        let userTeam = await context.prisma.userTeamDetails.findFirst({
-          where: {
-            teamId: team.id,
-            userId: userId,
-          },
-        })
-
-        if (userTeam?.isLoggedIn) {
-          return new GraphQLError('User already logged in')
-        }
-        if (!userTeam) {
-          const teamInfo = await context.prisma.teamInfo.findMany({
-            where: {
-              sessionId: sessionId.id,
-            },
-          })
-
-          const nbrUser = teamInfo.reduce((sum, currentValue) => {
-            return sum + currentValue.nbrUser
-          }, 0)
-
-          if (nbrUser >= sessionId.numComp) {
-            return new GraphQLError(`The Session Reachs Max Competitors`)
-          }
-
-          // insert the user to the default team of the session
-          userTeam = await context.prisma.userTeam.create({
-            data: {
-              userId: userId,
-              teamId: team.id,
-            },
-            include: {
-              user: true,
-              team: true,
-            },
-          })
-
-          // set the default userTeam privileges
-          const userPrivileges = [
-            {
-              userTeamId: userTeam.id,
-              marketId: 1,
-              canDirect: false,
-              canNegotiate: false,
-              canCorporate: false,
-            },
-            {
-              userTeamId: userTeam.id,
-              marketId: 2,
-              canDirect: false,
-              canNegotiate: false,
-              canCorporate: false,
-            },
-            {
-              userTeamId: userTeam.id,
-              marketId: 3,
-              canDirect: false,
-              canNegotiate: false,
-              canCorporate: false,
-            },
-          ]
-
-          await context.prisma.userTeamPrivilege.createMany({
-            data: userPrivileges,
-          })
-
-          initGame({
-            prisma: context.prisma,
-            userTeamId: userTeam.id,
-            sessionId: sessionId.id,
-            markets: sessionId.markets.map((v) => v.market),
-          })
-        }
-        return userTeam
-      },
-    })
-
-    /**
      * Refresh a user's access token.
      *
      * @returns {AuthPayload} - The refreshed access token.
@@ -1001,7 +911,7 @@ const Mutation = extendType({
 
           const tokenId = await context.req.headers['token-id']
 
-          const value = await handeleSigin(user, tokenId, context.prisma)
+          const value = await handeleSignIn(user, tokenId, context.prisma)
 
           // await context.prisma.socketToken
           //   .findUnique({
@@ -1078,7 +988,7 @@ const Mutation = extendType({
 
 //SignIn
 
-async function handeleSigin(user, tokenId, prisma) {
+async function handeleSignIn(user, tokenId, prisma) {
   const { refreshToken } = getJwtRefreshToken(
     user.id,
     user,
@@ -1134,6 +1044,7 @@ function getJwtAccessToken(
   sub,
   user,
   // session,
+  email,
   type = 0,
   isSecondFactorAuthenticated = false,
 ) {
@@ -1141,11 +1052,13 @@ function getJwtAccessToken(
     sub,
     user,
     // session,
+    email,
     type,
     isSecondFactorAuthenticated,
   }
+
   const accessToken = sign(payload, APP_SECRET, {
-    expiresIn: '1m',
+    expiresIn: '1d',
   })
 
   return {
@@ -1160,110 +1073,6 @@ function getJwtRefreshToken(sub, email) {
   })
   return {
     refreshToken,
-  }
-}
-
-const initGame = async ({ prisma, markets = [], userTeamId, sessionId }) => {
-  const data = []
-  // markets = await markets.sort((a, b) => a - b)
-
-  for (let i = 0; i < markets.length; i++) {
-    const v = markets[i]
-    if (v.id == 1) {
-      const rate = await prisma.spotLastSessionRate.findMany({
-        where: {
-          sessionId: sessionId,
-        },
-      })
-      let item = rate
-        .map((v, i) => {
-          return {
-            avgBuy: v.rate,
-            avgSell: v.rate,
-            sessionCurrencyId: v.sessionCurrencyId,
-            userTeamId: userTeamId,
-          }
-        })
-        .filter(Boolean) // Filter out undefined values
-
-      if (item.length > 0) {
-        data.push(
-          prisma.spotUserScore.createMany({
-            data: item,
-          }),
-        )
-      }
-    } else if (v.id == 2) {
-      const rate = await prisma.fwdLastSessionRate.findMany({
-        where: {
-          sessionId: sessionId,
-        },
-      })
-      let item = rate
-        .map((v, i) => {
-          return {
-            avgAsk: v.rate,
-            avgBid: v.rate,
-            sessionCurrencyId: v.sessionCurrencyId,
-            userTeamId: userTeamId,
-            tenorId: v.tenorId,
-          }
-        })
-        .filter(Boolean) // Filter out undefined values
-      if (item.length > 0) {
-        data.push(
-          prisma.fwdUserScore.createMany({
-            data: item,
-          }),
-        )
-      }
-    } else if (v.id == 3) {
-      const rate = await prisma.mmkLastSessionRate.findMany({
-        where: {
-          sessionId: sessionId,
-        },
-      })
-      let item = rate.map((v, i) => ({
-        avgLoan: v.rate,
-        avgDeposit: v.rate,
-        currencyId: v.currencyId,
-        userTeamId: userTeamId,
-        tenorId: v.tenorId,
-      }))
-      data.push(
-        prisma.mmkUserScore.createMany({
-          data: item,
-        }),
-      )
-      if (!markets[i + 1]) {
-        const rate = await prisma.fwdLastSessionRate.findMany({
-          where: {
-            sessionId: sessionId,
-          },
-        })
-        let item = rate
-          .map((v, i) => {
-            return {
-              avgAsk: v.rate,
-              avgBid: v.rate,
-              sessionCurrencyId: v.sessionCurrencyId,
-              userTeamId: userTeamId,
-              tenorId: v.tenorId,
-            }
-          })
-          .filter(Boolean) // Filter out undefined values
-        if (item.length > 0) {
-          data.push(
-            prisma.fwdUserScore.createMany({
-              data: item,
-            }),
-          )
-        }
-      }
-    }
-  }
-  if (data.length > 0) {
-    await prisma.$transaction(data)
   }
 }
 
