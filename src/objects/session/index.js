@@ -1349,6 +1349,7 @@ const LastUserTeamPrivilege = objectType({
     t.int('marketId')
     t.int('userTeamId')
     t.int('teamId')
+    t.int('sessionId')
     t.string('teamName')
     t.int('userId')
     t.boolean('canDirect')

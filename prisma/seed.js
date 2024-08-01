@@ -73,6 +73,141 @@ async function main() {
       role: true,
     },
   })
+  await prisma.user.create({
+    data: {
+      fullname: 'g',
+      email: 'g@gmail.com',
+      pass: '12345678',
+      phone: 669788086,
+      role: true,
+    },
+  })
+  await prisma.user.create({
+    data: {
+      fullname: 'h',
+      email: 'h@gmail.com',
+      pass: '12345678',
+      phone: 669788086,
+      role: true,
+    },
+  })
+  await prisma.user.create({
+    data: {
+      fullname: 'i',
+      email: 'i@gmail.com',
+      pass: '12345678',
+      phone: 669788086,
+      role: true,
+    },
+  })
+  await prisma.user.create({
+    data: {
+      fullname: 'j',
+      email: 'j@gmail.com',
+      pass: '12345678',
+      phone: 669788086,
+      role: true,
+    },
+  })
+  await prisma.user.create({
+    data: {
+      fullname: 'k',
+      email: 'k@gmail.com',
+      pass: '12345678',
+      phone: 669788086,
+      role: true,
+    },
+  })
+  await prisma.user.create({
+    data: {
+      fullname: 'l',
+      email: 'l@gmail.com',
+      pass: '12345678',
+      phone: 669788086,
+      role: true,
+    },
+  })
+  await prisma.user.create({
+    data: {
+      fullname: 'm',
+      email: 'm@gmail.com',
+      pass: '12345678',
+      phone: 669788086,
+      role: true,
+    },
+  })
+  await prisma.user.create({
+    data: {
+      fullname: 'n',
+      email: 'n@gmail.com',
+      pass: '12345678',
+      phone: 669788086,
+      role: true,
+    },
+  })
+  await prisma.user.create({
+    data: {
+      fullname: 'o',
+      email: 'o@gmail.com',
+      pass: '12345678',
+      phone: 669788086,
+      role: true,
+    },
+  })
+  await prisma.user.create({
+    data: {
+      fullname: 'p',
+      email: 'p@gmail.com',
+      pass: '12345678',
+      phone: 669788086,
+      role: true,
+    },
+  })
+  await prisma.user.create({
+    data: {
+      fullname: 'q',
+      email: 'q@gmail.com',
+      pass: '12345678',
+      phone: 669788086,
+      role: true,
+    },
+  })
+  await prisma.user.create({
+    data: {
+      fullname: 'r',
+      email: 'r@gmail.com',
+      pass: '12345678',
+      phone: 669788086,
+      role: true,
+    },
+  })
+  await prisma.user.create({
+    data: {
+      fullname: 's',
+      email: 's@gmail.com',
+      pass: '12345678',
+      phone: 669788086,
+      role: true,
+    },
+  })
+  await prisma.user.create({
+    data: {
+      fullname: 't',
+      email: 't@gmail.com',
+      pass: '12345678',
+      phone: 669788086,
+      role: true,
+    },
+  })
+  await prisma.user.create({
+    data: {
+      fullname: 'u',
+      email: 'u@gmail.com',
+      pass: '12345678',
+      phone: 669788086,
+      role: true,
+    },
+  })
   await prisma.market.createMany({
     data: [
       {

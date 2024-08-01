@@ -74,6 +74,7 @@ CREATE OR REPLACE VIEW public."LastUserTeamPrivilege" AS
         utp."userTeamId",
         t.id AS "teamId",
         t."name" AS "teamName",
+        t."sessionId",
         u."id" AS "userId",
         utp."canDirect",
         utp."canNegotiate",

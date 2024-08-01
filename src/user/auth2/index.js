@@ -1057,6 +1057,8 @@ function getJwtAccessToken(
     isSecondFactorAuthenticated,
   }
 
+  console.log('payload', payload)
+
   const accessToken = sign(payload, APP_SECRET, {
     expiresIn: '1d',
   })

@@ -735,6 +735,7 @@ export interface NexusGenObjects {
     canNegotiate?: boolean | null; // Boolean
     id: number; // Int!
     marketId?: number | null; // Int
+    sessionId?: number | null; // Int
     teamId?: number | null; // Int
     teamName?: string | null; // String
     userId?: number | null; // Int
@@ -2171,6 +2172,7 @@ export interface NexusGenFieldTypes {
     canNegotiate: boolean | null; // Boolean
     id: number; // Int!
     marketId: number | null; // Int
+    sessionId: number | null; // Int
     teamId: number | null; // Int
     teamName: string | null; // String
     userId: number | null; // Int
@@ -3971,6 +3973,7 @@ export interface NexusGenFieldTypeNames {
     canNegotiate: 'Boolean'
     id: 'Int'
     marketId: 'Int'
+    sessionId: 'Int'
     teamId: 'Int'
     teamName: 'String'
     userId: 'Int'

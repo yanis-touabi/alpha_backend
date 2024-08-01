@@ -3,6 +3,7 @@ const { prisma } = require('../../../context.js')
 const { GraphQLError } = require('graphql')
 const { getSession, getuserTeamId } = require('../../../utils/index.js')
 const { updateSpotScore } = require('../../../utils/types.js')
+const { SPOT_MARKET_ID } = require('../../../constant/index.js')
 
 /**
  * @namespace NegotiateSpotQuery

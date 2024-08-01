@@ -778,6 +778,7 @@ type LastUserTeamPrivilege {
   canNegotiate: Boolean
   id: Int!
   marketId: Int
+  sessionId: Int
   teamId: Int
   teamName: String
   userId: Int

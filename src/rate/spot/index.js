@@ -1,6 +1,7 @@
 const { nonNull, extendType, arg, intArg, floatArg } = require('nexus')
 const { getUserId } = require('../../auth/jwt')
-const { getSession } = require('../../utils')
+const { getSession, checkUserPrivilege } = require('../../utils')
+const { SPOT_MARKET_ID } = require('../../constant/index.js')
 
 /**
  * @namespace SpotRate
@@ -29,6 +30,16 @@ const Mutation = extendType({
       },
       resolve: async (_, args, context) => {
         const user = getUserId(context)
+        const session = getSession(context)
+
+        // check if the user has the privilege to change the rate
+        const isAuthorize = await checkUserPrivilege(
+          context.prisma,
+          session.id,
+          user,
+          SPOT_MARKET_ID,
+          transactionId,
+        )
 
         const data = args.data
 

@@ -842,20 +842,55 @@ const checkFwdLimit = async ({
   }
 }
 
-const checkUserPrivilege = async ({ prisma, userTeamId, marketId }) => {
-  const userPrivilege = await prisma.userPrivilege.lastUserTeamPrivilege({
+const checkUserTeamPrivilegeDirect = async ({
+  prisma,
+  sessionId,
+  userTeamId,
+  marketId,
+}) => {
+  const userPrivilege = await prisma.lastUserTeamPrivilege.findFirst({
     where: {
+      sessionId: sessionId,
       userTeamId: userTeamId,
       marketId: marketId,
     },
-    select: {
-      canDirect: true,
-      canNegotiate: true,
-      canCorporate: true,
+  })
+
+  return userPrivilege.canDirect ? true : false
+}
+
+const checkUserTeamPrivilegeNegotiate = async ({
+  prisma,
+  sessionId,
+  userTeamId,
+  marketId,
+}) => {
+  const userPrivilege = await prisma.lastUserTeamPrivilege.findFirst({
+    where: {
+      sessionId: sessionId,
+      userTeamId: userTeamId,
+      marketId: marketId,
     },
   })
 
-  return userPrivilege
+  return userPrivilege.canNegotiate ? true : false
+}
+
+const checkUserTeamPrivilegeCorporate = async ({
+  prisma,
+  sessionId,
+  userTeamId,
+  marketId,
+}) => {
+  const userPrivilege = await prisma.lastUserTeamPrivilege.findFirst({
+    where: {
+      sessionId: sessionId,
+      userTeamId: userTeamId,
+      marketId: marketId,
+    },
+  })
+
+  return userPrivilege.canCorporate ? true : false
 }
 
 module.exports = {
@@ -879,5 +914,7 @@ module.exports = {
   checkMmkLimit,
   checkFwdLimit,
   // updateBaseSpotScore,
-  checkUserPrivilege,
+  checkUserTeamPrivilegeDirect,
+  checkUserTeamPrivilegeNegotiate,
+  checkUserTeamPrivilegeCorporate,
 }

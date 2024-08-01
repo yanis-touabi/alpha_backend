@@ -874,6 +874,7 @@ view LastUserTeamPrivilege {
   userTeamId   Int
   teamId       Int
   userId       Int
+  sessionId    Int
   teamName     String
   canDirect    Boolean
   canNegotiate Boolean

@@ -38,7 +38,7 @@ const getSocketUser = (context) => {
 const getuserTeamId = (context) => {
   userData = getUserTeam(context)
   userTeamId = userData.userTeamId
-  return userTeamId // Return the user ID
+  return userTeamId
 }
 
 // function that return the current session object from the given token
@@ -48,7 +48,7 @@ const getSession = (context) => {
     return new GraphQLError('invalid Token')
   }
   session = userData.user.session
-  return session // Return the user ID
+  return session
 }
 
 // function that return the userId of the trader from the given token
@@ -58,7 +58,7 @@ const getUserId = (context) => {
     return new GraphQLError('invalid Token')
   }
   user = userData.user.user
-  return user.id // Return the user ID
+  return user.id
 }
 
 // function that return the user object of the trader from the given token
