@@ -140,6 +140,28 @@ CREATE OR REPLACE VIEW public."SpotLastQuotation" AS  SELECT m.id,
            FROM "SpotRate" m_1
           GROUP BY m_1."userTeamId", m_1."sessionCurrencyId"));
 
+-- begin change
+CREATE OR REPLACE VIEW public."SpotTeamLastQuotation" AS  SELECT m.id,
+    m.buy,
+    m.sell,
+    m."sessionCurrencyId",
+    c."currencyId",
+    c."baseCurrencyId",
+    us."teamId",
+    t."name",
+    c."currencyName",
+    c."baseCurrencyName",
+    us."sessionId"
+   FROM (("SpotRate" m
+     JOIN "UserTeamDetails" us ON ((m."userTeamId" = us.id)))
+     JOIN "Team" t On ((us."teamId" = t.id))
+     JOIN "SessionCurrencyView" c ON ((m."sessionCurrencyId" = c.id)))
+  WHERE (m.id IN ( SELECT max(m_1.id) AS max
+           FROM "SpotRate" m_1
+           JOIN "UserTeam" us_1 ON ((m_1."userTeamId" = us_1.id))
+          GROUP BY us_1."teamId", m_1."sessionCurrencyId"));
+-- end change
+
 CREATE OR REPLACE VIEW public."SpotMarketRate" AS  SELECT m.id,
     m.buy,
     m.sell,
@@ -183,6 +205,40 @@ CREATE OR REPLACE VIEW public."SpotMarketRate" AS  SELECT m.id,
                   GROUP BY m_1_1."userTeamId", m_1_1."sessionCurrencyId"))) m
      JOIN "SocketToken" st ON ((m."userTeamId" = st."userId")));
 
+-- begin change
+CREATE OR REPLACE VIEW public."SpotTeamMarketRate" AS  SELECT m.id,
+    m.buy,
+    m.sell,
+    m."sessionCurrencyId",
+    m."currencyId",
+    m."baseCurrencyId",
+    m."userTeamId",
+    m."teamId",
+    m."name",
+    m."currencyName",
+    m."baseCurrencyName",
+    m."sessionId"
+   FROM (( SELECT m_1.id,
+            m_1.buy,
+            m_1.sell,
+            m_1."sessionCurrencyId",
+            c."currencyId",
+            c."baseCurrencyId",
+            us."id" AS "userTeamId",
+            us."teamId",
+            us."name",
+            c."currencyName",
+            c."baseCurrencyName",
+            us."sessionId"
+           FROM (("SpotRate" m_1
+             JOIN "UserTeamDetails" us ON ((m_1."userTeamId" = us.id)))
+             JOIN "SessionCurrencyView" c ON ((m_1."sessionCurrencyId" = c.id)))
+          WHERE (m_1.id IN ( SELECT max(m_1_1.id) AS max
+                   FROM "SpotRate" m_1_1
+                   JOIN "UserTeam" us_1 ON ((m_1_1."userTeamId" = us_1.id))
+                  GROUP BY us_1."teamId", m_1_1."sessionCurrencyId"))) m
+     JOIN "SocketToken" st ON ((m."userTeamId" = st."userId")));
+-- end change
 
 CREATE OR REPLACE VIEW public."SpotBestRateHistory" AS  SELECT (bf.id)::bigint AS id,
     fr.id AS "rateId",
@@ -199,7 +255,26 @@ CREATE OR REPLACE VIEW public."SpotBestRateHistory" AS  SELECT (bf.id)::bigint A
     bf.type,
     fr."sessionId"
    FROM ("SpotMarketRate" fr
-     RIGHT JOIN "BestSpotRate" bf ON ((fr.id = bf."spotRateId")));;
+     RIGHT JOIN "BestSpotRate" bf ON ((fr.id = bf."spotRateId")));
+
+-- begin change
+CREATE OR REPLACE VIEW public."SpotTeamBestRateHistory" AS  SELECT (bf.id)::bigint AS id,
+    fr.id AS "rateId",
+    fr.sell,
+    fr.buy,
+    fr."sessionCurrencyId",
+    fr."currencyId",
+    fr."baseCurrencyId",
+    fr."currencyName",
+    fr."baseCurrencyName",
+    fr."userTeamId",
+    fr."teamId",
+    fr."name",
+    bf.type,
+    fr."sessionId"
+   FROM ("SpotTeamMarketRate" fr
+     RIGHT JOIN "BestSpotRate" bf ON ((fr.id = bf."spotRateId")));
+-- end change
 
 
 CREATE OR REPLACE VIEW public."SpotBestMarketRate" AS  SELECT bfr."rateId" AS id,
@@ -228,6 +303,29 @@ CREATE OR REPLACE VIEW public."SpotBestMarketRate" AS  SELECT bfr."rateId" AS id
            FROM ("SpotBestRateHistory"
              JOIN "SocketToken" st ON (("SpotBestRateHistory"."userTeamId" = st."userId")))
           GROUP BY "SpotBestRateHistory".type, "SpotBestRateHistory"."sessionId", "SpotBestRateHistory"."sessionCurrencyId"));
+
+-- begin change
+CREATE OR REPLACE VIEW public."SpotTeamBestMarketRate" AS  SELECT bfr."rateId" AS id,
+    (bfr.id)::integer AS "bestSpotId",
+    bfr.sell,
+    bfr.buy,
+    bfr.type,
+    bfr."userTeamId",
+    us."teamId",
+    us."userId",
+    bfr."sessionCurrencyId",
+    bfr."currencyId",
+    bfr."baseCurrencyId",
+    us."sessionId",
+    bfr."currencyName",
+    bfr."baseCurrencyName"
+   FROM (("SpotTeamBestRateHistory" bfr
+     JOIN "UserTeamDetails" us ON ((bfr."userTeamId" = us.id))))
+  WHERE (bfr.id IN ( SELECT max("SpotTeamBestRateHistory".id) AS max
+           FROM ("SpotTeamBestRateHistory"
+             JOIN "SocketToken" st ON (("SpotTeamBestRateHistory"."userTeamId" = st."userId")))
+          GROUP BY "SpotTeamBestRateHistory".type, "SpotTeamBestRateHistory"."sessionId", "SpotTeamBestRateHistory"."sessionCurrencyId"));
+-- end change
 
 
 CREATE OR REPLACE VIEW public."SpotTransactionRate" AS  SELECT t.id,

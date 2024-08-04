@@ -422,6 +422,8 @@ const SpotBestRateHistory = objectType({
     t.string('currencyName')
     t.string('baseCurrencyName')
     t.int('userTeamId')
+    t.int('teamId')
+    t.string('name')
     t.boolean('type')
     t.field('rate', {
       type: 'SpotRate',
@@ -477,6 +479,7 @@ const MarketRate = objectType({
     t.int('baseCurrencyId')
     t.int('userTeamId')
     t.int('teamId')
+    t.string('name')
     t.int('userId')
     t.int('sessionId')
     t.string('fullname')
@@ -537,6 +540,7 @@ const SpotLastQuotation = objectType({
     t.int('baseCurrencyId')
     t.int('userTeamId')
     t.int('teamId')
+    t.string('name')
     t.int('userId')
     t.string('fullname')
     t.string('email')
@@ -713,6 +717,7 @@ const BestMarketRate = objectType({
     t.string('baseCurrencyName')
     t.int('userTeamId')
     t.int('teamId')
+    t.string('name')
     t.int('userId')
     t.int('sessionId')
     t.int('market')

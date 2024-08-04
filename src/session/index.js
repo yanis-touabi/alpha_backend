@@ -45,6 +45,7 @@ const Query = extendType({
       type: 'Session',
       resolve: async (_, args, context) => {
         const session = getSession(context)
+        console.log('session', session)
         const value = await context.prisma.session.findFirst({
           where: {
             id: session.id,

@@ -67,7 +67,11 @@ const Query = extendType({
     t.field('totalBalance', {
       type: 'Float',
       resolve: async (_, args, context) => {
+        console.log('hello_world')
+
         const userId = getUserIdAuth(context)
+
+        console.log('userId', userId)
 
         // get all the userTeams of the user
         const userTeams = await context.prisma.userTeam.findMany({
@@ -125,6 +129,7 @@ const Query = extendType({
           }),
         )
 
+        console.log('staticPnl', staticPnl)
         return staticPnl
       },
     })
@@ -237,6 +242,8 @@ const Mutation = extendType({
         console.log(context.req.headers)
 
         const tokenId = context.req.headers['token-id']
+
+        console.log('tokenId', tokenId)
 
         const value = await context.prisma.token.delete({
           where: {
@@ -387,7 +394,7 @@ async function handeleAccountSigin(user, prisma) {
       refreshToken,
       tokenId: token.id,
       accessTokenExpires: getAccessExpiry(),
-      user,
+      user: user,
     }
   } catch (error) {}
 }

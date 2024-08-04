@@ -1412,6 +1412,10 @@ type Query {
   loadSpotMarketRate(sessionCurrencyId: Int!): [SpotMarketRate!]!
   loadSpotMarketRateBySession(sessionCurrencyId: Int, sessionId: Int): [SpotMarketRate!]!
   loadSpotSessionCorporate(sessionId: Int): [SpotBlotter!]!
+  loadSpotTeamMarketRate(sessionCurrencyId: Int!): [SpotMarketRate!]!
+  loadSpotTeamMarketRateBySession(sessionCurrencyId: Int, sessionId: Int): [SpotMarketRate!]!
+  loadSpotTeamRate: [SpotMarketRate!]!
+  loadSpotTeamRateById(teamId: Int): [SpotMarketRate!]!
   loadSpotUserCorporate: [SpotBlotter!]!
   loadSpotUserDirect(action: Boolean): [SpotBlotter]
   loadSpotUserRank: Int
@@ -1672,6 +1676,7 @@ type SpotBestMarketRate {
   id: Int!
   lastLogin: DateTime
   market: Int
+  name: String
   sell: Float
   sessionCurrencyId: Int
   sessionId: Int
@@ -1690,11 +1695,13 @@ type SpotBestRateHistory {
   currencyId: Int
   currencyName: String
   id: Int
+  name: String
   rate: SpotRate
   rateId: Int
   sell: Float
   sessionCurrency: SessionCurrency
   sessionCurrencyId: Int
+  teamId: Int
   type: Boolean
   userTeam: UserTeamDetails
   userTeamId: Int
@@ -1763,6 +1770,7 @@ type SpotLastQuotation {
   fullname: String
   id: Int
   lastLogin: DateTime!
+  name: String
   sell: Float
   sessionCurrency: SessionCurrency
   sessionCurrencyId: Int
@@ -1800,6 +1808,7 @@ type SpotMarketRate {
   id: Int
   lastLogin: DateTime
   market: Int
+  name: String
   sell: Float
   sessionCurrencyId: Int
   sessionId: Int

@@ -896,6 +896,25 @@ view SpotBestRateHistory {
   type              Boolean
 }
 
+// begin change
+view SpotTeamBestRateHistory {
+  id                Int     @unique
+  rateId            Int
+  sell              Float
+  buy               Float
+  sessionCurrencyId Int
+  currencyId        Int
+  baseCurrencyId    Int
+  currencyName      String
+  baseCurrencyName  String
+  userTeamId        Int
+  teamId            Int
+  name              String
+  type              Boolean
+}
+
+// end change
+
 view SpotMarketRate {
   id                Int      @unique
   buy               Float
@@ -915,6 +934,24 @@ view SpotMarketRate {
   sessionId         Int
 }
 
+// begin change
+view SpotTeamMarketRate {
+  id                Int    @unique
+  buy               Float
+  sell              Float
+  sessionCurrencyId Int
+  currencyId        Int
+  baseCurrencyId    Int
+  currencyName      String
+  baseCurrencyName  String
+  userTeamId        Int
+  teamId            Int
+  name              String
+  sessionId         Int
+}
+
+// end change
+
 view SpotLastQuotation {
   id                Int      @unique
   buy               Float
@@ -933,6 +970,24 @@ view SpotLastQuotation {
   lastLogin         DateTime
   sessionId         Int
 }
+
+// begin change
+view SpotTeamLastQuotation {
+  id                Int    @unique
+  buy               Float
+  sell              Float
+  sessionCurrencyId Int
+  currencyId        Int
+  baseCurrencyId    Int
+  currencyName      String
+  baseCurrencyName  String
+  userTeamId        Int
+  teamId            Int
+  name              String
+  sessionId         Int
+}
+
+// end change
 
 view SpotFirstQuotation {
   id                Int      @unique
@@ -1016,6 +1071,26 @@ view SpotBestMarketRate {
   lastLogin         DateTime
   type              Boolean
 }
+
+// begin change
+view SpotTeamBestMarketRate {
+  id                Int     @unique
+  bestSpotId        Int
+  buy               Float
+  sell              Float
+  sessionCurrencyId Int
+  currencyId        Int
+  baseCurrencyId    Int
+  currencyName      String
+  baseCurrencyName  String
+  userTeamId        Int
+  teamId            Int
+  name              String
+  sessionId         Int
+  type              Boolean
+}
+
+// end change
 
 view SpotRealBestMarket {
   id                Int      @unique

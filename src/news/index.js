@@ -51,20 +51,21 @@ const Query = extendType({
     t.nonNull.list.nonNull.field('allSessionNews', {
       type: 'News',
       resolve: async (_, args, context) => {
-        const userId = getUserId(context)
-        const session = await context.prisma.userSession.findFirst({
-          where: {
-            id: userId,
-          },
-        })
-        return context.prisma.news.findMany({
-          where: {
-            sessionId: session?.sessionId,
-          },
-          orderBy: {
-            id: 'desc',
-          },
-        })
+        // const userId = getUserId(context)
+        // const session = await context.prisma.userSession.findFirst({
+        //   where: {
+        //     id: userId,
+        //   },
+        // })
+        // return context.prisma.news.findMany({
+        //   where: {
+        //     sessionId: session?.sessionId,
+        //   },
+        //   orderBy: {
+        //     id: 'desc',
+        //   },
+        // })
+        return 0
       },
     })
   },

@@ -114,6 +114,35 @@ const Query = extendType({
         return value
       },
     })
+
+    // begin change
+    /**
+     * Retrieves a list of spot market rates for the current team.
+     * @returns {SpotMarketRate[]} List of spot market rates for the current team.
+     * @memberOf SpotRate
+     * @name loadSpotUserRate
+     * @function
+     */
+    t.nonNull.list.nonNull.field('loadSpotTeamRate', {
+      type: 'SpotMarketRate',
+      resolve: async (_, args, context) => {
+        const userId = getUserId(context)
+        // get the userTeam element so we can extract the teamId
+        const userTeam = await context.prisma.userTeam.findUnique({
+          where: {
+            id: userId,
+          },
+        })
+        const value = await context.prisma.spotTeamMarketRate.findMany({
+          where: {
+            teamId: userTeam.teamId,
+          },
+        })
+        return value
+      },
+    })
+    // end change
+
     /**
      * Retrieves the spot market rate rank for the current user.
      * @returns {number} The spot market rate rank for the current user.
@@ -135,6 +164,7 @@ const Query = extendType({
         return item?.rank ?? 0
       },
     })
+
     /**
      * Retrieves a list of spot user score for the current user.
      * @returns {SpotUserScore[]} List of spot user score for the current user.
@@ -157,6 +187,7 @@ const Query = extendType({
         return []
       },
     })
+
     /**
      * Retrieves a list of spot positions for the current user.
      * @returns {SpotPosition[]} List of spot positions for the current user.
@@ -179,6 +210,7 @@ const Query = extendType({
         return []
       },
     })
+
     /**
      * Retrieves the spot position for the current user and specified currency.
      * @param {object} args - The input arguments for retrieving the spot position.
@@ -236,6 +268,40 @@ const Query = extendType({
       },
     })
 
+    // brgin change
+    /**
+     * Retrieves a list of spot market rates for a specific team session ID.
+     * @param {object} args - The input arguments for retrieving spot market rates.
+     * @param {number} args.userTeamId - The ID of the user session.
+     * @returns {SpotMarketRate[]} List of spot market rates for the specified team session ID.
+     * @memberOf SpotRate
+     * @name loadSpotUserRateById
+     * @function
+     */
+    t.nonNull.list.nonNull.field('loadSpotTeamRateById', {
+      type: 'SpotMarketRate',
+      args: {
+        teamId: intArg(),
+      },
+      resolve: async (_, args, context) => {
+        const session = getSession(context)
+        const value = await context.prisma.spotTeamLastQuotation.findMany({
+          where: {
+            userTeamId: args.teamId,
+            sessionId: session.id,
+          },
+        })
+
+        // oumb3ad nregleha
+        // context.pubsub.publish('SPOT_MARKET', {
+        //   data: { ...value },
+        // })
+
+        return value
+      },
+    })
+    // end change
+
     /**
      * Retrieves a list of spot market rates for a specific currency, excluding the current user.
      * @param {object} args - The input arguments for retrieving spot market rates.
@@ -266,6 +332,45 @@ const Query = extendType({
       },
     })
 
+    // begin change
+    /**
+     * Retrieves a list of spot market rates for a specific currency, excluding the current user.
+     * @param {object} args - The input arguments for retrieving spot market rates.
+     * @param {number} args.sessionCurrencyId - The ID of the currency.
+     * @returns {SpotMarketRate[]} List of spot market rates for the specified currency.
+     * @memberOf SpotRate
+     * @name loadSpotMarketRate
+     * @function
+     */
+    t.nonNull.list.nonNull.field('loadSpotTeamMarketRate', {
+      type: 'SpotMarketRate',
+      args: {
+        sessionCurrencyId: nonNull(intArg()),
+      },
+      resolve: async (_, args, context) => {
+        const userId = getUserId(context)
+        const session = getSession(context)
+
+        const userTeam = await context.prisma.userTeam.findUnique({
+          where: {
+            id: userId,
+          },
+        })
+
+        const value = await context.prisma.spotTeamMarketRate.findMany({
+          where: {
+            sessionId: session.id,
+            sessionCurrencyId: args.sessionCurrencyId,
+            NOT: {
+              teamId: userTeam.teamId,
+            },
+          },
+        })
+        return value
+      },
+    })
+    // end change
+
     /**
      * Retrieves a list of spot market rates for a specific session and currency.
      * @param {object} args - The input arguments for retrieving spot market rates.
@@ -293,6 +398,35 @@ const Query = extendType({
       },
     })
 
+    // begin change
+    /**
+     * Retrieves a list of spot market rates for a specific session and currency.
+     * @param {object} args - The input arguments for retrieving spot market rates.
+     * @param {number} args.sessionId - The ID of the session.
+     * @param {number} args.sessionCurrencyId - The ID of the currency.
+     * @returns {SpotMarketRate[]} List of spot market rates for the specified session and currency.
+     * @memberOf SpotRate
+     * @name loadSpotMarketRateBySession
+     * @function
+     */
+    t.nonNull.list.nonNull.field('loadSpotTeamMarketRateBySession', {
+      type: 'SpotMarketRate',
+      args: {
+        sessionId: intArg(),
+        sessionCurrencyId: intArg(),
+      },
+      resolve: async (_, args, context) => {
+        const value = await context.prisma.spotTeamMarketRate.findMany({
+          where: {
+            sessionId: args.sessionId,
+            sessionCurrencyId: args.sessionCurrencyId,
+          },
+        })
+        return value
+      },
+    })
+    // end change
+
     /**
      * Retrieves a list of best spot market rates for the current session.
      * @returns {SpotBestMarketRate[]} List of best spot market rates for the current session.
@@ -315,6 +449,31 @@ const Query = extendType({
         return value
       },
     })
+
+    // begin change
+    /**
+     * Retrieves a list of best spot market rates for the current session.
+     * @returns {SpotBestMarketRate[]} List of best spot market rates for the current session.
+     * @memberOf SpotRate
+     * @name loadSpotBestMarket
+     * @function
+     */
+    t.nonNull.list.nonNull.field('loadSpotBestMarket', {
+      type: 'SpotBestMarketRate',
+      resolve: async (_, args, context) => {
+        const session = getSession(context)
+        const value = await context.prisma.spotTeamBestMarketRate.findMany({
+          where: {
+            sessionId: session.id,
+          },
+          orderBy: {
+            id: 'desc',
+          },
+        })
+        return value
+      },
+    })
+    // end change
   },
 })
 

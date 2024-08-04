@@ -446,18 +446,25 @@ const Mutation = extendType({
           },
         })
 
+        console.log('rani hna')
+        console.log('userTeam', userTeam)
+
         const tokenId = context.req.headers['token-id']
+
+        console.log(tokenId)
 
         // delete the socketToken
         const delete_socketToken = await context.prisma.socketToken.delete({
           where: {
-            userId: userId,
+            userId: userTeam.id,
           },
         })
 
-        if (!delete_socketToken) {
-          throw new Error('Cannot delete socketToken')
-        }
+        console.log('delete_socketToken', delete_socketToken)
+
+        // if (!delete_socketToken) {
+        //   throw new Error('Cannot delete socketToken')
+        // }
 
         const value = await context.prisma.token.delete({
           where: {
@@ -587,6 +594,8 @@ const Mutation = extendType({
             context.pubsub.publish('FWD_BEST_MARKET', { data: value_best_fwd })
           }
         }
+
+        console.log('value', value)
 
         return value
       },
@@ -1056,8 +1065,6 @@ function getJwtAccessToken(
     type,
     isSecondFactorAuthenticated,
   }
-
-  console.log('payload', payload)
 
   const accessToken = sign(payload, APP_SECRET, {
     expiresIn: '1d',

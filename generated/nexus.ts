@@ -1210,6 +1210,7 @@ export interface NexusGenObjects {
     fullname?: string | null; // String
     id: number; // Int!
     lastLogin?: NexusGenScalars['DateTime'] | null; // DateTime
+    name?: string | null; // String
     sell?: number | null; // Float
     sessionCurrencyId?: number | null; // Int
     sessionId?: number | null; // Int
@@ -1225,9 +1226,11 @@ export interface NexusGenObjects {
     currencyId?: number | null; // Int
     currencyName?: string | null; // String
     id?: number | null; // Int
+    name?: string | null; // String
     rateId?: number | null; // Int
     sell?: number | null; // Float
     sessionCurrencyId?: number | null; // Int
+    teamId?: number | null; // Int
     type?: boolean | null; // Boolean
     userTeamId?: number | null; // Int
   }
@@ -1278,6 +1281,7 @@ export interface NexusGenObjects {
     fullname?: string | null; // String
     id?: number | null; // Int
     lastLogin: NexusGenScalars['DateTime']; // DateTime!
+    name?: string | null; // String
     sell?: number | null; // Float
     sessionCurrencyId?: number | null; // Int
     sessionId?: number | null; // Int
@@ -1305,6 +1309,7 @@ export interface NexusGenObjects {
     fullname?: string | null; // String
     id?: number | null; // Int
     lastLogin?: NexusGenScalars['DateTime'] | null; // DateTime
+    name?: string | null; // String
     sell?: number | null; // Float
     sessionCurrencyId?: number | null; // Int
     sessionId?: number | null; // Int
@@ -2750,6 +2755,10 @@ export interface NexusGenFieldTypes {
     loadSpotMarketRate: NexusGenRootTypes['SpotMarketRate'][]; // [SpotMarketRate!]!
     loadSpotMarketRateBySession: NexusGenRootTypes['SpotMarketRate'][]; // [SpotMarketRate!]!
     loadSpotSessionCorporate: NexusGenRootTypes['SpotBlotter'][]; // [SpotBlotter!]!
+    loadSpotTeamMarketRate: NexusGenRootTypes['SpotMarketRate'][]; // [SpotMarketRate!]!
+    loadSpotTeamMarketRateBySession: NexusGenRootTypes['SpotMarketRate'][]; // [SpotMarketRate!]!
+    loadSpotTeamRate: NexusGenRootTypes['SpotMarketRate'][]; // [SpotMarketRate!]!
+    loadSpotTeamRateById: NexusGenRootTypes['SpotMarketRate'][]; // [SpotMarketRate!]!
     loadSpotUserCorporate: NexusGenRootTypes['SpotBlotter'][]; // [SpotBlotter!]!
     loadSpotUserDirect: Array<NexusGenRootTypes['SpotBlotter'] | null> | null; // [SpotBlotter]
     loadSpotUserRank: number | null; // Int
@@ -2934,6 +2943,7 @@ export interface NexusGenFieldTypes {
     id: number; // Int!
     lastLogin: NexusGenScalars['DateTime'] | null; // DateTime
     market: number | null; // Int
+    name: string | null; // String
     sell: number | null; // Float
     sessionCurrencyId: number | null; // Int
     sessionId: number | null; // Int
@@ -2951,11 +2961,13 @@ export interface NexusGenFieldTypes {
     currencyId: number | null; // Int
     currencyName: string | null; // String
     id: number | null; // Int
+    name: string | null; // String
     rate: NexusGenRootTypes['SpotRate'] | null; // SpotRate
     rateId: number | null; // Int
     sell: number | null; // Float
     sessionCurrency: NexusGenRootTypes['SessionCurrency'] | null; // SessionCurrency
     sessionCurrencyId: number | null; // Int
+    teamId: number | null; // Int
     type: boolean | null; // Boolean
     userTeam: NexusGenRootTypes['UserTeamDetails'] | null; // UserTeamDetails
     userTeamId: number | null; // Int
@@ -3015,6 +3027,7 @@ export interface NexusGenFieldTypes {
     fullname: string | null; // String
     id: number | null; // Int
     lastLogin: NexusGenScalars['DateTime']; // DateTime!
+    name: string | null; // String
     sell: number | null; // Float
     sessionCurrency: NexusGenRootTypes['SessionCurrency'] | null; // SessionCurrency
     sessionCurrencyId: number | null; // Int
@@ -3050,6 +3063,7 @@ export interface NexusGenFieldTypes {
     id: number | null; // Int
     lastLogin: NexusGenScalars['DateTime'] | null; // DateTime
     market: number | null; // Int
+    name: string | null; // String
     sell: number | null; // Float
     sessionCurrencyId: number | null; // Int
     sessionId: number | null; // Int
@@ -4551,6 +4565,10 @@ export interface NexusGenFieldTypeNames {
     loadSpotMarketRate: 'SpotMarketRate'
     loadSpotMarketRateBySession: 'SpotMarketRate'
     loadSpotSessionCorporate: 'SpotBlotter'
+    loadSpotTeamMarketRate: 'SpotMarketRate'
+    loadSpotTeamMarketRateBySession: 'SpotMarketRate'
+    loadSpotTeamRate: 'SpotMarketRate'
+    loadSpotTeamRateById: 'SpotMarketRate'
     loadSpotUserCorporate: 'SpotBlotter'
     loadSpotUserDirect: 'SpotBlotter'
     loadSpotUserRank: 'Int'
@@ -4735,6 +4753,7 @@ export interface NexusGenFieldTypeNames {
     id: 'Int'
     lastLogin: 'DateTime'
     market: 'Int'
+    name: 'String'
     sell: 'Float'
     sessionCurrencyId: 'Int'
     sessionId: 'Int'
@@ -4752,11 +4771,13 @@ export interface NexusGenFieldTypeNames {
     currencyId: 'Int'
     currencyName: 'String'
     id: 'Int'
+    name: 'String'
     rate: 'SpotRate'
     rateId: 'Int'
     sell: 'Float'
     sessionCurrency: 'SessionCurrency'
     sessionCurrencyId: 'Int'
+    teamId: 'Int'
     type: 'Boolean'
     userTeam: 'UserTeamDetails'
     userTeamId: 'Int'
@@ -4816,6 +4837,7 @@ export interface NexusGenFieldTypeNames {
     fullname: 'String'
     id: 'Int'
     lastLogin: 'DateTime'
+    name: 'String'
     sell: 'Float'
     sessionCurrency: 'SessionCurrency'
     sessionCurrencyId: 'Int'
@@ -4851,6 +4873,7 @@ export interface NexusGenFieldTypeNames {
     id: 'Int'
     lastLogin: 'DateTime'
     market: 'Int'
+    name: 'String'
     sell: 'Float'
     sessionCurrencyId: 'Int'
     sessionId: 'Int'
@@ -5556,6 +5579,16 @@ export interface NexusGenArgTypes {
     }
     loadSpotSessionCorporate: { // args
       sessionId?: number | null; // Int
+    }
+    loadSpotTeamMarketRate: { // args
+      sessionCurrencyId: number; // Int!
+    }
+    loadSpotTeamMarketRateBySession: { // args
+      sessionCurrencyId?: number | null; // Int
+      sessionId?: number | null; // Int
+    }
+    loadSpotTeamRateById: { // args
+      teamId?: number | null; // Int
     }
     loadSpotUserDirect: { // args
       action?: boolean | null; // Boolean

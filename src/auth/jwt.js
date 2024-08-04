@@ -11,6 +11,8 @@ function getUserId(context) {
     if (authHeader) {
       const token = authHeader.replace('Bearer ', '')
       const verifiedToken = verify(token, APP_SECRET)
+      console.log('verifiedToken', verifiedToken)
+      console.log('verifiedToken', verifiedToken.sub)
       return verifiedToken && Number(verifiedToken.sub)
     }
   } catch (e) {
