@@ -1331,6 +1331,7 @@ export interface NexusGenObjects {
     sessionCurrencyId?: number | null; // Int
     sessionId?: number | null; // Int
     staticPnl?: number | null; // Float
+    teamId?: number | null; // Int
     userTeamId?: number | null; // Int
   }
   SpotRank: { // root type
@@ -2588,14 +2589,14 @@ export interface NexusGenFieldTypes {
     modifyAdmin: NexusGenRootTypes['Admin'] | null; // Admin
     pauseSession: boolean; // Boolean!
     refrechAdmin: NexusGenRootTypes['AuthAdminPayload'] | null; // AuthAdminPayload
-    refrechUserAccountToken: NexusGenRootTypes['AuthPayload'] | null; // AuthPayload
+    refrechUserAccountToken: NexusGenRootTypes['AuthPayloadV2'] | null; // AuthPayloadV2
     refrechUserToken: NexusGenRootTypes['AuthPayload'] | null; // AuthPayload
     removeGraph: NexusGenRootTypes['Graph']; // Graph!
     setNegotiateFwd: NexusGenRootTypes['NegotiateForward'] | null; // NegotiateForward
     setNegotiateMmk: NexusGenRootTypes['NegotiateMmk'] | null; // NegotiateMmk
     setNegotiateSpot: NexusGenRootTypes['NegotiateSpot'] | null; // NegotiateSpot
     signInSession: NexusGenRootTypes['Session'] | null; // Session
-    signInUserAccount: NexusGenRootTypes['AuthPayload'] | null; // AuthPayload
+    signInUserAccount: NexusGenRootTypes['AuthPayloadV2'] | null; // AuthPayloadV2
     signOutUser: NexusGenRootTypes['Token'] | null; // Token
     signOutUserAccount: NexusGenRootTypes['Token'] | null; // Token
     signUpUser: NexusGenRootTypes['User'] | null; // User
@@ -2603,7 +2604,7 @@ export interface NexusGenFieldTypes {
     updateSessionCurrency: NexusGenRootTypes['SessionRate']; // SessionRate!
     updateSpread: NexusGenRootTypes['Spread']; // Spread!
     updateTeamStatus: NexusGenRootTypes['Team'] | null; // Team
-    updateUserAccount: NexusGenRootTypes['AuthPayload'] | null; // AuthPayload
+    updateUserAccount: NexusGenRootTypes['AuthPayloadV2'] | null; // AuthPayloadV2
     updateUserTeam: Array<NexusGenRootTypes['UserTeam'] | null>; // [UserTeam]!
   }
   NegotiateForward: { // field return type
@@ -2755,6 +2756,7 @@ export interface NexusGenFieldTypes {
     loadSpotMarketRate: NexusGenRootTypes['SpotMarketRate'][]; // [SpotMarketRate!]!
     loadSpotMarketRateBySession: NexusGenRootTypes['SpotMarketRate'][]; // [SpotMarketRate!]!
     loadSpotSessionCorporate: NexusGenRootTypes['SpotBlotter'][]; // [SpotBlotter!]!
+    loadSpotTeamBestMarket: Array<NexusGenRootTypes['SpotBestMarketRate'] | null> | null; // [SpotBestMarketRate]
     loadSpotTeamMarketRate: NexusGenRootTypes['SpotMarketRate'][]; // [SpotMarketRate!]!
     loadSpotTeamMarketRateBySession: NexusGenRootTypes['SpotMarketRate'][]; // [SpotMarketRate!]!
     loadSpotTeamRate: NexusGenRootTypes['SpotMarketRate'][]; // [SpotMarketRate!]!
@@ -2765,6 +2767,7 @@ export interface NexusGenFieldTypes {
     loadSpotUserRate: NexusGenRootTypes['SpotMarketRate'][]; // [SpotMarketRate!]!
     loadSpotUserRateById: NexusGenRootTypes['SpotMarketRate'][]; // [SpotMarketRate!]!
     loadSpotUserScore: NexusGenRootTypes['SpotUserScore'][]; // [SpotUserScore!]!
+    loadTeamSpotPosition: NexusGenRootTypes['SpotPosition'][]; // [SpotPosition!]!
     loadTeams: NexusGenRootTypes['TeamInfo'][]; // [TeamInfo!]!
     loadUserDefaultTeam: NexusGenRootTypes['UserTeam'][]; // [UserTeam!]!
     loadUserFwdPosition: NexusGenRootTypes['FwdPosition'][]; // [FwdPosition!]!
@@ -3086,6 +3089,7 @@ export interface NexusGenFieldTypes {
     sessionCurrencyId: number | null; // Int
     sessionId: number | null; // Int
     staticPnl: number | null; // Float
+    teamId: number | null; // Int
     userTeamId: number | null; // Int
   }
   SpotRank: { // field return type
@@ -4398,14 +4402,14 @@ export interface NexusGenFieldTypeNames {
     modifyAdmin: 'Admin'
     pauseSession: 'Boolean'
     refrechAdmin: 'AuthAdminPayload'
-    refrechUserAccountToken: 'AuthPayload'
+    refrechUserAccountToken: 'AuthPayloadV2'
     refrechUserToken: 'AuthPayload'
     removeGraph: 'Graph'
     setNegotiateFwd: 'NegotiateForward'
     setNegotiateMmk: 'NegotiateMmk'
     setNegotiateSpot: 'NegotiateSpot'
     signInSession: 'Session'
-    signInUserAccount: 'AuthPayload'
+    signInUserAccount: 'AuthPayloadV2'
     signOutUser: 'Token'
     signOutUserAccount: 'Token'
     signUpUser: 'User'
@@ -4413,7 +4417,7 @@ export interface NexusGenFieldTypeNames {
     updateSessionCurrency: 'SessionRate'
     updateSpread: 'Spread'
     updateTeamStatus: 'Team'
-    updateUserAccount: 'AuthPayload'
+    updateUserAccount: 'AuthPayloadV2'
     updateUserTeam: 'UserTeam'
   }
   NegotiateForward: { // field return type name
@@ -4565,6 +4569,7 @@ export interface NexusGenFieldTypeNames {
     loadSpotMarketRate: 'SpotMarketRate'
     loadSpotMarketRateBySession: 'SpotMarketRate'
     loadSpotSessionCorporate: 'SpotBlotter'
+    loadSpotTeamBestMarket: 'SpotBestMarketRate'
     loadSpotTeamMarketRate: 'SpotMarketRate'
     loadSpotTeamMarketRateBySession: 'SpotMarketRate'
     loadSpotTeamRate: 'SpotMarketRate'
@@ -4575,6 +4580,7 @@ export interface NexusGenFieldTypeNames {
     loadSpotUserRate: 'SpotMarketRate'
     loadSpotUserRateById: 'SpotMarketRate'
     loadSpotUserScore: 'SpotUserScore'
+    loadTeamSpotPosition: 'SpotPosition'
     loadTeams: 'TeamInfo'
     loadUserDefaultTeam: 'UserTeam'
     loadUserFwdPosition: 'FwdPosition'
@@ -4896,6 +4902,7 @@ export interface NexusGenFieldTypeNames {
     sessionCurrencyId: 'Int'
     sessionId: 'Int'
     staticPnl: 'Float'
+    teamId: 'Int'
     userTeamId: 'Int'
   }
   SpotRank: { // field return type name

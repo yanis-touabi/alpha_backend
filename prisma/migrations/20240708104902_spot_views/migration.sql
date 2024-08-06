@@ -312,6 +312,7 @@ CREATE OR REPLACE VIEW public."SpotTeamBestMarketRate" AS  SELECT bfr."rateId" A
     bfr.type,
     bfr."userTeamId",
     us."teamId",
+    us."name",
     us."userId",
     bfr."sessionCurrencyId",
     bfr."currencyId",
@@ -844,7 +845,7 @@ CREATE OR REPLACE VIEW public."SpotFullUserDynamicView" AS  SELECT a."userTeamId
     a."avgSell",
     s.id AS "sessionId",
     sc.id AS "sessionCurrencyId",
-    a."userTeamId" AS "userTeamId",
+    us."teamId" AS "teamId",
     sc."currencyId",
     sc."baseCurrencyId",
     sc."currencyName",
@@ -882,6 +883,7 @@ CREATE OR REPLACE VIEW public."SpotDynamicRate" AS  SELECT fd."usId",
         END AS "dynamicPnl",
     sc."sessionId",
     sc."sessionCurrencyId",
+    fd."teamId",
     fd.amount
    FROM ("SpotFullUserDynamicView" fd
      JOIN "SpotCentralRate" sc ON (((fd."sessionId" = sc."sessionId") AND (fd."sessionCurrencyId" = sc."sessionCurrencyId"))));
@@ -891,6 +893,7 @@ CREATE OR REPLACE VIEW public."SpotPosition" AS  SELECT row_number() OVER () AS 
     a."dynamicPnl",
     b."staticPnl",
     a."sessionId",
+    a."teamId",
     b."sessionCurrencyId",
 	b."currencyId",
 	b."baseCurrencyId",
@@ -902,6 +905,7 @@ CREATE OR REPLACE VIEW public."SpotPosition" AS  SELECT row_number() OVER () AS 
    FROM (( SELECT "SpotDynamicRate"."usId",
             "SpotDynamicRate"."dynamicPnl",
             "SpotDynamicRate"."sessionCurrencyId",
+            "SpotDynamicRate"."teamId" AS "teamId",
             "SpotDynamicRate".amount,
             "SpotDynamicRate"."sessionId"
            FROM "SpotDynamicRate") a
@@ -919,6 +923,32 @@ CREATE OR REPLACE VIEW public."SpotPosition" AS  SELECT row_number() OVER () AS 
              JOIN "UserTeamDetails" us ON ("SpotUserScore"."userTeamId" = us.id)
              JOIN "Session" s ON (s.id = us."sessionId" )
 			 JOIN "SessionCurrencyView" sc ON ("SpotUserScore"."sessionCurrencyId" = sc."id" AND s."id"=sc."sessionId")) b ON ((a."usId" = b."usId") AND (a."sessionCurrencyId" = b."sessionCurrencyId")));
+
+CREATE OR REPLACE VIEW public."SpotPositionByTeam" AS 
+SELECT 
+    row_number() OVER () AS id,
+    AVG(sp."dynamicPnl") AS "dynamicPnl",
+    AVG(sp."staticPnl") AS "staticPnl",
+    sp."sessionId",
+    sp."teamId",
+    sp."sessionCurrencyId",
+    sp."currencyId",
+    sp."baseCurrencyId",
+    sp."currencyName",
+    sp."baseCurrencyName",
+    SUM(sp.position) AS "position",
+    AVG(sp."avgBuy") AS "avgBuy",
+    AVG(sp."avgSell") AS "avgSell"
+FROM 
+    "SpotPosition" sp
+GROUP BY 
+    sp."sessionId",
+    sp."teamId",
+    sp."sessionCurrencyId",
+    sp."currencyId",
+    sp."baseCurrencyId",
+    sp."currencyName",
+    sp."baseCurrencyName";
 
 CREATE OR REPLACE VIEW public."SpotRank" AS  SELECT row_number() OVER (PARTITION BY a."sessionId" ORDER BY (b."staticPnl" + a."dynamicPnl") DESC) AS rank,
     a."usId" AS "userTeamId",

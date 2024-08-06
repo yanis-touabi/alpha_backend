@@ -905,6 +905,7 @@ const SpotPosition = objectType({
   definition(t) {
     t.nonNull.int('id')
     t.int('userTeamId')
+    t.int('teamId')
     t.int('sessionId')
     t.int('sessionCurrencyId')
     t.int('currencyId')

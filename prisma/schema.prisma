@@ -1176,6 +1176,23 @@ view FxSessionCurrency {
 view SpotPosition {
   id                Int    @unique
   userTeamId        Int
+  teamId            Int
+  sessionCurrencyId Int
+  currencyId        Int
+  baseCurrencyId    Int
+  currencyName      String
+  baseCurrencyName  String
+  sessionId         Int
+  staticPnl         Float
+  dynamicPnl        Float
+  position          Float
+  avgBuy            Float
+  avgSell           Float
+}
+
+view SpotPositionByTeam {
+  id                Int    @unique
+  teamId            Int
   sessionCurrencyId Int
   currencyId        Int
   baseCurrencyId    Int

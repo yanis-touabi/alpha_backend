@@ -446,12 +446,7 @@ const Mutation = extendType({
           },
         })
 
-        console.log('rani hna')
-        console.log('userTeam', userTeam)
-
         const tokenId = context.req.headers['token-id']
-
-        console.log(tokenId)
 
         // delete the socketToken
         const delete_socketToken = await context.prisma.socketToken.delete({
@@ -459,8 +454,6 @@ const Mutation = extendType({
             userId: userTeam.id,
           },
         })
-
-        console.log('delete_socketToken', delete_socketToken)
 
         // if (!delete_socketToken) {
         //   throw new Error('Cannot delete socketToken')
@@ -480,44 +473,64 @@ const Mutation = extendType({
         let isBestMmk
         let isBestFwd
 
-        if (userTeamPrivilege.marketId == 1) {
-          values0 = await context.prisma.spotMarketRate.findMany({
+        // get the userTeamPrivilege
+        const userTeamPrivileges =
+          await context.prisma.userTeamDetails.findMany({
             where: {
-              userTeamId: userId,
+              id: userTeam.id,
             },
           })
-          // check if the user that is going to log out is in the best matket in spot
-          isBest = await context.prisma.spotBestMarketRate.findFirst({
-            where: {
-              userTeamId: userId,
-            },
-          })
-        }
-        if (userTeamPrivilege.marketId == 2) {
-          values1 = await context.prisma.fwdMarketRate.findMany({
-            where: {
-              userTeamId: userId,
-            },
-          })
-          // check if the user that is going to log out is in the best matket in fwd
-          isBestFwd = await context.prisma.fwdBestMarketRate.findFirst({
-            where: {
-              userTeamId: userId,
-            },
-          })
-        }
-        if (userTeamPrivilege.marketId == 3) {
-          values2 = await context.prisma.mmkMarketRate.findMany({
-            where: {
-              userTeamId: userId,
-            },
-          })
-          // check if the user that is going to log out is in the best matket in mmk
-          isBestMmk = await context.prisma.mmkBestMarketRate.findFirst({
-            where: {
-              userTeamId: userId,
-            },
-          })
+
+        // Loop over userTeamPrivileges and use a switch case
+        for (const userTeamPrivilege of userTeamPrivileges) {
+          switch (userTeamPrivilege.marketId) {
+            case 1:
+              values0 = await context.prisma.spotMarketRate.findMany({
+                where: {
+                  userTeamId: userId,
+                },
+              })
+              // Check if the user that is going to log out is in the best market in spot
+              isBest = await context.prisma.spotBestMarketRate.findFirst({
+                where: {
+                  userTeamId: userId,
+                },
+              })
+              break
+
+            case 2:
+              values1 = await context.prisma.fwdMarketRate.findMany({
+                where: {
+                  userTeamId: userId,
+                },
+              })
+              // Check if the user that is going to log out is in the best market in fwd
+              isBestFwd = await context.prisma.fwdBestMarketRate.findFirst({
+                where: {
+                  userTeamId: userId,
+                },
+              })
+              break
+
+            case 3:
+              values2 = await context.prisma.mmkMarketRate.findMany({
+                where: {
+                  userTeamId: userId,
+                },
+              })
+              // Check if the user that is going to log out is in the best market in mmk
+              isBestMmk = await context.prisma.mmkBestMarketRate.findFirst({
+                where: {
+                  userTeamId: userId,
+                },
+              })
+              break
+
+            default:
+              // Handle unexpected marketId values if needed
+              console.warn(`Unexpected marketId: ${userTeamPrivilege.marketId}`)
+              break
+          }
         }
 
         context.prisma.socketToken
@@ -594,8 +607,6 @@ const Mutation = extendType({
             context.pubsub.publish('FWD_BEST_MARKET', { data: value_best_fwd })
           }
         }
-
-        console.log('value', value)
 
         return value
       },

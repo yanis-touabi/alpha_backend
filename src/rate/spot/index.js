@@ -1,6 +1,11 @@
 const { nonNull, extendType, arg, intArg, floatArg } = require('nexus')
 const { getUserId } = require('../../auth/jwt')
-const { getSession, checkUserPrivilege } = require('../../utils')
+const { getSession } = require('../../utils')
+const {
+  checkUserTeamPrivilegeDirect,
+  checkUserTeamPrivilegeNegotiate,
+  checkUserTeamPrivilegeCorporate,
+} = require('../../utils')
 const { SPOT_MARKET_ID } = require('../../constant/index.js')
 
 /**
@@ -33,13 +38,12 @@ const Mutation = extendType({
         const session = getSession(context)
 
         // check if the user has the privilege to change the rate
-        const isAuthorize = await checkUserPrivilege(
-          context.prisma,
-          session.id,
-          user,
-          SPOT_MARKET_ID,
-          transactionId,
-        )
+        // const isAuthorize = await checkUserTeamPrivilegeDirect(
+        //   context.prisma,
+        //   session.id,
+        //   user,
+        //   SPOT_MARKET_ID,
+        // )
 
         const data = args.data
 
@@ -86,6 +90,7 @@ const Mutation = extendType({
         // context.pubsub.publish('bestmarket')
         // context.pubsub.publish('admintraders')
         // context.pubsub.publish('bestmarketsession')
+
         return value
       },
     })
@@ -127,6 +132,7 @@ const Query = extendType({
       type: 'SpotMarketRate',
       resolve: async (_, args, context) => {
         const userId = getUserId(context)
+        console.log('userId', userId)
         // get the userTeam element so we can extract the teamId
         const userTeam = await context.prisma.userTeam.findUnique({
           where: {
@@ -210,6 +216,39 @@ const Query = extendType({
         return []
       },
     })
+
+    // begin change
+
+    /**
+     * Retrieves a list of spot positions for the current user.
+     * @returns {SpotPosition[]} List of spot positions for the current user.
+     * @memberOf SpotRate
+     * @name loadTeamSpotPosition
+     * @function
+     */
+    t.nonNull.list.nonNull.field('loadTeamSpotPosition', {
+      type: 'SpotPosition',
+      resolve: async (_, args, context) => {
+        const userId = getUserId(context)
+        if (userId) {
+          const userTeam = await context.prisma.userTeam.findUnique({
+            where: {
+              id: userId,
+            },
+          })
+          console.log('userTeam', userTeam)
+          const item = await context.prisma.spotPositionByTeam.findMany({
+            where: {
+              teamId: userTeam.teamId,
+            },
+          })
+          return item
+        }
+        return []
+      },
+    })
+
+    // end change
 
     /**
      * Retrieves the spot position for the current user and specified currency.
@@ -458,7 +497,7 @@ const Query = extendType({
      * @name loadSpotBestMarket
      * @function
      */
-    t.nonNull.list.nonNull.field('loadSpotBestMarket', {
+    t.list.field('loadSpotTeamBestMarket', {
       type: 'SpotBestMarketRate',
       resolve: async (_, args, context) => {
         const session = getSession(context)

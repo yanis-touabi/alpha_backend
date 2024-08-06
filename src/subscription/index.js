@@ -14,6 +14,7 @@ const Subscription = subscriptionType({
       subscribe: (payload, args, ctx) => {
         const session = getSocketSession(ctx)
         const userId = getSocketUserId(ctx)
+        console.log('session', session, 'userId', userId)
         return pipe(
           ctx.pubsub.asyncIterator('SPOT_MARKET'),
           map((payload) => payload.data),
@@ -57,6 +58,7 @@ const Subscription = subscriptionType({
       type: 'SpotBestMarketRate',
       subscribe: (payload, args, ctx) => {
         const session = getSocketSession(ctx)
+        console.log(session)
         return pipe(
           ctx.pubsub.asyncIterator('SPOT_BEST_MARKET'),
           map((payload) => payload.data),

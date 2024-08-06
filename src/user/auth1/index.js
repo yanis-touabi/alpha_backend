@@ -67,11 +67,7 @@ const Query = extendType({
     t.field('totalBalance', {
       type: 'Float',
       resolve: async (_, args, context) => {
-        console.log('hello_world')
-
         const userId = getUserIdAuth(context)
-
-        console.log('userId', userId)
 
         // get all the userTeams of the user
         const userTeams = await context.prisma.userTeam.findMany({
@@ -129,7 +125,6 @@ const Query = extendType({
           }),
         )
 
-        console.log('staticPnl', staticPnl)
         return staticPnl
       },
     })
@@ -185,13 +180,13 @@ const Mutation = extendType({
      *
      * @param {Object} args - Input arguments for updating user information.
      * @param {UserCreateInput} args.data - The new user information.
-     * @returns {AuthPayload} - The updated user information.
+     * @returns {AuthPayloadV2} - The updated user information.
      * @memberOf UserAuthMutation
      * @name updateUser
      * @function
      */
     t.field('updateUserAccount', {
-      type: 'AuthPayload',
+      type: 'AuthPayloadV2',
       args: {
         data: nonNull(
           arg({
@@ -243,8 +238,6 @@ const Mutation = extendType({
 
         const tokenId = context.req.headers['token-id']
 
-        console.log('tokenId', tokenId)
-
         const value = await context.prisma.token.delete({
           where: {
             id: tokenId,
@@ -263,13 +256,13 @@ const Mutation = extendType({
      * @param {string} args.password - The user's password.
      * @param {string} args.session - The session name.
      * @param {string} args.code - The session code.
-     * @returns {AuthPayload} - The signed-in user's information.
+     * @returns {AuthPayloadV2} - The signed-in user's information.
      * @memberOf UserAuthMutation
      * @name signInUser
      * @function
      */
     t.field('signInUserAccount', {
-      type: 'AuthPayload',
+      type: 'AuthPayloadV2',
       args: {
         email: nonNull(stringArg()),
         password: nonNull(stringArg()),
@@ -316,7 +309,9 @@ const Mutation = extendType({
         }
 
         // send the user info to save them in the token
-        const value = await handeleAccountSigin(user, context.prisma)
+        const value = await handeleAccountSignIn(user, context.prisma)
+
+        console.log('value', value)
 
         return value
       },
@@ -325,13 +320,13 @@ const Mutation = extendType({
     /**
      * Refresh a user's access token.
      *
-     * @returns {AuthPayload} - The refreshed access token.
+     * @returns {AuthPayloadV2} - The refreshed access token.
      * @memberOf UserAuthMutation
      * @name refrechUserToken
      * @function
      */
     t.field('refrechUserAccountToken', {
-      type: 'AuthPayload',
+      type: 'AuthPayloadV2',
       resolve: async (_parent, args, context) => {
         try {
           const id = getUserIdAuth(context)
@@ -357,7 +352,11 @@ const Mutation = extendType({
 
           const tokenId = await context.req.headers['token-id']
 
-          const value = await handeleSignIn(user, tokenId, context.prisma)
+          const value = await handeleAccountSignIn(
+            user,
+            tokenId,
+            context.prisma,
+          )
 
           return value
         } catch (error) {
@@ -369,7 +368,7 @@ const Mutation = extendType({
 })
 
 //SignIn
-async function handeleAccountSigin(user, prisma) {
+async function handeleAccountSignIn(user, prisma) {
   const { refreshToken } = getJwtRefreshToken(user.id, user.email)
 
   // save the userId, userObject and the email inside the payload
