@@ -35,7 +35,7 @@ const getSocketUser = (context) => {
 }
 
 // function that return the userTeamId from the given token
-const getuserTeamId = (context) => {
+const getUserTeamId = (context) => {
   userData = getUserTeam(context)
   userTeamId = userData.userTeamId
   return userTeamId
@@ -72,7 +72,7 @@ const getUser = (context) => {
 }
 
 module.exports = {
-  getuserTeamId,
+  getUserTeamId,
   getSession,
   getUserId,
   getUser,

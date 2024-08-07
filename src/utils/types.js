@@ -842,12 +842,12 @@ const checkFwdLimit = async ({
   }
 }
 
-const checkUserTeamPrivilegeDirect = async ({
+const checkUserTeamPrivilegeDirect = async (
   prisma,
   sessionId,
   userTeamId,
   marketId,
-}) => {
+) => {
   const userPrivilege = await prisma.lastUserTeamPrivilege.findFirst({
     where: {
       sessionId: sessionId,

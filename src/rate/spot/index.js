@@ -5,8 +5,10 @@ const {
   checkUserTeamPrivilegeDirect,
   checkUserTeamPrivilegeNegotiate,
   checkUserTeamPrivilegeCorporate,
-} = require('../../utils')
+} = require('../../utils/types.js')
 const { SPOT_MARKET_ID } = require('../../constant/index.js')
+
+const { GraphQLError } = require('graphql')
 
 /**
  * @namespace SpotRate
@@ -38,12 +40,16 @@ const Mutation = extendType({
         const session = getSession(context)
 
         // check if the user has the privilege to change the rate
-        // const isAuthorize = await checkUserTeamPrivilegeDirect(
-        //   context.prisma,
-        //   session.id,
-        //   user,
-        //   SPOT_MARKET_ID,
-        // )
+        const isAuthorize = await checkUserTeamPrivilegeDirect(
+          context.prisma,
+          session.id,
+          user,
+          SPOT_MARKET_ID,
+        )
+
+        if (!isAuthorize) {
+          return new GraphQLError(`You do not have access to do this action`)
+        }
 
         const data = args.data
 
@@ -56,7 +62,7 @@ const Mutation = extendType({
           },
         })
 
-        value = await context.prisma.spotMarketRate.findFirst({
+        value = await context.prisma.spotTeamMarketRate.findFirst({
           where: {
             id: value.id,
           },
@@ -132,7 +138,6 @@ const Query = extendType({
       type: 'SpotMarketRate',
       resolve: async (_, args, context) => {
         const userId = getUserId(context)
-        console.log('userId', userId)
         // get the userTeam element so we can extract the teamId
         const userTeam = await context.prisma.userTeam.findUnique({
           where: {
@@ -236,7 +241,6 @@ const Query = extendType({
               id: userId,
             },
           })
-          console.log('userTeam', userTeam)
           const item = await context.prisma.spotPositionByTeam.findMany({
             where: {
               teamId: userTeam.teamId,
@@ -276,6 +280,41 @@ const Query = extendType({
       },
     })
 
+    // begin change
+
+    /**
+     * Retrieves the spot position for the current team and specified currency.
+     * @param {object} args - The input arguments for retrieving the spot position.
+     * @param {number} args.sessionCurrencyId - The ID of the currency.
+     * @returns {SpotPosition} The spot position for the current user and specified currency.
+     * @memberOf SpotRate
+     * @name loadTeamSpotPositionByCurrency
+     * @function
+     */
+    t.field('loadTeamSpotPositionByCurrency', {
+      type: 'SpotPosition',
+      args: {
+        sessionCurrencyId: intArg(),
+      },
+      resolve: async (_, args, context) => {
+        const userId = getUserId(context)
+        const userTeam = await context.prisma.userTeam.findUnique({
+          where: {
+            id: userId,
+          },
+        })
+        const item = await context.prisma.spotPositionByTeam.findFirst({
+          where: {
+            teamId: userTeam.teamId,
+            sessionCurrencyId: args.sessionCurrencyId,
+          },
+        })
+        return item
+      },
+    })
+
+    // end change
+
     /**
      * Retrieves a list of spot market rates for a specific user session ID.
      * @param {object} args - The input arguments for retrieving spot market rates.
@@ -307,7 +346,7 @@ const Query = extendType({
       },
     })
 
-    // brgin change
+    // begin change
     /**
      * Retrieves a list of spot market rates for a specific team session ID.
      * @param {object} args - The input arguments for retrieving spot market rates.
@@ -320,13 +359,13 @@ const Query = extendType({
     t.nonNull.list.nonNull.field('loadSpotTeamRateById', {
       type: 'SpotMarketRate',
       args: {
-        teamId: intArg(),
+        userTeamId: intArg(),
       },
       resolve: async (_, args, context) => {
         const session = getSession(context)
         const value = await context.prisma.spotTeamLastQuotation.findMany({
           where: {
-            userTeamId: args.teamId,
+            userTeamId: args.userTeamId,
             sessionId: session.id,
           },
         })
@@ -512,6 +551,25 @@ const Query = extendType({
         return value
       },
     })
+    // end change
+
+    // begin change
+
+    t.list.field('loadLastUserTeamPrivilege', {
+      type: 'LastUserTeamPrivilege',
+      args: {
+        userTeamId: intArg(),
+      },
+      resolve: async (_, args, context) => {
+        const value = await context.prisma.lastUserTeamPrivilege.findMany({
+          where: {
+            userTeamId: args.userTeamId,
+          },
+        })
+        return value
+      },
+    })
+
     // end change
   },
 })

@@ -148,6 +148,7 @@ CREATE OR REPLACE VIEW public."SpotTeamLastQuotation" AS  SELECT m.id,
     c."currencyId",
     c."baseCurrencyId",
     us."teamId",
+    us."id" AS "userTeamId",
     t."name",
     c."currencyName",
     c."baseCurrencyName",
@@ -354,6 +355,28 @@ CREATE OR REPLACE VIEW public."SpotTransactionRate" AS  SELECT t.id,
      LEFT JOIN "SpotRate" rb ON ((bb."spotRateId" = rb.id)))
      JOIN "SessionRate" s ON ((t."sessionRateId" = s.id)));
 
+-- begin change
+CREATE OR REPLACE VIEW public."TeamNegotiateSpot" AS  SELECT
+    ns.id,
+    ns.amount,
+    ns.buy,
+    ns.sell,
+    ns.notif,
+    ns.finished,
+    ns."recipientId",
+    us."teamId" AS "recipientTeamId",
+    t1.name AS "recipientTeamName",
+    ns."senderId",
+    uss."teamId" AS "senderTeamId",
+    t2.name AS "senderTeamName", 
+    ns."transactionId"
+   FROM "NegotiateSpot" ns
+    JOIN "UserTeam" us ON (ns."recipientId" = us."id")
+    JOIN "Team" t1 ON (us."teamId" = t1.id)
+    JOIN "UserTeam" uss ON (ns."senderId" = uss."id")
+    JOIN "Team" t2 ON (uss."teamId" = t2.id);
+-- end change
+
 
 CREATE OR REPLACE VIEW public."SpotBestDealers" AS  SELECT a.id,
     a.amount,
@@ -362,6 +385,8 @@ CREATE OR REPLACE VIEW public."SpotBestDealers" AS  SELECT a.id,
     COALESCE(a.price, (0)::double precision) AS price,
     a."dynamicRate",
     COALESCE(a."dealerId", 0) AS "dealerId",
+    COALESCE(a."teamId", 0) AS "teamId",
+    COALESCE(a."teamName", '') AS "teamName",
     a."time",
     a."sessionRateId",
     a.type,
@@ -378,6 +403,8 @@ CREATE OR REPLACE VIEW public."SpotBestDealers" AS  SELECT a.id,
             cd.price,
             t."dynamicRate",
             cd."dealerId",
+            cd."teamId",
+            cd."teamName",
             t."time",
             t."sessionRateId",
             t.type,
@@ -392,8 +419,11 @@ CREATE OR REPLACE VIEW public."SpotBestDealers" AS  SELECT a.id,
              LEFT JOIN ( SELECT "SpotCorporateDeal".id,
                     "SpotCorporateDeal".price,
                     "SpotCorporateDeal"."dealerId",
-                    "SpotCorporateDeal"."corporateId"
+                    "SpotCorporateDeal"."corporateId",
+                    u."teamId" AS "teamId",
+                    u."name" AS "teamName"
                    FROM "SpotCorporateDeal"
+                   JOIN "UserTeamDetails" u ON ("SpotCorporateDeal"."dealerId" = u.id)
                   WHERE ("SpotCorporateDeal".id IN ( SELECT min(a_1.id) AS id
                            FROM ("SpotCorporateDeal" a_1
                              JOIN ( SELECT min("SpotCorporateDeal_1".price) AS prices,
@@ -413,6 +443,8 @@ UNION
     COALESCE(a.price, (0)::double precision) AS price,
     a."dynamicRate",
     COALESCE(a."dealerId", 0) AS "dealerId",
+    COALESCE(a."teamId", 0) AS "teamId",
+    COALESCE(a."teamName", '') AS "teamName",
     a."time",
     a."sessionRateId",
     a.type,
@@ -429,6 +461,8 @@ UNION
             cd.price,
             t."dynamicRate",
             cd."dealerId",
+            cd."teamId",
+            cd."teamName",
             t."time",
             t."sessionRateId",
             t.type,
@@ -443,8 +477,11 @@ UNION
              LEFT JOIN ( SELECT "SpotCorporateDeal".id,
                     "SpotCorporateDeal".price,
                     "SpotCorporateDeal"."dealerId",
-                    "SpotCorporateDeal"."corporateId"
+                    "SpotCorporateDeal"."corporateId",
+                    u."teamId" AS "teamId",
+                    u."name" AS "teamName"
                    FROM "SpotCorporateDeal"
+                   JOIN "UserTeamDetails" u ON ("SpotCorporateDeal"."dealerId" = u.id)
                   WHERE ("SpotCorporateDeal".id IN ( SELECT max(a_1.id) AS id
                            FROM ("SpotCorporateDeal" a_1
                              JOIN ( SELECT min("SpotCorporateDeal_1".price) AS prices,
@@ -463,8 +500,10 @@ CREATE OR REPLACE VIEW public."SpotBlotter" AS  SELECT t.id,
     t.type AS action,
     r."userTeamId" AS "senderId",
     us."teamId" AS "senderTeamId",
+    us."name" AS "senderTeamName",
     d."recipientId",
     uss."teamId" AS "recipientTeamId",
+    uss."name" AS "recipientTeamName",
     u.fullname AS "fullnameSender",
     uu.fullname AS "fullnameRecipient",
     t."time",
@@ -495,8 +534,10 @@ UNION
     t.type AS action,
     d."senderId",
     us."teamId" AS "senderTeamId",
+    us."name" AS "senderTeamName",
     d."recipientId",
     uss."teamId" AS "recipientTeamId",
+    uss."name" AS "recipientTeamName",
     u.fullname AS "fullnameSender",
     uu.fullname AS "fullnameRecipient",
     t."time",
@@ -527,8 +568,10 @@ UNION
     d.type AS action,
     '-1'::integer AS "senderId",
     '-1'::integer AS "senderTeamId",
+    '-1'::text AS "senderTeamName",
     d."dealerId" AS "recipientId",
     us."teamId" AS "recipientTeamId",
+    us."name" AS "recipientTeamName",
     'Corporate'::text AS "fullnameSender",
     u.fullname AS "fullnameRecipient",
     d."time",
@@ -561,8 +604,13 @@ UNION
         WHEN (t.type IS TRUE) THEN uss."teamId"
         ELSE usb."teamId"
     END AS "senderTeamId",
+    CASE
+        WHEN (t.type IS TRUE) THEN uss."name"
+        ELSE usb."name"
+    END AS "senderTeamName",
     h."userTeamId" AS "recipientId",
     us."teamId" AS "recipientTeamId",
+    us."name" AS "recipientTeamName",
     'Corporate'::text AS "fullnameSender",
     u.fullname AS "fullnameRecipient",
     t."time",
@@ -596,8 +644,10 @@ UNION
     t.type AS action,
     r."userTeamId" AS "senderId",
     us."teamId" AS "senderTeamId",
+    us."name" AS "senderTeamName",
     d."adminId" AS "recipientId",
     '-1'::integer AS "recipientTeamId",
+    '-1'::text AS "recipientTeamName",
     u.fullname AS "fullnameSender",
     uu.fullname AS "fullnameRecipient",
     t."time",
@@ -846,6 +896,7 @@ CREATE OR REPLACE VIEW public."SpotFullUserDynamicView" AS  SELECT a."userTeamId
     s.id AS "sessionId",
     sc.id AS "sessionCurrencyId",
     us."teamId" AS "teamId",
+    us."name",
     sc."currencyId",
     sc."baseCurrencyId",
     sc."currencyName",
@@ -884,6 +935,7 @@ CREATE OR REPLACE VIEW public."SpotDynamicRate" AS  SELECT fd."usId",
     sc."sessionId",
     sc."sessionCurrencyId",
     fd."teamId",
+    fd."name",
     fd.amount
    FROM ("SpotFullUserDynamicView" fd
      JOIN "SpotCentralRate" sc ON (((fd."sessionId" = sc."sessionId") AND (fd."sessionCurrencyId" = sc."sessionCurrencyId"))));
@@ -894,6 +946,7 @@ CREATE OR REPLACE VIEW public."SpotPosition" AS  SELECT row_number() OVER () AS 
     b."staticPnl",
     a."sessionId",
     a."teamId",
+    a."name",
     b."sessionCurrencyId",
 	b."currencyId",
 	b."baseCurrencyId",
@@ -906,6 +959,7 @@ CREATE OR REPLACE VIEW public."SpotPosition" AS  SELECT row_number() OVER () AS 
             "SpotDynamicRate"."dynamicPnl",
             "SpotDynamicRate"."sessionCurrencyId",
             "SpotDynamicRate"."teamId" AS "teamId",
+            "SpotDynamicRate"."name" AS "name",
             "SpotDynamicRate".amount,
             "SpotDynamicRate"."sessionId"
            FROM "SpotDynamicRate") a
@@ -931,6 +985,7 @@ SELECT
     AVG(sp."staticPnl") AS "staticPnl",
     sp."sessionId",
     sp."teamId",
+    sp."name",
     sp."sessionCurrencyId",
     sp."currencyId",
     sp."baseCurrencyId",
@@ -944,6 +999,7 @@ FROM
 GROUP BY 
     sp."sessionId",
     sp."teamId",
+    sp."name",
     sp."sessionCurrencyId",
     sp."currencyId",
     sp."baseCurrencyId",

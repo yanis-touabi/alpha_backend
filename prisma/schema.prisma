@@ -1008,6 +1008,26 @@ view SpotFirstQuotation {
   sessionId         Int
 }
 
+// begin change
+
+view TeamNegotiateSpot {
+  id                Int     @unique
+  amount            Int
+  buy               Float
+  sell              Float
+  notif             Int
+  finished          Boolean
+  recipientId       Int
+  recipientTeamId   Int
+  recipientTeamName String
+  senderId          Int
+  senderTeamId      Int
+  senderTeamName    String
+  transactionId     Int
+}
+
+// end change
+
 view SpotUserScoreView {
   id         Int   @unique
   avgBuy     Float
@@ -1125,7 +1145,11 @@ view SpotBlotter {
   currency          String
   baseCurrency      String
   fullnameSender    String
+  senderTeamId      Int
+  senderTeamName    String
   fullnameRecipient String
+  recipientTeamId   Int
+  recipientTeamName String
   time              DateTime
   buy               Float
   sell              Float
@@ -1141,6 +1165,8 @@ view SpotBestDealers {
   transactionId     Int
   price             Float
   dealerId          Int
+  teamId            Int
+  teamName          String
   sessionId         Int
   sessionCurrencyId Int
   currencyId        Int
@@ -1193,6 +1219,7 @@ view SpotPosition {
 view SpotPositionByTeam {
   id                Int    @unique
   teamId            Int
+  name              String
   sessionCurrencyId Int
   currencyId        Int
   baseCurrencyId    Int

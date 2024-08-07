@@ -1300,9 +1300,13 @@ type NegotiateSpot {
   notif: Int
   recipient: UserTeamDetails!
   recipientId: Int
+  recipientTeamId: Int
+  recipientTeamName: String
   sell: Float
   sender: UserTeamDetails!
   senderId: Int
+  senderTeamId: Int
+  senderTeamName: String
   transaction: SpotTransaction!
   transactionId: Int
 }
@@ -1385,6 +1389,7 @@ type Query {
   loadFwdUserRateById(userTeamId: Int): [FwdMarketRate!]!
   loadGraphNewValues(gid: Int!, id: Int!, skip: Int!): [GraphData!]!
   loadHedge: [FwdBlotter]
+  loadLastUserTeamPrivilege(userTeamId: Int): [LastUserTeamPrivilege]
   loadMarketBySessionId(sessionId: Int!): [MarketSession!]!
   loadMmkBestMarket(currencyId: Int!): [MmkBestMarketRate!]!
   loadMmkBlotter: [MmkBlotter!]!
@@ -1416,7 +1421,7 @@ type Query {
   loadSpotTeamMarketRate(sessionCurrencyId: Int!): [SpotMarketRate!]!
   loadSpotTeamMarketRateBySession(sessionCurrencyId: Int, sessionId: Int): [SpotMarketRate!]!
   loadSpotTeamRate: [SpotMarketRate!]!
-  loadSpotTeamRateById(teamId: Int): [SpotMarketRate!]!
+  loadSpotTeamRateById(userTeamId: Int): [SpotMarketRate!]!
   loadSpotUserCorporate: [SpotBlotter!]!
   loadSpotUserDirect(action: Boolean): [SpotBlotter]
   loadSpotUserRank: Int
@@ -1424,6 +1429,7 @@ type Query {
   loadSpotUserRateById(userTeamId: Int): [SpotMarketRate!]!
   loadSpotUserScore: [SpotUserScore!]!
   loadTeamSpotPosition: [SpotPosition!]!
+  loadTeamSpotPositionByCurrency(sessionCurrencyId: Int): SpotPosition
   loadTeams(sessionId: Int!): [TeamInfo!]!
   loadUserDefaultTeam(sessionId: Int!): [UserTeam!]!
   loadUserFwdPosition: [FwdPosition!]!
@@ -1663,6 +1669,8 @@ type SpotBestDealers {
   sessionCurrencyId: Int
   sessionId: Int
   sessionRateId: Int
+  teamId: Int
+  teamName: String
   time: DateTime
   transactionId: Int
   type: Boolean
@@ -1726,9 +1734,11 @@ type SpotBlotter {
   price: Float
   recipientId: Int
   recipientTeamId: Int
+  recipientTeamName: String
   sell: Float
   senderId: Int
   senderTeamId: Int
+  senderTeamName: String
   sessionCurrencyId: Int
   sessionId: Int
   time: DateTime
@@ -1830,6 +1840,7 @@ type SpotPosition {
   currencyName: String
   dynamicPnl: Float
   id: Int!
+  name: String
   position: Float
   sessionCurrencyId: Int
   sessionId: Int
@@ -1997,6 +2008,7 @@ type Subscription {
   subscribeSpotPosition: [SpotPosition]
   subscribeSpotRate(sessionCurrencyId: Int!): SpotMarketRate
   subscribeSpotUserScore: [SpotUserScore]
+  subscribeUserTeamPrivilege: LastUserTeamPrivilege
 }
 
 type SuperUser {

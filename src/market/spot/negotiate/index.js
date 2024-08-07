@@ -1,7 +1,7 @@
 const { extendType, intArg, booleanArg, floatArg, nonNull } = require('nexus')
 const { prisma } = require('../../../context.js')
 const { GraphQLError } = require('graphql')
-const { getSession, getuserTeamId } = require('../../../utils/index.js')
+const { getSession, getUserTeamId } = require('../../../utils/index.js')
 const { updateSpotScore } = require('../../../utils/types.js')
 const { SPOT_MARKET_ID } = require('../../../constant/index.js')
 
@@ -26,21 +26,27 @@ const NegotiateSpotQuery = extendType({
       type: 'NegotiateSpot',
       resolve: async (_, args, context) => {
         // get the userSeesionId of the user
-        const userTeamId = getuserTeamId(context)
+        const userTeamId = getUserTeamId(context)
         if (!userTeamId) {
           return new GraphQLError('invalid Token')
         }
 
-        loadNegotiateSpot = await context.prisma.negotiateSpot.findMany({
+        const userTeam = await context.prisma.userTeam.findUnique({
+          where: {
+            id: userTeamId,
+          },
+        })
+
+        loadNegotiateSpot = await context.prisma.teamNegotiateSpot.findMany({
           where: {
             OR: [
               {
-                senderId: userTeamId,
+                senderTeamId: userTeam.teamId,
                 sell: 0,
                 buy: 0,
               },
               {
-                recipientId: userTeamId,
+                recipientTeamId: userTeam.teamId,
               },
             ],
             finished: false,
@@ -83,8 +89,10 @@ const NegotiateSpotMutation = extendType({
       },
       resolve: async (_, args, context) => {
         session = getSession(context)
-        recipientId = getuserTeamId(context)
+        recipientId = getUserTeamId(context)
         senderId = args.senderId
+
+        console.log('rani hna')
 
         const sessionRate = await context.prisma.sessionRate.findFirst({
           where: {
@@ -234,7 +242,6 @@ const NegotiateSpotMutation = extendType({
             buy: args.buy,
           },
         })
-        console.log(newNego)
         context.pubsub.publish('SPOT_NEGOTIATE', {
           data: newNego,
           id: newNego.recipientId,

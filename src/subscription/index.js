@@ -14,7 +14,6 @@ const Subscription = subscriptionType({
       subscribe: (payload, args, ctx) => {
         const session = getSocketSession(ctx)
         const userId = getSocketUserId(ctx)
-        console.log('session', session, 'userId', userId)
         return pipe(
           ctx.pubsub.asyncIterator('SPOT_MARKET'),
           map((payload) => payload.data),
@@ -58,7 +57,6 @@ const Subscription = subscriptionType({
       type: 'SpotBestMarketRate',
       subscribe: (payload, args, ctx) => {
         const session = getSocketSession(ctx)
-        console.log(session)
         return pipe(
           ctx.pubsub.asyncIterator('SPOT_BEST_MARKET'),
           map((payload) => payload.data),
@@ -135,7 +133,6 @@ const Subscription = subscriptionType({
         return pipe(
           ctx.pubsub.asyncIterator('SPOT_NEGOTIATE'),
           filter((payload) => {
-            console.log(payload.id == userId)
             return payload.id == userId
           }),
         )
@@ -856,6 +853,29 @@ const Subscription = subscriptionType({
         )
       },
       resolve: (payload) => {
+        return payload
+      },
+    })
+
+    // ************************* PRIVILEGE SUBSCRIPTION *************************
+
+    t.field('subscribeUserTeamPrivilege', {
+      type: 'LastUserTeamPrivilege',
+      // args: {
+      //   sessionCurrencyId: nonNull(intArg()),
+      // },
+      subscribe: (payload, args, ctx) => {
+        const userId = getSocketUserId(ctx)
+        return pipe(
+          ctx.pubsub.asyncIterator('UPDATE_USER_PRIVILEGE'),
+          map((payload) => payload.data),
+          filter((payload) => {
+            return payload.userTeamId == userId
+          }),
+        )
+      },
+      resolve: (payload) => {
+        console.log('payload', payload)
         return payload
       },
     })

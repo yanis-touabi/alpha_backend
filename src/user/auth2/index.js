@@ -761,6 +761,7 @@ const Mutation = extendType({
           select: {
             id: true,
             name: true,
+            defaultCurrencyId: true,
             markets: {
               select: {
                 market: true,

@@ -261,6 +261,10 @@ const Mutation = extendType({
                   canCorporate: v.canCorporate,
                 }
 
+                context.pubsub.publish('UPDATE_USER_PRIVILEGE', {
+                  data: userPrivilege,
+                })
+
                 userPrivileges.push(userPrivilege)
               }),
             )

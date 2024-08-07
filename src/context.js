@@ -137,7 +137,7 @@ const xprisma = prisma.$extends({
 
         if (bestFwdRateBid) {
           // Publish a message to the "BEST_FWD_RATES_ADDED" channel
-          const value = await prisma.spotBestMarketRate.findFirst({
+          const value = await prisma.spotTeamBestMarketRate.findFirst({
             where: {
               id: bestFwdRateBid.spotRateId,
               type: true,
@@ -147,7 +147,7 @@ const xprisma = prisma.$extends({
         }
 
         if (bestFwdRateAsk) {
-          const value = await prisma.spotBestMarketRate.findFirst({
+          const value = await prisma.spotTeamBestMarketRate.findFirst({
             where: {
               id: bestFwdRateAsk.spotRateId,
               type: false,

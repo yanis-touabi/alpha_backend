@@ -85,6 +85,8 @@ const SpotMutation = extendType({
         const recipientId = getUserTeamId(context)
         const session = getSession(context)
 
+        console.log('rani hna')
+
         // Fetch the SessionRate associated with the sessionCurrencyId
         const sessionRate = await context.prisma.spotLastSessionRate.findFirst({
           where: {
@@ -180,6 +182,7 @@ const SpotMutation = extendType({
           market: 0.5,
         })
 
+        console.log('spotBlotter', SpotBlotter)
         return SpotBlotter
       },
     })

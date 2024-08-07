@@ -311,8 +311,6 @@ const Mutation = extendType({
         // send the user info to save them in the token
         const value = await handeleAccountSignIn(user, context.prisma)
 
-        console.log('value', value)
-
         return value
       },
     })
