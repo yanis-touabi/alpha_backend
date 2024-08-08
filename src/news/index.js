@@ -1,5 +1,5 @@
 const { extendType, intArg, nonNull, stringArg } = require('nexus')
-const { getUserId } = require('../auth/jwt')
+const { getSession } = require('../utils/index.js')
 
 /**
  * @namespace News
@@ -51,20 +51,15 @@ const Query = extendType({
     t.nonNull.list.nonNull.field('allSessionNews', {
       type: 'News',
       resolve: async (_, args, context) => {
-        // const userId = getUserId(context)
-        // const session = await context.prisma.userSession.findFirst({
-        //   where: {
-        //     id: userId,
-        //   },
-        // })
-        // return context.prisma.news.findMany({
-        //   where: {
-        //     sessionId: session?.sessionId,
-        //   },
-        //   orderBy: {
-        //     id: 'desc',
-        //   },
-        // })
+        const session = getSession(context)
+        return context.prisma.news.findMany({
+          where: {
+            sessionId: session?.sessionId,
+          },
+          orderBy: {
+            id: 'desc',
+          },
+        })
         return 0
       },
     })

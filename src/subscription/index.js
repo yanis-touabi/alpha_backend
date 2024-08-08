@@ -2,6 +2,7 @@ const { subscriptionType, intArg, nonNull } = require('nexus')
 const { getSocketUserId } = require('../auth/jwt')
 const { getSocketSession } = require('../utils')
 const { pipe, map, filter } = require('graphql-yoga')
+const { SPOT_MARKET_ID } = require('../constant/index.js')
 
 const Subscription = subscriptionType({
   definition(t) {
@@ -11,16 +12,22 @@ const Subscription = subscriptionType({
       args: {
         sessionCurrencyId: nonNull(intArg()),
       },
-      subscribe: (payload, args, ctx) => {
+      subscribe: async (payload, args, ctx) => {
         const session = getSocketSession(ctx)
         const userId = getSocketUserId(ctx)
+        // get the userTeam objrect from the userTd
+        const userTeam = await ctx.prisma.userTeam.findFirst({
+          where: {
+            id: userId,
+          },
+        })
         return pipe(
           ctx.pubsub.asyncIterator('SPOT_MARKET'),
           map((payload) => payload.data),
           filter((payload) => {
             return (
               payload.sessionId == session.id &&
-              payload.userTeamId != userId &&
+              payload.teamId != userTeam.teamId &&
               payload.sessionCurrencyId == args.sessionCurrencyId
             )
           }),
@@ -30,6 +37,35 @@ const Subscription = subscriptionType({
         return payload
       },
     })
+
+    // begin change
+    t.field('subscribeSpotPrice', {
+      type: 'SpotMarketRate',
+      subscribe: async (payload, args, ctx) => {
+        const session = getSocketSession(ctx)
+        const userId = getSocketUserId(ctx)
+        // get the userTeam objrect from the userTd
+        const userTeam = await ctx.prisma.userTeam.findFirst({
+          where: {
+            id: userId,
+          },
+        })
+        return pipe(
+          ctx.pubsub.asyncIterator('SPOT_PRICE'),
+          map((payload) => payload.data),
+          filter((payload) => {
+            return (
+              payload.sessionId == session.id &&
+              payload.teamId == userTeam.teamId
+            )
+          }),
+        )
+      },
+      resolve: (payload) => {
+        return payload
+      },
+    })
+    // end change
 
     // BEGIN CODE
     t.field('subscribeAddMarket', {
@@ -144,15 +180,27 @@ const Subscription = subscriptionType({
 
     t.field('subscribeSpotCorporate', {
       type: 'SpotBestDealers',
-      subscribe: (payload, args, ctx) => {
+      subscribe: async (payload, args, ctx) => {
         const userId = getSocketUserId(ctx)
         const session = getSocketSession(ctx)
+        const lastUserTeamPrivilege =
+          await ctx.prisma.lastUserTeamPrivilege.findFirst({
+            where: {
+              userTeamId: userId,
+              marketId: SPOT_MARKET_ID,
+            },
+          })
         return pipe(
           ctx.pubsub.asyncIterator('SPOT_CORPORATE'),
           filter((payload) => {
+            console.log(
+              'lastUserTeamPrivilege',
+              lastUserTeamPrivilege.canCorporate,
+            )
             return (
               (payload.id != userId || payload.id == 0) &&
-              payload.data.sessionId == session.id
+              payload.data.sessionId == session.id &&
+              lastUserTeamPrivilege.canCorporate === true
             )
           }),
         )
@@ -875,7 +923,6 @@ const Subscription = subscriptionType({
         )
       },
       resolve: (payload) => {
-        console.log('payload', payload)
         return payload
       },
     })

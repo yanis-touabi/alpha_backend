@@ -583,6 +583,7 @@ const MmkBestMarketRate = objectType({
     t.float('loan')
     t.int('tenorId')
     t.int('teamId')
+    t.string('name')
     t.int('userId')
     t.int('currencyId')
     t.int('userTeamId')
@@ -730,6 +731,7 @@ const MmkMarketRate = objectType({
     t.int('currencyId')
     t.int('userTeamId')
     t.int('teamId')
+    t.string('name')
     t.int('userId')
     t.string('email')
     t.boolean('type')
@@ -918,6 +920,8 @@ const MmkBestDealers = objectType({
     t.float('price')
     t.boolean('type')
     t.int('dealerId')
+    t.int('teamId')
+    t.string('name')
     t.int('sessionId')
     t.int('currencyId')
     t.int('transactionId')
@@ -974,8 +978,10 @@ const MmkBlotter = objectType({
     t.boolean('action')
     t.int('senderId')
     t.int('senderTeamId')
+    t.int('senderTeamName')
     t.int('recipientId')
     t.int('recipientTeamId')
+    t.string('recipientTeamName')
     t.string('fullnameRecipient')
     t.string('fullnameSender')
     t.field('time', { type: 'DateTime' })
@@ -1084,6 +1090,8 @@ const MmkFullUserDynamicView = objectType({
     t.int('sessionId')
     t.int('currencyId')
     t.int('tenorId')
+    t.int('teamId')
+    t.string('name')
 
     t.field('userTeam', {
       type: 'UserTeamDetails',
@@ -1310,6 +1318,8 @@ const MmkPosition = objectType({
     t.int('userTeamId')
     t.int('sessionId')
     t.int('currencyId')
+    t.int('teamId')
+    t.string('name')
     t.int('tenorId')
     t.field('tenor', {
       type: 'Tenor',
@@ -1367,6 +1377,60 @@ const MmkRealBestMarket = objectType({
     t.nonNull.int('sessionId')
     t.nonNull.int('tenorId')
     t.boolean('type')
+  },
+})
+
+const MmkTeamLastQuotation = objectType({
+  name: 'MmkTeamLastQuotation',
+  definition(t) {
+    t.nonNull.int('id')
+    t.float('deposit')
+    t.float('loan')
+    t.int('currencyId')
+    t.string('currencyName')
+    t.int('userTeamId')
+    t.int('teamId')
+    t.string('name')
+    t.int('sessionId')
+    t.int('tenorId')
+    t.int('tenor')
+  },
+})
+
+const MmkTeamMarketRate = objectType({
+  name: 'MmkTeamMarketRate',
+  definition(t) {
+    t.nonNull.int('id')
+    t.float('deposit')
+    t.float('loan')
+    t.int('currencyId')
+    t.string('currencyName')
+    t.int('userTeamId')
+    t.int('teamId')
+    t.string('name')
+    t.int('sessionId')
+    t.int('tenorId')
+    t.int('tenor')
+  },
+})
+
+const TeamNegotiateMmk = objectType({
+  name: 'TeamNegotiateMmk',
+  definition(t) {
+    t.nonNull.int('id')
+    t.float('deposit')
+    t.float('loan')
+    t.int('notify')
+    t.boolean('finished')
+    t.int('recipient')
+    t.int('recipientTeamId')
+    t.string('recipientTeamName')
+    t.int('senderId')
+    t.int('senderTeamId')
+    t.string('senderTeamName')
+    t.int('transactionId')
+    t.int('tenorId')
+    t.int('tenor')
   },
 })
 
@@ -1438,4 +1502,6 @@ module.exports = {
   MmkMarketRate,
   MmkRealBestMarket,
   AdminMmkTransaction,
+  MmkTeamLastQuotation,
+  TeamNegotiateMmk,
 }

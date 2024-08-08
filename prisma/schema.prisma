@@ -1771,6 +1771,23 @@ view MmkLastQuotation {
   tenor        Int
 }
 
+// begin change
+view MmkTeamLastQuotation {
+  id           Int    @unique
+  deposit      Float
+  loan         Float
+  currencyId   Int
+  currencyName String
+  userTeamId   Int
+  teamId       Int
+  name         String
+  tenorId      Int
+  tenor        Int
+  sessionId    Int
+}
+
+// end change
+
 view MmkBestRateHistory {
   id         Int     @unique
   mmkRateId  Int
@@ -1781,6 +1798,8 @@ view MmkBestRateHistory {
   userTeamId Int
   type       Boolean
   sessionId  Int
+  teamId     Int
+  name       String
 }
 
 view MmkBestMarketRate {
@@ -1790,6 +1809,8 @@ view MmkBestMarketRate {
   deposit    Float
   loan       Float
   tenorId    Int
+  teamId     Int
+  name       String
   currencyId Int
   userTeamId Int
   type       Boolean
@@ -1821,6 +1842,8 @@ view MmkBestDealers {
   sessionId        Int
   currencyId       Int
   dealerId         Int
+  teamId           Int
+  teamName         String
   price            Float
   dynamicRate      Float
   time             DateTime
@@ -1828,12 +1851,38 @@ view MmkBestDealers {
   type             Boolean
 }
 
+// begin change
+
+view TeamNegotiateMmk {
+  id                Int     @unique
+  amount            Int
+  deposit           Float
+  loan              Float
+  notify            Int
+  finished          Boolean
+  recipientId       Int
+  recipientTeamId   Int
+  recipientTeamName String
+  senderId          Int
+  senderTeamId      Int
+  senderTeamName    String
+  transactionId     Int
+  tenorId           Int
+  tenor             Int
+}
+
+// end change
+
 view MmkBlotter {
   id                Int      @unique // transactionId tbedal l id
   market            String
   action            Boolean? // transactionType tbedal l action
   senderId          Int?
+  senderTeamId      Int
+  senderTeamName    String
   recipientId       Int?
+  recipientTeamId   Int
+  recipientTeamName String
   fullnameRecipient String
   fullnameSender    String?
   time              DateTime
@@ -1865,13 +1914,15 @@ view MmkUserBlotter {
 }
 
 view MmkFullUserDynamicView {
-  usId       Int   @unique
+  usId       Int    @unique
   amount     Float
   avgLoan    Float
   avgDeposit Float
   sessionId  Int
   currencyId Int
   tenorId    Int
+  teamId     Int
+  name       String
 }
 
 view MmkLastSessionRate {
@@ -1916,6 +1967,8 @@ view MmkMarketRate {
   loan         Float
   currencyId   Int
   userTeamId   Int
+  teamId       Int
+  name         String
   userId       Int
   email        String
   baned        Boolean
@@ -1928,10 +1981,29 @@ view MmkMarketRate {
   tenor        Int
 }
 
+// begin change
+view MmkTeamMarketRate {
+  id           Int    @unique
+  deposit      Float
+  loan         Float
+  currencyId   Int
+  currencyName String
+  userTeamId   Int
+  teamId       Int
+  name         String
+  sessionId    Int
+  tenorId      Int
+  tenor        Int
+}
+
+// end change
+
 view MmkPosition {
-  id             Int   @unique
+  id             Int    @unique
   userTeamId     Int
   currencyId     Int
+  teamId         Int
+  name           String
   tenorId        Int
   sessionId      Int
   staticPnl      Float
@@ -1943,6 +2015,23 @@ view MmkPosition {
   avgLoan        Float
   avgDeposit     Float
 }
+
+// begin change
+view MmkPositionByTeam {
+  id         Int    @unique
+  teamId     Int
+  name       String
+  currencyId Int
+  sessionId  Int
+  tenorId    Int
+  staticPnl  Float
+  dynamicPnl Float
+  position   Float
+  avgDeposit Float
+  avgLoan    Float
+}
+
+// end change
 
 view MmkRank {
   rank       Int   @unique

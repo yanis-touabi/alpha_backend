@@ -844,9 +844,11 @@ type MmkBestDealers {
   finished: Boolean
   id: Int
   marketType: Int
+  name: String
   price: Float
   sessionId: Int
   sessionRateId: Int
+  teamId: Int
   tenor: Tenor
   tenorId: Int
   time: DateTime
@@ -865,6 +867,7 @@ type MmkBestMarketRate {
   loan: Float
   market: Int
   mmkRateId: Int
+  name: String
   session: Session
   sessionId: Int
   teamId: Int
@@ -893,8 +896,10 @@ type MmkBlotter {
   price: Float
   recipientId: Int
   recipientTeamId: Int
+  recipientTeamName: String
   senderId: Int
   senderTeamId: Int
+  senderTeamName: Int
   sessionId: Int
   tenor: Int
   tenorId: Int
@@ -979,7 +984,9 @@ type MmkFullUserDynamicView {
   avgLoan: Float
   currency: Currency
   currencyId: Int
+  name: String
   sessionId: Int
+  teamId: Int
   tenor: Tenor
   tenorId: Int
   usId: Int
@@ -1032,6 +1039,7 @@ type MmkMarketRate {
   lastLogin: DateTime
   loan: Float
   market: Int
+  name: String
   sessionId: Int
   teamId: Int
   tenor: Int
@@ -1047,12 +1055,14 @@ type MmkPosition {
   currencyId: Int
   dynamicPnl: Float
   id: Int!
+  name: String
   position: Float
   realDynamicPnl: Float
   realPosition: Float
   realStaticPnl: Float
   sessionId: Int
   staticPnl: Float
+  teamId: Int
   tenor: Tenor
   tenorId: Int
   userTeamId: Int
@@ -1110,6 +1120,20 @@ type MmkSessionCurrency {
   id: Int!
   session: Session!
   sessionId: Int!
+}
+
+type MmkTeamLastQuotation {
+  currencyId: Int
+  currencyName: String
+  deposit: Float
+  id: Int!
+  loan: Float
+  name: String
+  sessionId: Int
+  teamId: Int
+  tenor: Int
+  tenorId: Int
+  userTeamId: Int
 }
 
 type MmkTrader {
@@ -1398,6 +1422,9 @@ type Query {
   loadMmkMarketRate(currencyId: Int!, tenorId: Int!): [MmkMarketRate!]!
   loadMmkMarketRateBySession(currencyId: Int, sessionId: Int, tenorId: Int): [MmkMarketRate!]!
   loadMmkSessionCorporate(sessionId: Int): [MmkBlotter]
+  loadMmkTeamMarketRate(currencyId: Int!, tenorId: Int!): [MmkMarketRate!]!
+  loadMmkTeamRate(currencyId: Int): [MmkMarketRate!]!
+  loadMmkTeamRateById(userTeamId: Int): [MmkMarketRate!]!
   loadMmkUserCorporate(action: Boolean): [MmkBlotter]
   loadMmkUserDirect(action: Boolean): [MmkBlotter]
   loadMmkUserRank: Int
@@ -1428,6 +1455,7 @@ type Query {
   loadSpotUserRate: [SpotMarketRate!]!
   loadSpotUserRateById(userTeamId: Int): [SpotMarketRate!]!
   loadSpotUserScore: [SpotUserScore!]!
+  loadTeamMmkPosition: [MmkPosition!]!
   loadTeamSpotPosition: [SpotPosition!]!
   loadTeamSpotPositionByCurrency(sessionCurrencyId: Int): SpotPosition
   loadTeams(sessionId: Int!): [TeamInfo!]!
@@ -2006,6 +2034,7 @@ type Subscription {
   subscribeSpotCorporate: SpotBestDealers
   subscribeSpotNegotiate: NegotiateSpot
   subscribeSpotPosition: [SpotPosition]
+  subscribeSpotPrice: SpotMarketRate
   subscribeSpotRate(sessionCurrencyId: Int!): SpotMarketRate
   subscribeSpotUserScore: [SpotUserScore]
   subscribeUserTeamPrivilege: LastUserTeamPrivilege
@@ -2042,6 +2071,23 @@ type TeamInfo {
   sessionName: String
   status: Boolean
   teamId: Int!
+}
+
+type TeamNegotiateMmk {
+  deposit: Float
+  finished: Boolean
+  id: Int!
+  loan: Float
+  notify: Int
+  recipient: Int
+  recipientTeamId: Int
+  recipientTeamName: String
+  senderId: Int
+  senderTeamId: Int
+  senderTeamName: String
+  tenor: Int
+  tenorId: Int
+  transactionId: Int
 }
 
 type Tenor {

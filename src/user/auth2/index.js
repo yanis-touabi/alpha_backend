@@ -475,9 +475,9 @@ const Mutation = extendType({
 
         // get the userTeamPrivilege
         const userTeamPrivileges =
-          await context.prisma.userTeamDetails.findMany({
+          await context.prisma.lastUserTeamPrivilege.findMany({
             where: {
-              id: userTeam.id,
+              userTeamId: userTeam.id,
             },
           })
 
