@@ -298,7 +298,6 @@ const Mutation = extendType({
         if (token) {
           return new GraphQLError('User already logged in')
         }
-        console.log('rani hna')
 
         // check password
         const passwordValid = password == user.pass
@@ -319,8 +318,6 @@ const Mutation = extendType({
 
         // send the user info to save them in the token
         const value = await handeleAccountSignIn(user, context.prisma)
-
-        console.log('value', value)
 
         return value
       },

@@ -3,6 +3,8 @@ const { getUserTeamId, getSession } = require('../../../utils/index.js')
 const { GraphQLError } = require('graphql')
 const { prisma } = require('../../../context.js')
 const { updateSpotScore } = require('../../../utils/types.js')
+const { checkSpotLimit } = require('../../../utils/types.js')
+
 /**
  * @namespace DirectSpotQuery
  */
@@ -32,7 +34,7 @@ const DirectSpotQuery = extendType({
           return new GraphQLError('invalid Token')
         }
 
-        const loadDirectBlotterSpot = await context.prisma.SpotBlotter.findMany(
+        const loadDirectBlotterSpot = await context.prisma.spotBlotter.findMany(
           {
             where: {
               OR: [
@@ -85,8 +87,6 @@ const SpotMutation = extendType({
         const recipientId = getUserTeamId(context)
         const session = getSession(context)
 
-        console.log('rani hna')
-
         // Fetch the SessionRate associated with the sessionCurrencyId
         const sessionRate = await context.prisma.spotLastSessionRate.findFirst({
           where: {
@@ -127,6 +127,48 @@ const SpotMutation = extendType({
         } else {
           return new GraphQLError('You cant do this transaction')
         }
+
+        // get the spotRate data from the spotRateId
+        const spotRate = await context.prisma.spotRate.findUnique({
+          where: {
+            id: args.spotRateId,
+          },
+        })
+
+        //TODO if you want to play without limit uncomment this
+        // // check spotLimit for the recipientId
+        // checkRecipientLimit = await checkSpotLimit({
+        //   prisma: context.prisma,
+        //   positionLimit: session.positionLimit,
+        //   userTeamId: recipientId,
+        //   sessionCurrencyId: args.type
+        //     ? spotRate.sessionCurrencyId
+        //     : args.sessionCurrencyId,
+        //   type: args.type,
+        //   amount: session.direct,
+        // })
+
+        // if (!checkRecipientLimit) {
+        //   return new GraphQLError('You cant do this transaction')
+        // }
+
+        // // check spotLimit for the senderId
+        // checkSenderLimit = await checkSpotLimit({
+        //   prisma: context.prisma,
+        //   positionLimit: session.positionLimit,
+        //   userTeamId: spotRate.userTeamId,
+        //   sessionCurrencyId: args.type
+        //     ? args.sessionCurrencyId
+        //     : spotRate.sessionCurrencyId,
+        //   type: args.type,
+        //   amount: session.direct,
+        // })
+
+        // if (!checkSenderLimit) {
+        //   return new GraphQLError('the sender cant do this transaction')
+        // }
+
+        //TODO end limit check
 
         // Create a new Transaction
         const transaction = await context.prisma.spotTransaction.create({
@@ -182,7 +224,6 @@ const SpotMutation = extendType({
           market: 0.5,
         })
 
-        console.log('spotBlotter', SpotBlotter)
         return SpotBlotter
       },
     })

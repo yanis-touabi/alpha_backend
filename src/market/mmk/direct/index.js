@@ -1,6 +1,6 @@
 const { intArg, booleanArg, extendType, nonNull } = require('nexus')
 const { prisma } = require('../../../context.js')
-const { getuserTeamId, getSession } = require('../../../utils/index.js')
+const { getUserTeamId, getSession } = require('../../../utils/index.js')
 const { GraphQLError } = require('graphql')
 const { updateMmkScore } = require('../../../utils/types.js')
 
@@ -28,12 +28,12 @@ const DirectMmkQuery = extendType({
       },
       resolve: async (_, args, context) => {
         // get the userSeesionId of the user
-        const userTeamId = getuserTeamId(context)
+        const userTeamId = getUserTeamId(context)
         if (!userTeamId) {
           return new GraphQLError('invalid Token')
         }
 
-        const loadDirectBlotterMmk = await context.prisma.MmkBlotter.findMany({
+        const loadDirectBlotterMmk = await context.prisma.mmkBlotter.findMany({
           where: {
             OR: [
               {
@@ -83,7 +83,7 @@ const MmkMutation = extendType({
       },
       resolve: async (_, args, context) => {
         // fetch the recipient id
-        const recipientId = getuserTeamId(context)
+        const recipientId = getUserTeamId(context)
         const session = getSession(context)
 
         // Fetch the SessionRate associated with the sessionCurrencyId
@@ -181,6 +181,7 @@ const MmkMutation = extendType({
           tenorId: MmkBlotter.tenorId,
           market: 0.5,
         })
+
         return MmkBlotter
       },
     })

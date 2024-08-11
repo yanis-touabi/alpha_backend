@@ -769,7 +769,7 @@ const forward_formula = ({ spot, quote, base, days }) => {
   return spot * ((1 + quote * (days / 360)) / (1 + base * (days / 360)))
 }
 
-const checkLimit = async ({
+const checkSpotLimit = async ({
   prisma,
   positionLimit,
   userTeamId,
@@ -910,7 +910,7 @@ module.exports = {
   updateFwdScore,
   updateUsersGame,
   forward_formula,
-  checkLimit,
+  checkSpotLimit,
   checkMmkLimit,
   checkFwdLimit,
   // updateBaseSpotScore,

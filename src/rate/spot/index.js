@@ -532,7 +532,7 @@ const Query = extendType({
       },
     })
 
-    // begin change
+    // begin changrd<e
     /**
      * Retrieves a list of best spot market rates for the current session.
      * @returns {SpotBestMarketRate[]} List of best spot market rates for the current session.

@@ -1,7 +1,7 @@
 const { extendType, intArg, booleanArg, floatArg, nonNull } = require('nexus')
 const { prisma } = require('../../../context.js')
 const { GraphQLError } = require('graphql')
-const { getSession, getuserTeamId } = require('../../../utils/index.js')
+const { getSession, getUserTeamId } = require('../../../utils/index.js')
 const { updateMmkScore } = require('../../../utils/types.js')
 
 /**
@@ -12,34 +12,40 @@ const NegotiateMmkQuery = extendType({
   type: 'Query',
   definition(t) {
     /**
-     * Retrieves a list of completed Negotiate Mmk transactions for a specific user.
+     * Retrieves a list of completed Negotiate Mmk transactions for a specific team.
      * @param {object} args - The input arguments for the query.
      * @param {boolean} args.transactionType - The type of transaction to filter (optional).
      * @returns {BlotterMmk[]} List of completed Negotiate Mmk transactions.
      * @throws {GraphQLError} Throws an error if the user session is invalid.
      * @memberOf NegotiateMmkQuery
-     * @name loadUserNegotiateMmk
+     * @name loadTeamNegotiateMmk
      * @function
      */
-    t.list.field('loadUserNegotiateMmk', {
+    t.list.field('loadTeamNegotiateMmk', {
       type: 'NegotiateMmk',
       resolve: async (_, args, context) => {
         // get the userSeesionId of the user
-        const userTeamId = getuserTeamId(context)
+        const userTeamId = getUserTeamId(context)
         if (!userTeamId) {
           return new GraphQLError('invalid Token')
         }
 
-        loadNegotiateMmk = await context.prisma.negotiateMmk.findMany({
+        const userTeam = await context.prisma.userTeam.findUnique({
+          where: {
+            id: userTeamId,
+          },
+        })
+
+        loadNegotiateMmk = await context.prisma.teamNegotiateMmk.findMany({
           where: {
             OR: [
               {
-                senderId: userTeamId,
+                senderTeamId: userTeam.teamId,
                 deposit: 0,
                 loan: 0,
               },
               {
-                recipientId: userTeamId,
+                recipientTeamId: userTeam.teamId,
               },
             ],
             finished: false,
@@ -85,7 +91,7 @@ const NegotiateMmkMutation = extendType({
       },
       resolve: async (_, args, context) => {
         session = getSession(context)
-        recipientId = getuserTeamId(context)
+        recipientId = getUserTeamId(context)
         senderId = args.senderId
 
         const sessionRate = await context.prisma.mmkLastSessionRate.findFirst({
@@ -161,7 +167,7 @@ const NegotiateMmkMutation = extendType({
             },
           })
           if (isdealaccepted.loan == 0 && isdealaccepted.deposit == 0) {
-            const rate = await context.prisma.MmkLastQuotation.findFirst({
+            const rate = await context.prisma.mmkLastQuotation.findFirst({
               where: {
                 tenorId: args.tenorId,
                 userTeamId: senderId,

@@ -22,7 +22,7 @@ const NegotiateSpotQuery = extendType({
      * @name loadUserNegotiateSpot
      * @function
      */
-    t.list.field('loadUserNegotiateSpot', {
+    t.list.field('loadTeamNegotiateSpot', {
       type: 'NegotiateSpot',
       resolve: async (_, args, context) => {
         // get the userSeesionId of the user
@@ -92,8 +92,6 @@ const NegotiateSpotMutation = extendType({
         recipientId = getUserTeamId(context)
         senderId = args.senderId
 
-        console.log('rani hna')
-
         const sessionRate = await context.prisma.sessionRate.findFirst({
           where: {
             sessionId: session.id,
@@ -134,7 +132,7 @@ const NegotiateSpotMutation = extendType({
         }
 
         // Create a new Transaction
-        const transaction = await context.prisma.SpotTransaction.create({
+        const transaction = await context.prisma.spotTransaction.create({
           data: {
             sessionRateId: sessionRate.id, // Use the sessionRateId obtained from the previous step
             bestSpotRateAskId: buy?.bestSpotId,
@@ -164,7 +162,7 @@ const NegotiateSpotMutation = extendType({
             },
           })
           if (isdealaccepted.buy == 0 && isdealaccepted.sell == 0) {
-            const rate = await context.prisma.SpotLastQuotation.findFirst({
+            const rate = await context.prisma.spotLastQuotation.findFirst({
               where: {
                 userTeamId: senderId,
                 sessionCurrencyId: args.sessionCurrencyId,
@@ -231,25 +229,24 @@ const NegotiateSpotMutation = extendType({
           )
         }
 
-        //if (existingNegotiation.sell == 0 && existingNegotiation.buy == 0) {
-        // Update the negotiation with finished: true
-        const newNego = await context.prisma.negotiateSpot.update({
-          where: {
-            id: args.id,
-          },
-          data: {
-            sell: args.sell,
-            buy: args.buy,
-          },
-        })
-        context.pubsub.publish('SPOT_NEGOTIATE', {
-          data: newNego,
-          id: newNego.recipientId,
-        })
-        return newNego
-        //}
+        if (existingNegotiation.sell == 0 && existingNegotiation.buy == 0) {
+          // Update the negotiation with finished: true
+          const newNego = await context.prisma.negotiateSpot.update({
+            where: {
+              id: args.id,
+            },
+            data: {
+              sell: args.sell,
+              buy: args.buy,
+            },
+          })
+          context.pubsub.publish('SPOT_NEGOTIATE', {
+            data: newNego,
+            id: newNego.recipientId,
+          })
+          return newNego
+        }
         // set a publish function here
-
         return existingNegotiation
       },
     })

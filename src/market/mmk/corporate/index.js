@@ -74,7 +74,7 @@ const corporateQuery = extendType({
      * @name loadMmkUserCorporate
      * @function
      */
-    t.list.field('loadMmkUserCorporate', {
+    t.list.field('loadMmkTeamCorporate', {
       type: 'MmkBlotter',
       args: {
         action: booleanArg(),
@@ -86,9 +86,15 @@ const corporateQuery = extendType({
           return new GraphQLError('invalid Token')
         }
 
+        const userTeam = await context.prisma.userTeam.findUnique({
+          where: {
+            id: userTeamId,
+          },
+        })
+
         const loadMmkCorporateDeal = await context.prisma.mmkBlotter.findMany({
           where: {
-            recipientId: userTeamId,
+            recipientTeamId: userTeam.teamId,
             market: 'CORPORATE',
           },
         })

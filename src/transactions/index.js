@@ -8,14 +8,21 @@ const Query = extendType({
       type: 'SpotBlotter',
       resolve: async (_, args, context) => {
         const user = getUserId(context)
+
+        const userTeam = await context.prisma.userTeam.findUnique({
+          where: {
+            id: user,
+          },
+        })
+
         const value = await context.prisma.spotBlotter.findMany({
           where: {
             OR: [
               {
-                senderId: user,
+                senderTeamId: userTeam.teamId,
               },
               {
-                recipientId: user,
+                recipientTeamId: userTeam.teamId,
               },
             ],
           },
@@ -29,7 +36,9 @@ const Query = extendType({
               ...v,
               action: !v.action,
               senderId: v.recipientId,
+              senderTeamId: v.recipientTeamId,
               recipientId: v.senderId,
+              recipientTeamId: v.senderTeamId,
               fullnameRecipient: v.fullnameSender,
               fullnameSender: v.fullnameRecipient,
               buy: v.sell,
@@ -96,14 +105,19 @@ const Query = extendType({
       type: 'MmkBlotter',
       resolve: async (_, args, context) => {
         const user = getUserId(context)
+        const userTeam = await context.prisma.userTeam.findUnique({
+          where: {
+            id: user,
+          },
+        })
         const value = await context.prisma.mmkBlotter.findMany({
           where: {
             OR: [
               {
-                senderId: user,
+                senderTeamId: userTeam.teamId,
               },
               {
-                recipientId: user,
+                recipientTeamId: userTeam.teamId,
               },
             ],
           },
@@ -118,13 +132,18 @@ const Query = extendType({
               ...v,
               action: !v.action,
               senderId: v.recipientId,
+              senderTeamId: v.recipientTeamId,
+              senderTeamName: v.recipientTeamName,
               recipientId: v.senderId,
+              recipientTeamId: v.senderTeamId,
+              recipientTeamName: v.senderTeamName,
               fullnameRecipient: v.fullnameSender,
               fullnameSender: v.fullnameRecipient,
               loan: v.deposit,
               deposit: v.loan,
             }
           }
+
           return v
         })
       },

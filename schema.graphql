@@ -899,7 +899,7 @@ type MmkBlotter {
   recipientTeamName: String
   senderId: Int
   senderTeamId: Int
-  senderTeamName: Int
+  senderTeamName: String
   sessionId: Int
   tenor: Int
   tenorId: Int
@@ -1305,11 +1305,17 @@ type NegotiateMmk {
   finished: Boolean
   id: Int
   loan: Float
+  name: Int
   notify: Int
   recipient: UserTeamDetails
   recipientId: Int
+  recipientTeamId: Int
+  recipientTeamName: String
   sender: UserTeamDetails
   senderId: Int
+  senderTeamId: Int
+  senderTeamName: String
+  teamId: Int
   tenor: Tenor
   tenorId: Int
   transaction: MmkTransaction
@@ -1422,10 +1428,11 @@ type Query {
   loadMmkMarketRate(currencyId: Int!, tenorId: Int!): [MmkMarketRate!]!
   loadMmkMarketRateBySession(currencyId: Int, sessionId: Int, tenorId: Int): [MmkMarketRate!]!
   loadMmkSessionCorporate(sessionId: Int): [MmkBlotter]
+  loadMmkTeamBestMarket(currencyId: Int!): [MmkBestMarketRate!]!
+  loadMmkTeamCorporate(action: Boolean): [MmkBlotter]
   loadMmkTeamMarketRate(currencyId: Int!, tenorId: Int!): [MmkMarketRate!]!
   loadMmkTeamRate(currencyId: Int): [MmkMarketRate!]!
   loadMmkTeamRateById(userTeamId: Int): [MmkMarketRate!]!
-  loadMmkUserCorporate(action: Boolean): [MmkBlotter]
   loadMmkUserDirect(action: Boolean): [MmkBlotter]
   loadMmkUserRank: Int
   loadMmkUserRate(currencyId: Int): [MmkMarketRate!]!
@@ -1456,6 +1463,9 @@ type Query {
   loadSpotUserRateById(userTeamId: Int): [SpotMarketRate!]!
   loadSpotUserScore: [SpotUserScore!]!
   loadTeamMmkPosition: [MmkPosition!]!
+  loadTeamMmkPositionByTenor(currencyId: Int!, tenorId: Int!): MmkPosition!
+  loadTeamNegotiateMmk: [NegotiateMmk]
+  loadTeamNegotiateSpot: [NegotiateSpot]
   loadTeamSpotPosition: [SpotPosition!]!
   loadTeamSpotPositionByCurrency(sessionCurrencyId: Int): SpotPosition
   loadTeams(sessionId: Int!): [TeamInfo!]!
@@ -1465,8 +1475,6 @@ type Query {
   loadUserMmkPosition: [MmkPosition!]!
   loadUserMmkPositionByTenor(currencyId: Int!, tenorId: Int!): MmkPosition!
   loadUserNegotiateFwd: [NegotiateForward]
-  loadUserNegotiateMmk: [NegotiateMmk]
-  loadUserNegotiateSpot: [NegotiateSpot]
   loadUserSpotPosition: [SpotPosition!]!
   loadUserSpotPositionByCurrency(sessionCurrencyId: Int): SpotPosition
   loadUserTeam(sessionId: Int!, teamId: Int!): [UserTeam!]!
@@ -2023,6 +2031,7 @@ type Subscription {
   subscribeMmkCorporate: MmkBestDealers
   subscribeMmkNegotiate: NegotiateMmk
   subscribeMmkPosition: [MmkPosition]
+  subscribeMmkPrice: MmkMarketRate
   subscribeMmkRate(currencyId: Int!, tenorId: Int!): MmkMarketRate
   subscribeNews: News
   subscribePauseSession: Boolean

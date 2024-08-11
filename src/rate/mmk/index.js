@@ -172,6 +172,34 @@ const mmkRateQuery = extendType({
         return item
       },
     })
+
+    // begin change
+
+    t.nonNull.field('loadTeamMmkPositionByTenor', {
+      type: 'MmkPosition',
+      args: {
+        currencyId: nonNull(intArg()),
+        tenorId: nonNull(intArg()),
+      },
+      resolve: async (_, args, context) => {
+        const userId = getUserId(context)
+        const userTeam = await context.prisma.userTeam.findUnique({
+          where: {
+            id: userId,
+          },
+        })
+        const item = await context.prisma.mmkPosition.findFirst({
+          where: {
+            teamId: userTeam.teamId,
+            currencyId: args.currencyId,
+            tenorId: args.tenorId,
+          },
+        })
+        return item
+      },
+    })
+
+    // end change
     /**
      * Load MMK market rates by user session ID.
      * @param {object} args - The input arguments for retrieving MMK rates.
@@ -368,6 +396,30 @@ const mmkRateQuery = extendType({
         return value
       },
     })
+
+    // begin change
+
+    t.nonNull.list.nonNull.field('loadMmkTeamBestMarket', {
+      type: 'MmkBestMarketRate',
+      args: {
+        currencyId: nonNull(intArg()),
+      },
+      resolve: async (_, args, context) => {
+        const session = getSession(context)
+        const value = await context.prisma.mmkTeamBestMarketRate.findMany({
+          where: {
+            sessionId: session.id,
+            currencyId: args.currencyId,
+          },
+          orderBy: {
+            id: 'desc',
+          },
+        })
+        return value
+      },
+    })
+
+    // end change
   },
 })
 
@@ -449,6 +501,10 @@ const MmkRateMutation = extendType({
         // })
         context.pubsub.publish('MMK_MARKET', {
           data: value,
+        })
+
+        context.pubsub.publish('MMK_PRICE', {
+          data: { ...value },
         })
 
         // context.pubsub.publish('MMK_PRICE', {

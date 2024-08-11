@@ -551,7 +551,7 @@ model NegotiateMmk {
   amount        Float
   loan          Float   @default(0)
   deposit       Float   @default(0)
-  notify        Int?
+  notify        Int?    @default(0)
   finished      Boolean @default(false)
   recipientId   Int?
   senderId      Int?
@@ -1802,7 +1802,41 @@ view MmkBestRateHistory {
   name       String
 }
 
+view MmkTeamBestRateHistory {
+  id         Int     @unique
+  mmkRateId  Int
+  deposit    Float
+  loan       Float
+  tenorId    Int
+  currencyId Int
+  userTeamId Int
+  type       Boolean
+  sessionId  Int
+  teamId     Int
+  name       String
+}
+
 view MmkBestMarketRate {
+  id         Int     @unique
+  bestMmkId  Int
+  sessionId  Int
+  deposit    Float
+  loan       Float
+  tenorId    Int
+  teamId     Int
+  name       String
+  currencyId Int
+  userTeamId Int
+  type       Boolean
+  currency   String
+  fullname   String
+  tenor      Int
+
+  // Add a unique constraint for bestFwdRateHistoryId and fwdRateId
+  @@unique([id, bestMmkId])
+}
+
+view MmkTeamBestMarketRate {
   id         Int     @unique
   bestMmkId  Int
   sessionId  Int

@@ -155,6 +155,22 @@ CREATE OR REPLACE VIEW public."MmkMarketRate" AS  SELECT m.id,
           GROUP BY us_1."teamId", m_1."currencyId", m_1."tenorId"));
 -- end change
 
+-- begin change
+  CREATE OR REPLACE VIEW public."MmkTeamBestRateHistory" AS  SELECT (bmur.id)::bigint AS id,
+    mur.id AS "mmkRateId",
+    mur.deposit,
+    mur.loan,
+    mur."tenorId",
+    mur."currencyId",
+    mur."userTeamId",
+    bmur.type,
+    mur."sessionId",
+    mur."teamId",
+    mur."name"
+   FROM ("MmkTeamMarketRate" mur
+     RIGHT JOIN "BestMmkRate" bmur ON ((mur.id = bmur."mmkRateId")));
+-- end change
+
 CREATE OR REPLACE VIEW public."MmkBestMarketRate" AS  SELECT bmr."mmkRateId" AS id,
     bmr.id AS "bestMmkId",
     bmr.deposit,
@@ -179,6 +195,34 @@ CREATE OR REPLACE VIEW public."MmkBestMarketRate" AS  SELECT bmr."mmkRateId" AS 
            FROM ("MmkBestRateHistory"
              JOIN "SocketToken" st ON (("MmkBestRateHistory"."userTeamId" = st."userId")))
           GROUP BY "MmkBestRateHistory".type, "MmkBestRateHistory"."sessionId", "MmkBestRateHistory"."currencyId", "MmkBestRateHistory"."tenorId"));
+
+
+-- begin change
+CREATE OR REPLACE VIEW public."MmkTeamBestMarketRate" AS  SELECT bmr."mmkRateId" AS id,
+    bmr.id AS "bestMmkId",
+    bmr.deposit,
+    bmr.loan,
+    bmr.type,
+    bmr."userTeamId",
+    us."teamId",
+    us."name",
+    us."userId",
+    us."sessionId",
+    bmr."currencyId",
+    bmr."tenorId",
+    c.name AS currency,
+    t.tenor,
+    u.fullname
+   FROM (((("MmkTeamBestRateHistory" bmr
+     LEFT JOIN "Currency" c ON ((bmr."currencyId" = c.id)))
+     LEFT JOIN "Tenor" t ON ((bmr."tenorId" = t.id)))
+     LEFT JOIN "UserTeamDetails" us ON ((bmr."userTeamId" = us.id)))
+     JOIN "User" u ON ((us."userId" = u.id)))
+  WHERE (bmr.id IN ( SELECT max("MmkTeamBestRateHistory".id) AS max
+           FROM ("MmkTeamBestRateHistory"
+             JOIN "SocketToken" st ON (("MmkTeamBestRateHistory"."userTeamId" = st."userId")))
+          GROUP BY "MmkTeamBestRateHistory".type, "MmkTeamBestRateHistory"."sessionId", "MmkTeamBestRateHistory"."currencyId", "MmkTeamBestRateHistory"."tenorId"));
+-- end change
 
 
 CREATE OR REPLACE VIEW public."MmkTransactionRate" AS  SELECT t.id,
