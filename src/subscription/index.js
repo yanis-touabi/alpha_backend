@@ -561,16 +561,23 @@ const Subscription = subscriptionType({
         sessionCurrencyId: nonNull(intArg()),
         tenorId: nonNull(intArg()),
       },
-      subscribe: (payload, args, ctx) => {
+      subscribe: async (payload, args, ctx) => {
         const session = getSocketSession(ctx)
         const userId = getSocketUserId(ctx)
+        console.log('userId', userId)
+        // get the userTeam objrect from the userTd
+        const userTeam = await ctx.prisma.userTeam.findFirst({
+          where: {
+            id: userId,
+          },
+        })
         return pipe(
           ctx.pubsub.asyncIterator('FWD_MARKET'),
           map((payload) => payload.data),
           filter((payload) => {
             return (
               payload.sessionId == session.id &&
-              payload.userTeamId != userId &&
+              payload.teamId != userTeam.teamId &&
               args.sessionCurrencyId == payload.sessionCurrencyId &&
               args.tenorId == payload.tenorId
             )
@@ -578,11 +585,12 @@ const Subscription = subscriptionType({
         )
       },
       resolve: (payload) => {
+        console.log('payload', payload)
         return payload
       },
     })
 
-    t.nonNull.list.field('subscribeFwdBestMatketRate', {
+    t.nonNull.list.field('subscribeFwdBestMarketRate', {
       type: 'FwdBestMarketRate',
       subscribe: (payload, args, ctx) => {
         const session = getSocketSession(ctx)

@@ -188,7 +188,7 @@ const mmkRateQuery = extendType({
             id: userId,
           },
         })
-        const item = await context.prisma.mmkPosition.findFirst({
+        const item = await context.prisma.mmkPositionByTeam.findFirst({
           where: {
             teamId: userTeam.teamId,
             currencyId: args.currencyId,

@@ -39,7 +39,7 @@ const Query = objectType({
         const userType = getUserType(context)
         const adminId = getUserId(context)
         if (userType == 2) {
-          return context.prisma.session.findMany({
+          const sessions = await context.prisma.session.findMany({
             include: {
               news: true,
               spread: true,
@@ -58,6 +58,8 @@ const Query = objectType({
               id: 'desc',
             },
           })
+
+          return sessions
         }
         const values = await context.prisma.adminSession.findMany({
           where: {
@@ -260,10 +262,6 @@ const Mutation = objectType({
           where: {
             sessionId: args.sid,
             login: true,
-          },
-          include: {
-            team: true,
-            user: true,
           },
         })
 

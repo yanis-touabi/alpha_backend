@@ -327,6 +327,8 @@ type FwdBestMarketRate {
   sessionCurrency: SessionCurrency
   sessionCurrencyId: Int
   sessionId: Int
+  teamId: Int
+  teamName: String
   tenor: Tenor
   tenorId: Int
   type: Boolean
@@ -463,6 +465,47 @@ type FwdFullUserDynamicView {
   usId: Int!
 }
 
+type FwdHedged {
+  action: Boolean
+  amount: Float
+  ask: Float
+  baseCurrencyId: Int
+  baseCurrencyName: String
+  bid: Float
+  buy: Float
+  currencyId: Int
+  currencyName: String
+  cvDeposit: Float
+  cvLoan: Float
+  deposit: Float
+  finished: Boolean
+  fullnameRecipient: String
+  fullnameSender: String
+  hedgedId: Int
+  id: Int!
+  isDeposit: Boolean
+  isHedged: Boolean
+  isLoan: Boolean
+  isSpot: Boolean
+  loan: Float
+  market: String
+  recipientId: Int
+  recipientTeamId: Int
+  recipientTeamName: String
+  sell: Float
+  senderId: Int
+  senderTeamId: Int
+  senderTeamName: String
+  sessionCurrencyId: Int
+  sessionId: Int
+  spot: Float
+  tenor: Int
+  tenorId: Int
+  time: DateTime
+  vDepositId: Int
+  vLoan: Float
+}
+
 type FwdLastQuotation {
   ask: Float
   baned: Boolean
@@ -510,6 +553,8 @@ type FwdMarketRate {
   sell: Float
   sessionCurrencyId: Int
   sessionId: Int
+  teamId: Int
+  teamName: String
   tenor: Int
   tenorId: Int
   type: Boolean
@@ -532,6 +577,8 @@ type FwdPosition {
   sessionCurrencyId: Int
   sessionId: Int
   staticPnl: Float
+  teamId: Int
+  teamName: String
   tenor: Tenor
   tenorId: Int
   userTeamId: Int
@@ -1412,6 +1459,9 @@ type Query {
   loadFwdMarketRate(sessionCurrencyId: Int, tenorId: Int): [FwdMarketRate!]!
   loadFwdMarketRateBySession(sessionCurrencyId: Int, sessionId: Int, tenorId: Int): [FwdMarketRate!]!
   loadFwdSessionCorporate(sessionId: Int): [FwdBlotter]
+  loadFwdTeamMarketRate(sessionCurrencyId: Int, tenorId: Int): [FwdMarketRate!]!
+  loadFwdTeamRate(sessionCurrencyId: Int): [FwdMarketRate!]!
+  loadFwdTeamRateById(userTeamId: Int): [FwdMarketRate!]!
   loadFwdUserCorporate(action: Boolean): [FwdBlotter]
   loadFwdUserDirect(action: Boolean): [FwdBlotter]
   loadFwdUserRank: Int
@@ -1462,6 +1512,8 @@ type Query {
   loadSpotUserRate: [SpotMarketRate!]!
   loadSpotUserRateById(userTeamId: Int): [SpotMarketRate!]!
   loadSpotUserScore: [SpotUserScore!]!
+  loadTeamFwdPosition: [FwdPosition!]!
+  loadTeamFwdPositionByTenor(sessionCurrencyId: Int!, tenorId: Int!): [FwdPosition!]!
   loadTeamMmkPosition: [MmkPosition!]!
   loadTeamMmkPositionByTenor(currencyId: Int!, tenorId: Int!): MmkPosition!
   loadTeamNegotiateMmk: [NegotiateMmk]
@@ -2017,7 +2069,7 @@ type Subscription {
   subscribeCrossSessionRate: SessionRate
   subscribeEditSpread: Spread!
   subscribeFairValue(sessionCurrencyId: Int!): [FairValue]!
-  subscribeFwdBestMatketRate: [FwdBestMarketRate]!
+  subscribeFwdBestMarketRate: [FwdBestMarketRate]!
   subscribeFwdBlotter: FwdBlotter
   subscribeFwdCorporate: FwdBestDealers
   subscribeFwdNegotiate: NegotiateForward

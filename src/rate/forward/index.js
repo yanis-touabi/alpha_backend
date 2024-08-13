@@ -1,5 +1,5 @@
 const { extendType, intArg, floatArg, nonNull } = require('nexus')
-const { getuserTeamId, getSession } = require('../../utils/index.js')
+const { getUserTeamId, getSession } = require('../../utils/index.js')
 const { GraphQLError } = require('graphql')
 const { getUserId } = require('../../auth/jwt.js')
 
@@ -34,6 +34,33 @@ const FwdRateQuery = extendType({
         })
       },
     })
+
+    // begin change
+    t.nonNull.list.nonNull.field('loadFwdTeamRate', {
+      type: 'FwdMarketRate',
+      args: {
+        sessionCurrencyId: intArg(),
+      },
+      resolve: async (_, args, context) => {
+        const userId = getUserId(context)
+        // get the userTeam element so we can extract the teamId
+        const userTeam = await context.prisma.userTeam.findUnique({
+          where: {
+            id: userId,
+          },
+        })
+        const result = await context.prisma.fwdTeamMarketRate.findMany({
+          where: {
+            teamId: userTeam.teamId,
+            sessionCurrencyId: args.sessionCurrencyId,
+          },
+        })
+
+        return result
+      },
+    })
+    // end change
+
     /**
      * Load Fwd user rank.
      * @returns {number} - The Fwd user rank.
@@ -77,6 +104,30 @@ const FwdRateQuery = extendType({
         return item
       },
     })
+
+    // begin change
+    t.nonNull.list.nonNull.field('loadTeamFwdPosition', {
+      type: 'FwdPosition',
+      resolve: async (_, args, context) => {
+        const userId = getUserId(context)
+        const userTeam = await context.prisma.userTeam.findUnique({
+          where: {
+            id: userId,
+          },
+        })
+        const item = await context.prisma.fwdPositionByTeam.findMany({
+          where: {
+            teamId: userTeam.teamId,
+          },
+          orderBy: {
+            tenorId: 'asc',
+          },
+        })
+        return item
+      },
+    })
+    // end change
+
     /**
      * Load user Fwd position by tenor.
      * @param {object} args - The input arguments for loading user Fwd position by tenor.
@@ -105,6 +156,33 @@ const FwdRateQuery = extendType({
         return item
       },
     })
+
+    // begin change
+    t.nonNull.list.nonNull.field('loadTeamFwdPositionByTenor', {
+      type: 'FwdPosition',
+      args: {
+        sessionCurrencyId: nonNull(intArg()),
+        tenorId: nonNull(intArg()),
+      },
+      resolve: async (_, args, context) => {
+        const userId = getUserId(context)
+        const userTeam = await context.prisma.userTeam.findUnique({
+          where: {
+            id: userId,
+          },
+        })
+        const item = await context.prisma.fwdPositionByTeam.findMany({
+          where: {
+            teamId: userTeam.teamId,
+            sessionCurrencyId: args.sessionCurrencyId,
+            tenorId: args.tenorId,
+          },
+        })
+        return item
+      },
+    })
+    // end change
+
     /**
      * Load Fwd user rate by ID.
      * @param {object} args - The input arguments for loading Fwd user rate by ID.
@@ -130,6 +208,34 @@ const FwdRateQuery = extendType({
         return value
       },
     })
+
+    // begin change
+    t.nonNull.list.nonNull.field('loadFwdTeamRateById', {
+      type: 'FwdMarketRate',
+      args: {
+        userTeamId: intArg(),
+      },
+      resolve: async (_, args, context) => {
+        const session = getSession(context)
+        const userId = getUserId(context)
+
+        const userTeam = await context.prisma.userTeam.findUnique({
+          where: {
+            id: userId,
+          },
+        })
+
+        const value = await context.prisma.fwdTeamMarketRate.findMany({
+          where: {
+            teamId: userTeam.teamId,
+            sessionId: session.id,
+          },
+        })
+        return value
+      },
+    })
+
+    // end change
     /**
      * Load Fwd market rate.
      * @param {object} args - The input arguments for loading Fwd market rate.
@@ -162,6 +268,39 @@ const FwdRateQuery = extendType({
         return value
       },
     })
+
+    // begin change
+    t.nonNull.list.nonNull.field('loadFwdTeamMarketRate', {
+      type: 'FwdMarketRate',
+      args: {
+        sessionCurrencyId: intArg(),
+        tenorId: intArg(),
+      },
+      resolve: async (_, args, context) => {
+        const userId = getUserId(context)
+        const session = getSession(context)
+
+        const userTeam = await context.prisma.userTeam.findUnique({
+          where: {
+            id: userId,
+          },
+        })
+
+        const value = await context.prisma.fwdTeamMarketRate.findMany({
+          where: {
+            sessionCurrencyId: args.sessionCurrencyId,
+            tenorId: args.tenorId,
+            sessionId: session.id,
+            NOT: {
+              teamId: userTeam.teamId,
+            },
+          },
+        })
+        return value
+      },
+    })
+    // end change
+
     /**
      * Load Fwd market rate by session.
      * @param {object} args - The input arguments for loading Fwd market rate by session.
@@ -282,7 +421,7 @@ const FwdRateMutation = extendType({
       },
       resolve: async (_, args, context) => {
         // get the userSeesionId of the user
-        const userTeamId = getuserTeamId(context)
+        const userTeamId = getUserTeamId(context)
         const session = getSession(context)
 
         const data = {
@@ -299,11 +438,12 @@ const FwdRateMutation = extendType({
 
         const newFwdRate = await context.prisma.fwdRate.create({ data })
 
-        const fwdRateInserted = await context.prisma.fwdMarketRate.findUnique({
-          where: {
-            id: newFwdRate.id,
-          },
-        })
+        const fwdRateInserted =
+          await context.prisma.fwdTeamMarketRate.findUnique({
+            where: {
+              id: newFwdRate.id,
+            },
+          })
 
         context.pubsub.publish('FWD_MARKET', {
           data: fwdRateInserted,

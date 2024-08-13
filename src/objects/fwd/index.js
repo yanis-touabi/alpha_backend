@@ -684,6 +684,8 @@ const FwdMarketRate = objectType({
     t.string('currencyName')
     t.string('baseCurrencyName')
     t.int('userTeamId')
+    t.int('teamId')
+    t.string('teamName')
     t.int('userId')
     t.string('email')
     t.boolean('baned')
@@ -775,6 +777,8 @@ const FwdBestMarketRate = objectType({
     t.field('created', { type: 'DateTime' })
     t.field('lastLogin', { type: 'DateTime' })
     t.int('userTeamId')
+    t.int('teamId')
+    t.string('teamName')
     t.int('sessionCurrencyId')
     t.int('currencyId')
     t.int('baseCurrencyId')
@@ -1358,6 +1362,8 @@ const FwdPosition = objectType({
     t.string('currencyName')
     t.string('baseCurrencyName')
     t.int('tenorId')
+    t.int('teamId')
+    t.string('teamName')
     t.float('staticPnl')
     t.float('dynamicPnl')
     t.float('position')
@@ -1583,6 +1589,50 @@ const FwdUserScoreView = objectType({
   },
 })
 
+const FwdHedged = objectType({
+  name: 'FwdHedged',
+  definition(t) {
+    t.nonNull.int('id')
+    t.boolean('action')
+    t.float('sell')
+    t.float('buy')
+    t.float('vLoan')
+    t.int('vDepositId')
+    t.float('cvLoan')
+    t.float('cvDeposit')
+    t.float('ask')
+    t.float('bid')
+    t.float('amount')
+    t.int('recipientId')
+    t.int('recipientTeamId')
+    t.string('recipientTeamName')
+    t.string('fullnameRecipient')
+    t.int('senderId')
+    t.int('senderTeamId')
+    t.string('senderTeamName')
+    t.string('fullnameSender')
+    t.int('tenorId')
+    t.int('tenor')
+    t.boolean('finished')
+    t.string('market')
+    t.int('sessionCurrencyId')
+    t.int('baseCurrencyId')
+    t.string('baseCurrencyName')
+    t.int('currencyId')
+    t.string('currencyName')
+    t.boolean('isHedged')
+    t.boolean('isDeposit')
+    t.float('deposit')
+    t.boolean('isLoan')
+    t.float('loan')
+    t.boolean('isSpot')
+    t.float('spot')
+    t.int('hedgedId')
+    t.field('time', { type: 'DateTime' })
+    t.int('sessionId')
+  },
+})
+
 module.exports = {
   // tables
   FwdRate,
@@ -1613,4 +1663,5 @@ module.exports = {
   FwdRealBestMarket,
   SessionFwdRate,
   FwdUserScoreView,
+  FwdHedged,
 }

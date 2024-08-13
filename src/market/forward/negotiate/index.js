@@ -1,6 +1,6 @@
 const { extendType, intArg, booleanArg, floatArg, nonNull } = require('nexus')
 const { GraphQLError } = require('graphql')
-const { getuserTeamId, getSession } = require('../../../utils/index.js')
+const { getUserTeamId, getSession } = require('../../../utils/index.js')
 const { updateFwdScore } = require('../../../utils/types.js')
 const { getUserId } = require('../../../auth/jwt.js')
 
@@ -23,7 +23,7 @@ const NegotiateForwardQuery = extendType({
       type: 'NegotiateForward',
       resolve: async (_, args, context) => {
         // get the userSeesionId of the user
-        const userTeamId = getuserTeamId(context)
+        const userTeamId = getUserTeamId(context)
         if (!userTeamId) {
           return new GraphQLError('invalid Token')
         }

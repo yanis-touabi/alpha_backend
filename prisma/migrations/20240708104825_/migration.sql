@@ -1,3 +1,4 @@
+-- SQLBook: Code
 -- CreateTable
 CREATE TABLE "SuperUser" (
     "id" SERIAL NOT NULL,
@@ -1090,3 +1091,10 @@ ALTER TABLE "DealerCorporateSwap" ADD CONSTRAINT "DealerCorporateSwap_corporateI
 
 -- AddForeignKey
 ALTER TABLE "DealerCorporateSwap" ADD CONSTRAINT "DealerCorporateSwap_dealerId_fkey" FOREIGN KEY ("dealerId") REFERENCES "UserTeam"("id") ON DELETE RESTRICT ON UPDATE CASCADE;
+
+-- AlterTable
+ALTER TABLE "NegotiateMmk" ALTER COLUMN "notify" SET DEFAULT 0;
+
+
+-- CreateIndex
+CREATE UNIQUE INDEX "UserTeamPrivilege_marketId_userTeamId_key" ON "UserTeamPrivilege"("marketId", "userTeamId");

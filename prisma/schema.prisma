@@ -171,6 +171,8 @@ model UserTeamPrivilege {
 
   market   Market   @relation(fields: [marketId], references: [id])
   userTeam UserTeam @relation(fields: [userTeamId], references: [id], onDelete: Cascade)
+
+  @@unique([marketId, userTeamId])
 }
 
 model SpotUserScore {
@@ -1250,7 +1252,7 @@ view SpotDynamicRate {
 /// ******************************* FWD VIEWS *******************************///
 
 view FwdUserScoreView {
-  id         Int   @unique
+  id         Int    @unique
   avgAsk     Float
   avgBid     Float
   staticPnl  Float
@@ -1258,6 +1260,8 @@ view FwdUserScoreView {
   bidCount   Float
   amount     Int
   userTeamId Int?
+  teamId     Int
+  teamName   String
   currencyId Int?
   tenorId    Int?
 }
@@ -1273,6 +1277,8 @@ view FwdRateView {
   buy               Float
   sell              Float
   userTeamId        Int
+  teamId            Int
+  teamName          String
   sessionCurrencyId Int
   currencyId        Int
   baseCurrencyId    Int
@@ -1290,6 +1296,8 @@ view FwdBestRateHistory {
   bid               Float
   ask               Float
   tenorId           Int
+  teamId            Int
+  teamName          String
   sessionCurrencyId Int
   currencyId        Int
   baseCurrencyId    Int
@@ -1313,6 +1321,8 @@ view FwdBestMarketRate {
   created           DateTime
   lastLogin         DateTime
   userTeamId        Int
+  teamId            Int
+  teamName          String
   sessionId         Int
   sessionCurrencyId Int
   currencyId        Int
@@ -1335,6 +1345,8 @@ view FwdFirstQuotation {
   rateId             Int
   sessionCurrencyId  Int
   currencyId         Int
+  teamId             Int
+  teamName           String
   baseCurrencyId     Int
   currencyName       String
   baseCurrencyName   String
@@ -1358,9 +1370,38 @@ view FwdBestDealers {
   transactionId     Int
   price             Float
   dealerId          Int
+  teamId            Int
+  teamName          String
   time              DateTime
   type              Boolean
   tenorId           Int
+  sessionCurrencyId Int
+  currencyId        Int
+  baseCurrencyId    Int
+  currencyName      String
+  baseCurrencyName  String
+  sessionId         Int
+}
+
+view TeamNegotiateFwd {
+  id                Int     @unique
+  amount            Float
+  finished          Boolean
+  transactionId     Int
+  buy               Float
+  sell              Float
+  vDeposit          Float
+  vLoan             Float
+  cvDeposit         Float
+  cvLoan            Float
+  recipientId       Int
+  reciepientTeamId  Int
+  recipientTeamName String
+  senderId          Int
+  senderTeamId      Int
+  senderTeamName    String
+  tenorId           Int
+  tenor             Int
   sessionCurrencyId Int
   currencyId        Int
   baseCurrencyId    Int
@@ -1377,8 +1418,12 @@ view FwdBlotter {
   ask               Float?
   amount            Float
   recipientId       Int
+  recipientTeamId   Int
+  recipientTeamName String
   fullnameRecipient String
   senderId          Int
+  senderTeamId      Int
+  senderTeamName    String
   fullnameSender    String
   tenorId           Int
   tenor             Int
@@ -1404,7 +1449,11 @@ view FwdUserBlotter {
   usId              Int
   market            String
   senderId          Int
+  senderTeamId      Int
+  senderTeamName    String
   recipientId       Int
+  recipientTeamId   Int
+  recipientTeamName String
   price             Float
   action            Boolean
   amount            Float
@@ -1424,6 +1473,8 @@ view FwdFullUserDynamicView {
   avgBid            Float
   avgAsk            Float
   sessionId         Int
+  teamId            Int
+  teamName          String
   sessionCurrencyId Int
   currencyId        Int
   baseCurrencyId    Int
@@ -1460,6 +1511,35 @@ view FwdLastQuotation {
   tenor             Int
 }
 
+view FwdTeamLastQuotation {
+  id                Int      @unique
+  bid               Float
+  ask               Float
+  vDeposit          Float
+  vLoan             Float
+  cvDeposit         Float
+  cvLoan            Float
+  buy               Float
+  sell              Float
+  sessionCurrencyId Int
+  currencyId        Int
+  baseCurrencyId    Int
+  currencyName      String
+  baseCurrencyName  String
+  userTeamId        Int
+  teamId            Int
+  teamName          String
+  userId            Int
+  email             String
+  baned             Boolean
+  created           DateTime
+  lastLogin         DateTime
+  fullname          String
+  sessionId         Int
+  tenorId           Int
+  tenor             Int
+}
+
 // FwdCentralRate view
 view FwdCentralRate {
   bid        Float
@@ -1473,10 +1553,12 @@ view FwdCentralRate {
 
 // FwdDynamicRate view
 view FwdDynamicRate {
-  usId       Int   @unique
+  usId       Int    @unique
   dynamicPnl Float
   sessionId  Int
   currencyId Int
+  teamId     Int
+  teamName   String
   tenorId    Int
   amount     Float
 }
@@ -1508,6 +1590,38 @@ view FwdMarketRate {
   tenorId           Int
 }
 
+// begin change
+
+view FwdTeamMarketRate {
+  id                Int      @unique
+  bid               Float
+  ask               Float
+  buy               Float
+  sell              Float
+  vDeposit          Float
+  vLoan             Float
+  cvDeposit         Float
+  cvLoan            Float
+  sessionCurrencyId Int
+  currencyId        Int
+  baseCurrencyId    Int
+  currencyName      String
+  baseCurrencyName  String
+  userTeamId        Int
+  teamId            Int
+  teamName          String
+  userId            Int
+  email             String
+  baned             Boolean
+  created           DateTime
+  lastLogin         DateTime
+  fullname          String
+  sessionId         Int
+  tenorId           Int
+}
+
+// end change
+
 view FwdActiveMarketRate {
   id                Int       @unique
   ask               Float
@@ -1518,6 +1632,8 @@ view FwdActiveMarketRate {
   currencyName      String
   baseCurrencyName  String
   userTeamId        Int
+  teamId            Int
+  teamName          String
   userId            Int
   email             String
   baned             Boolean
@@ -1538,6 +1654,26 @@ view FwdPosition {
   baseCurrencyName  String
   tenorId           Int
   sessionId         Int
+  teamId            Int
+  teamName          String
+  staticPnl         Float
+  dynamicPnl        Float
+  position          Float
+  avgAsk            Float
+  avgBid            Float
+}
+
+view FwdPositionByTeam {
+  id                Int    @unique
+  sessionCurrencyId Int
+  currencyId        Int
+  baseCurrencyId    Int
+  currencyName      String
+  baseCurrencyName  String
+  tenorId           Int
+  sessionId         Int
+  teamId            Int
+  teamName          String
   staticPnl         Float
   dynamicPnl        Float
   position          Float
@@ -1673,8 +1809,12 @@ view FwdHedged {
   ask               Float?
   amount            Float
   recipientId       Int
+  recipientTeamId   Int
+  recipientTeamName String
   fullnameRecipient String
   senderId          Int
+  senderTeamId      Int
+  senderTeamName    String
   fullnameSender    String
   tenorId           Int
   tenor             Int
@@ -2114,7 +2254,7 @@ view MmkActiveMarketRate {
 /// ******************************* HEDGE VIEWS *******************************///
 
 view HedgedDetails {
-  id                      Int   @unique
+  id                      Int    @unique
   mmkTransactionDepositId Int
   deposit                 Float
   mmkTransactionLoanId    Int
@@ -2124,4 +2264,6 @@ view HedgedDetails {
   sell                    Float
   transactionId           Int
   userTeamId              Int
+  teamId                  Int
+  name                    String
 }

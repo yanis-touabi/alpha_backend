@@ -8,6 +8,11 @@ const {
   booleanArg,
 } = require('nexus')
 const { GraphQLError } = require('graphql')
+const {
+  SPOT_MARKET_ID,
+  MMK_MARKET_ID,
+  FWD_MARKET_ID,
+} = require('../constant/index')
 
 /**
  * @namespace SpotRate
@@ -67,6 +72,8 @@ const Mutation = extendType({
         // create the user inside the team with their priviliges
         const users = args.data
 
+        console.log('users', users)
+
         // get the default team and delete the users from it
         const defaultTeam = await context.prisma.team.findUnique({
           where: {
@@ -105,7 +112,13 @@ const Mutation = extendType({
               },
             })
 
-            initGame({
+            await initUserPrivileges({
+              prisma: context.prisma,
+              userTeamId: userTeam.id,
+            })
+
+            // init userPrivileges
+            await initGame({
               prisma: context.prisma,
               userTeamId: userTeam.id,
               sessionId: session.id,
@@ -129,16 +142,33 @@ const Mutation = extendType({
                   canNegotiate: v.canDirectAndNegotiate,
                   canCorporate: v.canCorporate,
                 }
+                console.log('*******************************')
+                console.log('*******************************')
+                console.log('userPrivilege', userPrivilege)
+                console.log('*******************************')
+                console.log('*******************************')
 
-                userPrivileges.push(userPrivilege)
+                await context.prisma.userTeamPrivilege.update({
+                  where: {
+                    marketId_userTeamId: {
+                      userTeamId: userPrivilege.userTeamId,
+                      marketId: userPrivilege.marketId,
+                    },
+                  },
+                  data: {
+                    canDirect: userPrivilege.canDirect,
+                    canNegotiate: userPrivilege.canNegotiate,
+                    canCorporate: userPrivilege.canCorporate,
+                  },
+                })
               }),
             )
           }),
         )
 
-        await context.prisma.userTeamPrivilege.createMany({
-          data: userPrivileges,
-        })
+        // await context.prisma.userTeamPrivilege.createMany({
+        //   data: userPrivileges,
+        // })
 
         const createdUserTeam = await context.prisma.userTeam.findMany({
           where: { id: { in: list_userTeam } },
@@ -160,6 +190,7 @@ const Mutation = extendType({
         sessionId: nonNull(intArg()),
       },
       resolve: async (_, args, context) => {
+        console.log('args', args.data)
         // get the session info from the sessionId
         const session = await context.prisma.session.findUnique({
           where: {
@@ -224,7 +255,12 @@ const Mutation = extendType({
                 },
               })
 
-              initGame({
+              await initUserPrivileges({
+                prisma: context.prisma,
+                userTeamId: userTeam.id,
+              })
+
+              await initGame({
                 prisma: context.prisma,
                 userTeamId: userTeam.id,
                 sessionId: session.id,
@@ -265,15 +301,30 @@ const Mutation = extendType({
                   data: userPrivilege,
                 })
 
-                userPrivileges.push(userPrivilege)
+                await context.prisma.userTeamPrivilege.update({
+                  where: {
+                    marketId_userTeamId: {
+                      userTeamId: userPrivilege.userTeamId,
+                      marketId: userPrivilege.marketId,
+                    },
+                  },
+                  data: {
+                    canDirect: userPrivilege.canDirect,
+                    canNegotiate: userPrivilege.canNegotiate,
+                    canCorporate: userPrivilege.canCorporate,
+                  },
+                })
               }),
             )
           }),
         )
 
-        await context.prisma.userTeamPrivilege.createMany({
-          data: userPrivileges,
-        })
+        // await context.prisma.userTeamPrivilege.updateMany({
+        //   where: {
+        //     userTeamId: { in: list_userTeam },
+        //   },
+        //   data: userPrivileges,
+        // })
 
         const userTeam = await context.prisma.userTeam.findMany({
           where: {
@@ -547,6 +598,37 @@ const initGame = async ({ prisma, markets = [], userTeamId, sessionId }) => {
   if (data.length > 0) {
     await prisma.$transaction(data)
   }
+}
+
+const initUserPrivileges = async ({ prisma, userTeamId }) => {
+  const dataToInsert = [
+    {
+      userTeamId: userTeamId,
+      marketId: SPOT_MARKET_ID,
+      canDirect: false,
+      canNegotiate: false,
+      canCorporate: false,
+    },
+    {
+      userTeamId: userTeamId,
+      marketId: FWD_MARKET_ID,
+      canDirect: false,
+      canNegotiate: false,
+      canCorporate: false,
+    },
+    {
+      userTeamId: userTeamId,
+      marketId: MMK_MARKET_ID,
+      canDirect: false,
+      canNegotiate: false,
+      canCorporate: false,
+    },
+  ]
+
+  // create the default privileges for the userTeamId
+  await prisma.userTeamPrivilege.createMany({
+    data: dataToInsert,
+  })
 }
 
 module.exports = { Mutation, Query }
