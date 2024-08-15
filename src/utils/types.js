@@ -320,9 +320,12 @@ const updateSpotScore = async ({
   const queries = []
   for (let i = 0; i < usersId.length; i++) {
     const user = usersId[i]
-    let sessionCurrency = null
+    let sessionCurrency1 = null
     let sessionCurrency2 = null
+    let sessionCurrencyCross = null
+    let data1 = null
     let data2 = null
+    let dataCross = null
     let shouldInsert = false
 
     sessionCurrency = await prisma.sessionCurrency.findUnique({
@@ -332,16 +335,18 @@ const updateSpotScore = async ({
     })
 
     if (sessionCurrency.baseCurrencyId !== defaultCurrencyId) {
-      sessionCurrency = await prisma.sessionCurrency.findUnique({
+      // get the sessionCurrency for cross
+      sessionCurrencyCross = await prisma.sessionCurrency.findUnique({
         where: {
           sessionId_currencyId_baseCurrencyId: {
             sessionId: sessionCurrency.sessionId,
-            baseCurrencyId: defaultCurrencyId,
-            currencyId: sessionCurrency.baseCurrencyId,
+            baseCurrencyId: sessionCurrency.baseCurrencyId,
+            currencyId: sessionCurrency.currencyId,
           },
         },
       })
-      sessionCurrency2 = await prisma.sessionCurrency.findUnique({
+
+      sessionCurrency1 = await prisma.sessionCurrency.findUnique({
         where: {
           sessionId_currencyId_baseCurrencyId: {
             sessionId: sessionCurrency.sessionId,
@@ -351,24 +356,53 @@ const updateSpotScore = async ({
         },
       })
 
+      sessionCurrency2 = await prisma.sessionCurrency.findUnique({
+        where: {
+          sessionId_currencyId_baseCurrencyId: {
+            sessionId: sessionCurrency.sessionId,
+            baseCurrencyId: defaultCurrencyId,
+            currencyId: sessionCurrency.baseCurrencyId,
+          },
+        },
+      })
+
       shouldInsert = true
     }
 
-    const data1 = await prisma.spotUserScore.findUnique({
-      where: {
-        userTeamId_sessionCurrencyId: {
-          userTeamId: user.id,
-          sessionCurrencyId: sessionCurrency.id,
-        },
-      },
-    })
-
     if (shouldInsert) {
+      data1 = await prisma.spotUserScore.findUnique({
+        where: {
+          userTeamId_sessionCurrencyId: {
+            userTeamId: user.id,
+            sessionCurrencyId: sessionCurrency1.id,
+          },
+        },
+      })
       data2 = await prisma.spotUserScore.findUnique({
         where: {
           userTeamId_sessionCurrencyId: {
             userTeamId: user.id,
             sessionCurrencyId: sessionCurrency2?.id,
+          },
+        },
+      })
+      // get the spotUserScore for cross to update the avgBid and avgAsk
+      // begin change
+      dataCross = await prisma.spotUserScore.findUnique({
+        where: {
+          userTeamId_sessionCurrencyId: {
+            userTeamId: user.id,
+            sessionCurrencyId: sessionCurrencyCross.id,
+          },
+        },
+      })
+      // end change
+    } else {
+      data1 = await prisma.spotUserScore.findUnique({
+        where: {
+          userTeamId_sessionCurrencyId: {
+            userTeamId: user.id,
+            sessionCurrencyId: sessionCurrency.id,
           },
         },
       })
@@ -412,6 +446,25 @@ const updateSpotScore = async ({
             },
           }),
         )
+        // begin change
+        // update the avgBid and avgAsk for cross
+        queries.push(
+          prisma.spotUserScore.update({
+            where: {
+              id: dataCross.id,
+            },
+            data: {
+              sellCount: {
+                increment: 1,
+              },
+              amount: dataCross.amount - amount,
+              avgSell:
+                (dataCross.avgSell * dataCross.sellCount + price) /
+                (dataCross.sellCount + 1),
+            },
+          }),
+        )
+        // end change
       }
     } else {
       let pnl = (data1.avgSell - price) * amount
@@ -452,6 +505,25 @@ const updateSpotScore = async ({
             },
           }),
         )
+        // begin change
+        // update the avgBid and avgAsk for cross
+        queries.push(
+          prisma.spotUserScore.update({
+            where: {
+              id: dataCross.id,
+            },
+            data: {
+              buyCount: {
+                increment: 1,
+              },
+              amount: dataCross.amount + amount,
+              avgBuy:
+                (dataCross.avgBuy * dataCross.buyCount + price) /
+                (dataCross.buyCount + 1),
+            },
+          }),
+        )
+        //end change
       }
     }
   }

@@ -19,7 +19,7 @@ const NegotiateForwardQuery = extendType({
      * @name loadUserNegotiateFwd
      * @function
      */
-    t.list.field('loadUserNegotiateFwd', {
+    t.list.field('loadTeamNegotiateFwd', {
       type: 'NegotiateForward',
       resolve: async (_, args, context) => {
         // get the userSeesionId of the user
@@ -28,12 +28,18 @@ const NegotiateForwardQuery = extendType({
           return new GraphQLError('invalid Token')
         }
 
+        const userTeam = await context.prisma.userTeam.findUnique({
+          where: {
+            id: userTeamId,
+          },
+        })
+
         const loadNegotiateBlotterFwd =
-          await context.prisma.negotiateForward.findMany({
+          await context.prisma.teamNegotiateFwd.findMany({
             where: {
               OR: [
                 {
-                  senderId: userTeamId,
+                  senderTeamId: userTeam.teamId,
                   buy: 0,
                   sell: 0,
                   vDeposit: 0,
@@ -42,7 +48,7 @@ const NegotiateForwardQuery = extendType({
                   cvLoan: 0,
                 },
                 {
-                  recipientId: userTeamId,
+                  recipientTeamId: userTeam.teamId,
                 },
               ],
               finished: false,

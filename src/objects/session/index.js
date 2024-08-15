@@ -237,6 +237,8 @@ const UserTeamDetails = objectType({
   definition(t) {
     t.nonNull.int('id')
     t.int('userId')
+    t.int('sessionId')
+    t.field('starting', { type: 'DateTime' })
     t.string('fullname')
     t.string('email')
     t.boolean('baned')

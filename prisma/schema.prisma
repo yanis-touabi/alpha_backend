@@ -852,6 +852,7 @@ view UserTeamDetails {
   teamId       Int
   name         String
   sessionId    Int
+  starting     DateTime
   isLoggedIn   Boolean
   login        Boolean
   isBanned     Boolean
@@ -1395,7 +1396,7 @@ view TeamNegotiateFwd {
   cvDeposit         Float
   cvLoan            Float
   recipientId       Int
-  reciepientTeamId  Int
+  recipientTeamId   Int
   recipientTeamName String
   senderId          Int
   senderTeamId      Int

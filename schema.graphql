@@ -297,6 +297,8 @@ type FwdBestDealers {
   sessionCurrencyId: Int
   sessionId: Int
   spot: Float
+  teamId: Int
+  teamName: String
   tenor: Tenor
   tenorId: Int
   time: DateTime
@@ -386,9 +388,13 @@ type FwdBlotter {
   marketType: Int
   recipient: UserTeamDetails
   recipientId: Int
+  recipientTeamId: Int
+  recipientTeamName: String
   sell: Float
   sender: UserTeamDetails
   senderId: Int
+  senderTeamId: Int
+  senderTeamName: String
   sessionCurrencyId: Int
   sessionId: Int
   spot: Float
@@ -1333,9 +1339,13 @@ type NegotiateForward {
   notify: Int
   recipient: UserTeamDetails
   recipientId: Int
+  recipientTeamId: Int
+  recipientTeamName: String
   sell: Float
   sender: UserTeamDetails
   senderId: Int
+  senderTeamId: Int
+  senderTeamName: String
   sessionCurrency: SessionCurrency
   sessionCurrencyId: Int
   tenor: Tenor
@@ -1516,6 +1526,7 @@ type Query {
   loadTeamFwdPositionByTenor(sessionCurrencyId: Int!, tenorId: Int!): [FwdPosition!]!
   loadTeamMmkPosition: [MmkPosition!]!
   loadTeamMmkPositionByTenor(currencyId: Int!, tenorId: Int!): MmkPosition!
+  loadTeamNegotiateFwd: [NegotiateForward]
   loadTeamNegotiateMmk: [NegotiateMmk]
   loadTeamNegotiateSpot: [NegotiateSpot]
   loadTeamSpotPosition: [SpotPosition!]!
@@ -1526,7 +1537,6 @@ type Query {
   loadUserFwdPositionByTenor(sessionCurrencyId: Int!, tenorId: Int!): [FwdPosition!]!
   loadUserMmkPosition: [MmkPosition!]!
   loadUserMmkPositionByTenor(currencyId: Int!, tenorId: Int!): MmkPosition!
-  loadUserNegotiateFwd: [NegotiateForward]
   loadUserSpotPosition: [SpotPosition!]!
   loadUserSpotPositionByCurrency(sessionCurrencyId: Int): SpotPosition
   loadUserTeam(sessionId: Int!, teamId: Int!): [UserTeam!]!
@@ -2243,6 +2253,8 @@ type UserTeamDetails {
   login: Boolean
   role: Boolean
   session: Session
+  sessionId: Int
+  starting: DateTime
   teamId: Int
   user: User
   userId: Int

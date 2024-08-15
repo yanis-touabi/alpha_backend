@@ -353,7 +353,6 @@ const Subscription = subscriptionType({
         )
       },
       resolve: (payload) => {
-        console.log('payload', payload)
         return payload
       },
     })
@@ -441,7 +440,6 @@ const Subscription = subscriptionType({
         return pipe(
           ctx.pubsub.asyncIterator('MMK_NEGOTIATE'),
           filter((payload) => {
-            console.log(payload.id == userId)
             return payload.id == userId
           }),
         )
@@ -564,7 +562,6 @@ const Subscription = subscriptionType({
       subscribe: async (payload, args, ctx) => {
         const session = getSocketSession(ctx)
         const userId = getSocketUserId(ctx)
-        console.log('userId', userId)
         // get the userTeam objrect from the userTd
         const userTeam = await ctx.prisma.userTeam.findFirst({
           where: {
@@ -585,7 +582,6 @@ const Subscription = subscriptionType({
         )
       },
       resolve: (payload) => {
-        console.log('payload', payload)
         return payload
       },
     })

@@ -217,11 +217,10 @@ const FwdRateQuery = extendType({
       },
       resolve: async (_, args, context) => {
         const session = getSession(context)
-        const userId = getUserId(context)
 
         const userTeam = await context.prisma.userTeam.findUnique({
           where: {
-            id: userId,
+            id: args.userTeamId,
           },
         })
 

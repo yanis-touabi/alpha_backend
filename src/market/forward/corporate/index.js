@@ -8,7 +8,7 @@ const {
 } = require('nexus')
 const { prisma } = require('../../../context.js')
 const { GraphQLError } = require('graphql')
-const { getuserTeamId, getSession } = require('../../../utils/index.js')
+const { getUserTeamId, getSession } = require('../../../utils/index.js')
 const { updateFwdScore } = require('../../../utils/types.js')
 
 /**
@@ -80,7 +80,7 @@ const corporateQuery = extendType({
       },
       resolve: async (_, args, context) => {
         // get the userSeesionId of the user
-        const userTeamId = getuserTeamId(context)
+        const userTeamId = getUserTeamId(context)
         if (!userTeamId) {
           return new GraphQLError('invalid Token')
         }
@@ -190,7 +190,7 @@ const CorporateMutation = extendType({
           id: 0,
         })
 
-        const delayInMilliseconds = 20000 // 60 seconds
+        const delayInMilliseconds = 30000 // 60 seconds
 
         setTimeout(async () => {
           // Update the "finished" field to true after the delay
@@ -271,7 +271,7 @@ const CorporateMutation = extendType({
       },
       resolve: async (_, args, context) => {
         // fetch the dealerId
-        const dealerId = getuserTeamId(context)
+        const dealerId = getUserTeamId(context)
 
         // Use Prisma to query the ForwardCorporate record with the provided corporateId
         const forwardCorporate =

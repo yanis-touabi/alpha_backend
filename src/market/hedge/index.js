@@ -1,7 +1,7 @@
 const { extendType, arg, list } = require('nexus')
 const { prisma } = require('../../context.js')
 const { GraphQLError, graphql } = require('graphql')
-const { getuserTeamId } = require('../../utils/index.js')
+const { getUserTeamId } = require('../../utils/index.js')
 const { updateSpotScore, updateMmkScore } = require('../../utils/types.js')
 
 /**
@@ -24,7 +24,7 @@ HedgedQuery = extendType({
       type: 'FwdBlotter',
       resolve: async (_, args, context) => {
         // get the userSeesionId of the user
-        const userTeamId = getuserTeamId(context)
+        const userTeamId = getUserTeamId(context)
         if (!userTeamId) {
           return new GraphQLError('invalid Token')
         }
@@ -46,7 +46,7 @@ HedgedQuery = extendType({
       type: 'SpotBlotter',
       resolve: async (_, args, context) => {
         // get the userSeesionId of the user
-        const userTeamId = getuserTeamId(context)
+        const userTeamId = getUserTeamId(context)
         if (!userTeamId) {
           return new GraphQLError('invalid Token')
         }
@@ -69,7 +69,7 @@ HedgedQuery = extendType({
       type: 'MmkBlotter',
       resolve: async (_, args, context) => {
         // get the userSeesionId of the user
-        const userTeamId = getuserTeamId(context)
+        const userTeamId = getUserTeamId(context)
         if (!userTeamId) {
           return new GraphQLError('invalid Token')
         }
@@ -95,7 +95,7 @@ HedgedQuery = extendType({
     //   },
     //   resolve: async (_, args, context) => {
     //     // get the userSeesionId of the user
-    //     const userTeamId = getuserTeamId(context)
+    //     const userTeamId = getUserTeamId(context)
     //     if (!userTeamId) {
     //       return new GraphQLError('invalid Token')
     //     }

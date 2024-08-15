@@ -397,16 +397,9 @@ const Query = extendType({
         }
         try {
           const userId = getUserId(context)
-          const data = await context.prisma.userSession.findUnique({
+          const data = await context.prisma.userTeamDetails.findUnique({
             where: {
               id: userId,
-            },
-            select: {
-              session: {
-                select: {
-                  starting: true,
-                },
-              },
             },
           })
           var start = await context.sqlite.alfaGraph.findFirst({
@@ -422,7 +415,7 @@ const Query = extendType({
           }
           //
           start = dayjs(start.dateIndex)
-          var sessiondate = dayjs(data.session.starting)
+          var sessiondate = dayjs(data.starting)
           sessiondate = sessiondate.diff(start, 'd')
           var vall = dayjs().subtract(sessiondate, 'd').format()
           let values = await context.sqlite.alfaGraph.findMany({
@@ -640,16 +633,9 @@ const Query = extendType({
         }
         try {
           const userId = getUserId(context)
-          const data = await context.prisma.userSession.findUnique({
+          const data = await context.prisma.userTeamDetails.findUnique({
             where: {
               id: userId,
-            },
-            select: {
-              session: {
-                select: {
-                  starting: true,
-                },
-              },
             },
           })
 
@@ -667,7 +653,7 @@ const Query = extendType({
           }
 
           start = dayjs(start.dateIndex)
-          var sessiondate = dayjs(data.session.starting)
+          var sessiondate = dayjs(data.starting)
           sessiondate = sessiondate.diff(start, 'd')
 
           let values = await context.sqlite.alfaGraph.findMany({

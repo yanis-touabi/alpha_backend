@@ -110,7 +110,7 @@ const Mutation = extendType({
           list_userTeam.push(userTeam.id)
         })
 
-        let sessionRate = null
+        let sessionRate = []
         let spotPosition = []
         let currencyIds = null
 
@@ -125,15 +125,18 @@ const Mutation = extendType({
                 marketId: 1,
               })
 
-              sessionRate = await context.prisma.spotLastSessionRate.findFirst({
-                where: {
-                  sessionId: sid,
-                  sessionCurrencyId: sessionCurrencyId,
-                },
-              })
+              addedSessionRate =
+                await context.prisma.spotLastSessionRate.findFirst({
+                  where: {
+                    sessionId: sid,
+                    sessionCurrencyId: sessionCurrencyId,
+                  },
+                })
+
+              sessionRate.push(addedSessionRate)
 
               context.pubsub.publish('SESSION_RATE', {
-                data: sessionRate,
+                data: addedSessionRate,
               })
 
               spotPosition = await context.prisma.spotPosition.findMany({
@@ -212,10 +215,9 @@ const Mutation = extendType({
           ),
         )
 
-        return [sessionRate]
+        return sessionRate
       },
     })
-
     t.nonNull.field('updateSessionCurrency', {
       type: 'SessionRate',
       args: {

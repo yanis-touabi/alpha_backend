@@ -291,12 +291,15 @@ const NegotiateForward = objectType({
     t.int('notify')
     t.boolean('finished')
     t.int('recipientId')
+    t.int('recipientTeamId')
+    t.string('recipientTeamName')
     t.int('senderId')
+    t.int('senderTeamId')
+    t.string('senderTeamName')
     t.int('sessionCurrencyId')
     t.int('transactionId')
     t.int('tenorId')
     t.field('date', { type: 'DateTime' })
-
     t.field('recipient', {
       type: 'UserTeamDetails',
       resolve: (parent, _, context) => {
@@ -305,7 +308,6 @@ const NegotiateForward = objectType({
         })
       },
     })
-
     t.field('sender', {
       type: 'UserTeamDetails',
       resolve: (parent, _, context) => {
@@ -932,6 +934,8 @@ const FwdBestDealers = objectType({
     t.float('loan')
     t.float('price')
     t.int('dealerId')
+    t.int('teamId')
+    t.string('teamName')
     t.int('sessionId')
     t.field('time', { type: 'DateTime' })
     t.string('type')
@@ -1037,8 +1041,12 @@ const FwdBlotter = objectType({
     t.float('ask')
     t.float('amount')
     t.int('recipientId')
+    t.int('recipientTeamId')
+    t.string('recipientTeamName')
     t.string('fullnameRecipient')
     t.int('senderId')
+    t.int('senderTeamId')
+    t.string('senderTeamName')
     t.string('fullnameSender')
     t.int('tenorId')
     t.int('tenor')

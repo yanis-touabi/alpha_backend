@@ -55,14 +55,19 @@ const Query = extendType({
       type: 'FwdBlotter',
       resolve: async (_, args, context) => {
         const user = getUserId(context)
+        const userTeam = await context.prisma.userTeam.findUnique({
+          where: {
+            id: user,
+          },
+        })
         const value = await context.prisma.fwdHedged.findMany({
           where: {
             OR: [
               {
-                senderId: user,
+                senderTeamId: userTeam.teamId,
               },
               {
-                recipientId: user,
+                recipientTeamId: userTeam.teamId,
               },
             ],
           },
@@ -145,7 +150,6 @@ const Query = extendType({
               deposit: v.loan,
             }
           }
-
           return v
         })
       },

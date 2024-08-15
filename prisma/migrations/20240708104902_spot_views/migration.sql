@@ -51,6 +51,7 @@ CREATE OR REPLACE VIEW public."UserTeamDetails" AS
         ut.id,
         t.name,
         t."sessionId",
+		s."starting",
         ut."userId",
         ut."teamId",
         ut."isLoggedIn",
@@ -65,6 +66,7 @@ CREATE OR REPLACE VIEW public."UserTeamDetails" AS
 		u."lastLogin"
     FROM "UserTeam" ut
     JOIN "Team" t ON ut."teamId"=t.id
+	JOIN "Session" s ON t."sessionId"=s.id
 	JOIN "User" u ON ut."userId"=u.id;
 
 CREATE OR REPLACE VIEW public."LastUserTeamPrivilege" AS
@@ -926,19 +928,38 @@ CREATE OR REPLACE VIEW public."SpotActiveMarketRate" AS  SELECT m.id,
    FROM ("SpotMarketRate" m
      JOIN "SocketToken" s ON ((m."userTeamId" = s."userId")));
 
-CREATE OR REPLACE VIEW public."SpotDynamicRate" AS  SELECT fd."usId",
-        CASE
-            WHEN ((fd.amount > (0)::double precision) AND (fd."avgBuy" > (0)::double precision)) THEN (fd.amount * (sc.sell - fd."avgBuy"))
-            WHEN ((fd.amount < (0)::double precision) AND (fd."avgSell" > (0)::double precision)) THEN (fd.amount * (fd."avgSell" - sc.buy))
-            ELSE (0)::double precision
-        END AS "dynamicPnl",
+CREATE OR REPLACE VIEW public."SpotDynamicRate" AS 
+    SELECT fd."usId",
+    CASE
+        WHEN ((fd.amount > (0)::double precision) AND (fd."avgBuy" > (0)::double precision)) THEN (fd.amount * (sc.sell - fd."avgBuy"))
+        WHEN ((fd.amount < (0)::double precision) AND (fd."avgSell" > (0)::double precision)) THEN (fd.amount * (fd."avgSell" - sc.buy))
+        ELSE (0)::double precision
+    END AS "dynamicPnl",
     sc."sessionId",
     sc."sessionCurrencyId",
     fd."teamId",
     fd."name",
     fd.amount
    FROM ("SpotFullUserDynamicView" fd
-     JOIN "SpotCentralRate" sc ON (((fd."sessionId" = sc."sessionId") AND (fd."sessionCurrencyId" = sc."sessionCurrencyId"))));
+     JOIN "SpotCentralRate" sc ON (((fd."sessionId" = sc."sessionId") AND (fd."sessionCurrencyId" = sc."sessionCurrencyId")))
+	 JOIN "SessionCurrencyView" scv ON (sc."sessionCurrencyId"=scv.id)
+	 JOIN "Session" s ON (scv."sessionId"=s.id))
+   WHERE
+   	 (scv."baseCurrencyId"=s."defaultCurrencyId")
+UNION
+    SELECT fd."usId",
+    0::FLOAT AS "dynamicPnl",
+    sc."sessionId",
+    sc."sessionCurrencyId",
+    fd."teamId",
+    fd."name",
+    fd.amount
+   FROM ("SpotFullUserDynamicView" fd
+     JOIN "SpotCentralRate" sc ON (((fd."sessionId" = sc."sessionId") AND (fd."sessionCurrencyId" = sc."sessionCurrencyId")))
+	 JOIN "SessionCurrencyView" scv ON (sc."sessionCurrencyId"=scv.id)
+	 JOIN "Session" s ON (scv."sessionId"=s.id))
+   WHERE
+   	 (scv."baseCurrencyId" <> s."defaultCurrencyId");
 
 CREATE OR REPLACE VIEW public."SpotPosition" AS  SELECT row_number() OVER () AS id,
     a."usId" AS "userTeamId",

@@ -72,8 +72,6 @@ const Mutation = extendType({
         // create the user inside the team with their priviliges
         const users = args.data
 
-        console.log('users', users)
-
         // get the default team and delete the users from it
         const defaultTeam = await context.prisma.team.findUnique({
           where: {
@@ -142,11 +140,6 @@ const Mutation = extendType({
                   canNegotiate: v.canDirectAndNegotiate,
                   canCorporate: v.canCorporate,
                 }
-                console.log('*******************************')
-                console.log('*******************************')
-                console.log('userPrivilege', userPrivilege)
-                console.log('*******************************')
-                console.log('*******************************')
 
                 await context.prisma.userTeamPrivilege.update({
                   where: {
@@ -190,7 +183,6 @@ const Mutation = extendType({
         sessionId: nonNull(intArg()),
       },
       resolve: async (_, args, context) => {
-        console.log('args', args.data)
         // get the session info from the sessionId
         const session = await context.prisma.session.findUnique({
           where: {
