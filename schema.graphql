@@ -1842,6 +1842,16 @@ type SpotBlotter {
   time: DateTime
 }
 
+type SpotCentralRate {
+  baseCurrencyId: Int
+  buy: Float
+  currencyId: Int
+  sell: Float
+  sessionCurrencyId: Int
+  sessionId: Int
+  state: Int
+}
+
 input SpotCloseSessionRate {
   rate: Float
   sessionCurrencyId: Int

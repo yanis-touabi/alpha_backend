@@ -1031,6 +1031,22 @@ view TeamNegotiateSpot {
 
 // end change
 
+// begin change
+
+view SpotCentralRate {
+  buy               Float
+  sell              Float
+  sessionId         Int
+  sessionCurrencyId Int
+  baseCurrencyId    Int
+  currencyId        Int
+  state             Int
+
+  @@unique([sessionCurrencyId])
+}
+
+// end change
+
 view SpotUserScoreView {
   id         Int   @unique
   avgBuy     Float

@@ -909,6 +909,19 @@ const SpotRank = objectType({
   },
 })
 
+const SpotCentralRate = objectType({
+  name: 'SpotCentralRate',
+  definition(t) {
+    t.float('buy')
+    t.float('sell')
+    t.int('sessionId')
+    t.int('sessionCurrencyId')
+    t.int('baseCurrencyId')
+    t.int('currencyId')
+    t.int('state')
+  },
+})
+
 const SpotPosition = objectType({
   name: 'SpotPosition',
   definition(t) {
@@ -1102,4 +1115,5 @@ module.exports = {
   SpotUserScore,
   SpotUserScoreView,
   AdminSpotTransaction,
+  SpotCentralRate,
 }

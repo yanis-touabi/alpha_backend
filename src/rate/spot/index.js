@@ -38,6 +38,16 @@ const Mutation = extendType({
       resolve: async (_, args, context) => {
         const user = getUserId(context)
         const session = getSession(context)
+        const data = args.data
+
+        // get the sessionCurrency object from the sessionCurrencyId
+        const sessionCurrency = await context.prisma.sessionCurrency.findUnique(
+          {
+            where: {
+              id: data.sessionCurrencyId,
+            },
+          },
+        )
 
         // check if the user has the privilege to change the rate
         const isAuthorize = await checkUserTeamPrivilegeDirect(
@@ -51,8 +61,6 @@ const Mutation = extendType({
           return new GraphQLError(`You do not have access to do this action`)
         }
 
-        const data = args.data
-
         let value = await context.prisma.spotRate.create({
           data: {
             sessionCurrencyId: data.sessionCurrencyId,
@@ -62,28 +70,13 @@ const Mutation = extendType({
           },
         })
 
+        updateCrossRate(context, sessionCurrency, data, user)
+
         value = await context.prisma.spotTeamMarketRate.findFirst({
           where: {
             id: value.id,
           },
         })
-
-        // context.prisma.realForwardRate
-        //   .findMany({
-        //     where: {
-        //       rateId: value.id,
-        //     },
-        //     select: {
-        //       mmkUserRateCvId: true,
-        //       mmkUserRateValueId: true,
-        //       rateId: true,
-        //     },
-        //   })
-        //   .then((e) =>
-        //     context.prisma.fwdRate.createMany({
-        //       data: e,
-        //     })
-        //   )
 
         context.pubsub.publish('SPOT_MARKET', {
           data: { ...value },
@@ -577,5 +570,136 @@ const Query = extendType({
     // end change
   },
 })
+
+const updateCrossRate = async (context, sessionCurrency, data, user) => {
+  // get all the cross currency that contains the given currencyId
+  const crossSessionCurrencies = await context.prisma.sessionCurrency.findMany({
+    where: {
+      sessionId: session.id,
+      AND: [
+        {
+          OR: [
+            { baseCurrencyId: sessionCurrency.currencyId },
+            { currencyId: sessionCurrency.currencyId },
+          ],
+        },
+        {
+          baseCurrencyId: {
+            not: sessionCurrency.baseCurrencyId,
+          },
+        },
+      ],
+    },
+  })
+
+  if (!crossSessionCurrencies) {
+    return null
+  }
+
+  crossSessionCurrencies.map(async (crossSessionCurrency) => {
+    let crossValue = null
+    let sCurrencyId = null
+    let sBaseCurrencyId = null
+    let spotCrossValue = null
+    let value = null
+    if (crossSessionCurrency.baseCurrencyId === sessionCurrency.currencyId) {
+      // find the sessionCurrencyId of the counter party cross
+      sCurrencyId = await context.prisma.sessionCurrency.findUnique({
+        where: {
+          sessionId_currencyId_baseCurrencyId: {
+            baseCurrencyId: sessionCurrency.baseCurrencyId,
+            currencyId: crossSessionCurrency.currencyId,
+            sessionId: sessionCurrency.sessionId,
+          },
+        },
+      })
+      // get the spotRate of the counter party cross
+      spotCrossValue = await context.prisma.spotTeamMarketRate.findFirst({
+        where: {
+          sessionCurrencyId: sCurrencyId.id,
+          userTeamId: user,
+        },
+      })
+      if (spotCrossValue) {
+        // find the counter currency value with the default currency
+        crossValue = await context.prisma.spotRate.create({
+          data: {
+            sessionCurrencyId: crossSessionCurrency.id,
+            buy: spotCrossValue.buy / data.buy,
+            sell: spotCrossValue.sell / data.sell,
+            userTeamId: user,
+          },
+        })
+
+        value = await context.prisma.spotTeamMarketRate.findFirst({
+          where: {
+            id: crossValue.id,
+          },
+        })
+
+        context.pubsub.publish('SPOT_MARKET', {
+          data: { ...value },
+        })
+
+        context.pubsub.publish('SPOT_PRICE', {
+          data: { ...value },
+        })
+
+        context.pubsub.publish('ADMIN_MARKET_RATE', {
+          data: { ...value, market: 1 },
+        })
+      }
+    } else {
+      console.log('rani hna')
+      // find the sessionCurrencyId of the counter party cross
+      sBaseCurrencyId = await context.prisma.sessionCurrency.findUnique({
+        where: {
+          sessionId_currencyId_baseCurrencyId: {
+            baseCurrencyId: sessionCurrency.baseCurrencyId,
+            currencyId: crossSessionCurrency.baseCurrencyId,
+            sessionId: sessionCurrency.sessionId,
+          },
+        },
+      })
+      // get the spotRate of the counter party cross
+      spotCrossValue = await context.prisma.spotTeamMarketRate.findFirst({
+        where: {
+          sessionCurrencyId: sBaseCurrencyId.id,
+          userTeamId: user,
+        },
+      })
+
+      if (spotCrossValue) {
+        // find the counter currency value with the default currency
+        crossValue = await context.prisma.spotRate.create({
+          data: {
+            sessionCurrencyId: crossSessionCurrency.id,
+            buy: data.buy / spotCrossValue.buy,
+            sell: data.sell / spotCrossValue.sell,
+            userTeamId: user,
+          },
+        })
+
+        value = await context.prisma.spotTeamMarketRate.findFirst({
+          where: {
+            id: crossValue.id,
+          },
+        })
+
+        context.pubsub.publish('SPOT_MARKET', {
+          data: { ...value },
+        })
+
+        context.pubsub.publish('SPOT_PRICE', {
+          data: { ...value },
+        })
+
+        context.pubsub.publish('ADMIN_MARKET_RATE', {
+          data: { ...value, market: 1 },
+        })
+      }
+    }
+  })
+}
 
 module.exports = { Mutation, Query }

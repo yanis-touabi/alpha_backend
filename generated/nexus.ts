@@ -1350,6 +1350,15 @@ export interface NexusGenObjects {
     sessionId?: number | null; // Int
     time?: NexusGenScalars['DateTime'] | null; // DateTime
   }
+  SpotCentralRate: { // root type
+    baseCurrencyId?: number | null; // Int
+    buy?: number | null; // Float
+    currencyId?: number | null; // Int
+    sell?: number | null; // Float
+    sessionCurrencyId?: number | null; // Int
+    sessionId?: number | null; // Int
+    state?: number | null; // Int
+  }
   SpotCorporate: { // root type
     amount?: number | null; // Int
     finished?: boolean | null; // Boolean
@@ -3216,6 +3225,15 @@ export interface NexusGenFieldTypes {
     sessionCurrencyId: number | null; // Int
     sessionId: number | null; // Int
     time: NexusGenScalars['DateTime'] | null; // DateTime
+  }
+  SpotCentralRate: { // field return type
+    baseCurrencyId: number | null; // Int
+    buy: number | null; // Float
+    currencyId: number | null; // Int
+    sell: number | null; // Float
+    sessionCurrencyId: number | null; // Int
+    sessionId: number | null; // Int
+    state: number | null; // Int
   }
   SpotCorporate: { // field return type
     amount: number | null; // Int
@@ -5157,6 +5175,15 @@ export interface NexusGenFieldTypeNames {
     sessionCurrencyId: 'Int'
     sessionId: 'Int'
     time: 'DateTime'
+  }
+  SpotCentralRate: { // field return type name
+    baseCurrencyId: 'Int'
+    buy: 'Float'
+    currencyId: 'Int'
+    sell: 'Float'
+    sessionCurrencyId: 'Int'
+    sessionId: 'Int'
+    state: 'Int'
   }
   SpotCorporate: { // field return type name
     amount: 'Int'
