@@ -201,6 +201,7 @@ const DirectForward = objectType({
     t.int('transactionId')
     t.int('fwdRateId')
     t.int('recipientId')
+    t.list.float('pnlStatic')
 
     t.field('transaction', {
       type: 'FwdTransaction',
@@ -257,6 +258,7 @@ const NegotiateForward = objectType({
     t.float('amount')
     t.float('buy')
     t.float('sell')
+    t.list.float('pnlStatic')
     // t.float('ask', {
     //   resolve: async (parent, _, context) => {
     //     const tenor = await context.prisma.Tenor.findUnique({
@@ -364,6 +366,7 @@ const ForwardCorporate = objectType({
     t.int('sessionId')
     t.int('sessionCurrencyId')
     t.int('transactionId', { unique: true })
+    t.list.float('pnlStatic')
 
     t.field('tenor', {
       type: 'Tenor',
@@ -1067,6 +1070,7 @@ const FwdBlotter = objectType({
     t.boolean('isSpot')
     t.float('spot')
     t.int('hedgedId')
+    t.list.float('pnlStatic')
 
     t.field('recipient', {
       type: 'UserTeamDetails',
@@ -1567,6 +1571,10 @@ const FwdUserScoreView = objectType({
     t.int('currencyId')
     t.int('userTeamId')
     t.int('tenorId')
+    t.int('teamId')
+    t.string('teamName')
+    t.int('baseCurrencyId')
+    t.int('defaultCurrencyId')
 
     t.field('currency', {
       type: 'Currency',

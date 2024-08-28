@@ -254,6 +254,22 @@ const CorporateMutation = extendType({
               data: blotter,
               senderId: blotter.recipientId,
             })
+            let mmkPositionByTeam =
+              await context.prisma.mmkPositionByTeam.findMany({
+                where: {
+                  currencyId: blotter.currencyId,
+                  tenorId: blotter.tenorId,
+                  sessionId: blotter.sessionId,
+                  OR: [
+                    { teamId: blotter.recipientTeamId },
+                    { teamId: blotter.senderTeamId },
+                  ],
+                },
+              })
+
+            await context.pubsub.publish('MMK_POSITION', {
+              data: mmkPositionByTeam,
+            })
           }
         }, delayInMilliseconds)
 

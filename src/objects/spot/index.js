@@ -197,6 +197,7 @@ const NegotiateSpot = objectType({
     t.int('recipientTeamId')
     t.string('recipientTeamName')
     t.int('transactionId')
+    t.list.float('pnlStatic')
     t.nonNull.field('transaction', {
       type: 'SpotTransaction',
       resolve: (parent, _, context) => {
@@ -250,6 +251,7 @@ const Corporate = objectType({
     t.int('amount')
     t.boolean('finished')
     t.int('transactionId')
+    t.list.float('pnlStatic')
     t.nonNull.field('transaction', {
       type: 'SpotTransaction',
       resolve: (parent, _, context) => {
@@ -824,6 +826,7 @@ const SpotBlotter = objectType({
     t.string('fullnameRecipient')
     t.field('time', { type: 'DateTime' })
     t.string('currency')
+    t.list.float('pnlStatic')
   },
 })
 

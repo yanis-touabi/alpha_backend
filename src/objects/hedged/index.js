@@ -20,6 +20,8 @@ const Hedged = objectType({
     t.int('userTeamId')
     t.int('spotTransactionId')
     t.list.string('warnings')
+    // save the pnl static here for the spot transaction
+    t.list.float('pnlStatic')
     t.field('date', { type: 'DateTime' })
   },
 })

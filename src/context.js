@@ -170,6 +170,18 @@ const xprisma = prisma.$extends({
           })
 
           pubsub.publish('FAIR_VALUE', { data: fairValue })
+
+          // // update the position, cause the best market impact the dynamic position4
+          // let fwdPositionByTeam = await prisma.fwdPositionByTeam.findMany({
+          //   where: {
+          //     sessionCurrencyId: subscriptions[0].sessionCurrencyId,
+          //     sessionId: subscriptions[0].sessionId,
+          //   },
+          // })
+
+          // pubsub.publish('FWD_POSITION', {
+          //   data: fwdPositionByTeam,
+          // })
         }
         return result
       },
@@ -614,6 +626,27 @@ const xprisma = prisma.$extends({
 
           pubsub.publish('ADMIN_BEST_MARKET', {
             data: subscriptions.map((v) => ({ ...v, market: 3 })),
+          })
+
+          // update the position, cause the best market impact the dynamic position4
+          let mmkPositionByTeam = await prisma.mmkPositionByTeam.findMany({
+            where: {
+              currencyId: subscriptions[0].currencyId,
+              tenorId: subscriptions[0].tenorId,
+              sessionId: subscriptions[0].sessionId,
+              OR: [
+                {
+                  teamId: subscriptions[0].teamId ? subscriptions[0].teamId : 0,
+                },
+                {
+                  teamId: subscriptions[1].teamId ? subscriptions[1].teamId : 0,
+                },
+              ],
+            },
+          })
+
+          pubsub.publish('MMK_POSITION', {
+            data: mmkPositionByTeam,
           })
 
           const fairValue = await prisma.fairValue.findFirst({

@@ -89,6 +89,7 @@ const Mutation = extendType({
             amount: args.amount,
             finished: false,
             transactionId: transaction.id,
+            pnlStatic: [],
           },
         })
 
@@ -115,7 +116,7 @@ const Mutation = extendType({
             data: { finished: true },
           })
 
-          const blotter = await context.prisma.spotBlotter.findUnique({
+          let blotter = await context.prisma.spotBlotter.findUnique({
             where: {
               id: createdSpotCorporate.transactionId,
             },
@@ -128,7 +129,7 @@ const Mutation = extendType({
             id: 0,
           })
           if (blotter) {
-            await updateSpotScore({
+            let pnl = await updateSpotScore({
               prisma: context.prisma,
               usersId: [
                 {
@@ -136,11 +137,28 @@ const Mutation = extendType({
                   type: blotter.action,
                 },
               ],
+              recipientId: blotter.recipientId,
+              senderId: blotter.senderId,
               price: blotter.action ? blotter.sell : blotter.buy,
               amount: blotter.amount,
               sessionCurrencyId: blotter.sessionCurrencyId,
               defaultCurrencyId: session.defaultCurrencyId,
               market: 1,
+            })
+
+            await context.prisma.spotCorporate.update({
+              where: {
+                id: createdSpotCorporate.id,
+              },
+              data: {
+                pnlStatic: pnl,
+              },
+            })
+
+            blotter = await context.prisma.spotBlotter.findUnique({
+              where: {
+                id: createdSpotCorporate.transactionId,
+              },
             })
 
             context.pubsub.publish('SPOT_BLOTTER', {

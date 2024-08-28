@@ -187,7 +187,7 @@ const NegotiateSpotMutation = extendType({
               id: createdNegotiateSpot.recipientId,
             })
           }
-        }, 60000)
+        }, 10000)
 
         return createdNegotiateSpot
       },
@@ -306,7 +306,43 @@ const NegotiateSpotMutation = extendType({
           },
         })
 
-        const SpotBlotter = await context.prisma.spotBlotter.findUnique({
+        let SpotBlotter = await context.prisma.spotBlotter.findUnique({
+          where: {
+            id: updatedNegotiation.transactionId,
+          },
+        })
+
+        const pnl = await updateSpotScore({
+          prisma: context.prisma,
+          usersId: [
+            {
+              id: SpotBlotter.senderId,
+              type: !SpotBlotter.action,
+            },
+            {
+              id: SpotBlotter.recipientId,
+              type: SpotBlotter.action,
+            },
+          ],
+          recipientId: SpotBlotter.recipientId,
+          senderId: SpotBlotter.senderId,
+          price: SpotBlotter.action ? SpotBlotter.sell : SpotBlotter.buy,
+          amount: SpotBlotter.amount,
+          sessionCurrencyId: SpotBlotter.sessionCurrencyId,
+          defaultCurrencyId: session.defaultCurrencyId,
+          market: 0.7,
+        })
+
+        await context.prisma.negotiateSpot.update({
+          where: {
+            id: args.id,
+          },
+          data: {
+            pnlStatic: pnl,
+          },
+        })
+
+        SpotBlotter = await context.prisma.spotBlotter.findUnique({
           where: {
             id: updatedNegotiation.transactionId,
           },
@@ -321,25 +357,6 @@ const NegotiateSpotMutation = extendType({
         context.pubsub.publish('ADMIN_BLOTTER', {
           data: SpotBlotter,
           marketId: 1,
-        })
-
-        await updateSpotScore({
-          prisma: context.prisma,
-          usersId: [
-            {
-              id: SpotBlotter.senderId,
-              type: !SpotBlotter.action,
-            },
-            {
-              id: SpotBlotter.recipientId,
-              type: SpotBlotter.action,
-            },
-          ],
-          price: SpotBlotter.action ? SpotBlotter.sell : SpotBlotter.buy,
-          amount: SpotBlotter.amount,
-          sessionCurrencyId: SpotBlotter.sessionCurrencyId,
-          defaultCurrencyId: session.defaultCurrencyId,
-          market: 0.7,
         })
 
         return SpotBlotter

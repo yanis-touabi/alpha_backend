@@ -147,19 +147,19 @@ const MmkMutation = extendType({
           },
         })
 
-        const MmkBlotter = await context.prisma.mmkBlotter.findUnique({
+        const mmkBlotter = await context.prisma.mmkBlotter.findUnique({
           where: {
             id: mmkDirectTransaction.transactionId,
           },
         })
 
         context.pubsub.publish('MMK_BLOTTER', {
-          data: MmkBlotter,
-          senderId: MmkBlotter.senderId,
+          data: mmkBlotter,
+          senderId: mmkBlotter.senderId,
         })
 
         context.pubsub.publish('ADMIN_BLOTTER', {
-          data: MmkBlotter,
+          data: mmkBlotter,
           marketId: 3,
         })
 
@@ -167,22 +167,40 @@ const MmkMutation = extendType({
           prisma: context.prisma,
           usersId: [
             {
-              id: MmkBlotter.senderId,
-              type: !MmkBlotter.action,
+              id: mmkBlotter.senderId,
+              type: !mmkBlotter.action,
             },
             {
-              id: MmkBlotter.recipientId,
-              type: MmkBlotter.action,
+              id: mmkBlotter.recipientId,
+              type: mmkBlotter.action,
             },
           ],
-          price: MmkBlotter.action ? MmkBlotter.deposit : MmkBlotter.loan,
-          amount: MmkBlotter.amount,
-          currencyId: MmkBlotter.currencyId,
-          tenorId: MmkBlotter.tenorId,
+          price: mmkBlotter.action ? mmkBlotter.deposit : mmkBlotter.loan,
+          amount: mmkBlotter.amount,
+          currencyId: mmkBlotter.currencyId,
+          tenorId: mmkBlotter.tenorId,
           market: 0.5,
         })
 
-        return MmkBlotter
+        let mmkPositionByTeam = await context.prisma.mmkPositionByTeam.findMany(
+          {
+            where: {
+              currencyId: mmkBlotter.currencyId,
+              tenorId: mmkBlotter.tenorId,
+              sessionId: mmkBlotter.sessionId,
+              OR: [
+                { teamId: mmkBlotter.recipientTeamId },
+                { teamId: mmkBlotter.senderTeamId },
+              ],
+            },
+          },
+        )
+
+        await context.pubsub.publish('MMK_POSITION', {
+          data: mmkPositionByTeam,
+        })
+
+        return mmkBlotter
       },
     })
   },

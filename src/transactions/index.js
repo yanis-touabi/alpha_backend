@@ -45,6 +45,7 @@ const Query = extendType({
               fullnameSender: v.fullnameRecipient,
               buy: v.sell,
               sell: v.buy,
+              pnlStatic: v.pnlStatic.reverse(),
             }
           }
           return v

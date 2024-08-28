@@ -7,7 +7,7 @@ const fs = require('fs')
 const { write, writeFile } = require('fs')
 const { DateTimeResolver } = require('graphql-scalars')
 const { GraphQLUpload } = require('graphql-upload-minimal')
-const { asNexusMethod } = require('nexus')
+const { asNexusMethod, list } = require('nexus')
 const path = require('path')
 const XLSX = require('xlsx')
 const { getUserId } = require('../auth/jwt')
@@ -311,6 +311,8 @@ function ExcelDateToJSDate(serial) {
 const updateSpotScore = async ({
   prisma,
   usersId = [],
+  recipientId,
+  senderId,
   sessionCurrencyId,
   defaultCurrencyId,
   price,
@@ -318,15 +320,20 @@ const updateSpotScore = async ({
   market,
 }) => {
   const queries = []
+  var recipient_pnl = 0
+  var sender_pnl = 0
+  var list_pnl = [recipient_pnl, sender_pnl]
   for (let i = 0; i < usersId.length; i++) {
     const user = usersId[i]
-    let sessionCurrency1 = null
-    let sessionCurrency2 = null
-    let sessionCurrencyCross = null
-    let data1 = null
-    let data2 = null
-    let dataCross = null
-    let shouldInsert = false
+    var sessionCurrency1 = null
+    var sessionCurrency2 = null
+    var sessionCurrencyCross = null
+    var spotRate1 = null
+    var spotRate2 = null
+    var data1 = null
+    var data2 = null
+    var dataCross = null
+    var shouldInsert = false
 
     sessionCurrency = await prisma.sessionCurrency.findUnique({
       where: {
@@ -336,15 +343,15 @@ const updateSpotScore = async ({
 
     if (sessionCurrency.baseCurrencyId !== defaultCurrencyId) {
       // get the sessionCurrency for cross
-      sessionCurrencyCross = await prisma.sessionCurrency.findUnique({
-        where: {
-          sessionId_currencyId_baseCurrencyId: {
-            sessionId: sessionCurrency.sessionId,
-            baseCurrencyId: sessionCurrency.baseCurrencyId,
-            currencyId: sessionCurrency.currencyId,
-          },
-        },
-      })
+      // sessionCurrencyCross = await prisma.sessionCurrency.findUnique({
+      //   where: {
+      //     sessionId_currencyId_baseCurrencyId: {
+      //       sessionId: sessionCurrency.sessionId,
+      //       baseCurrencyId: sessionCurrency.baseCurrencyId,
+      //       currencyId: sessionCurrency.currencyId,
+      //     },
+      //   },
+      // })
 
       sessionCurrency1 = await prisma.sessionCurrency.findUnique({
         where: {
@@ -363,6 +370,20 @@ const updateSpotScore = async ({
             baseCurrencyId: defaultCurrencyId,
             currencyId: sessionCurrency.baseCurrencyId,
           },
+        },
+      })
+
+      spotRate1 = await prisma.spotTeamMarketRate.findFirst({
+        where: {
+          sessionCurrencyId: sessionCurrency1.id,
+          userTeamId: user.id == senderId ? recipientId : senderId,
+        },
+      })
+
+      spotRate2 = await prisma.spotTeamMarketRate.findFirst({
+        where: {
+          sessionCurrencyId: sessionCurrency2.id,
+          userTeamId: user.id == senderId ? recipientId : senderId,
         },
       })
 
@@ -386,17 +407,17 @@ const updateSpotScore = async ({
           },
         },
       })
-      // get the spotUserScore for cross to update the avgBid and avgAsk
-      // begin change
-      dataCross = await prisma.spotUserScore.findUnique({
-        where: {
-          userTeamId_sessionCurrencyId: {
-            userTeamId: user.id,
-            sessionCurrencyId: sessionCurrencyCross.id,
-          },
-        },
-      })
-      // end change
+      // // get the spotUserScore for cross to update the avgBid and avgAsk
+      // // begin change
+      // dataCross = await prisma.spotUserScore.findUnique({
+      //   where: {
+      //     userTeamId_sessionCurrencyId: {
+      //       userTeamId: user.id,
+      //       sessionCurrencyId: sessionCurrencyCross.id,
+      //     },
+      //   },
+      // })
+      // // end change
     } else {
       data1 = await prisma.spotUserScore.findUnique({
         where: {
@@ -409,8 +430,15 @@ const updateSpotScore = async ({
     }
 
     if (user.type) {
-      let pnl = (price - data1.avgBuy) * amount
+      let pnl = shouldInsert
+        ? (spotRate1.sell - data1.avgBuy) * amount
+        : (price - data1.avgBuy) * amount
       if (pnl > 0) pnl = pnl * market
+      if (user.id == recipientId) {
+        list_pnl[0] = list_pnl[0] + pnl
+      } else {
+        list_pnl[1] = list_pnl[1] + pnl
+      }
       queries.push(
         prisma.spotUserScore.update({
           where: {
@@ -421,15 +449,23 @@ const updateSpotScore = async ({
               increment: 1,
             },
             amount: data1.amount - amount,
-            avgSell:
-              (data1.avgSell * data1.sellCount + price) / (data1.sellCount + 1),
+            avgSell: shouldInsert
+              ? (data1.avgSell * data1.sellCount + spotRate1.sell) /
+                (data1.sellCount + 1)
+              : (data1.avgSell * data1.sellCount + price) /
+                (data1.sellCount + 1),
             staticPnl: data1.staticPnl + pnl,
           },
         }),
       )
       if (data2 && shouldInsert) {
-        let pnl = (data2.avgSell - price) * amount
+        let pnl = (data2.avgSell - spotRate2.buy) * (amount * price)
         if (pnl > 0) pnl = pnl * market
+        if (user.id == recipientId) {
+          list_pnl[0] = list_pnl[0] + pnl
+        } else {
+          list_pnl[1] = list_pnl[1] + pnl
+        }
         queries.push(
           prisma.spotUserScore.update({
             where: {
@@ -439,36 +475,25 @@ const updateSpotScore = async ({
               buyCount: {
                 increment: 1,
               },
-              amount: data2.amount + amount,
+              amount: data2.amount + amount * price,
               avgBuy:
-                (data2.avgBuy * data2.buyCount + price) / (data2.buyCount + 1),
+                (data2.avgBuy * data2.buyCount + spotRate2.buy) /
+                (data2.buyCount + 1),
               staticPnl: data2.staticPnl + pnl,
             },
           }),
         )
-        // begin change
-        // update the avgBid and avgAsk for cross
-        queries.push(
-          prisma.spotUserScore.update({
-            where: {
-              id: dataCross.id,
-            },
-            data: {
-              sellCount: {
-                increment: 1,
-              },
-              amount: dataCross.amount - amount,
-              avgSell:
-                (dataCross.avgSell * dataCross.sellCount + price) /
-                (dataCross.sellCount + 1),
-            },
-          }),
-        )
-        // end change
       }
     } else {
-      let pnl = (data1.avgSell - price) * amount
+      let pnl = shouldInsert
+        ? (data1.avgSell - spotRate1.buy) * amount
+        : (data1.avgSell - price) * amount
       if (pnl > 0) pnl = pnl * market
+      if (user.id == recipientId) {
+        list_pnl[0] = list_pnl[0] + pnl
+      } else {
+        list_pnl[1] = list_pnl[1] + pnl
+      }
       queries.push(
         prisma.spotUserScore.update({
           where: {
@@ -479,15 +504,22 @@ const updateSpotScore = async ({
               increment: 1,
             },
             amount: data1.amount + amount,
-            avgBuy:
-              (data1.avgBuy * data1.buyCount + price) / (data1.buyCount + 1),
+            avgBuy: shouldInsert
+              ? (data1.avgBuy * data1.buyCount + spotRate1.buy) /
+                (data1.buyCount + 1)
+              : (data1.avgBuy * data1.buyCount + price) / (data1.buyCount + 1),
             staticPnl: data1.staticPnl + pnl,
           },
         }),
       )
       if (data2 && shouldInsert) {
-        let pnl = (price - data2.avgBuy) * amount
+        let pnl = (spotRate2.sell - data2.avgBuy) * (amount * price)
         if (pnl > 0) pnl = pnl * market
+        if (user.id == recipientId) {
+          list_pnl[0] = list_pnl[0] + pnl
+        } else {
+          list_pnl[1] = list_pnl[1] + pnl
+        }
         queries.push(
           prisma.spotUserScore.update({
             where: {
@@ -497,37 +529,21 @@ const updateSpotScore = async ({
               sellCount: {
                 increment: 1,
               },
-              amount: data2.amount - amount,
+              amount: data2.amount - amount * price,
               avgSell:
-                (data2.avgSell * data2.sellCount + price) /
+                (data2.avgSell * data2.sellCount + spotRate2.sell) /
                 (data2.sellCount + 1),
               staticPnl: data2.staticPnl + pnl,
             },
           }),
         )
-        // begin change
-        // update the avgBid and avgAsk for cross
-        queries.push(
-          prisma.spotUserScore.update({
-            where: {
-              id: dataCross.id,
-            },
-            data: {
-              buyCount: {
-                increment: 1,
-              },
-              amount: dataCross.amount + amount,
-              avgBuy:
-                (dataCross.avgBuy * dataCross.buyCount + price) /
-                (dataCross.buyCount + 1),
-            },
-          }),
-        )
-        //end change
       }
     }
   }
+
   await prisma.$transaction(queries)
+
+  return list_pnl
 }
 
 const updateMmkScore = async ({
@@ -598,6 +614,8 @@ const updateMmkScore = async ({
 const updateFwdScore = async ({
   prisma,
   usersId = [],
+  recipientId,
+  senderId,
   sessionCurrencyId,
   defaultCurrencyId,
   tenorId,
@@ -606,10 +624,16 @@ const updateFwdScore = async ({
   market,
 }) => {
   const queries = []
+  var recipient_pnl = 0
+  var sender_pnl = 0
+  var list_pnl = [recipient_pnl, sender_pnl]
   for (let i = 0; i < usersId.length; i++) {
     const user = usersId[i]
-    let sessionCurrency = null
+    let sessionCurrency1 = null
     let sessionCurrency2 = null
+    let fwdRate1 = null
+    let fwdRate2 = null
+    let data1 = null
     let data2 = null
     let shouldInsert = false
 
@@ -620,16 +644,7 @@ const updateFwdScore = async ({
     })
 
     if (sessionCurrency.baseCurrencyId !== defaultCurrencyId) {
-      sessionCurrency = await prisma.sessionCurrency.findUnique({
-        where: {
-          sessionId_currencyId_baseCurrencyId: {
-            sessionId: sessionCurrency.sessionId,
-            baseCurrencyId: defaultCurrencyId,
-            currencyId: sessionCurrency.baseCurrencyId,
-          },
-        },
-      })
-      sessionCurrency2 = await prisma.sessionCurrency.findUnique({
+      sessionCurrency1 = await prisma.sessionCurrency.findUnique({
         where: {
           sessionId_currencyId_baseCurrencyId: {
             sessionId: sessionCurrency.sessionId,
@@ -639,20 +654,45 @@ const updateFwdScore = async ({
         },
       })
 
+      sessionCurrency2 = await prisma.sessionCurrency.findUnique({
+        where: {
+          sessionId_currencyId_baseCurrencyId: {
+            sessionId: sessionCurrency.sessionId,
+            baseCurrencyId: defaultCurrencyId,
+            currencyId: sessionCurrency.baseCurrencyId,
+          },
+        },
+      })
+
+      fwdRate1 = await prisma.fwdTeamMarketRate.findFirst({
+        where: {
+          sessionCurrencyId: sessionCurrency1.id,
+          userTeamId: user.id == senderId ? recipientId : senderId,
+          tenorId: tenorId,
+        },
+      })
+
+      fwdRate2 = await prisma.fwdTeamMarketRate.findFirst({
+        where: {
+          sessionCurrencyId: sessionCurrency2.id,
+          userTeamId: user.id == senderId ? recipientId : senderId,
+          tenorId: tenorId,
+        },
+      })
+
       shouldInsert = true
     }
 
-    const data1 = await prisma.fwdUserScore.findUnique({
-      where: {
-        userTeamId_sessionCurrencyId_tenorId: {
-          userTeamId: user.id,
-          sessionCurrencyId: sessionCurrency.id,
-          tenorId: tenorId,
+    if (shouldInsert) {
+      data1 = await prisma.fwdUserScore.findUnique({
+        where: {
+          userTeamId_sessionCurrencyId_tenorId: {
+            userTeamId: user.id,
+            sessionCurrencyId: sessionCurrency1.id,
+            tenorId: tenorId,
+          },
         },
-      },
-    })
-
-    if (sessionCurrency2) {
+      })
       data2 = await prisma.fwdUserScore.findUnique({
         where: {
           userTeamId_sessionCurrencyId_tenorId: {
@@ -662,11 +702,27 @@ const updateFwdScore = async ({
           },
         },
       })
+    } else {
+      data1 = await prisma.fwdUserScore.findUnique({
+        where: {
+          userTeamId_sessionCurrencyId_tenorId: {
+            userTeamId: user.id,
+            sessionCurrencyId: sessionCurrency.id,
+            tenorId: tenorId,
+          },
+        },
+      })
     }
-
     if (user.type) {
-      let pnl = (price - data1.avgAsk) * amount
+      let pnl = shouldInsert
+        ? (fwdRate1.sell - data1.avgAsk) * amount
+        : (price - data1.avgAsk) * amount
       if (pnl > 0) pnl = pnl * market
+      if (user.id == recipientId) {
+        list_pnl[0] = list_pnl[0] + pnl
+      } else {
+        list_pnl[1] = list_pnl[1] + pnl
+      }
       queries.push(
         prisma.fwdUserScore.update({
           where: {
@@ -677,15 +733,22 @@ const updateFwdScore = async ({
               increment: 1,
             },
             amount: data1.amount - amount,
-            avgBid:
-              (data1.avgBid * data1.bidCount + price) / (data1.bidCount + 1),
+            avgBid: shouldInsert
+              ? (data1.avgBid * data1.bidCount + fwdRate1.sell) /
+                (data1.bidCount + 1)
+              : (data1.avgBid * data1.bidCount + price) / (data1.bidCount + 1),
             staticPnl: parseFloat(data1?.staticPnl + pnl),
           },
         }),
       )
       if (data2 && shouldInsert) {
-        let pnl = (data2.avgBid - price) * amount
+        let pnl = (data2.avgBid - fwdRate2.ask) * (amount * price)
         if (pnl > 0) pnl = pnl * market
+        if (user.id == recipientId) {
+          list_pnl[0] = list_pnl[0] + pnl
+        } else {
+          list_pnl[1] = list_pnl[1] + pnl
+        }
         queries.push(
           prisma.fwdUserScore.update({
             where: {
@@ -696,16 +759,26 @@ const updateFwdScore = async ({
                 increment: 1,
               },
               amount: data2.amount + amount,
-              avgAsk:
-                (data2.avgAsk * data2.askCount + price) / (data2.askCount + 1),
+              avgAsk: shouldInsert
+                ? (data2.avgAsk * data2.askCount + fwdRate2.ask) /
+                  (data2.askCount + 1)
+                : (data2.avgAsk * data2.askCount + price) /
+                  (data2.askCount + 1),
               staticPnl: parseFloat(data2?.staticPnl + pnl),
             },
           }),
         )
       }
     } else {
-      let pnl = (data1.avgBid - price) * amount
+      let pnl = shouldInsert
+        ? (data1.avgBid - fwdRate1.ask) * amount
+        : (data1.avgBid - price) * amount
       if (pnl > 0) pnl = pnl * market
+      if (user.id == recipientId) {
+        list_pnl[0] = list_pnl[0] + pnl
+      } else {
+        list_pnl[1] = list_pnl[1] + pnl
+      }
       queries.push(
         prisma.fwdUserScore.update({
           where: {
@@ -716,15 +789,22 @@ const updateFwdScore = async ({
               increment: 1,
             },
             amount: data1.amount + amount,
-            avgAsk:
-              (data1.avgAsk * data1.askCount + price) / (data1.askCount + 1),
+            avgAsk: shouldInsert
+              ? (data1.avgAsk * data1.askCount + fwdRate1.ask) /
+                (data1.askCount + 1)
+              : (data1.avgAsk * data1.askCount + price) / (data1.askCount + 1),
             staticPnl: parseFloat((data1?.staticPnl ?? 0) + pnl),
           },
         }),
       )
       if (data2 && shouldInsert) {
-        let pnl = (price - data2.avgAsk) * amount
+        let pnl = (fwdRate2.bid - data2.avgAsk) * (amount * price)
         if (pnl > 0) pnl = pnl * market
+        if (user.id == recipientId) {
+          list_pnl[0] = list_pnl[0] + pnl
+        } else {
+          list_pnl[1] = list_pnl[1] + pnl
+        }
         queries.push(
           prisma.fwdUserScore.update({
             where: {
@@ -735,16 +815,21 @@ const updateFwdScore = async ({
                 increment: 1,
               },
               amount: data2.amount - amount,
-              avgBid:
-                (data2.avgBid * data2.bidCount + price) / (data2.bidCount + 1),
+              avgBid: shouldInsert
+                ? (data2.avgBid * data2.bidCount + fwdRate2.bid) /
+                  (data2.bidCount + 1)
+                : (data2.avgBid * data2.bidCount + price) /
+                  (data2.bidCount + 1),
               staticPnl: parseFloat(data2?.staticPnl + pnl),
             },
           }),
         )
       }
     }
-    await prisma.$transaction(queries)
   }
+
+  await prisma.$transaction(queries)
+  return list_pnl
 }
 
 const updateUsersGame = async ({

@@ -294,6 +294,7 @@ export interface NexusGenObjects {
   DirectForward: { // root type
     fwdRateId?: number | null; // Int
     id?: number | null; // Int
+    pnlStatic?: Array<number | null> | null; // [Float]
     recipientId?: number | null; // Int
     transactionId?: number | null; // Int
   }
@@ -337,6 +338,7 @@ export interface NexusGenObjects {
     amount?: number | null; // Float
     finished?: boolean | null; // Boolean
     id: number; // Int!
+    pnlStatic?: Array<number | null> | null; // [Float]
     sessionCurrencyId?: number | null; // Int
     sessionId?: number | null; // Int
     tenorId?: number | null; // Int
@@ -435,6 +437,7 @@ export interface NexusGenObjects {
     isSpot?: boolean | null; // Boolean
     loan?: number | null; // Float
     market?: string | null; // String
+    pnlStatic?: Array<number | null> | null; // [Float]
     recipientId?: number | null; // Int
     recipientTeamId?: number | null; // Int
     recipientTeamName?: string | null; // String
@@ -724,10 +727,14 @@ export interface NexusGenObjects {
     askCount?: number | null; // Float
     avgAsk?: number | null; // Float
     avgBid?: number | null; // Float
+    baseCurrencyId?: number | null; // Int
     bidCount?: number | null; // Float
     currencyId?: number | null; // Int
+    defaultCurrencyId?: number | null; // Int
     id: number; // Int!
     staticPnl?: number | null; // Float
+    teamId?: number | null; // Int
+    teamName?: string | null; // String
     tenorId?: number | null; // Int
     userTeamId?: number | null; // Int
   }
@@ -776,6 +783,7 @@ export interface NexusGenObjects {
     id?: number | null; // Int
     mmkTransactionDepositId?: number | null; // Int
     mmkTransactionLoanId?: number | null; // Int
+    pnlStatic?: Array<number | null> | null; // [Float]
     spotTransactionId?: number | null; // Int
     transactionId?: number | null; // Int
     userTeamId?: number | null; // Int
@@ -1115,6 +1123,7 @@ export interface NexusGenObjects {
     finished?: boolean | null; // Boolean
     id?: number | null; // Int
     notify?: number | null; // Int
+    pnlStatic?: Array<number | null> | null; // [Float]
     recipientId?: number | null; // Int
     recipientTeamId?: number | null; // Int
     recipientTeamName?: string | null; // String
@@ -1152,6 +1161,7 @@ export interface NexusGenObjects {
     finished?: boolean | null; // Boolean
     id: number; // Int!
     notif?: number | null; // Int
+    pnlStatic?: Array<number | null> | null; // [Float]
     recipientId?: number | null; // Int
     recipientTeamId?: number | null; // Int
     recipientTeamName?: string | null; // String
@@ -1338,6 +1348,7 @@ export interface NexusGenObjects {
     fullnameSender?: string | null; // String
     id: number; // Int!
     market?: string | null; // String
+    pnlStatic?: Array<number | null> | null; // [Float]
     price?: number | null; // Float
     recipientId?: number | null; // Int
     recipientTeamId?: number | null; // Int
@@ -1363,6 +1374,7 @@ export interface NexusGenObjects {
     amount?: number | null; // Int
     finished?: boolean | null; // Boolean
     id: number; // Int!
+    pnlStatic?: Array<number | null> | null; // [Float]
     transactionId?: number | null; // Int
   }
   SpotCorporateDeal: { // root type
@@ -1774,6 +1786,7 @@ export interface NexusGenFieldTypes {
     fwdRate: NexusGenRootTypes['FwdRateView'] | null; // FwdRateView
     fwdRateId: number | null; // Int
     id: number | null; // Int
+    pnlStatic: Array<number | null> | null; // [Float]
     recipient: NexusGenRootTypes['UserTeamDetails'] | null; // UserTeamDetails
     recipientId: number | null; // Int
     transaction: NexusGenRootTypes['FwdTransaction'] | null; // FwdTransaction
@@ -1827,6 +1840,7 @@ export interface NexusGenFieldTypes {
     finished: boolean | null; // Boolean
     forwardCorporateDeal: Array<NexusGenRootTypes['ForwardCorporateDeal'] | null> | null; // [ForwardCorporateDeal]
     id: number; // Int!
+    pnlStatic: Array<number | null> | null; // [Float]
     session: NexusGenRootTypes['Session'] | null; // Session
     sessionCurrency: NexusGenRootTypes['SessionCurrency'] | null; // SessionCurrency
     sessionCurrencyId: number | null; // Int
@@ -1952,6 +1966,7 @@ export interface NexusGenFieldTypes {
     loan: number | null; // Float
     market: string | null; // String
     marketType: number | null; // Int
+    pnlStatic: Array<number | null> | null; // [Float]
     recipient: NexusGenRootTypes['UserTeamDetails'] | null; // UserTeamDetails
     recipientId: number | null; // Int
     recipientTeamId: number | null; // Int
@@ -2279,11 +2294,15 @@ export interface NexusGenFieldTypes {
     askCount: number | null; // Float
     avgAsk: number | null; // Float
     avgBid: number | null; // Float
+    baseCurrencyId: number | null; // Int
     bidCount: number | null; // Float
     currency: NexusGenRootTypes['Currency'] | null; // Currency
     currencyId: number | null; // Int
+    defaultCurrencyId: number | null; // Int
     id: number; // Int!
     staticPnl: number | null; // Float
+    teamId: number | null; // Int
+    teamName: string | null; // String
     tenor: NexusGenRootTypes['Tenor'] | null; // Tenor
     tenorId: number | null; // Int
     userTeam: NexusGenRootTypes['UserTeamDetails'] | null; // UserTeamDetails
@@ -2340,6 +2359,7 @@ export interface NexusGenFieldTypes {
     id: number | null; // Int
     mmkTransactionDepositId: number | null; // Int
     mmkTransactionLoanId: number | null; // Int
+    pnlStatic: Array<number | null> | null; // [Float]
     spotTransactionId: number | null; // Int
     transactionId: number | null; // Int
     userTeamId: number | null; // Int
@@ -2812,6 +2832,7 @@ export interface NexusGenFieldTypes {
     finished: boolean | null; // Boolean
     id: number | null; // Int
     notify: number | null; // Int
+    pnlStatic: Array<number | null> | null; // [Float]
     recipient: NexusGenRootTypes['UserTeamDetails'] | null; // UserTeamDetails
     recipientId: number | null; // Int
     recipientTeamId: number | null; // Int
@@ -2858,6 +2879,7 @@ export interface NexusGenFieldTypes {
     finished: boolean | null; // Boolean
     id: number; // Int!
     notif: number | null; // Int
+    pnlStatic: Array<number | null> | null; // [Float]
     recipient: NexusGenRootTypes['UserTeamDetails']; // UserTeamDetails!
     recipientId: number | null; // Int
     recipientTeamId: number | null; // Int
@@ -2916,6 +2938,7 @@ export interface NexusGenFieldTypes {
     getSessionCurrency: NexusGenRootTypes['SpotLastSessionRate'][]; // [SpotLastSessionRate!]!
     getSessionRate: NexusGenRootTypes['SessionRate'][]; // [SessionRate!]!
     getTenors: NexusGenRootTypes['Tenor'][]; // [Tenor!]!
+    getUsersCrossRates: NexusGenRootTypes['SpotMarketRate'][]; // [SpotMarketRate!]!
     graphById: NexusGenRootTypes['GraphData'][]; // [GraphData!]!
     graphByIdFinal: NexusGenRootTypes['GraphData'][]; // [GraphData!]!
     graphByIdUpdate: NexusGenRootTypes['GraphData'][]; // [GraphData!]!
@@ -3214,6 +3237,7 @@ export interface NexusGenFieldTypes {
     id: number; // Int!
     market: string | null; // String
     marketType: number | null; // Int
+    pnlStatic: Array<number | null> | null; // [Float]
     price: number | null; // Float
     recipientId: number | null; // Int
     recipientTeamId: number | null; // Int
@@ -3241,6 +3265,7 @@ export interface NexusGenFieldTypes {
     dealWinner: NexusGenRootTypes['SpotCorporateDeal'] | null; // SpotCorporateDeal
     finished: boolean | null; // Boolean
     id: number; // Int!
+    pnlStatic: Array<number | null> | null; // [Float]
     transaction: NexusGenRootTypes['SpotTransaction']; // SpotTransaction!
     transactionId: number | null; // Int
   }
@@ -3724,6 +3749,7 @@ export interface NexusGenFieldTypeNames {
     fwdRate: 'FwdRateView'
     fwdRateId: 'Int'
     id: 'Int'
+    pnlStatic: 'Float'
     recipient: 'UserTeamDetails'
     recipientId: 'Int'
     transaction: 'FwdTransaction'
@@ -3777,6 +3803,7 @@ export interface NexusGenFieldTypeNames {
     finished: 'Boolean'
     forwardCorporateDeal: 'ForwardCorporateDeal'
     id: 'Int'
+    pnlStatic: 'Float'
     session: 'Session'
     sessionCurrency: 'SessionCurrency'
     sessionCurrencyId: 'Int'
@@ -3902,6 +3929,7 @@ export interface NexusGenFieldTypeNames {
     loan: 'Float'
     market: 'String'
     marketType: 'Int'
+    pnlStatic: 'Float'
     recipient: 'UserTeamDetails'
     recipientId: 'Int'
     recipientTeamId: 'Int'
@@ -4229,11 +4257,15 @@ export interface NexusGenFieldTypeNames {
     askCount: 'Float'
     avgAsk: 'Float'
     avgBid: 'Float'
+    baseCurrencyId: 'Int'
     bidCount: 'Float'
     currency: 'Currency'
     currencyId: 'Int'
+    defaultCurrencyId: 'Int'
     id: 'Int'
     staticPnl: 'Float'
+    teamId: 'Int'
+    teamName: 'String'
     tenor: 'Tenor'
     tenorId: 'Int'
     userTeam: 'UserTeamDetails'
@@ -4290,6 +4322,7 @@ export interface NexusGenFieldTypeNames {
     id: 'Int'
     mmkTransactionDepositId: 'Int'
     mmkTransactionLoanId: 'Int'
+    pnlStatic: 'Float'
     spotTransactionId: 'Int'
     transactionId: 'Int'
     userTeamId: 'Int'
@@ -4762,6 +4795,7 @@ export interface NexusGenFieldTypeNames {
     finished: 'Boolean'
     id: 'Int'
     notify: 'Int'
+    pnlStatic: 'Float'
     recipient: 'UserTeamDetails'
     recipientId: 'Int'
     recipientTeamId: 'Int'
@@ -4808,6 +4842,7 @@ export interface NexusGenFieldTypeNames {
     finished: 'Boolean'
     id: 'Int'
     notif: 'Int'
+    pnlStatic: 'Float'
     recipient: 'UserTeamDetails'
     recipientId: 'Int'
     recipientTeamId: 'Int'
@@ -4866,6 +4901,7 @@ export interface NexusGenFieldTypeNames {
     getSessionCurrency: 'SpotLastSessionRate'
     getSessionRate: 'SessionRate'
     getTenors: 'Tenor'
+    getUsersCrossRates: 'SpotMarketRate'
     graphById: 'GraphData'
     graphByIdFinal: 'GraphData'
     graphByIdUpdate: 'GraphData'
@@ -5164,6 +5200,7 @@ export interface NexusGenFieldTypeNames {
     id: 'Int'
     market: 'String'
     marketType: 'Int'
+    pnlStatic: 'Float'
     price: 'Float'
     recipientId: 'Int'
     recipientTeamId: 'Int'
@@ -5191,6 +5228,7 @@ export interface NexusGenFieldTypeNames {
     dealWinner: 'SpotCorporateDeal'
     finished: 'Boolean'
     id: 'Int'
+    pnlStatic: 'Float'
     transaction: 'SpotTransaction'
     transactionId: 'Int'
   }
@@ -5857,6 +5895,11 @@ export interface NexusGenArgTypes {
     }
     getSessionRate: { // args
       sessionId?: number | null; // Int
+    }
+    getUsersCrossRates: { // args
+      recipienTeamIdtId?: number | null; // Int
+      senderTeamId?: number | null; // Int
+      sessionCrossCurrency?: number | null; // Int
     }
     graphById: { // args
       gid: number; // Int!

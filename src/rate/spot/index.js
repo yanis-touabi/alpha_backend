@@ -551,7 +551,6 @@ const Query = extendType({
     // end change
 
     // begin change
-
     t.list.field('loadLastUserTeamPrivilege', {
       type: 'LastUserTeamPrivilege',
       args: {
@@ -566,7 +565,63 @@ const Query = extendType({
         return value
       },
     })
+    // end change
 
+    // begin change
+    t.nonNull.list.nonNull.field('getUsersCrossRates', {
+      type: 'SpotMarketRate',
+      args: {
+        sessionCrossCurrency: intArg(),
+        recipienTeamIdtId: intArg(),
+        senderTeamId: intArg(),
+      },
+      resolve: async (_, args, context) => {
+        const session = getSession(context)
+        sessionCurrency = await prisma.sessionCurrency.findUnique({
+          where: {
+            id: args.sessionCurrencyId,
+          },
+        })
+        if (sessionCurrency.baseCurrencyId !== defaultCurrencyId) {
+          sessionCurrency1 = await prisma.sessionCurrency.findUnique({
+            where: {
+              sessionId_currencyId_baseCurrencyId: {
+                sessionId: sessionCurrency.sessionId,
+                baseCurrencyId: session.defaultCurrencyId,
+                currencyId: sessionCurrency.currencyId,
+              },
+            },
+          })
+
+          sessionCurrency2 = await prisma.sessionCurrency.findUnique({
+            where: {
+              sessionId_currencyId_baseCurrencyId: {
+                sessionId: sessionCurrency.sessionId,
+                baseCurrencyId: session.defaultCurrencyId,
+                currencyId: sessionCurrency.baseCurrencyId,
+              },
+            },
+          })
+
+          const spotRate = await prisma.spotTeamMarketRate.findMany({
+            where: {
+              OR: [
+                { sessionCurrencyId: sessionCurrency1.id },
+                { sessionCurrencyId: sessionCurrency2.id },
+              ],
+              OR: [
+                { userTeamId: args.recipientTeamId },
+                { userTeamId: args.senderTeamId },
+              ],
+            },
+          })
+
+          return spotRate
+        } else {
+          return GraphQLError('something went wrong, try again later !')
+        }
+      },
+    })
     // end change
   },
 })
@@ -625,8 +680,8 @@ const updateCrossRate = async (context, sessionCurrency, data, user) => {
         crossValue = await context.prisma.spotRate.create({
           data: {
             sessionCurrencyId: crossSessionCurrency.id,
-            buy: spotCrossValue.buy / data.buy,
-            sell: spotCrossValue.sell / data.sell,
+            buy: spotCrossValue.buy / data.sell,
+            sell: spotCrossValue.sell / data.buy,
             userTeamId: user,
           },
         })
@@ -650,7 +705,6 @@ const updateCrossRate = async (context, sessionCurrency, data, user) => {
         })
       }
     } else {
-      console.log('rani hna')
       // find the sessionCurrencyId of the counter party cross
       sBaseCurrencyId = await context.prisma.sessionCurrency.findUnique({
         where: {
@@ -674,8 +728,8 @@ const updateCrossRate = async (context, sessionCurrency, data, user) => {
         crossValue = await context.prisma.spotRate.create({
           data: {
             sessionCurrencyId: crossSessionCurrency.id,
-            buy: data.buy / spotCrossValue.buy,
-            sell: data.sell / spotCrossValue.sell,
+            buy: data.buy / spotCrossValue.sell,
+            sell: data.sell / spotCrossValue.buy,
             userTeamId: user,
           },
         })

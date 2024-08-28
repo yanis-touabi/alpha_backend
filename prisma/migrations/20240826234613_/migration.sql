@@ -83,10 +83,8 @@ CREATE TABLE "Team" (
     "id" SERIAL NOT NULL,
     "name" TEXT NOT NULL,
     "sessionId" INTEGER NOT NULL,
-    "isLoggedIn" BOOLEAN NOT NULL DEFAULT false,
-    "login" BOOLEAN NOT NULL DEFAULT false,
-    "isBanned" BOOLEAN NOT NULL DEFAULT false,
-    "creationDate" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    "status" BOOLEAN NOT NULL DEFAULT true,
+    "created" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
 
     CONSTRAINT "Team_pkey" PRIMARY KEY ("id")
 );
@@ -96,6 +94,10 @@ CREATE TABLE "UserTeam" (
     "id" SERIAL NOT NULL,
     "userId" INTEGER NOT NULL,
     "teamId" INTEGER NOT NULL,
+    "isLoggedIn" BOOLEAN NOT NULL DEFAULT false,
+    "login" BOOLEAN NOT NULL DEFAULT false,
+    "isBanned" BOOLEAN NOT NULL DEFAULT false,
+    "creationDate" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
 
     CONSTRAINT "UserTeam_pkey" PRIMARY KEY ("id")
 );
@@ -108,6 +110,7 @@ CREATE TABLE "UserTeamPrivilege" (
     "canDirect" BOOLEAN NOT NULL DEFAULT false,
     "canNegotiate" BOOLEAN NOT NULL DEFAULT false,
     "canCorporate" BOOLEAN NOT NULL DEFAULT false,
+    "created" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
 
     CONSTRAINT "UserTeamPrivilege_pkey" PRIMARY KEY ("id")
 );
@@ -321,6 +324,7 @@ CREATE TABLE "DirectSpot" (
     "transactionId" INTEGER,
     "recipientId" INTEGER,
     "rateId" INTEGER,
+    "pnlStatic" DOUBLE PRECISION[],
 
     CONSTRAINT "DirectSpot_pkey" PRIMARY KEY ("id")
 );
@@ -336,6 +340,7 @@ CREATE TABLE "NegotiateSpot" (
     "recipientId" INTEGER,
     "senderId" INTEGER,
     "transactionId" INTEGER,
+    "pnlStatic" DOUBLE PRECISION[],
 
     CONSTRAINT "NegotiateSpot_pkey" PRIMARY KEY ("id")
 );
@@ -346,6 +351,7 @@ CREATE TABLE "SpotCorporate" (
     "amount" INTEGER NOT NULL,
     "finished" BOOLEAN NOT NULL DEFAULT false,
     "transactionId" INTEGER,
+    "pnlStatic" DOUBLE PRECISION[],
 
     CONSTRAINT "SpotCorporate_pkey" PRIMARY KEY ("id")
 );
@@ -377,6 +383,7 @@ CREATE TABLE "AdminSpotTransaction" (
     "price" DOUBLE PRECISION NOT NULL,
     "adminId" INTEGER NOT NULL,
     "userRateId" INTEGER,
+    "pnlStatic" DOUBLE PRECISION,
     "time" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
 
     CONSTRAINT "AdminSpotTransaction_pkey" PRIMARY KEY ("id")
@@ -453,7 +460,7 @@ CREATE TABLE "NegotiateMmk" (
     "amount" DOUBLE PRECISION NOT NULL,
     "loan" DOUBLE PRECISION NOT NULL DEFAULT 0,
     "deposit" DOUBLE PRECISION NOT NULL DEFAULT 0,
-    "notify" INTEGER,
+    "notify" INTEGER DEFAULT 0,
     "finished" BOOLEAN NOT NULL DEFAULT false,
     "recipientId" INTEGER,
     "senderId" INTEGER,
@@ -556,6 +563,7 @@ CREATE TABLE "DirectForward" (
     "transactionId" INTEGER NOT NULL,
     "fwdRateId" INTEGER NOT NULL,
     "recipientId" INTEGER NOT NULL,
+    "pnlStatic" DOUBLE PRECISION[],
 
     CONSTRAINT "DirectForward_pkey" PRIMARY KEY ("id")
 );
@@ -577,6 +585,7 @@ CREATE TABLE "NegotiateForward" (
     "senderId" INTEGER NOT NULL,
     "transactionId" INTEGER NOT NULL,
     "tenorId" INTEGER NOT NULL,
+    "pnlStatic" DOUBLE PRECISION[],
 
     CONSTRAINT "NegotiateForward_pkey" PRIMARY KEY ("id")
 );
@@ -590,6 +599,7 @@ CREATE TABLE "ForwardCorporate" (
     "sessionId" INTEGER NOT NULL,
     "sessionCurrencyId" INTEGER NOT NULL,
     "transactionId" INTEGER NOT NULL,
+    "pnlStatic" DOUBLE PRECISION[],
 
     CONSTRAINT "ForwardCorporate_pkey" PRIMARY KEY ("id")
 );
@@ -614,6 +624,7 @@ CREATE TABLE "Hedged" (
     "userTeamId" INTEGER NOT NULL,
     "transactionId" INTEGER NOT NULL,
     "spotTransactionId" INTEGER,
+    "pnlStatic" DOUBLE PRECISION[],
     "date" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
 
     CONSTRAINT "Hedged_pkey" PRIMARY KEY ("id")
@@ -696,7 +707,13 @@ CREATE UNIQUE INDEX "Session_name_key" ON "Session"("name");
 CREATE UNIQUE INDEX "MarketSession_sessionId_marketId_key" ON "MarketSession"("sessionId", "marketId");
 
 -- CreateIndex
+CREATE UNIQUE INDEX "Team_name_sessionId_key" ON "Team"("name", "sessionId");
+
+-- CreateIndex
 CREATE UNIQUE INDEX "UserTeam_userId_teamId_key" ON "UserTeam"("userId", "teamId");
+
+-- CreateIndex
+CREATE UNIQUE INDEX "UserTeamPrivilege_marketId_userTeamId_key" ON "UserTeamPrivilege"("marketId", "userTeamId");
 
 -- CreateIndex
 CREATE UNIQUE INDEX "SpotUserScore_userTeamId_sessionCurrencyId_key" ON "SpotUserScore"("userTeamId", "sessionCurrencyId");
@@ -786,7 +803,7 @@ ALTER TABLE "UserTeam" ADD CONSTRAINT "UserTeam_teamId_fkey" FOREIGN KEY ("teamI
 ALTER TABLE "UserTeamPrivilege" ADD CONSTRAINT "UserTeamPrivilege_marketId_fkey" FOREIGN KEY ("marketId") REFERENCES "Market"("id") ON DELETE RESTRICT ON UPDATE CASCADE;
 
 -- AddForeignKey
-ALTER TABLE "UserTeamPrivilege" ADD CONSTRAINT "UserTeamPrivilege_userTeamId_fkey" FOREIGN KEY ("userTeamId") REFERENCES "UserTeam"("id") ON DELETE RESTRICT ON UPDATE CASCADE;
+ALTER TABLE "UserTeamPrivilege" ADD CONSTRAINT "UserTeamPrivilege_userTeamId_fkey" FOREIGN KEY ("userTeamId") REFERENCES "UserTeam"("id") ON DELETE CASCADE ON UPDATE CASCADE;
 
 -- AddForeignKey
 ALTER TABLE "SpotUserScore" ADD CONSTRAINT "SpotUserScore_userTeamId_fkey" FOREIGN KEY ("userTeamId") REFERENCES "UserTeam"("id") ON DELETE SET NULL ON UPDATE CASCADE;

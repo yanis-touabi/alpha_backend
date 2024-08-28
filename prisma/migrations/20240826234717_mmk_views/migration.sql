@@ -738,7 +738,10 @@ SELECT
     mp."tenorId",
     SUM(mp.position) AS "position",
     AVG(mp."avgLoan") AS "avgLoan",
-    AVG(mp."avgDeposit") AS "avgDeposit"
+    AVG(mp."avgDeposit") AS "avgDeposit",
+    AVG(mp."realStaticPnl") AS "realStaticPnl",
+    AVG(mp."realDynamicPnl") AS "realDynamicPnl",
+    AVG(mp."realPosition") As "realPosition"
 FROM 
     "MmkPosition" mp
 GROUP BY 

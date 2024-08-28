@@ -28,3 +28,12 @@ yarn-error.log*
 
 # temp
 temp
+
+# exclude unusable migrations
+prisma/migrations1
+prisma/migrations2
+prisma/migrations3
+prisma/migrations4
+prisma/migrations5
+prisma/migrations6
+prisma/migrations7

@@ -350,6 +350,25 @@ const NegotiateMmkMutation = extendType({
           tenorId: MmkBlotter.tenorId,
           market: 0.7,
         })
+
+        let mmkPositionByTeam = await context.prisma.mmkPositionByTeam.findMany(
+          {
+            where: {
+              currencyId: MmkBlotter.currencyId,
+              tenorId: MmkBlotter.tenorId,
+              sessionId: MmkBlotter.sessionId,
+              OR: [
+                { teamId: MmkBlotter.recipientTeamId },
+                { teamId: MmkBlotter.senderTeamId },
+              ],
+            },
+          },
+        )
+
+        await context.pubsub.publish('MMK_POSITION', {
+          data: mmkPositionByTeam,
+        })
+
         return MmkBlotter
       },
     })

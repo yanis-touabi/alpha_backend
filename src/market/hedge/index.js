@@ -177,20 +177,21 @@ const HedgedMutation = extendType({
         // get the fairValue
         const fairValue = await context.prisma.fairValue.findFirst({
           where: {
-            currencyId: blotter.currencyId,
+            sessionCurrencyId: blotter.sessionCurrencyId,
             sessionId: blotter.sessionId,
           },
         })
+
         if (!fairValue) {
           return new GraphQLError('you cant do this transaction')
         }
         // initializa the value
         let value = {
           transactionId: args.transactionId,
+          pnlStatic: [],
         }
 
         let item = args.data
-
         let type = args.type
 
         if (blotter.action == args.type) {
@@ -220,7 +221,7 @@ const HedgedMutation = extendType({
           const sessionRate =
             await context.prisma.spotLastSessionRate.findFirst({
               where: {
-                currencyId: blotter.currencyId,
+                sessionCurrencyId: blotter.sessionCurrencyId,
                 sessionId: blotter.sessionId,
               },
             })
@@ -295,18 +296,13 @@ const HedgedMutation = extendType({
           item.isSpot &&
           HedgedRecipient?.spotTransactionId !== newHedged?.spotTransactionId
         ) {
-          const spotBlotter = await context.prisma.spotBlotter.findUnique({
+          let spotBlotter = await context.prisma.spotBlotter.findUnique({
             where: {
               id: spotTransaction.id,
             },
           })
 
-          context.pubsub.publish('SPOT_BLOTTER', {
-            data: spotBlotter,
-            senderId: spotBlotter.senderId,
-          })
-
-          await updateSpotScore({
+          let pnl = await updateSpotScore({
             prisma: context.prisma,
             usersId: [
               {
@@ -318,11 +314,36 @@ const HedgedMutation = extendType({
                 type: spotBlotter.action,
               },
             ],
+            recipientId: spotBlotter.recipientId,
+            senderId: spotBlotter.senderId,
             price: spotBlotter.action ? spotBlotter.sell : spotBlotter.buy,
             amount: spotBlotter.amount,
             sessionCurrencyId: spotBlotter.sessionCurrencyId,
             defaultCurrencyId: session.defaultCurrencyId,
             market: 1,
+          })
+
+          await context.prisma.hedged.update({
+            where: {
+              userTeamId_transactionId: {
+                transactionId: value.transactionId,
+                userTeamId: value.userTeamId,
+              },
+            },
+            data: {
+              pnlStatic: pnl,
+            },
+          })
+
+          spotBlotter = await context.prisma.spotBlotter.findUnique({
+            where: {
+              id: spotTransaction.id,
+            },
+          })
+
+          context.pubsub.publish('SPOT_BLOTTER', {
+            data: spotBlotter,
+            senderId: spotBlotter.senderId,
           })
         }
 
@@ -459,7 +480,7 @@ const HedgedMutation = extendType({
           // get the fairValue
           const fairValue = await context.prisma.fairValue.findFirst({
             where: {
-              currencyId: blotter.currencyId,
+              sessionCurrencyId: blotter.sessionCurrencyId,
               sessionId: blotter.sessionId,
             },
           })
@@ -468,6 +489,7 @@ const HedgedMutation = extendType({
           }
           let value = {
             transactionId: transactionId,
+            pnlStatic: [],
           }
 
           if (blotter.action == type) {
@@ -490,7 +512,7 @@ const HedgedMutation = extendType({
             const sessionRate =
               await context.prisma.spotLastSessionRate.findFirst({
                 where: {
-                  currencyId: blotter.currencyId,
+                  sessionCurrencyId: blotter.sessionCurrencyId,
                   sessionId: blotter.sessionId,
                 },
               })
@@ -561,12 +583,12 @@ const HedgedMutation = extendType({
             isSpot &&
             HedgedRecipient?.spotTransactionId !== newHedged?.spotTransactionId
           ) {
-            const spotBlotter = await context.prisma.spotBlotter.findUnique({
+            let spotBlotter = await context.prisma.spotBlotter.findUnique({
               where: {
                 id: spotTransaction?.id,
               },
             })
-            await updateSpotScore({
+            let pnl = await updateSpotScore({
               prisma: context.prisma,
               usersId: [
                 {
@@ -578,11 +600,35 @@ const HedgedMutation = extendType({
                   type: spotBlotter.action,
                 },
               ],
+              recipientId: spotBlotter.recipientId,
+              senderId: spotBlotter.senderId,
               price: spotBlotter.action ? spotBlotter.sell : spotBlotter.buy,
               amount: spotBlotter.amount,
               sessionCurrencyId: spotBlotter.sessionCurrencyId,
               defaultCurrencyId: session.defaultCurrencyId,
               market: 1,
+            })
+            await context.prisma.hedged.update({
+              where: {
+                userTeamId_transactionId: {
+                  transactionId: value.transactionId,
+                  userTeamId: value.userTeamId,
+                },
+              },
+              data: {
+                pnlStatic: pnl,
+              },
+            })
+
+            spotBlotter = await context.prisma.spotBlotter.findUnique({
+              where: {
+                id: spotTransaction.id,
+              },
+            })
+
+            context.pubsub.publish('SPOT_BLOTTER', {
+              data: spotBlotter,
+              senderId: spotBlotter.senderId,
             })
           }
           if (

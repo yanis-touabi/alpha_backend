@@ -177,6 +177,7 @@ const CorporateMutation = extendType({
               transactionId: transaction.id,
               sessionId: args.sessionId,
               sessionCurrencyId: args.sessionCurrencyId,
+              pnlStatic: [],
             },
           })
 
@@ -201,7 +202,7 @@ const CorporateMutation = extendType({
             data: { finished: true },
           })
 
-          const blotter = await prisma.fwdBlotter.findUnique({
+          let blotter = await prisma.fwdBlotter.findUnique({
             where: {
               id: createdForwardCorporate.transactionId,
             },
@@ -216,7 +217,7 @@ const CorporateMutation = extendType({
           })
 
           if (blotter) {
-            await updateFwdScore({
+            let pnl = await updateFwdScore({
               prisma: context.prisma,
               usersId: [
                 {
@@ -224,6 +225,8 @@ const CorporateMutation = extendType({
                   type: blotter.action,
                 },
               ],
+              recipientId: blotter.recipientId,
+              senderId: blotter.senderId,
               price: blotter.action ? blotter.bid : blotter.ask,
               amount: blotter.amount,
               sessionCurrencyId: blotter.sessionCurrencyId,
@@ -231,14 +234,44 @@ const CorporateMutation = extendType({
               tenorId: blotter.tenorId,
               market: 1,
             })
+
+            await context.prisma.forwardCorporate.update({
+              where: {
+                id: createdForwardCorporate.id,
+              },
+              data: {
+                pnlStatic: pnl,
+              },
+            })
+
+            blotter = await context.prisma.fwdBlotter.findUnique({
+              where: {
+                id: createdForwardCorporate.transactionId,
+              },
+            })
+
+            let fwdPositionByTeam =
+              await context.prisma.fwdPositionByTeam.findMany({
+                where: {
+                  sessionCurrencyId: blotter.sessionCurrencyId,
+                  tenorId: blotter.tenorId,
+                  sessionId: blotter.sessionId,
+                  OR: [
+                    { teamId: blotter.recipientTeamId },
+                    { teamId: blotter.senderTeamId },
+                  ],
+                },
+              })
+
+            await context.pubsub.publish('FWD_POSITION', {
+              data: fwdPositionByTeam,
+            })
+
             context.pubsub.publish('FWD_BLOTTER', {
               data: blotter,
               senderId: blotter.recipientId,
             })
-            context.pubsub.publish('FWD_BLOTTER', {
-              data: blotter,
-              marketId: 2,
-            })
+
             context.pubsub.publish('ADMIN_BLOTTER', {
               data: blotter,
               marketId: 2,

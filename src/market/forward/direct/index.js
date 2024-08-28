@@ -180,28 +180,18 @@ const fwdMutation = extendType({
             fwdRateId: args.fwdRateId,
             recipientId: recipientId,
             transactionId: transaction.id,
+            pnlStatic: [],
           },
         })
 
         // get the details about the transaction from the fwdBlotter view
-        const fwdBlotter = await context.prisma.fwdBlotter.findUnique({
+        let fwdBlotter = await context.prisma.fwdBlotter.findUnique({
           where: {
             id: createdDirectForward.transactionId,
           },
         })
 
-        // send subscription
-        context.pubsub.publish('FWD_BLOTTER', {
-          data: fwdBlotter,
-          senderId: fwdBlotter.senderId,
-        })
-
-        context.pubsub.publish('ADMIN_BLOTTER', {
-          data: fwdBlotter,
-          marketId: 2,
-        })
-
-        await updateFwdScore({
+        let pnl = await updateFwdScore({
           prisma: context.prisma,
           usersId: [
             {
@@ -213,12 +203,58 @@ const fwdMutation = extendType({
               type: fwdBlotter.action,
             },
           ],
+          recipientId: fwdBlotter.recipientId,
+          senderId: fwdBlotter.senderId,
           price: fwdBlotter.action ? fwdBlotter.bid : fwdBlotter.ask,
           amount: fwdBlotter.amount,
           sessionCurrencyId: fwdBlotter.sessionCurrencyId,
           defaultCurrencyId: session.defaultCurrencyId,
           tenorId: fwdBlotter.tenorId,
           market: 0.5,
+        })
+
+        await context.prisma.directForward.update({
+          where: {
+            id: createdDirectForward.id,
+          },
+          data: {
+            pnlStatic: pnl,
+          },
+        })
+
+        fwdBlotter = await context.prisma.fwdBlotter.findUnique({
+          where: {
+            id: createdDirectForward.transactionId,
+          },
+        })
+
+        let fwdPositionByTeam = await context.prisma.fwdPositionByTeam.findMany(
+          {
+            where: {
+              sessionCurrencyId: fwdBlotter.sessionCurrencyId,
+              tenorId: fwdBlotter.tenorId,
+              sessionId: fwdBlotter.sessionId,
+              OR: [
+                { teamId: fwdBlotter.recipientTeamId },
+                { teamId: fwdBlotter.senderTeamId },
+              ],
+            },
+          },
+        )
+
+        await context.pubsub.publish('FWD_POSITION', {
+          data: fwdPositionByTeam,
+        })
+
+        // send subscription
+        context.pubsub.publish('FWD_BLOTTER', {
+          data: fwdBlotter,
+          senderId: fwdBlotter.senderId,
+        })
+
+        context.pubsub.publish('ADMIN_BLOTTER', {
+          data: fwdBlotter,
+          marketId: 2,
         })
 
         return fwdBlotter

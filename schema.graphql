@@ -198,6 +198,7 @@ type DirectForward {
   fwdRate: FwdRateView
   fwdRateId: Int
   id: Int
+  pnlStatic: [Float]
   recipient: UserTeamDetails
   recipientId: Int
   transaction: FwdTransaction
@@ -256,6 +257,7 @@ type ForwardCorporate {
   finished: Boolean
   forwardCorporateDeal: [ForwardCorporateDeal]
   id: Int!
+  pnlStatic: [Float]
   session: Session
   sessionCurrency: SessionCurrency
   sessionCurrencyId: Int
@@ -386,6 +388,7 @@ type FwdBlotter {
   loan: Float
   market: String
   marketType: Int
+  pnlStatic: [Float]
   recipient: UserTeamDetails
   recipientId: Int
   recipientTeamId: Int
@@ -730,11 +733,15 @@ type FwdUserScoreView {
   askCount: Float
   avgAsk: Float
   avgBid: Float
+  baseCurrencyId: Int
   bidCount: Float
   currency: Currency
   currencyId: Int
+  defaultCurrencyId: Int
   id: Int!
   staticPnl: Float
+  teamId: Int
+  teamName: String
   tenor: Tenor
   tenorId: Int
   userTeam: UserTeamDetails
@@ -812,6 +819,7 @@ type Hedged {
   id: Int
   mmkTransactionDepositId: Int
   mmkTransactionLoanId: Int
+  pnlStatic: [Float]
   spotTransactionId: Int
   transactionId: Int
   userTeamId: Int
@@ -1337,6 +1345,7 @@ type NegotiateForward {
   finished: Boolean
   id: Int
   notify: Int
+  pnlStatic: [Float]
   recipient: UserTeamDetails
   recipientId: Int
   recipientTeamId: Int
@@ -1385,6 +1394,7 @@ type NegotiateSpot {
   finished: Boolean
   id: Int!
   notif: Int
+  pnlStatic: [Float]
   recipient: UserTeamDetails!
   recipientId: Int
   recipientTeamId: Int
@@ -1453,6 +1463,7 @@ type Query {
   getSessionCurrency(sessionId: Int!): [SpotLastSessionRate!]!
   getSessionRate(sessionId: Int): [SessionRate!]!
   getTenors: [Tenor!]!
+  getUsersCrossRates(recipienTeamIdtId: Int, senderTeamId: Int, sessionCrossCurrency: Int): [SpotMarketRate!]!
   graphById(gid: Int!, id: Int!): [GraphData!]!
   graphByIdFinal(gid: Int!, id: Int!, sid: Int!): [GraphData!]!
   graphByIdUpdate(gid: Int!, id: Int!, skip: Int!, take: Int!): [GraphData!]!
@@ -1829,6 +1840,7 @@ type SpotBlotter {
   id: Int!
   market: String
   marketType: Int
+  pnlStatic: [Float]
   price: Float
   recipientId: Int
   recipientTeamId: Int
@@ -1863,6 +1875,7 @@ type SpotCorporate {
   dealWinner: SpotCorporateDeal
   finished: Boolean
   id: Int!
+  pnlStatic: [Float]
   transaction: SpotTransaction!
   transactionId: Int
 }
