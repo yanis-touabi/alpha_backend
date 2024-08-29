@@ -720,6 +720,10 @@ const Mutation = extendType({
           await context.prisma.userTeamPrivilege.createMany({
             data: userPrivileges,
           })
+
+          context.pubsub.publish('SIGN_IN_USER_TEAM', {
+            data: userTeam,
+          })
         } else {
           return new GraphQLError(
             'you already have a team in this session, please choose another session',

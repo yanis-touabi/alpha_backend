@@ -188,7 +188,6 @@ const HedgedMutation = extendType({
         // initializa the value
         let value = {
           transactionId: args.transactionId,
-          pnlStatic: [],
         }
 
         let item = args.data
@@ -279,6 +278,8 @@ const HedgedMutation = extendType({
           }
         }
 
+        let value_for_creation = { ...value, pnlStatic: [] }
+
         // insert new field into hedged table
         const newHedged = await context.prisma.hedged.upsert({
           where: {
@@ -288,7 +289,7 @@ const HedgedMutation = extendType({
             },
           },
           update: { ...value },
-          create: { ...value },
+          create: { ...value_for_creation },
         })
 
         // manage subscriptions
@@ -489,7 +490,6 @@ const HedgedMutation = extendType({
           }
           let value = {
             transactionId: transactionId,
-            pnlStatic: [],
           }
 
           if (blotter.action == type) {
@@ -564,6 +564,8 @@ const HedgedMutation = extendType({
             value.mmkTransactionLoanId = mmkLoanTransaction.id
           }
 
+          let value_for_creation = { ...value, pnlStatic: [] }
+
           // insert new field into hedged table
           const newHedged = await context.prisma.hedged.upsert({
             where: {
@@ -573,7 +575,7 @@ const HedgedMutation = extendType({
               },
             },
             update: { ...value },
-            create: { ...value },
+            create: { ...value_for_creation },
           })
 
           newHedgedRecords.push(newHedged)
@@ -643,7 +645,6 @@ const HedgedMutation = extendType({
                   market: 'HEDGED_DEPOSIT',
                 },
               })
-            mmkBlotters.push(mmkBlotterDeposit)
             await updateMmkScore({
               prisma: context.prisma,
               usersId: [
@@ -664,6 +665,7 @@ const HedgedMutation = extendType({
               tenorId: mmkBlotterDeposit.tenorId,
               market: 1,
             })
+            mmkBlotters.push(mmkBlotterDeposit)
           }
           if (
             isLoan &&

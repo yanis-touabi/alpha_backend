@@ -909,6 +909,7 @@ const SpotRank = objectType({
     t.float('staticPnl')
     t.float('dynamicPnl')
     t.float('position')
+    t.int('teamId')
   },
 })
 

@@ -859,6 +859,7 @@ CREATE VIEW "FwdUserScoreView" AS
         sc."currencyId",
         a."userTeamId",
         utd."teamId",
+        s.id AS "sessionId",
         utd."name" AS "teamName",
         sc."baseCurrencyId",
         s."defaultCurrencyId"
@@ -879,6 +880,7 @@ SELECT
     sc."currencyId",
     sus."userTeamId",
     utd."teamId",
+    s.id AS "sessionId",
     utd."name" AS "teamName",
     sc."baseCurrencyId",
     s."defaultCurrencyId"
@@ -991,7 +993,6 @@ CREATE OR REPLACE VIEW public."FwdPosition" AS  SELECT row_number() OVER () AS i
              JOIN "UserTeamDetails" ON (("FwdUserScore"."userTeamId" = "UserTeamDetails".id)))
 		  	 JOIN "Session" s ON (s.id="UserTeamDetails"."sessionId")
 		  	 JOIN "SessionCurrencyView" sc ON ("FwdUserScore"."sessionCurrencyId" = sc."id" AND (sc."sessionId"=s.id))) b ON (((a."usId" = b."usId") AND (a."sessionCurrencyId" = b."sessionCurrencyId") AND (a."tenorId" = b."tenorId"))));
-
 -- begin change
 
 CREATE OR REPLACE VIEW public."FwdPositionByTeam" AS 
@@ -1026,6 +1027,7 @@ GROUP BY
 
 -- end change
 
+-- rank by userTeam id
 CREATE OR REPLACE VIEW public."FwdRank" AS  SELECT row_number() OVER (PARTITION BY a."sessionId" ORDER BY (b."staticPnl" + a."dynamicPnl") DESC) AS rank,
     a."usId" AS "userTeamId",
     a."dynamicPnl",
@@ -1043,6 +1045,24 @@ CREATE OR REPLACE VIEW public."FwdRank" AS  SELECT row_number() OVER (PARTITION 
            FROM ("FwdUserScoreView"
              JOIN "UserTeamDetails" ON (("FwdUserScoreView"."userTeamId" = "UserTeamDetails".id)))
           GROUP BY "FwdUserScoreView"."userTeamId", "UserTeamDetails"."sessionId") b ON ((a."usId" = b."usId")));
+
+-- rank by team id
+CREATE OR REPLACE VIEW public."FwdTeamRank" AS  SELECT row_number() OVER (PARTITION BY a."sessionId" ORDER BY (b."staticPnl" + a."dynamicPnl") DESC) AS rank,
+    a."teamId" AS "teamId",
+    a."dynamicPnl",
+    b."staticPnl",
+    a."sessionId",
+    (b."staticPnl" + a."dynamicPnl") AS "position"
+   FROM ( SELECT "FwdDynamicRate"."teamId",
+            sum("FwdDynamicRate"."dynamicPnl") AS "dynamicPnl",
+            "FwdDynamicRate"."sessionId"
+           FROM "FwdDynamicRate"
+          GROUP BY "FwdDynamicRate"."teamId", "FwdDynamicRate"."sessionId") a
+     JOIN ( SELECT "FwdUserScoreView"."teamId" AS "teamId",
+            sum("FwdUserScoreView"."staticPnl") AS "staticPnl",
+            "FwdUserScoreView"."sessionId"
+           FROM "FwdUserScoreView"
+        GROUP BY "FwdUserScoreView"."teamId", "FwdUserScoreView"."sessionId") b ON ((a."teamId" = b."teamId"));
 
 CREATE OR REPLACE VIEW public."FwdRealBestMarket" AS  SELECT m.id,
     m.bid,

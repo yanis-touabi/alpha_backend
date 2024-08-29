@@ -312,6 +312,7 @@ export interface NexusGenObjects {
   }
   FairValue: { // root type
     ask?: number | null; // Float
+    baseCurrencyId: number; // Int!
     bid?: number | null; // Float
     buy?: number | null; // Float
     currencyId: number; // Int!
@@ -627,6 +628,7 @@ export interface NexusGenObjects {
     rank: number; // Int!
     sessionId?: number | null; // Int
     staticPnl?: number | null; // Float
+    teamId?: number | null; // Int
     userTeamId?: number | null; // Int
   }
   FwdRate: { // root type
@@ -1018,6 +1020,7 @@ export interface NexusGenObjects {
     rank: number; // Int!
     sessionId?: number | null; // Int
     staticPnl?: number | null; // Float
+    teamId?: number | null; // Int
     userTeamId?: number | null; // Int
   }
   MmkRate: { // root type
@@ -1455,6 +1458,7 @@ export interface NexusGenObjects {
     rank: number; // Int!
     sessionId?: number | null; // Int
     staticPnl?: number | null; // Float
+    teamId?: number | null; // Int
     userTeamId?: number | null; // Int
   }
   SpotRate: { // root type
@@ -1812,6 +1816,7 @@ export interface NexusGenFieldTypes {
   }
   FairValue: { // field return type
     ask: number | null; // Float
+    baseCurrencyId: number; // Int!
     bid: number | null; // Float
     buy: number | null; // Float
     currencyId: number; // Int!
@@ -2169,6 +2174,7 @@ export interface NexusGenFieldTypes {
     session: NexusGenRootTypes['Session'] | null; // Session
     sessionId: number | null; // Int
     staticPnl: number | null; // Float
+    teamId: number | null; // Int
     userTeam: NexusGenRootTypes['UserTeamDetails'] | null; // UserTeamDetails
     userTeamId: number | null; // Int
   }
@@ -2634,6 +2640,7 @@ export interface NexusGenFieldTypes {
     session: NexusGenRootTypes['Session'] | null; // Session
     sessionId: number | null; // Int
     staticPnl: number | null; // Float
+    teamId: number | null; // Int
     userTeam: NexusGenRootTypes['UserTeamDetails'] | null; // UserTeamDetails
     userTeamId: number | null; // Int
   }
@@ -2956,6 +2963,7 @@ export interface NexusGenFieldTypes {
     loadFwdMarketRateBySession: NexusGenRootTypes['FwdMarketRate'][]; // [FwdMarketRate!]!
     loadFwdSessionCorporate: Array<NexusGenRootTypes['FwdBlotter'] | null> | null; // [FwdBlotter]
     loadFwdTeamMarketRate: NexusGenRootTypes['FwdMarketRate'][]; // [FwdMarketRate!]!
+    loadFwdTeamRank: number | null; // Int
     loadFwdTeamRate: NexusGenRootTypes['FwdMarketRate'][]; // [FwdMarketRate!]!
     loadFwdTeamRateById: NexusGenRootTypes['FwdMarketRate'][]; // [FwdMarketRate!]!
     loadFwdUserCorporate: Array<NexusGenRootTypes['FwdBlotter'] | null> | null; // [FwdBlotter]
@@ -2977,6 +2985,7 @@ export interface NexusGenFieldTypes {
     loadMmkTeamBestMarket: NexusGenRootTypes['MmkBestMarketRate'][]; // [MmkBestMarketRate!]!
     loadMmkTeamCorporate: Array<NexusGenRootTypes['MmkBlotter'] | null> | null; // [MmkBlotter]
     loadMmkTeamMarketRate: NexusGenRootTypes['MmkMarketRate'][]; // [MmkMarketRate!]!
+    loadMmkTeamRank: number | null; // Int
     loadMmkTeamRate: NexusGenRootTypes['MmkMarketRate'][]; // [MmkMarketRate!]!
     loadMmkTeamRateById: NexusGenRootTypes['MmkMarketRate'][]; // [MmkMarketRate!]!
     loadMmkUserDirect: Array<NexusGenRootTypes['MmkBlotter'] | null> | null; // [MmkBlotter]
@@ -3000,6 +3009,7 @@ export interface NexusGenFieldTypes {
     loadSpotTeamBestMarket: Array<NexusGenRootTypes['SpotBestMarketRate'] | null> | null; // [SpotBestMarketRate]
     loadSpotTeamMarketRate: NexusGenRootTypes['SpotMarketRate'][]; // [SpotMarketRate!]!
     loadSpotTeamMarketRateBySession: NexusGenRootTypes['SpotMarketRate'][]; // [SpotMarketRate!]!
+    loadSpotTeamRank: number | null; // Int
     loadSpotTeamRate: NexusGenRootTypes['SpotMarketRate'][]; // [SpotMarketRate!]!
     loadSpotTeamRateById: NexusGenRootTypes['SpotMarketRate'][]; // [SpotMarketRate!]!
     loadSpotUserCorporate: NexusGenRootTypes['SpotBlotter'][]; // [SpotBlotter!]!
@@ -3360,6 +3370,7 @@ export interface NexusGenFieldTypes {
     rank: number; // Int!
     sessionId: number | null; // Int
     staticPnl: number | null; // Float
+    teamId: number | null; // Int
     userTeamId: number | null; // Int
   }
   SpotRate: { // field return type
@@ -3490,6 +3501,7 @@ export interface NexusGenFieldTypes {
     subscribeSessionFwdRate: NexusGenRootTypes['SessionFwdRate'][]; // [SessionFwdRate!]!
     subscribeSessionMmkRate: Array<NexusGenRootTypes['SessionMmkRate'] | null> | null; // [SessionMmkRate]
     subscribeSessionRate: NexusGenRootTypes['SessionRate'] | null; // SessionRate
+    subscribeSignInUserTeam: NexusGenRootTypes['UserTeam'] | null; // UserTeam
     subscribeSpotBestMatketRate: Array<NexusGenRootTypes['SpotBestMarketRate'] | null>; // [SpotBestMarketRate]!
     subscribeSpotBlotter: NexusGenRootTypes['SpotBlotter'] | null; // SpotBlotter
     subscribeSpotCorporate: NexusGenRootTypes['SpotBestDealers'] | null; // SpotBestDealers
@@ -3775,6 +3787,7 @@ export interface NexusGenFieldTypeNames {
   }
   FairValue: { // field return type name
     ask: 'Float'
+    baseCurrencyId: 'Int'
     bid: 'Float'
     buy: 'Float'
     currencyId: 'Int'
@@ -4132,6 +4145,7 @@ export interface NexusGenFieldTypeNames {
     session: 'Session'
     sessionId: 'Int'
     staticPnl: 'Float'
+    teamId: 'Int'
     userTeam: 'UserTeamDetails'
     userTeamId: 'Int'
   }
@@ -4597,6 +4611,7 @@ export interface NexusGenFieldTypeNames {
     session: 'Session'
     sessionId: 'Int'
     staticPnl: 'Float'
+    teamId: 'Int'
     userTeam: 'UserTeamDetails'
     userTeamId: 'Int'
   }
@@ -4919,6 +4934,7 @@ export interface NexusGenFieldTypeNames {
     loadFwdMarketRateBySession: 'FwdMarketRate'
     loadFwdSessionCorporate: 'FwdBlotter'
     loadFwdTeamMarketRate: 'FwdMarketRate'
+    loadFwdTeamRank: 'Int'
     loadFwdTeamRate: 'FwdMarketRate'
     loadFwdTeamRateById: 'FwdMarketRate'
     loadFwdUserCorporate: 'FwdBlotter'
@@ -4940,6 +4956,7 @@ export interface NexusGenFieldTypeNames {
     loadMmkTeamBestMarket: 'MmkBestMarketRate'
     loadMmkTeamCorporate: 'MmkBlotter'
     loadMmkTeamMarketRate: 'MmkMarketRate'
+    loadMmkTeamRank: 'Int'
     loadMmkTeamRate: 'MmkMarketRate'
     loadMmkTeamRateById: 'MmkMarketRate'
     loadMmkUserDirect: 'MmkBlotter'
@@ -4963,6 +4980,7 @@ export interface NexusGenFieldTypeNames {
     loadSpotTeamBestMarket: 'SpotBestMarketRate'
     loadSpotTeamMarketRate: 'SpotMarketRate'
     loadSpotTeamMarketRateBySession: 'SpotMarketRate'
+    loadSpotTeamRank: 'Int'
     loadSpotTeamRate: 'SpotMarketRate'
     loadSpotTeamRateById: 'SpotMarketRate'
     loadSpotUserCorporate: 'SpotBlotter'
@@ -5323,6 +5341,7 @@ export interface NexusGenFieldTypeNames {
     rank: 'Int'
     sessionId: 'Int'
     staticPnl: 'Float'
+    teamId: 'Int'
     userTeamId: 'Int'
   }
   SpotRate: { // field return type name
@@ -5453,6 +5472,7 @@ export interface NexusGenFieldTypeNames {
     subscribeSessionFwdRate: 'SessionFwdRate'
     subscribeSessionMmkRate: 'SessionMmkRate'
     subscribeSessionRate: 'SessionRate'
+    subscribeSignInUserTeam: 'UserTeam'
     subscribeSpotBestMatketRate: 'SpotBestMarketRate'
     subscribeSpotBlotter: 'SpotBlotter'
     subscribeSpotCorporate: 'SpotBestDealers'

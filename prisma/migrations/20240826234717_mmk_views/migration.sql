@@ -751,6 +751,7 @@ GROUP BY
     mp."name",
     mp."currencyId";
 
+-- rank by userTeam id
 CREATE OR REPLACE VIEW public."MmkRank" AS  SELECT row_number() OVER (PARTITION BY a."sessionId" ORDER BY (b."staticPnl" + a."dynamicPnl") DESC) AS rank,
     a."usId" AS "userTeamId",
     a."dynamicPnl",
@@ -768,6 +769,25 @@ CREATE OR REPLACE VIEW public."MmkRank" AS  SELECT row_number() OVER (PARTITION 
            FROM ("MmkUserScore"
              JOIN "UserTeamDetails" ON (("MmkUserScore"."userTeamId" = "UserTeamDetails".id)))
           GROUP BY "MmkUserScore"."userTeamId", "UserTeamDetails"."sessionId") b ON ((a."usId" = b."usId")));
+  
+-- rank by team id  
+CREATE OR REPLACE VIEW public."MmkTeamRank" AS  SELECT row_number() OVER (PARTITION BY a."sessionId" ORDER BY (b."staticPnl" + a."dynamicPnl") DESC) AS rank,
+    a."teamId" AS "teamId",
+    a."dynamicPnl",
+    b."staticPnl",
+    a."sessionId",
+    (b."staticPnl" + a."dynamicPnl") AS "position"
+   FROM (( SELECT "MmkDynamicRate"."teamId",
+            sum("MmkDynamicRate"."dynamicPnl") AS "dynamicPnl",
+            "MmkDynamicRate"."sessionId"
+           FROM "MmkDynamicRate"
+          GROUP BY "MmkDynamicRate"."teamId", "MmkDynamicRate"."sessionId") a
+     JOIN ( SELECT "UserTeamDetails"."teamId" AS "teamId",
+            sum("MmkUserScore"."staticPnl") AS "staticPnl",
+            "UserTeamDetails"."sessionId"
+           FROM ("MmkUserScore"
+             JOIN "UserTeamDetails" ON (("MmkUserScore"."userTeamId" = "UserTeamDetails".id)))
+          GROUP BY "UserTeamDetails"."teamId", "UserTeamDetails"."sessionId") b ON ((a."teamId" = b."teamId")));
 
 
 CREATE OR REPLACE VIEW public."MmkRealBestMarket" AS  SELECT m.id,

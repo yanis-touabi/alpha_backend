@@ -27,7 +27,7 @@ const Subscription = subscriptionType({
           filter((payload) => {
             return (
               payload.sessionId == session.id &&
-              payload.teamId != userTeam.teamId &&
+              payload.teamId != userTeam?.teamId &&
               payload.sessionCurrencyId == args.sessionCurrencyId
             )
           }),
@@ -908,6 +908,22 @@ const Subscription = subscriptionType({
         return payload
       },
     })
+
+    // begin change
+    t.field('subscribeSignInUserTeam', {
+      type: 'UserTeam',
+      subscribe: (payload, args, ctx) => {
+        const userId = getSocketUserId(ctx)
+        return pipe(
+          ctx.pubsub.asyncIterator('SIGN_IN_USER_TEAM'),
+          map((payload) => payload.data),
+        )
+      },
+      resolve: (payload) => {
+        return payload
+      },
+    })
+    // end change
 
     // ************************* SUBSCRIPTION FOR LIMIT *********************
 

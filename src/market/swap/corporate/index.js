@@ -141,7 +141,7 @@ const swapCorporateMutation = extendType({
         })
 
         // Set a delay and then update the "finished" field
-        const delayInMilliseconds = 10000 // 60 seconds
+        const delayInMilliseconds = 60000 // 60 seconds
         setTimeout(async () => {
           // Update the "finished" field to true after the delay
           await context.prisma.CorporateSwap.update({

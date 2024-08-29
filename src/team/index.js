@@ -131,11 +131,20 @@ const Mutation = extendType({
 
         await Promise.all(
           users.map(async (user, index) => {
+            // get the userTeamId
+            let userTeam = await context.prisma.userTeam.findUnique({
+              where: {
+                userId_teamId: {
+                  userId: user.userId,
+                  teamId: team.id,
+                },
+              },
+            })
             await Promise.all(
               user.data.map(async (v) => {
                 const userPrivilege = {
                   marketId: v.marketId,
-                  userTeamId: list_userTeam[index],
+                  userTeamId: userTeam.id,
                   canDirect: v.canDirectAndNegotiate,
                   canNegotiate: v.canDirectAndNegotiate,
                   canCorporate: v.canCorporate,
@@ -410,7 +419,7 @@ const Query = extendType({
           },
         })
 
-        return users
+        return users ? users : []
       },
     })
     t.nonNull.list.nonNull.field('loadUserTeam', {
@@ -560,31 +569,31 @@ const initGame = async ({ prisma, markets = [], userTeamId, sessionId }) => {
           data: item,
         }),
       )
-      if (!markets[i + 1]) {
-        const rate = await prisma.fwdLastSessionRate.findMany({
-          where: {
-            sessionId: sessionId,
-          },
-        })
-        let item = rate
-          .map((v, i) => {
-            return {
-              avgAsk: v.rate,
-              avgBid: v.rate,
-              sessionCurrencyId: v.sessionCurrencyId,
-              userTeamId: userTeamId,
-              tenorId: v.tenorId,
-            }
-          })
-          .filter(Boolean) // Filter out undefined values
-        if (item.length > 0) {
-          data.push(
-            prisma.fwdUserScore.createMany({
-              data: item,
-            }),
-          )
-        }
-      }
+      // if (!markets[i - 1]) {
+      //   const rate = await prisma.fwdLastSessionRate.findMany({
+      //     where: {
+      //       sessionId: sessionId,
+      //     },
+      //   })
+      //   let item = rate
+      //     .map((v, i) => {
+      //       return {
+      //         avgAsk: v.rate,
+      //         avgBid: v.rate,
+      //         sessionCurrencyId: v.sessionCurrencyId,
+      //         userTeamId: userTeamId,
+      //         tenorId: v.tenorId,
+      //       }
+      //     })
+      //     .filter(Boolean) // Filter out undefined values
+      //   if (item.length > 0) {
+      //     data.push(
+      //       prisma.fwdUserScore.createMany({
+      //         data: item,
+      //       }),
+      //     )
+      //   }
+      // }
     }
   }
   if (data.length > 0) {

@@ -1341,6 +1341,7 @@ const FwdRank = objectType({
     t.float('staticPnl')
     t.int('sessionId')
     t.float('position')
+    t.int('teamId')
 
     t.field('userTeam', {
       type: 'UserTeamDetails',
@@ -1470,6 +1471,7 @@ const FairValue = objectType({
     t.float('bid')
     t.nonNull.int('tenorId')
     t.nonNull.int('currencyId')
+    t.nonNull.int('baseCurrencyId')
     t.nonNull.int('sessionCurrencyId')
     t.float('vDeposit')
     t.float('cvLoan')

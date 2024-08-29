@@ -3,7 +3,7 @@ version: '3.9'
 services:
   db:
     image: 'postgres'
-    container_name: pg_db
+    container_name: alfa_db
     ports:
       - '2345:5432'
     environment:
@@ -12,15 +12,16 @@ services:
       POSTGRES_DB: 'alfa8'
     volumes:
       - postgres:/var/lib/postgresql/data
+
   cache:
     image: redis:latest
     container_name: cache
-    # restart: always
     ports:
       - '6379:6379'
     command: redis-server
     volumes:
       - cache:/data
+
   app:
     image: node:20-alpine
     working_dir: /usr/src/app
@@ -33,6 +34,10 @@ services:
       npx prisma generate &&
       npx prisma generate --schema=prisma_sqlite/schema.prisma &&
       npm run dev"
+    environment:
+      DATABASE_URL: 'postgresql://postgres:root@db:5432/alfa8'
+    depends_on:
+      - db
 
 volumes:
   cache:

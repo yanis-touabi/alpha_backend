@@ -173,6 +173,27 @@ const Query = extendType({
       },
     })
 
+    t.int('loadSpotTeamRank', {
+      resolve: async (_, args, context) => {
+        const userId = getUserId(context)
+        // get the userTeam element so we can extract the teamId
+        const userTeam = await context.prisma.userTeam.findUnique({
+          where: {
+            id: userId,
+          },
+        })
+        const item = await context.prisma.spotTeamRank.findFirst({
+          where: {
+            teamId: userTeam.teamId,
+          },
+          select: {
+            rank: true,
+          },
+        })
+        return item?.rank ?? 0
+      },
+    })
+
     /**
      * Retrieves a list of spot user score for the current user.
      * @returns {SpotUserScore[]} List of spot user score for the current user.
@@ -207,10 +228,12 @@ const Query = extendType({
       type: 'SpotPosition',
       resolve: async (_, args, context) => {
         const userId = getUserId(context)
+        const session = getSession(context)
         if (userId) {
           const item = await context.prisma.spotPosition.findMany({
             where: {
               userTeamId: userId,
+              sessionId: session.id,
             },
           })
           return item
@@ -232,6 +255,7 @@ const Query = extendType({
       type: 'SpotPosition',
       resolve: async (_, args, context) => {
         const userId = getUserId(context)
+        const session = getSession(context)
         if (userId) {
           const userTeam = await context.prisma.userTeam.findUnique({
             where: {
@@ -240,6 +264,7 @@ const Query = extendType({
           })
           const item = await context.prisma.spotPositionByTeam.findMany({
             where: {
+              sessionId: session.id,
               teamId: userTeam.teamId,
             },
           })

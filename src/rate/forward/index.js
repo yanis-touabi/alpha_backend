@@ -82,6 +82,27 @@ const FwdRateQuery = extendType({
         return item?.rank ?? 0
       },
     })
+
+    t.int('loadFwdTeamRank', {
+      resolve: async (_, args, context) => {
+        const userId = getUserId(context)
+        // get the userTeam element so we can extract the teamId
+        const userTeam = await context.prisma.userTeam.findUnique({
+          where: {
+            id: userId,
+          },
+        })
+        const item = await context.prisma.fwdTeamRank.findFirst({
+          where: {
+            teamId: userTeam.teamId,
+          },
+          select: {
+            rank: true,
+          },
+        })
+        return item?.rank ?? 0
+      },
+    })
     /**
      * Load user Fwd position.
      * @returns {FwdPosition[]} - A list of user Fwd positions.

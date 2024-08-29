@@ -1296,6 +1296,7 @@ const MmkRank = objectType({
     t.float('staticPnl')
     t.int('sessionId')
     t.float('position')
+    t.int('teamId')
 
     t.field('userTeam', {
       type: 'UserTeamDetails',

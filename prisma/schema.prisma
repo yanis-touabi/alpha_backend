@@ -1272,6 +1272,15 @@ view SpotRank {
   position   Float
 }
 
+view SpotTeamRank {
+  rank       Int
+  teamId     Int   @unique
+  sessionId  Int
+  staticPnl  Float
+  dynamicPnl Float
+  position   Float
+}
+
 view SpotDynamicRate {
   usId       Int   @unique
   dynamicPnl Float
@@ -1716,6 +1725,15 @@ view FwdPositionByTeam {
 view FwdRank {
   rank       Int   @unique
   userTeamId Int
+  dynamicPnl Float
+  staticPnl  Float
+  sessionId  Int
+  position   Float
+}
+
+view FwdTeamRank {
+  rank       Int   @unique
+  teamId     Int
   dynamicPnl Float
   staticPnl  Float
   sessionId  Int
@@ -2245,6 +2263,15 @@ view MmkPositionByTeam {
 view MmkRank {
   rank       Int   @unique
   userTeamId Int
+  dynamicPnl Float
+  staticPnl  Float
+  sessionId  Int
+  position   Float
+}
+
+view MmkTeamRank {
+  rank       Int   @unique
+  teamId     Int
   dynamicPnl Float
   staticPnl  Float
   sessionId  Int

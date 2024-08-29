@@ -88,6 +88,27 @@ const mmkRateQuery = extendType({
         return item?.rank ?? 0
       },
     })
+
+    t.int('loadMmkTeamRank', {
+      resolve: async (_, args, context) => {
+        const userId = getUserId(context)
+        // get the userTeam element so we can extract the teamId
+        const userTeam = await context.prisma.userTeam.findUnique({
+          where: {
+            id: userId,
+          },
+        })
+        const item = await context.prisma.mmkTeamRank.findFirst({
+          where: {
+            teamId: userTeam.teamId,
+          },
+          select: {
+            rank: true,
+          },
+        })
+        return item?.rank ?? 0
+      },
+    })
     /**
      * Load MMK user positions.
      * @returns {MmkPosition[]} List of MMK positions for the current user.

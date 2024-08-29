@@ -715,7 +715,7 @@ const updateFwdScore = async ({
     }
     if (user.type) {
       let pnl = shouldInsert
-        ? (fwdRate1.sell - data1.avgAsk) * amount
+        ? (fwdRate1.bid - data1.avgAsk) * amount
         : (price - data1.avgAsk) * amount
       if (pnl > 0) pnl = pnl * market
       if (user.id == recipientId) {
@@ -734,7 +734,7 @@ const updateFwdScore = async ({
             },
             amount: data1.amount - amount,
             avgBid: shouldInsert
-              ? (data1.avgBid * data1.bidCount + fwdRate1.sell) /
+              ? (data1.avgBid * data1.bidCount + fwdRate1.bid) /
                 (data1.bidCount + 1)
               : (data1.avgBid * data1.bidCount + price) / (data1.bidCount + 1),
             staticPnl: parseFloat(data1?.staticPnl + pnl),
@@ -827,7 +827,6 @@ const updateFwdScore = async ({
       }
     }
   }
-
   await prisma.$transaction(queries)
   return list_pnl
 }

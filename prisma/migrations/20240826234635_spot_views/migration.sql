@@ -1079,6 +1079,7 @@ GROUP BY
     sp."currencyName",
     sp."baseCurrencyName";
 
+-- rank by userTeam
 CREATE OR REPLACE VIEW public."SpotRank" AS  SELECT row_number() OVER (PARTITION BY a."sessionId" ORDER BY (b."staticPnl" + a."dynamicPnl") DESC) AS rank,
     a."usId" AS "userTeamId",
     a."dynamicPnl",
@@ -1096,6 +1097,25 @@ CREATE OR REPLACE VIEW public."SpotRank" AS  SELECT row_number() OVER (PARTITION
            FROM ("SpotUserScoreView"
              JOIN "UserTeamDetails" ON (("SpotUserScoreView"."userTeamId" = "UserTeamDetails".id)))
           GROUP BY "SpotUserScoreView"."userTeamId", "UserTeamDetails"."sessionId") b ON ((a."usId" = b."usId")));
+
+-- rank by team
+CREATE OR REPLACE VIEW public."SpotTeamRank" AS  SELECT row_number() OVER (PARTITION BY a."sessionId" ORDER BY (b."staticPnl" + a."dynamicPnl") DESC) AS rank,
+    a."teamId" AS "teamId",
+    a."dynamicPnl",
+    b."staticPnl",
+    a."sessionId",
+    (b."staticPnl" + a."dynamicPnl") AS "position"
+   FROM (( SELECT "SpotDynamicRate"."teamId",
+            sum("SpotDynamicRate"."dynamicPnl") AS "dynamicPnl",
+            "SpotDynamicRate"."sessionId"
+           FROM "SpotDynamicRate"
+          GROUP BY "SpotDynamicRate"."teamId", "SpotDynamicRate"."sessionId") a
+     JOIN ( SELECT "UserTeamDetails"."teamId" AS "teamId",
+            sum("SpotUserScoreView"."staticPnl") AS "staticPnl",
+            "UserTeamDetails"."sessionId"
+           FROM ("SpotUserScoreView"
+             JOIN "UserTeamDetails" ON (("SpotUserScoreView"."userTeamId" = "UserTeamDetails".id)))
+          GROUP BY "UserTeamDetails"."teamId", "UserTeamDetails"."sessionId") b ON ((a."teamId" = b."teamId")));
 
 
 CREATE OR REPLACE VIEW public."FxSessionCurrency" AS  SELECT row_number() OVER () AS id,

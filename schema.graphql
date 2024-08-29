@@ -227,6 +227,7 @@ type DirectSpot {
 
 type FairValue {
   ask: Float
+  baseCurrencyId: Int!
   bid: Float
   buy: Float
   currencyId: Int!
@@ -600,6 +601,7 @@ type FwdRank {
   session: Session
   sessionId: Int
   staticPnl: Float
+  teamId: Int
   userTeam: UserTeamDetails
   userTeamId: Int
 }
@@ -1136,6 +1138,7 @@ type MmkRank {
   session: Session
   sessionId: Int
   staticPnl: Float
+  teamId: Int
   userTeam: UserTeamDetails
   userTeamId: Int
 }
@@ -1481,6 +1484,7 @@ type Query {
   loadFwdMarketRateBySession(sessionCurrencyId: Int, sessionId: Int, tenorId: Int): [FwdMarketRate!]!
   loadFwdSessionCorporate(sessionId: Int): [FwdBlotter]
   loadFwdTeamMarketRate(sessionCurrencyId: Int, tenorId: Int): [FwdMarketRate!]!
+  loadFwdTeamRank: Int
   loadFwdTeamRate(sessionCurrencyId: Int): [FwdMarketRate!]!
   loadFwdTeamRateById(userTeamId: Int): [FwdMarketRate!]!
   loadFwdUserCorporate(action: Boolean): [FwdBlotter]
@@ -1502,6 +1506,7 @@ type Query {
   loadMmkTeamBestMarket(currencyId: Int!): [MmkBestMarketRate!]!
   loadMmkTeamCorporate(action: Boolean): [MmkBlotter]
   loadMmkTeamMarketRate(currencyId: Int!, tenorId: Int!): [MmkMarketRate!]!
+  loadMmkTeamRank: Int
   loadMmkTeamRate(currencyId: Int): [MmkMarketRate!]!
   loadMmkTeamRateById(userTeamId: Int): [MmkMarketRate!]!
   loadMmkUserDirect(action: Boolean): [MmkBlotter]
@@ -1525,6 +1530,7 @@ type Query {
   loadSpotTeamBestMarket: [SpotBestMarketRate]
   loadSpotTeamMarketRate(sessionCurrencyId: Int!): [SpotMarketRate!]!
   loadSpotTeamMarketRateBySession(sessionCurrencyId: Int, sessionId: Int): [SpotMarketRate!]!
+  loadSpotTeamRank: Int
   loadSpotTeamRate: [SpotMarketRate!]!
   loadSpotTeamRateById(userTeamId: Int): [SpotMarketRate!]!
   loadSpotUserCorporate: [SpotBlotter!]!
@@ -1976,6 +1982,7 @@ type SpotRank {
   rank: Int!
   sessionId: Int
   staticPnl: Float
+  teamId: Int
   userTeamId: Int
 }
 
@@ -2123,6 +2130,7 @@ type Subscription {
   subscribeSessionFwdRate: [SessionFwdRate!]!
   subscribeSessionMmkRate: [SessionMmkRate]
   subscribeSessionRate: SessionRate
+  subscribeSignInUserTeam: UserTeam
   subscribeSpotBestMatketRate: [SpotBestMarketRate]!
   subscribeSpotBlotter: SpotBlotter
   subscribeSpotCorporate: SpotBestDealers
