@@ -758,6 +758,75 @@ type FxSessionCurrency {
   sessionId: Int!
 }
 
+type GeneralFwdQuotation {
+  baned: Boolean
+  baseCurrencyId: Int
+  baseCurrencyName: String
+  buy: Float
+  created: DateTime
+  currencyId: Int
+  currencyName: String
+  cvDeposit: Float
+  cvLoan: Float
+  date: DateTime
+  email: String
+  fullname: String
+  id: Int!
+  lastLogin: DateTime
+  name: String
+  sell: Float
+  sessionCurrencyId: Int
+  sessionId: Int
+  teamId: Int
+  tenorId: Int
+  userId: Int
+  userTeamId: Int
+  vDeposit: Float
+  vLoan: Float
+}
+
+type GeneralMmkQuotation {
+  baned: Boolean
+  created: DateTime
+  currencyId: Int
+  date: DateTime
+  deposit: Float
+  email: String
+  fullname: String
+  id: Int!
+  lastLogin: DateTime
+  loan: Float
+  name: String
+  sessionId: Int
+  teamId: Int
+  teamName: String
+  tenorId: Int
+  userId: Int
+  userTeamId: Int
+}
+
+type GeneralSpotQuotation {
+  baned: Boolean
+  baseCurrencyId: Int
+  baseCurrencyName: String
+  buy: Float
+  created: DateTime
+  currencyId: Int
+  currencyName: String
+  date: DateTime
+  email: String
+  fullname: String
+  id: Int!
+  lastLogin: DateTime
+  name: String
+  sell: Float
+  sessionCurrencyId: Int
+  sessionId: Int
+  teamId: Int
+  userId: Int
+  userTeamId: Int
+}
+
 type Graph {
   data: Graphs!
   graph: GraphItem!
@@ -938,6 +1007,23 @@ type MmkBestMarketRate {
   tenorId: Int
   type: Boolean
   userId: Int
+  userTeam: UserTeamDetails
+  userTeamId: Int
+}
+
+type MmkBestRateHistory {
+  currency: Currency
+  currencyId: Int
+  deposit: Float
+  id: Int
+  loan: Float
+  mmkRateId: Int
+  name: String
+  rate: MmkRate
+  sessionId: Int
+  teamId: Int
+  tenorId: Int
+  type: Boolean
   userTeam: UserTeamDetails
   userTeamId: Int
 }
@@ -1559,18 +1645,21 @@ type Query {
   loadUserTeam(sessionId: Int!, teamId: Int!): [UserTeam!]!
   me: UserTeamDetails
   meAdmin: UserAdminWithType
+  mmkBestRateHistoryBySession(sessionId: Int): [MmkBestRateHistory]
+  mmkRateHistoryBySession(sessionId: Int): [GeneralMmkQuotation]
+  mmkTeamBestRateHistoryBySession(sessionId: Int): [MmkBestRateHistory]
   rateBySession(currencyId: Int, id: Int, marketId: Int, tenorId: Int): [MarketRateType!]!
   sessionCheck: UserTeamDetails!
   sessionCurrencies: UserTeamDetails!
   sessionRateByMarketId(id: Int!, marketId: Int!): [SessionRates!]!
   spotBestRateHistoryBySession(sessionId: Int): [SpotBestRateHistory]
-  spotRateHistoryBySession(sessionId: Int): [SpotMarketRate]
+  spotRateHistoryBySession(sessionId: Int): [GeneralSpotQuotation]
   spotTeamBestRateHistoryBySession(sessionId: Int): [SpotBestRateHistory]
-  spotTeamRateHistoryBySession(sessionId: Int): [SpotMarketRate]
-  teamRankBySession(sessionId: Int): [SpotRank]
+  teamRankBySession(sessionId: Int): [MmkRank]
   totalBalance: Float
+  transactionBySession(sessionId: Int): [SpotBlotter]
   userCalls(id: Int!, marketId: Int!): [BlotterType!]!
-  userRankBySession(sessionId: Int): [SpotRank]
+  userRankBySession(sessionId: Int): [MmkRank]
   userTransactions(id: Int!, marketId: Int!): [BlotterType!]!
   usersById(id: Int): User
   usersBySession(id: Int): [UserTeamDetails!]!
@@ -1670,6 +1759,15 @@ input SessionCurrencyCreateInput {
 
 input SessionCurrencyInput {
   currencyId: Int
+}
+
+type SessionCurrencyView {
+  baseCurrencyId: Int
+  baseCurrencyName: String
+  currencyId: Int
+  currencyName: String
+  id: Int!
+  sessionId: Int
 }
 
 type SessionFwdRate {

@@ -275,6 +275,32 @@ CREATE OR REPLACE VIEW public."TeamNegotiateMmk" AS  SELECT
     JOIN "Tenor" t ON (ns."tenorId" = t.id);
 -- end change
 
+-- begin change
+CREATE OR REPLACE VIEW public."GeneralMmkQuotation" AS
+    SELECT m.id,
+    m.deposit,
+    m.loan,
+    m."tenorId",
+    m."userTeamId",
+    ut."userId",
+    ut."teamId",
+    t.name AS "teamName",
+    u.email,
+    u.baned,
+    u.created,
+    u.fullname,
+    u."lastLogin",
+    m."currencyId",
+    c.name,
+    t."sessionId",
+    m.date 
+FROM "MmkRate" m
+JOIN "UserTeam" ut ON (m."userTeamId" = ut.id)    
+JOIN "Team" t ON (ut."teamId" = t.id)   
+JOIN "User" u ON (ut."userId" = u.id)
+JOIN "Currency" c ON (m."currencyId" = c.id);  
+-- end change
+
 CREATE OR REPLACE VIEW public."MmkBestDealers" AS  SELECT a.id,
     a.amount,
     a.finished,

@@ -652,6 +652,7 @@ const Query = extendType({
     // ********************************* STAT FUNCTIONS ***************************************
 
     // begin change
+
     // user rank group by session
     t.list.field('userRankBySession', {
       type: 'SpotRank',
@@ -678,6 +679,25 @@ const Query = extendType({
         const item = await context.prisma.spotTeamRank.findMany({
           where: {
             sessionId: args.sessionId,
+          },
+        })
+        return item
+      },
+    })
+
+    // transaction by session
+    t.list.field('transactionBySession', {
+      type: 'SpotBlotter',
+      args: {
+        sessionId: intArg(),
+      },
+      resolve: async (_, args, context) => {
+        const item = await context.prisma.spotBlotter.findMany({
+          where: {
+            sessionId: args.sessionId,
+          },
+          orderBy: {
+            id: 'asc',
           },
         })
         return item
@@ -724,26 +744,7 @@ const Query = extendType({
 
     // spot user rate history by session
     t.list.field('spotRateHistoryBySession', {
-      type: 'SpotMarketRate',
-      args: {
-        sessionId: intArg(),
-      },
-      resolve: async (_, args, context) => {
-        const item = await context.prisma.generalSpotQuotation.findMany({
-          where: {
-            sessionId: args.sessionId,
-          },
-          orderBy: {
-            id: 'asc',
-          },
-        })
-        return item
-      },
-    })
-
-    // spot team rate history by session
-    t.list.field('spotTeamRateHistoryBySession', {
-      type: 'SpotMarketRate',
+      type: 'GeneralSpotQuotation',
       args: {
         sessionId: intArg(),
       },

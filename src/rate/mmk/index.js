@@ -37,8 +37,8 @@ const mmkRateQuery = extendType({
 
     // begin change
     /**
-     * Retrieves a list of spot market rates for the current team.
-     * @returns {mmkMarketRate[]} List of spot market rates for the current team.
+     * Retrieves a list of mmk market rates for the current team.
+     * @returns {mmkMarketRate[]} List of mmk market rates for the current team.
      * @memberOf mmkRateQuery
      * @name loadMmkUserRate
      * @function
@@ -438,7 +438,100 @@ const mmkRateQuery = extendType({
         return value
       },
     })
+    // end change
 
+    // ********************************* STAT FUNCTIONS ***************************************
+
+    // begin change
+
+    // user rank group by session
+    t.list.field('userRankBySession', {
+      type: 'MmkRank',
+      args: {
+        sessionId: intArg(),
+      },
+      resolve: async (_, args, context) => {
+        const item = await context.prisma.mmkRank.findMany({
+          where: {
+            sessionId: args.sessionId,
+          },
+        })
+        return item
+      },
+    })
+
+    // team rank group by session
+    t.list.field('teamRankBySession', {
+      type: 'MmkRank',
+      args: {
+        sessionId: intArg(),
+      },
+      resolve: async (_, args, context) => {
+        const item = await context.prisma.mmkTeamRank.findMany({
+          where: {
+            sessionId: args.sessionId,
+          },
+        })
+        return item
+      },
+    })
+
+    // mmk user best rate history by session
+    t.list.field('mmkBestRateHistoryBySession', {
+      type: 'MmkBestRateHistory',
+      args: {
+        sessionId: intArg(),
+      },
+      resolve: async (_, args, context) => {
+        const item = await context.prisma.mmkBestRateHistory.findMany({
+          where: {
+            sessionId: args.sessionId,
+          },
+          orderBy: {
+            id: 'asc',
+          },
+        })
+        return item
+      },
+    })
+
+    // mmk team best rate history by session
+    t.list.field('mmkTeamBestRateHistoryBySession', {
+      type: 'MmkBestRateHistory',
+      args: {
+        sessionId: intArg(),
+      },
+      resolve: async (_, args, context) => {
+        const item = await context.prisma.mmkTeamBestRateHistory.findMany({
+          where: {
+            sessionId: args.sessionId,
+          },
+          orderBy: {
+            id: 'asc',
+          },
+        })
+        return item
+      },
+    })
+
+    // mmk user rate history by session
+    t.list.field('mmkRateHistoryBySession', {
+      type: 'GeneralMmkQuotation',
+      args: {
+        sessionId: intArg(),
+      },
+      resolve: async (_, args, context) => {
+        const item = await context.prisma.generalMmkQuotation.findMany({
+          where: {
+            sessionId: args.sessionId,
+          },
+          orderBy: {
+            id: 'asc',
+          },
+        })
+        return item
+      },
+    })
     // end change
   },
 })

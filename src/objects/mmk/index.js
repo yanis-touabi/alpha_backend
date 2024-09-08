@@ -1297,7 +1297,6 @@ const MmkRank = objectType({
     t.int('sessionId')
     t.float('position')
     t.int('teamId')
-
     t.field('userTeam', {
       type: 'UserTeamDetails',
       resolve: (parent, _, context) => {
@@ -1481,6 +1480,70 @@ const AdminMmkTransaction = objectType({
   },
 })
 
+const GeneralMmkQuotation = objectType({
+  name: 'GeneralMmkQuotation',
+  definition(t) {
+    t.nonNull.int('id')
+    t.float('deposit')
+    t.float('loan')
+    t.int('tenorId')
+    t.int('userTeamId')
+    t.int('teamId')
+    t.string('teamName')
+    t.int('sessionId')
+    t.int('currencyId')
+    t.string('name')
+    t.int('userId')
+    t.string('fullname')
+    t.string('email')
+    t.boolean('baned')
+    t.field('lastLogin', { type: 'DateTime' })
+    t.field('created', { type: 'DateTime' })
+    t.field('date', { type: 'DateTime' })
+  },
+})
+
+const MmkBestRateHistory = objectType({
+  name: 'MmkBestRateHistory',
+  definition(t) {
+    t.int('id')
+    t.int('mmkRateId')
+    t.float('deposit')
+    t.float('loan')
+    t.int('tenorId')
+    t.int('currencyId')
+    t.int('userTeamId')
+    t.boolean('type')
+    t.int('sessionId')
+    t.int('teamId')
+    t.string('name')
+    t.field('rate', {
+      type: 'MmkRate',
+      resolve: (parent, _, context) => {
+        return context.prisma.mmkRate.findUnique({
+          where: { id: parent.mmkRateId },
+        })
+      },
+    })
+    t.field('currency', {
+      type: 'Currency',
+      resolve: (parent, _, context) => {
+        return context.prisma.currency.findUnique({
+          where: { id: parent.currencyId },
+        })
+      },
+    })
+    t.field('userTeam', {
+      type: 'UserTeamDetails',
+      resolve: (parent, _, context) => {
+        return context.prisma.userTeamDetails.findUnique({
+          where: { id: parent.userTeamId },
+        })
+      },
+    })
+  },
+})
+
 module.exports = {
   // tables
   SessionMmkRate,
@@ -1511,4 +1574,6 @@ module.exports = {
   AdminMmkTransaction,
   MmkTeamLastQuotation,
   TeamNegotiateMmk,
+  GeneralMmkQuotation,
+  MmkBestRateHistory,
 }

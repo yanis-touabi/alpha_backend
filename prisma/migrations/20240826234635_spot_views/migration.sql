@@ -380,6 +380,34 @@ CREATE OR REPLACE VIEW public."TeamNegotiateSpot" AS  SELECT
     JOIN "Team" t2 ON (uss."teamId" = t2.id);
 -- end change
 
+-- begin change
+CREATE OR REPLACE VIEW public."GeneralSpotQuotation" AS
+    SELECT m.id,
+    m.buy,
+    m.sell,
+    m."userTeamId",
+    ut."userId",
+    ut."teamId",
+    t.name,
+    u.email,
+    u.baned,
+    u.created,
+    u.fullname,
+    u."lastLogin",
+    m."sessionCurrencyId",
+    sc."currencyId",
+    sc."baseCurrencyId",
+    sc."currencyName",
+    sc."baseCurrencyName",
+    t."sessionId",
+    m.date 
+FROM "SpotRate" m
+JOIN "UserTeam" ut ON (m."userTeamId" = ut.id)    
+JOIN "Team" t ON (ut."teamId" = t.id)   
+JOIN "User" u ON (ut."userId" = u.id)
+JOIN "SessionCurrencyView" sc ON (m."sessionCurrencyId" = sc.id);    
+-- end change
+
 
 CREATE OR REPLACE VIEW public."SpotBestDealers" AS  SELECT a.id,
     a.amount,

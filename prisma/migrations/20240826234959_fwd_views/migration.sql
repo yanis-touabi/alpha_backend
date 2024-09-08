@@ -308,8 +308,42 @@ CREATE OR REPLACE VIEW public."FwdTeamMarketRate" AS  SELECT m.id,
            FROM "FwdRateView" m_1
            JOIN "UserTeam" us_1 ON ((m_1."userTeamId" = us_1.id))
           GROUP BY us_1."teamId", m_1."sessionCurrencyId", m_1."tenorId"));
-
 -- end change
+
+
+-- begin change
+CREATE OR REPLACE VIEW public."GeneralFwdQuotation" AS
+    SELECT m.id,
+    m.buy,
+    m.sell,
+    m."vDeposit",
+    m."vLoan",
+    m."cvDeposit",
+    m."cvLoan",
+    m."userTeamId",
+    m."tenorId",
+    ut."userId",
+    ut."teamId",
+    t.name,
+    u.email,
+    u.baned,
+    u.created,
+    u.fullname,
+    u."lastLogin",
+    m."sessionCurrencyId",
+    sc."currencyId",
+    sc."baseCurrencyId",
+    sc."currencyName",
+    sc."baseCurrencyName",
+    t."sessionId",
+    m.date 
+FROM "FwdRate" m
+JOIN "UserTeam" ut ON (m."userTeamId" = ut.id)    
+JOIN "Team" t ON (ut."teamId" = t.id)   
+JOIN "User" u ON (ut."userId" = u.id)
+JOIN "SessionCurrencyView" sc ON (m."sessionCurrencyId" = sc.id);   
+-- end change
+
 CREATE OR REPLACE VIEW public."FwdFullMarketRate" AS  SELECT m.id,
     m.bid,
     m.ask,

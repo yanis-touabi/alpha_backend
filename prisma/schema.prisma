@@ -924,6 +924,7 @@ view SpotTeamBestRateHistory {
   teamId            Int
   name              String
   type              Boolean
+  sessionId         Int
 }
 
 // end change
@@ -1068,6 +1069,31 @@ view SpotUserScoreView {
   currencyId Int?
   userTeamId Int?
 }
+
+// begin change
+view GeneralSpotQuotation {
+  id                Int      @unique
+  buy               Float
+  sell              Float
+  sessionCurrencyId Int
+  currencyId        Int
+  baseCurrencyId    Int
+  currencyName      String
+  baseCurrencyName  String
+  userTeamId        Int
+  teamId            Int
+  name              String
+  userId            Int
+  fullname          String
+  email             String
+  baned             Boolean
+  created           DateTime
+  lastLogin         DateTime
+  sessionId         Int
+  date              DateTime
+}
+
+// end change
 
 view SpotActiveMarketRate {
   id                Int      @unique
@@ -1448,6 +1474,36 @@ view TeamNegotiateFwd {
   baseCurrencyName  String
   sessionId         Int
 }
+
+// begin change
+view GeneralFwdQuotation {
+  id                Int      @unique
+  buy               Float
+  sell              Float
+  vDeposit          Float
+  vLoan             Float
+  cvDeposit         Float
+  cvLoan            Float
+  userTeamId        Int
+  tenorId           Int
+  userId            Int
+  teamId            Int
+  name              String
+  email             String
+  baned             Boolean
+  created           DateTime
+  fullname          String
+  lastLogin         DateTime
+  sessionCurrencyId Int
+  currencyId        Int
+  baseCurrencyId    Int
+  currencyName      String
+  baseCurrencyName  String
+  sessionId         Int
+  date              DateTime
+}
+
+// end change
 
 // FwdBlotter view
 view FwdBlotter {
@@ -2076,7 +2132,6 @@ view MmkBestDealers {
 }
 
 // begin change
-
 view TeamNegotiateMmk {
   id                Int     @unique
   amount            Int
@@ -2093,6 +2148,29 @@ view TeamNegotiateMmk {
   transactionId     Int
   tenorId           Int
   tenor             Int
+}
+
+// end change
+
+// begin change
+view GeneralMmkQuotation {
+  id         Int       @unique
+  deposit    Float
+  loan       Float
+  tenorId    Int
+  userTeamId Int
+  teamId     Int
+  userId     Int
+  teamName   String
+  email      String
+  baned      Boolean
+  created    DateTime
+  fullname   String
+  lastLogin  DateTime?
+  sessionId  Int
+  currencyId Int
+  name       String
+  date       DateTime
 }
 
 // end change

@@ -1100,6 +1100,31 @@ const AdminSpotTransaction = objectType({
   },
 })
 
+const GeneralSpotQuotation = objectType({
+  name: 'GeneralSpotQuotation',
+  definition(t) {
+    t.nonNull.int('id')
+    t.float('buy')
+    t.float('sell')
+    t.int('userTeamId')
+    t.int('teamId')
+    t.string('name')
+    t.int('sessionCurrencyId')
+    t.int('currencyId')
+    t.int('baseCurrencyId')
+    t.string('currencyName')
+    t.string('baseCurrencyName')
+    t.int('userId')
+    t.string('fullname')
+    t.string('email')
+    t.boolean('baned')
+    t.field('lastLogin', { type: 'DateTime' })
+    t.field('created', { type: 'DateTime' })
+    t.int('sessionId')
+    t.field('date', { type: 'DateTime' })
+  },
+})
+
 module.exports = {
   // Tables
   Rate,
@@ -1128,4 +1153,5 @@ module.exports = {
   SpotUserScoreView,
   AdminSpotTransaction,
   SpotCentralRate,
+  GeneralSpotQuotation,
 }

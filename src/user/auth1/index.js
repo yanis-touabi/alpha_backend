@@ -311,6 +311,12 @@ const Mutation = extendType({
 
         const tokenId = context.req.headers['token-id']
 
+        if (!tokenId) {
+          return new GraphQLError(
+            'Token Not Found, unable to deconnect the user',
+          )
+        }
+
         const value = await context.prisma.token.delete({
           where: {
             id: tokenId,

@@ -1368,6 +1368,18 @@ const LastUserTeamPrivilege = objectType({
   },
 })
 
+const SessionCurrencyView = objectType({
+  name: 'SessionCurrencyView',
+  definition(t) {
+    t.nonNull.int('id')
+    t.int('sessionId')
+    t.int('currencyId')
+    t.int('baseCurrencyId')
+    t.string('currencyName')
+    t.string('baseCurrencyName')
+  },
+})
+
 module.exports = {
   SuperUser,
   User,
@@ -1420,4 +1432,5 @@ module.exports = {
   TeamInfo,
   UserTeamPrivilege,
   LastUserTeamPrivilege,
+  SessionCurrencyView,
 }

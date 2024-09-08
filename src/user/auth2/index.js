@@ -449,21 +449,15 @@ const Mutation = extendType({
         const tokenId = context.req.headers['token-id']
 
         // delete the socketToken
-        const delete_socketToken = await context.prisma.socketToken.delete({
-          where: {
-            userId: userId,
-          },
-        })
+        // const delete_socketToken = await context.prisma.socketToken.delete({
+        //   where: {
+        //     userId: userId,
+        //   },
+        // })
 
         // if (!delete_socketToken) {
         //   throw new Error('Cannot delete socketToken')
         // }
-
-        const value = await context.prisma.token.delete({
-          where: {
-            id: tokenId,
-          },
-        })
 
         let values0 = []
         let values1 = []
@@ -533,6 +527,7 @@ const Mutation = extendType({
           }
         }
 
+        // delete the socket token
         context.prisma.socketToken
           .delete({
             where: {
@@ -563,6 +558,13 @@ const Mutation = extendType({
             }
           })
           .catch((e) => {})
+
+        // delete the token
+        const value = await context.prisma.token.delete({
+          where: {
+            id: tokenId,
+          },
+        })
 
         // find the current session
         const session = getSession(context)

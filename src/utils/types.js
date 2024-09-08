@@ -332,7 +332,6 @@ const updateSpotScore = async ({
     var spotRate2 = null
     var data1 = null
     var data2 = null
-    var dataCross = null
     var shouldInsert = false
 
     sessionCurrency = await prisma.sessionCurrency.findUnique({
@@ -737,7 +736,7 @@ const updateFwdScore = async ({
               ? (data1.avgBid * data1.bidCount + fwdRate1.bid) /
                 (data1.bidCount + 1)
               : (data1.avgBid * data1.bidCount + price) / (data1.bidCount + 1),
-            staticPnl: parseFloat(data1?.staticPnl + pnl),
+            staticPnl: data1?.staticPnl + pnl,
           },
         }),
       )
@@ -764,7 +763,7 @@ const updateFwdScore = async ({
                   (data2.askCount + 1)
                 : (data2.avgAsk * data2.askCount + price) /
                   (data2.askCount + 1),
-              staticPnl: parseFloat(data2?.staticPnl + pnl),
+              staticPnl: data2?.staticPnl + pnl,
             },
           }),
         )
@@ -815,12 +814,10 @@ const updateFwdScore = async ({
                 increment: 1,
               },
               amount: data2.amount - amount,
-              avgBid: shouldInsert
-                ? (data2.avgBid * data2.bidCount + fwdRate2.bid) /
-                  (data2.bidCount + 1)
-                : (data2.avgBid * data2.bidCount + price) /
-                  (data2.bidCount + 1),
-              staticPnl: parseFloat(data2?.staticPnl + pnl),
+              avgBid:
+                (data2.avgBid * data2.bidCount + fwdRate2.bid) /
+                (data2.bidCount + 1),
+              staticPnl: data2?.staticPnl + pnl,
             },
           }),
         )
