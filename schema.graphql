@@ -1563,8 +1563,14 @@ type Query {
   sessionCheck: UserTeamDetails!
   sessionCurrencies: UserTeamDetails!
   sessionRateByMarketId(id: Int!, marketId: Int!): [SessionRates!]!
+  spotBestRateHistoryBySession(sessionId: Int): [SpotBestRateHistory]
+  spotRateHistoryBySession(sessionId: Int): [SpotMarketRate]
+  spotTeamBestRateHistoryBySession(sessionId: Int): [SpotBestRateHistory]
+  spotTeamRateHistoryBySession(sessionId: Int): [SpotMarketRate]
+  teamRankBySession(sessionId: Int): [SpotRank]
   totalBalance: Float
   userCalls(id: Int!, marketId: Int!): [BlotterType!]!
+  userRankBySession(sessionId: Int): [SpotRank]
   userTransactions(id: Int!, marketId: Int!): [BlotterType!]!
   usersById(id: Int): User
   usersBySession(id: Int): [UserTeamDetails!]!
@@ -1983,6 +1989,7 @@ type SpotRank {
   sessionId: Int
   staticPnl: Float
   teamId: Int
+  userTeam: UserTeamDetails
   userTeamId: Int
 }
 
@@ -2286,6 +2293,7 @@ type UserTeamDetails {
   session: Session
   sessionId: Int
   starting: DateTime
+  team: Team
   teamId: Int
   user: User
   userId: Int

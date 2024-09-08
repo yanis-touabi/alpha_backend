@@ -519,7 +519,6 @@ const Subscription = subscriptionType({
     //END MMK
 
     //SESSION CONFIG
-
     t.boolean('subscribePauseSession', {
       subscribe: (payload, args, ctx) => {
         const session = getSocketSession(ctx)
@@ -534,6 +533,7 @@ const Subscription = subscriptionType({
         return payload.data
       },
     })
+
     t.field('subscribeCloseSession', {
       type: 'SessionCloseRate',
       subscribe: (payload, args, ctx) => {

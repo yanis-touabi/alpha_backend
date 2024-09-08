@@ -491,6 +491,15 @@ const Query = extendType({
           },
         })
 
+        const marketSession = await context.prisma.marketSession.findMany({
+          where: {
+            sessionId: session.id,
+          },
+          include: {
+            market: true,
+          },
+        })
+
         return teams
       },
     })

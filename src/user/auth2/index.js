@@ -451,7 +451,7 @@ const Mutation = extendType({
         // delete the socketToken
         const delete_socketToken = await context.prisma.socketToken.delete({
           where: {
-            userId: userTeam.id,
+            userId: userId,
           },
         })
 

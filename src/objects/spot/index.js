@@ -910,6 +910,14 @@ const SpotRank = objectType({
     t.float('dynamicPnl')
     t.float('position')
     t.int('teamId')
+    t.field('userTeam', {
+      type: 'UserTeamDetails',
+      resolve: (parent, _, context) => {
+        return context.prisma.userTeamDetails.findUnique({
+          where: { id: parent.userTeamId },
+        })
+      },
+    })
   },
 })
 

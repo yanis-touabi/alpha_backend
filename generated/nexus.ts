@@ -3042,8 +3042,14 @@ export interface NexusGenFieldTypes {
     sessionCheck: NexusGenRootTypes['UserTeamDetails']; // UserTeamDetails!
     sessionCurrencies: NexusGenRootTypes['UserTeamDetails']; // UserTeamDetails!
     sessionRateByMarketId: NexusGenRootTypes['SessionRates'][]; // [SessionRates!]!
+    spotBestRateHistoryBySession: Array<NexusGenRootTypes['SpotBestRateHistory'] | null> | null; // [SpotBestRateHistory]
+    spotRateHistoryBySession: Array<NexusGenRootTypes['SpotMarketRate'] | null> | null; // [SpotMarketRate]
+    spotTeamBestRateHistoryBySession: Array<NexusGenRootTypes['SpotBestRateHistory'] | null> | null; // [SpotBestRateHistory]
+    spotTeamRateHistoryBySession: Array<NexusGenRootTypes['SpotMarketRate'] | null> | null; // [SpotMarketRate]
+    teamRankBySession: Array<NexusGenRootTypes['SpotRank'] | null> | null; // [SpotRank]
     totalBalance: number | null; // Float
     userCalls: NexusGenRootTypes['BlotterType'][]; // [BlotterType!]!
+    userRankBySession: Array<NexusGenRootTypes['SpotRank'] | null> | null; // [SpotRank]
     userTransactions: NexusGenRootTypes['BlotterType'][]; // [BlotterType!]!
     usersById: NexusGenRootTypes['User'] | null; // User
     usersBySession: NexusGenRootTypes['UserTeamDetails'][]; // [UserTeamDetails!]!
@@ -3371,6 +3377,7 @@ export interface NexusGenFieldTypes {
     sessionId: number | null; // Int
     staticPnl: number | null; // Float
     teamId: number | null; // Int
+    userTeam: NexusGenRootTypes['UserTeamDetails'] | null; // UserTeamDetails
     userTeamId: number | null; // Int
   }
   SpotRate: { // field return type
@@ -3617,6 +3624,7 @@ export interface NexusGenFieldTypes {
     session: NexusGenRootTypes['Session'] | null; // Session
     sessionId: number | null; // Int
     starting: NexusGenScalars['DateTime'] | null; // DateTime
+    team: NexusGenRootTypes['Team'] | null; // Team
     teamId: number | null; // Int
     user: NexusGenRootTypes['User'] | null; // User
     userId: number | null; // Int
@@ -5013,8 +5021,14 @@ export interface NexusGenFieldTypeNames {
     sessionCheck: 'UserTeamDetails'
     sessionCurrencies: 'UserTeamDetails'
     sessionRateByMarketId: 'SessionRates'
+    spotBestRateHistoryBySession: 'SpotBestRateHistory'
+    spotRateHistoryBySession: 'SpotMarketRate'
+    spotTeamBestRateHistoryBySession: 'SpotBestRateHistory'
+    spotTeamRateHistoryBySession: 'SpotMarketRate'
+    teamRankBySession: 'SpotRank'
     totalBalance: 'Float'
     userCalls: 'BlotterType'
+    userRankBySession: 'SpotRank'
     userTransactions: 'BlotterType'
     usersById: 'User'
     usersBySession: 'UserTeamDetails'
@@ -5342,6 +5356,7 @@ export interface NexusGenFieldTypeNames {
     sessionId: 'Int'
     staticPnl: 'Float'
     teamId: 'Int'
+    userTeam: 'UserTeamDetails'
     userTeamId: 'Int'
   }
   SpotRate: { // field return type name
@@ -5588,6 +5603,7 @@ export interface NexusGenFieldTypeNames {
     session: 'Session'
     sessionId: 'Int'
     starting: 'DateTime'
+    team: 'Team'
     teamId: 'Int'
     user: 'User'
     userId: 'Int'
@@ -6129,9 +6145,27 @@ export interface NexusGenArgTypes {
       id: number; // Int!
       marketId: number; // Int!
     }
+    spotBestRateHistoryBySession: { // args
+      sessionId?: number | null; // Int
+    }
+    spotRateHistoryBySession: { // args
+      sessionId?: number | null; // Int
+    }
+    spotTeamBestRateHistoryBySession: { // args
+      sessionId?: number | null; // Int
+    }
+    spotTeamRateHistoryBySession: { // args
+      sessionId?: number | null; // Int
+    }
+    teamRankBySession: { // args
+      sessionId?: number | null; // Int
+    }
     userCalls: { // args
       id: number; // Int!
       marketId: number; // Int!
+    }
+    userRankBySession: { // args
+      sessionId?: number | null; // Int
     }
     userTransactions: { // args
       id: number; // Int!

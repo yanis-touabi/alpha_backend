@@ -128,6 +128,71 @@ const Query = extendType({
         return staticPnl
       },
     })
+
+    // t.field('getUserTotalPnl', {
+    //   type: 'Float',
+    //   resolve: async (_, args, context) => {
+    //     const userId = getUserIdAuth(context)
+
+    //     // get all the userTeams of the user
+    //     const userTeams = await context.prisma.userTeam.findMany({
+    //       where: {
+    //         userId: userId,
+    //       },
+    //       select: {
+    //         id: true,
+    //       },
+    //     })
+
+    //     let staticPnl = 0
+
+    //     await Promise.all(
+    //       userTeams.map(async (userTeam) => {
+    //         // get the userPrivilege
+    //         const userTeamPrivileges =
+    //           await context.prisma.lastUserTeamPrivilege.findMany({
+    //             where: {
+    //               userTeamId: userTeam.id,
+    //             },
+    //           })
+
+    //         const spotPosition = await context.prisma.spotPosition.findFirst({
+    //           where: {
+    //             userTeamId: userTeam.id,
+    //           },
+    //         })
+
+    //         if (spotPosition) {
+    //           staticPnl = staticPnl + spotPosition.staticPnl
+    //         }
+
+    //         const mmkPosition = await context.prisma.mmkPosition.findFirst({
+    //           where: {
+    //             userTeamId: userTeam.id,
+    //           },
+    //         })
+
+    //         if (mmkPosition) {
+    //           staticPnl = staticPnl + mmkPosition.staticPnl
+    //         }
+
+    //         const fwdPosition = await context.prisma.fwdPosition.findFirst({
+    //           where: {
+    //             userTeamId: userTeam.id,
+    //           },
+    //         })
+
+    //         if (fwdPosition) {
+    //           staticPnl = staticPnl + fwdPosition.staticPnl
+    //         }
+
+    //         staticPnl = staticPnl + 1
+    //       }),
+    //     )
+
+    //     return staticPnl
+    //   },
+    // })
   },
 })
 
@@ -296,7 +361,7 @@ const Mutation = extendType({
         })
 
         if (token) {
-          return new GraphQLError('User already logged in')
+          return new GraphQLError('user already logged in')
         }
 
         // check password

@@ -1,0 +1,15 @@
+services:
+  app:
+    tty: true
+    stdin: true
+    develop:
+      watch:
+        - action: sync
+          path: .
+          target: /usr/src/app
+          ignore:
+            - node_modules/
+            - pnpm-lock.yaml
+        - action: rebuild
+          path: package.json
+         

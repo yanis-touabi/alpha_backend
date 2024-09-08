@@ -290,6 +290,7 @@ const Mutation = extendType({
         }
       },
     })
+
     /**
      * Pause or resume a session.
      *
@@ -328,6 +329,7 @@ const Mutation = extendType({
         return value.pause
       },
     })
+
     /**
      * Close a session.
      *
@@ -476,6 +478,7 @@ const Mutation = extendType({
             sessionRate: spotValue ? spotValue : [],
             sessionMmkRate: mmkValue ? mmkValue : [],
           }
+
           context.pubsub.publish('CLOSE_SESSION', {
             data: data,
             id: args.id,

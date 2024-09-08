@@ -648,6 +648,119 @@ const Query = extendType({
       },
     })
     // end change
+
+    // ********************************* STAT FUNCTIONS ***************************************
+
+    // begin change
+    // user rank group by session
+    t.list.field('userRankBySession', {
+      type: 'SpotRank',
+      args: {
+        sessionId: intArg(),
+      },
+      resolve: async (_, args, context) => {
+        const item = await context.prisma.spotRank.findMany({
+          where: {
+            sessionId: args.sessionId,
+          },
+        })
+        return item
+      },
+    })
+
+    // team rank group by session
+    t.list.field('teamRankBySession', {
+      type: 'SpotRank',
+      args: {
+        sessionId: intArg(),
+      },
+      resolve: async (_, args, context) => {
+        const item = await context.prisma.spotTeamRank.findMany({
+          where: {
+            sessionId: args.sessionId,
+          },
+        })
+        return item
+      },
+    })
+
+    // spot user best rate history by session
+    t.list.field('spotBestRateHistoryBySession', {
+      type: 'SpotBestRateHistory',
+      args: {
+        sessionId: intArg(),
+      },
+      resolve: async (_, args, context) => {
+        const item = await context.prisma.spotBestRateHistory.findMany({
+          where: {
+            sessionId: args.sessionId,
+          },
+          orderBy: {
+            id: 'asc',
+          },
+        })
+        return item
+      },
+    })
+
+    // spot team best rate history by session
+    t.list.field('spotTeamBestRateHistoryBySession', {
+      type: 'SpotBestRateHistory',
+      args: {
+        sessionId: intArg(),
+      },
+      resolve: async (_, args, context) => {
+        const item = await context.prisma.spotTeamBestRateHistory.findMany({
+          where: {
+            sessionId: args.sessionId,
+          },
+          orderBy: {
+            id: 'asc',
+          },
+        })
+        return item
+      },
+    })
+
+    // spot user rate history by session
+    t.list.field('spotRateHistoryBySession', {
+      type: 'SpotMarketRate',
+      args: {
+        sessionId: intArg(),
+      },
+      resolve: async (_, args, context) => {
+        const item = await context.prisma.generalSpotQuotation.findMany({
+          where: {
+            sessionId: args.sessionId,
+          },
+          orderBy: {
+            id: 'asc',
+          },
+        })
+        return item
+      },
+    })
+
+    // spot team rate history by session
+    t.list.field('spotTeamRateHistoryBySession', {
+      type: 'SpotMarketRate',
+      args: {
+        sessionId: intArg(),
+      },
+      resolve: async (_, args, context) => {
+        const item = await context.prisma.generalSpotQuotation.findMany({
+          where: {
+            sessionId: args.sessionId,
+          },
+          orderBy: {
+            id: 'asc',
+          },
+        })
+        return item
+      },
+    })
+
+    // end change
   },
 })
 

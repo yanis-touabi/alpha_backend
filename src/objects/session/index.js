@@ -263,6 +263,14 @@ const UserTeamDetails = objectType({
         })
       },
     })
+    t.field('team', {
+      type: 'Team',
+      resolve: (parent, _, context) => {
+        return context.prisma.team.findFirst({
+          where: { id: parent.teamId },
+        })
+      },
+    })
     // t.nonNull.list.nonNull.field('rate', {
     //   type: 'SpotMarketRate',
     //   resolve: (parent, _, context) => {

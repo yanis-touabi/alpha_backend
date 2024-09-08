@@ -135,7 +135,7 @@ useServer(
       if (errors.length) return errors
       return args
     },
-    onDisconnect: (ctx, code, reason) => { },
+    onDisconnect: (ctx, code, reason) => {},
   },
   wsServer,
   10_000,
