@@ -194,6 +194,18 @@ const Admin = objectType({
   },
 })
 
+/**
+ * Represents a Team in GraphQL.
+ * @typedef {object} TeamInfo
+ * @property {int} teamId - The ID of the Team.
+ * @property {string} name - The name of the Team.
+ * @property {int} nbrUser - The number of User associated with the Team.
+ * @property {int[]} markets - The list of Market ID associated with the Team.
+ * @property {int} sessionId - The ID of the associated Session.
+ * @property {string} sessionName - The name of the associated Session.
+ * @property {boolean} status - Indicates if the Team is active.
+ * @property {Session} session - The Session associated with the Team.
+ */
 const TeamInfo = objectType({
   name: 'TeamInfo',
   definition(t) {
@@ -244,6 +256,7 @@ const UserTeamDetails = objectType({
     t.boolean('baned')
     t.boolean('role')
     t.int('teamId')
+    t.string('name')
     t.boolean('isLoggedIn')
     t.boolean('login')
     t.field('session', {
@@ -455,6 +468,16 @@ const UserTeamDetails = objectType({
     // })
   },
 })
+/**
+ * Represents a Spot Trader in GraphQL.
+ *
+ * @typedef {object} SpotTrader
+ * @property {int} id - The ID of the Spot Trader.
+ * @property {int} userId - The ID of the User associated with the Spot Trader.
+ * @property {int} type - Always 1 for Spot Trader.
+ * @property {User} user - The User associated with the Spot Trader.
+ * @property {SpotRank} position - The current position of the Spot Trader.
+ */
 const SpotTrader = objectType({
   name: 'SpotTrader',
   definition(t) {
@@ -480,6 +503,16 @@ const SpotTrader = objectType({
   },
 })
 
+/**
+ * Represents a Forward Trader in GraphQL.
+ *
+ * @typedef {object} FwdTrader
+ * @property {int} id - The ID of the Forward Trader.
+ * @property {int} userId - The ID of the User associated with the Forward Trader.
+ * @property {int} type - Always 2 for Forward Trader.
+ * @property {User} user - The User associated with the Forward Trader.
+ * @property {FwdRank} position - The current position of the Forward Trader.
+ */
 const FwdTrader = objectType({
   name: 'FwdTrader',
   definition(t) {
@@ -505,6 +538,16 @@ const FwdTrader = objectType({
   },
 })
 
+/**
+ * Represents a Mmk Trader in GraphQL.
+ *
+ * @typedef {object} MmkTrader
+ * @property {int} id - The ID of the Mmk Trader.
+ * @property {int} userId - The ID of the User associated with the Mmk Trader.
+ * @property {int} type - Always 3 for Mmk Trader.
+ * @property {User} user - The User associated with the Mmk Trader.
+ * @property {MmkRank} position - The current position of the Mmk Trader.
+ */
 const MmkTrader = objectType({
   name: 'MmkTrader',
   definition(t) {
@@ -712,6 +755,13 @@ const Session = objectType({
   },
 })
 
+/**
+ * Represents a Currency in GraphQL.
+ * @typedef {object} Currency
+ * @property {int} id - The ID of the Currency.
+ * @property {int} marketId - The ID of the associated Market.
+ * @property {string} name - The name of the Currency.
+ */
 const Currency = objectType({
   name: 'Currency',
   definition(t) {
@@ -721,6 +771,16 @@ const Currency = objectType({
   },
 })
 
+/**
+ * Represents a Session Currency in GraphQL.
+ * @typedef {object} SessionCurrency
+ * @property {int} id - The ID of the Session Currency.
+ * @property {int} sessionId - The ID of the associated Session.
+ * @property {int} currencyId - The ID of the associated Currency.
+ * @property {int} baseCurrencyId - The ID of the associated Base Currency.
+ * @property {Currency} currency - The Currency associated with the Session Currency.
+ * @property {Currency} baseCurrency - The Base Currency associated with the Session Currency.
+ */
 const SessionCurrency = objectType({
   name: 'SessionCurrency',
   definition(t) {
@@ -749,6 +809,14 @@ const SessionCurrency = objectType({
   },
 })
 
+/**
+ * Represents a Session Config in GraphQL.
+ * @typedef {object} SessionConfig
+ * @property {int} id - The ID of the Session Config.
+ * @property {boolean} pause - The pause status of the Session.
+ * @property {boolean} closed - The closed status of the Session.
+ * @property {boolean} playWithLimit - The play with limit status of the Session.
+ */
 const SessionConfig = objectType({
   name: 'SessionConfig',
   definition(t) {
@@ -759,6 +827,13 @@ const SessionConfig = objectType({
   },
 })
 
+/**
+ * Represents a Session Close Rate in GraphQL.
+ * @typedef {object} SessionCloseRate
+ * @property {boolean} closed - The closed status of the Session.
+ * @property {SessionMmkRate[]} sessionMmkRate - The list of MMK Session Rates for the Session.
+ * @property {SessionRate[]} sessionRate - The list of Session Rates for the Session.
+ */
 const SessionCloseRate = objectType({
   name: 'SessionCloseRate',
   definition(t) {
@@ -767,6 +842,15 @@ const SessionCloseRate = objectType({
     t.nonNull.list.field('sessionRate', { type: 'SessionRate' })
   },
 })
+
+/**
+ * Represents a Session Config in GraphQL.
+ * @typedef {object} ConfigSession
+ * @property {int} id - The ID of the Session Config.
+ * @property {boolean} pause - The pause status of the Session.
+ * @property {boolean} closed - The closed status of the Session.
+ * @property {float} spread - The spread of the Session.
+ */
 const ConfigSession = objectType({
   name: 'ConfigSession',
   definition(t) {
@@ -798,13 +882,23 @@ const FxSessionCurrency = objectType({
   name: 'FxSessionCurrency',
   definition(t) {
     t.nonNull.int('id')
-    t.nonNull.int('currencyId')
-    t.nonNull.int('sessionId')
-    t.nonNull.field('currency', {
+    t.int('sessionCurrencyId')
+    t.int('currencyId')
+    t.int('baseCurrencyId')
+    t.int('sessionId')
+    t.field('currency', {
       type: 'Currency',
       resolve: (parent, _, context) => {
         return context.prisma.currency.findFirst({
           where: { id: parent.currencyId },
+        })
+      },
+    })
+    t.field('baseCurrency', {
+      type: 'Currency',
+      resolve: (parent, _, context) => {
+        return context.prisma.currency.findFirst({
+          where: { id: parent.baseCurrencyId },
         })
       },
     })
@@ -819,12 +913,21 @@ const FxSessionCurrency = objectType({
   },
 })
 
+/**
+ * Represents a Session Currency in GraphQL.
+ * @typedef {object} MmkSessionCurrency
+ * @property {int} id - The ID of the Session Currency.
+ * @property {int} currencyId - The ID of the associated Currency.
+ * @property {int} sessionId - The ID of the associated Session.
+ * @property {Currency} currency - The Currency associated with the Session Currency.
+ * @property {Session} session - The Session associated with the Session Currency.
+ */
 const MmkSessionCurrency = objectType({
   name: 'MmkSessionCurrency',
   definition(t) {
     t.nonNull.int('id')
-    t.nonNull.int('currencyId')
-    t.nonNull.int('sessionId')
+    t.int('currencyId')
+    t.int('sessionId')
     t.nonNull.field('currency', {
       type: 'Currency',
       resolve: (parent, _, context) => {
@@ -843,7 +946,6 @@ const MmkSessionCurrency = objectType({
     })
   },
 })
-
 /**
  * Represents a Session Rate in GraphQL.
  * @typedef {object} SessionRate
@@ -901,6 +1003,12 @@ const SessionRate = objectType({
   },
 })
 
+/**
+ * Represents a Graph in GraphQL.
+ * @typedef {object} Graphs
+ * @property {int} id - The ID of the Graph.
+ * @property {string} title - The title of the Graph.
+ */
 const AlfaGraph = objectType({
   name: 'Graphs',
   definition(t) {
@@ -909,6 +1017,12 @@ const AlfaGraph = objectType({
   },
 })
 //UPDATE GRAPH ITEM
+/**
+ * Represents a Graph Item in GraphQL.
+ * @typedef {object} GraphItem
+ * @property {int} id - The ID of the Graph Item.
+ * @property {string} title - The title of the Graph Item.
+ */
 const GraphItem = objectType({
   name: 'GraphItem',
   definition(t) {
@@ -917,6 +1031,17 @@ const GraphItem = objectType({
   },
 })
 
+/**
+ * Represents a Graph in GraphQL.
+ * @typedef {object} Graph
+ * @property {int} id - The ID of the Graph.
+ * @property {int} graphsId - The ID of the Graph Item.
+ * @property {int} sessionId - The ID of the Session.
+ * @property {string} title - The title of the Graph.
+ * @property {Session} session - The Session of the Graph.
+ * @property {GraphItem} graph - The Graph Item of the Graph.
+ * @property {Graphs[]} data - The data of the Graph.
+ */
 const Graph = objectType({
   name: 'Graph',
   definition(t) {
@@ -973,6 +1098,12 @@ const Graph = objectType({
 })
 //END UPDATE
 
+/**
+ * @typedef {object} News
+ * @property {int} id - The ID of the News.
+ * @property {string} detail - The detail of the News.
+ * @property {Date} date - The date of the News.
+ */
 const News = objectType({
   name: 'News',
   definition(t) {
@@ -982,6 +1113,13 @@ const News = objectType({
   },
 })
 
+/**
+ * @typedef {object} Spread
+ * @property {int} id - The ID of the Spread.
+ * @property {string} value - The value of the Spread.
+ * @property {int} sessionId - The ID of the Session associated with the Spread.
+ * @property {Date} date - The date of the Spread.
+ */
 const Spread = objectType({
   name: 'Spread',
   definition(t) {
@@ -992,6 +1130,15 @@ const Spread = objectType({
   },
 })
 
+/**
+ * @typedef {object} Chat
+ * @property {int} id - The ID of the Chat.
+ * @property {int} senderId - The ID of the User that sent the Chat.
+ * @property {int} recipientId - The ID of the User that received the Chat.
+ * @property {Date} date - The date of the Chat.
+ * @property {SimpleChat} simple - The SimpleChat associated with the Chat.
+ * @property {OffreChat} offre - The OffreChat associated with the Chat.
+ */
 const Chat = objectType({
   name: 'Chat',
   definition(t) {
@@ -1018,6 +1165,12 @@ const Chat = objectType({
   },
 })
 
+/**
+ * @typedef {object} SimpleChat
+ * @property {int} id - The ID of the SimpleChat.
+ * @property {string} msg - The message associated with the SimpleChat.
+ * @property {int} chatId - The ID of the associated Chat.
+ */
 const SimpleChat = objectType({
   name: 'SimpleChat',
   definition(t) {
@@ -1027,6 +1180,16 @@ const SimpleChat = objectType({
   },
 })
 
+/**
+ * @typedef {object} OffreChat
+ * @property {int} id - The ID of the OffreChat.
+ * @property {float} buy - The buy price associated with the OffreChat.
+ * @property {float} sell - The sell price associated with the OffreChat.
+ * @property {int} type - The type of the OffreChat.
+ * @property {int} amount - The amount associated with the OffreChat.
+ * @property {int} transactionId - The ID of the associated Transaction.
+ * @property {int} chatId - The ID of the associated Chat.
+ */
 const OffreChat = objectType({
   name: 'OffreChat',
   definition(t) {
@@ -1040,6 +1203,13 @@ const OffreChat = objectType({
   },
 })
 
+/**
+ * @typedef {object} GraphData
+ * @property {int} id - The ID of the GraphData.
+ * @property {float} value - The value associated with the GraphData.
+ * @property {float} graphId - The ID of the associated Graph.
+ * @property {DateTime} dateIndex - The date index associated with the GraphData.
+ */
 const GraphData = objectType({
   name: 'GraphData',
   definition(t) {
@@ -1050,6 +1220,15 @@ const GraphData = objectType({
   },
 })
 
+/**
+ * Represents GraphDataTest in GraphQL.
+ * @typedef {object} GraphDataTest
+ * @property {int} id - The ID of the GraphDataTest.
+ * @property {float} value - The value associated with the GraphDataTest.
+ * @property {float} graphId - The ID of the associated Graph.
+ * @property {boolean} isFinal - Whether the GraphDataTest is final.
+ * @property {DateTime} dateIndex - The date index associated with the GraphDataTest.
+ */
 const GraphDataTest = objectType({
   name: 'GraphDataTest',
   definition(t) {
@@ -1082,6 +1261,12 @@ const GraphCheckPoint = objectType({
   },
 })
 
+/**
+ * Represents a Position in GraphQL.
+ * @typedef {object} Position
+ * @property {float} value - The value associated with the Position.
+ * @property {int} transactions - The number of transactions associated with the Position.
+ */
 const Position = objectType({
   name: 'Position',
   definition(t) {
@@ -1090,6 +1275,11 @@ const Position = objectType({
   },
 })
 
+/**
+ * Represents a File in GraphQL.
+ * @typedef {object} File
+ * @property {string} url - The URL of the File.
+ */
 const File = objectType({
   name: 'File',
   definition(t) {
@@ -1097,6 +1287,12 @@ const File = objectType({
   },
 })
 
+/**
+ * Represents a Role in GraphQL.
+ * @typedef {enum} Role
+ * @property {boolean} Admin - Boolean indicating whether the role is Admin.
+ * @property {boolean} User - Boolean indicating whether the role is User.
+ */
 const Role = enumType({
   name: 'Role',
   members: {
@@ -1105,6 +1301,12 @@ const Role = enumType({
   },
 })
 
+/**
+ * Represents a Type in GraphQL.
+ * @typedef {enum} Type
+ * @property {boolean} Buy - Boolean indicating whether the type is Buy.
+ * @property {boolean} Sell - Boolean indicating whether the type is Sell.
+ */
 const Type = enumType({
   name: 'Type',
   members: {
@@ -1112,7 +1314,12 @@ const Type = enumType({
     Sell: true,
   },
 })
-
+/**
+ * Represents a Tenor in GraphQL.
+ * @typedef {object} Tenor
+ * @property {int} id - The ID of the Tenor.
+ * @property {int} tenor - The tenor of the Tenor.
+ */
 const Tenor = objectType({
   name: 'Tenor',
   definition(t) {
@@ -1121,6 +1328,15 @@ const Tenor = objectType({
   },
 })
 
+/**
+ * Represents an authentication payload in GraphQL.
+ * @typedef {object} AuthPayload
+ * @property {string} accessToken - The access token of the authentication.
+ * @property {string} refreshToken - The refresh token of the authentication.
+ * @property {string} tokenId - The token ID of the authentication.
+ * @property {DateTime} accessTokenExpires - The expiration time of the access token.
+ * @property {UserTeamDetails} user - The user associated with the authentication.
+ */
 const AuthPayload = objectType({
   name: 'AuthPayload',
   definition(t) {
@@ -1132,6 +1348,15 @@ const AuthPayload = objectType({
   },
 })
 
+/**
+ * Represents an admin authentication payload in GraphQL.
+ * @typedef {object} AuthAdminPayload
+ * @property {string} accessToken - The access token of the authentication.
+ * @property {string} refreshToken - The refresh token of the authentication.
+ * @property {string} tokenId - The token ID of the authentication.
+ * @property {DateTime} accessTokenExpires - The expiration time of the access token.
+ * @property {Admin} user - The admin associated with the authentication.
+ */
 const AuthAdminPayload = objectType({
   name: 'AuthAdminPayload',
   definition(t) {
@@ -1143,6 +1368,16 @@ const AuthAdminPayload = objectType({
   },
 })
 
+/**
+ * Represents a token in GraphQL.
+ * @typedef {object} Token
+ * @property {string} id - The ID of the token.
+ * @property {int} userId - The user ID associated with the token.
+ * @property {string} refreshToken - The refresh token of the token.
+ * @property {DateTime} expiresAt - The expiration time of the token.
+ * @property {DateTime} createdAt - The creation time of the token.
+ * @property {DateTime} updatedAt - The last update time of the token.
+ */
 const Token = objectType({
   name: 'Token',
   definition(t) {
@@ -1155,6 +1390,13 @@ const Token = objectType({
   },
 })
 
+/**
+ * Represents a user team login in GraphQL.
+ * @typedef {object} UserTeamLogin
+ * @property {string} id - The ID of the user team login.
+ * @property {int} userTeamId - The ID of the user team associated with the login.
+ * @property {Market[]} markets - The markets associated with the user team login.
+ */
 const UserTeamLogin = objectType({
   name: 'UserTeamLogin',
   definition(t) {
@@ -1222,6 +1464,15 @@ const MinMax = objectType({
 
 //Forward Parts
 
+/**
+ * Represents an authentication payload in GraphQL.
+ * @typedef {object} AuthPayloadV2
+ * @property {string} accessToken - The access token.
+ * @property {string} refreshToken - The refresh token.
+ * @property {string} tokenId - The token ID.
+ * @property {Date} accessTokenExpires - The expiration date of the access token.
+ * @property {User} user - The associated User.
+ */
 const AuthPayloadV2 = objectType({
   name: 'AuthPayloadV2',
   definition(t) {
@@ -1233,6 +1484,13 @@ const AuthPayloadV2 = objectType({
   },
 })
 
+/**
+ * Represents a market in GraphQL.
+ * @typedef {object} Market
+ * @property {int} id - The ID of the Market.
+ * @property {string} name - The name of the Market.
+ * @property {string} link - The link to the Market.
+ */
 const Market = objectType({
   name: 'Market',
   definition(t) {
@@ -1242,6 +1500,15 @@ const Market = objectType({
   },
 })
 
+/**
+ * Represents a market session in GraphQL.
+ * @typedef {object} MarketSession
+ * @property {int} id - The ID of the MarketSession.
+ * @property {int} marketId - The ID of the associated Market.
+ * @property {int} sessionId - The ID of the associated Session.
+ * @property {Market} market - The associated Market.
+ * @property {Session} session - The associated Session.
+ */
 const MarketSession = objectType({
   name: 'MarketSession',
   definition(t) {
@@ -1269,6 +1536,16 @@ const MarketSession = objectType({
   },
 })
 
+/**
+ * Represents a Team in GraphQL.
+ * @typedef {object} Team
+ * @property {int} id - The ID of the Team.
+ * @property {string} name - The name of the Team.
+ * @property {int} sessionId - The ID of the associated Session.
+ * @property {boolean} status - Indicates if the Team is active.
+ * @property {Session} session - The associated Session.
+ * @property {UserTeam[]} userTeam - The associated User Teams.
+ */
 const Team = objectType({
   name: 'Team',
   definition(t) {
@@ -1299,6 +1576,20 @@ const Team = objectType({
   },
 })
 
+/**
+ * Represents a User Team in GraphQL.
+ * @typedef {object} UserTeam
+ * @property {int} id - The ID of the User Team.
+ * @property {int} userId - The ID of the associated User.
+ * @property {int} teamId - The ID of the associated Team.
+ * @property {boolean} isLoggedIn - Indicates if the User is logged in.
+ * @property {boolean} login - Indicates if the User can login.
+ * @property {boolean} isBanned - Indicates if the User is banned.
+ * @property {DateTime} date - The creation timestamp of the User Team.
+ * @property {User} user - The associated User.
+ * @property {Team} team - The associated Team.
+ * @property {LastUserTeamPrivilege[]} userTeamPrivilege - The associated User Team Privileges.
+ */
 const UserTeam = objectType({
   name: 'UserTeam',
   definition(t) {
@@ -1340,6 +1631,16 @@ const UserTeam = objectType({
   },
 })
 
+/**
+ * Represents a User Team Privilege in GraphQL.
+ * @typedef {object} UserTeamPrivilege
+ * @property {int} id - The ID of the User Team Privilege.
+ * @property {int} marketId - The ID of the associated Market.
+ * @property {int} userTeamId - The ID of the associated User Team.
+ * @property {boolean} canDirect - Indicates if the user can direct deal.
+ * @property {boolean} canNegotiate - Indicates if the user can negotiate deal.
+ * @property {boolean} canCorporate - Indicates if the user can corporate deal.
+ */
 const UserTeamPrivilege = objectType({
   name: 'UserTeamPrivilege',
   definition(t) {
@@ -1352,6 +1653,20 @@ const UserTeamPrivilege = objectType({
   },
 })
 
+/**
+ * Represents a Last User Team Privilege in GraphQL.
+ * @typedef {object} LastUserTeamPrivilege
+ * @property {int} id - The ID of the Last User Team Privilege.
+ * @property {int} marketId - The ID of the associated Market.
+ * @property {int} userTeamId - The ID of the associated User Team.
+ * @property {int} teamId - The ID of the associated Team.
+ * @property {int} sessionId - The ID of the associated Session.
+ * @property {string} teamName - The name of the Team.
+ * @property {int} userId - The ID of the associated User.
+ * @property {boolean} canDirect - Indicates if the user can direct deal.
+ * @property {boolean} canNegotiate - Indicates if the user can negotiate deal.
+ * @property {boolean} canCorporate - Indicates if the user can corporate deal.
+ */
 const LastUserTeamPrivilege = objectType({
   name: 'LastUserTeamPrivilege',
   definition(t) {
@@ -1368,6 +1683,16 @@ const LastUserTeamPrivilege = objectType({
   },
 })
 
+/**
+ * Represents a Session Currency View in GraphQL.
+ * @typedef {object} SessionCurrencyView
+ * @property {int} id - The ID of the Session Currency View.
+ * @property {int} sessionId - The ID of the associated Session.
+ * @property {int} currencyId - The ID of the associated Currency.
+ * @property {int} baseCurrencyId - The ID of the associated Base Currency.
+ * @property {string} currencyName - The name of the Currency.
+ * @property {string} baseCurrencyName - The name of the Base Currency.
+ */
 const SessionCurrencyView = objectType({
   name: 'SessionCurrencyView',
   definition(t) {

@@ -24,13 +24,21 @@ const getAccessExpiry = () => dayjs().add(1, 'd').toDate()
 const getRefreshExpiry = () => dayjs().add(30, 'd').toDate()
 
 /**
- * @namespace UserAuthQuery
+ * @namespace UserAuth1Query
  */
 
 const Query = extendType({
   type: 'Query',
 
   definition(t) {
+    /**
+     * Retrieve all sessions a user is in.
+     *
+     * @returns {Session[]} - A list of all sessions the user is in.
+     * @memberOf UserAuth1Query
+     * @name allUserSessions
+     * @function
+     */
     t.list.field('allUserSessions', {
       type: 'Session',
       resolve: async (_, args, context) => {
@@ -64,6 +72,14 @@ const Query = extendType({
       },
     })
 
+    /**
+     * Retrieve the total balance of a user in all sessions.
+     *
+     * @returns {Float} - The total balance of the user in all sessions.
+     * @memberOf UserAuth1Query
+     * @name totalBalance
+     * @function
+     */
     t.field('totalBalance', {
       type: 'Float',
       resolve: async (_, args, context) => {
@@ -128,7 +144,6 @@ const Query = extendType({
         return staticPnl
       },
     })
-
     // t.field('getUserTotalPnl', {
     //   type: 'Float',
     //   resolve: async (_, args, context) => {
@@ -197,7 +212,7 @@ const Query = extendType({
 })
 
 /**
- * @namespace UserAuthMutation
+ * @namespace UserAuth1Mutation
  */
 
 const Mutation = extendType({
@@ -209,7 +224,7 @@ const Mutation = extendType({
      * @param {Object} args - Input arguments for signing up a new user.
      * @param {UserCreateInput} args.data - The new user's information.
      * @returns {User} - The newly signed-up user.
-     * @memberOf UserAuthMutation
+     * @memberOf UserAuth1Mutation
      * @name signUpUser
      * @function
      */
@@ -246,8 +261,8 @@ const Mutation = extendType({
      * @param {Object} args - Input arguments for updating user information.
      * @param {UserCreateInput} args.data - The new user information.
      * @returns {AuthPayloadV2} - The updated user information.
-     * @memberOf UserAuthMutation
-     * @name updateUser
+     * @memberOf UserAuth1Mutation
+     * @name updateUserAccount
      * @function
      */
     t.field('updateUserAccount', {
@@ -300,8 +315,8 @@ const Mutation = extendType({
      * Sign out a user.
      *
      * @returns {Token} - The token of the signed-out user.
-     * @memberOf UserAuthMutation
-     * @name signOutUser
+     * @memberOf UserAuth1Mutation
+     * @name signOutUserAccount
      * @function
      */
     t.field('signOutUserAccount', {
@@ -336,8 +351,8 @@ const Mutation = extendType({
      * @param {string} args.session - The session name.
      * @param {string} args.code - The session code.
      * @returns {AuthPayloadV2} - The signed-in user's information.
-     * @memberOf UserAuthMutation
-     * @name signInUser
+     * @memberOf UserAuth1Mutation
+     * @name signInUserAccount
      * @function
      */
     t.field('signInUserAccount', {
@@ -398,8 +413,8 @@ const Mutation = extendType({
      * Refresh a user's access token.
      *
      * @returns {AuthPayloadV2} - The refreshed access token.
-     * @memberOf UserAuthMutation
-     * @name refrechUserToken
+     * @memberOf UserAuth1Mutation
+     * @name refrechUserAccountToken
      * @function
      */
     t.field('refrechUserAccountToken', {
@@ -445,6 +460,15 @@ const Mutation = extendType({
 })
 
 //SignIn
+/**
+ * Handles a user signin, generates a refresh token, and returns the refresh token and the user object.
+ * @param {object} user - The user object to signin.
+ * @param {object} prisma - The prisma client.
+ * @returns {object} - An object containing the refresh token, the user object, and the id of the created token.
+ * @memberOf UserAuth1Mutation
+ * @name handeleAccountSignIn
+ * @function
+ */
 async function handeleAccountSignIn(user, prisma) {
   const { refreshToken } = getJwtRefreshToken(user.id, user.email)
 
@@ -475,6 +499,15 @@ async function handeleAccountSignIn(user, prisma) {
   } catch (error) {}
 }
 
+/**
+ * Generates an access token for a user.
+ * @param {object} user - The user object.
+ * @param {string} email - The user's email.
+ * @returns {object} - An object containing the access token.
+ * @memberOf UserAuth1Mutation
+ * @name getJwtAccessToken
+ * @function
+ */
 function getJwtAccessToken(user, email) {
   const payload = {
     user: {
@@ -490,6 +523,15 @@ function getJwtAccessToken(user, email) {
   }
 }
 
+/**
+ * Generates a refresh token for a user.
+ * @param {number} userId - The user's ID.
+ * @param {string} email - The user's email.
+ * @returns {object} - An object containing the refresh token.
+ * @memberOf UserAuth1Mutation
+ * @name getJwtRefreshToken
+ * @function
+ */
 function getJwtRefreshToken(userId, email) {
   const payload = { userId, email }
   const refreshToken = sign(payload, REFRECH_SECRET, {

@@ -13,7 +13,7 @@ const Query = extendType({
     /**
      * Load a session by ID.
      *
-     * @param {number} args.id - The ID of the session to load.
+     * @param {int} id - The ID of the session to load.
      * @returns {Session | null} - The loaded session or null if not found.
      * @memberOf SessionQuery
      * @name loadSession
@@ -70,7 +70,7 @@ const Query = extendType({
     /**
      * Get session rates by session ID.
      *
-     * @param {number} args.sessionId - The ID of the session to get rates for.
+     * @param {int} sessionId - The ID of the session to get rates for.
      * @returns {Array<SessionRate>} - A list of session rates for the specified session.
      * @memberOf SessionQuery
      * @name getSessionRate
@@ -100,8 +100,7 @@ const Mutation = extendType({
     /**
      * Add a new session.
      *
-     * @param {Object} args - Input arguments for adding a session.
-     * @param {SessionCreateInput} args.data - The data for the new session.
+     * @param {SessionCreateInput} data - The data for the new session.
      * @returns {Session | GraphQLError} - The new session added or a validation error if insertion is not performed.
      * @memberOf SessionMutation
      * @name addSession
@@ -294,8 +293,7 @@ const Mutation = extendType({
     /**
      * Pause or resume a session.
      *
-     * @param {Object} args - Input arguments for pausing a session.
-     * @param {number} args.id - The ID of the session to pause.
+     * @param {int} id - The ID of the session to pause.
      * @returns {boolean} - The new pause state of the session.
      * @memberOf SessionMutation
      * @name pauseSession
@@ -333,9 +331,8 @@ const Mutation = extendType({
     /**
      * Close a session.
      *
-     * @param {Object} args - Input arguments for closing a session.
-     * @param {CloseSessionRate} args.data - The data for closing the session rates.
-     * @param {number} args.id - The ID of the session to close.
+     * @param {CloseSessionRate} data - The data for closing the session rates.
+     * @param {int} id - The ID of the session to close.
      * @returns {SessionCloseRate | GraphQLError} - The closed session rates or an error if closing fails.
      * @memberOf SessionMutation
      * @name closeSession
@@ -512,8 +509,7 @@ const Mutation = extendType({
     /**
      * Check if a session is closed.
      *
-     * @param {Object} args - Input arguments for checking if a session is closed.
-     * @param {number} args.id - The ID of the session to check.
+     * @param {int} id - The ID of the session to check.
      * @returns {SessionConfig} - The session configuration indicating if the session is closed.
      * @memberOf SessionMutation
      * @name isClosedSession
@@ -538,6 +534,12 @@ const Mutation = extendType({
 })
 
 // Begin Change
+/**
+ * Validate if the user has enough sessions to create a new one.
+ * @param {Context} context - The GraphQL context object.
+ * @returns {Promise<SessionValidation|GraphQLError>} - The validation result, or a GraphQLError if the user has no sessions left.
+ * @function
+ */
 async function customSessionValidation(context) {
   // get the userId
   const adminId = getUserId(context)

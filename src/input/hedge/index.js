@@ -1,5 +1,11 @@
 const { inputObjectType } = require('nexus')
 
+/**
+ * @typedef {Object} TableFieldsInput
+ * @property {boolean} isDeposit
+ * @property {boolean} isLoan
+ * @property {boolean} isSpot
+ */
 const TableFieldsInput = inputObjectType({
   name: 'TableFieldsInput',
   definition(t) {
@@ -9,6 +15,12 @@ const TableFieldsInput = inputObjectType({
   },
 })
 
+/**
+ * @typedef {Object} HedgeValue
+ * @property {TableFieldsInput} data
+ * @property {int} transactionId
+ * @property {boolean} type
+ */
 const HedgeValue = inputObjectType({
   name: 'HedgeValue',
   definition(t) {

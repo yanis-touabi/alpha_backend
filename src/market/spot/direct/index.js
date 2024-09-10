@@ -14,8 +14,7 @@ const DirectSpotQuery = extendType({
   definition(t) {
     /**
      * Retrieves a list of completed Direct Spot transactions for a specific user.
-     * @param {object} args - The input arguments for the query.
-     * @param {boolean} args.action - The type of transaction to filter (optional).
+     * @param {boolean} action - The type of transaction to filter (optional).
      * @returns {SpotBlotter[]} List of completed Direct Spot transactions.
      * @throws {GraphQLError} Throws an error if the user session token is invalid.
      * @memberOf DirectSpotQuery
@@ -66,9 +65,9 @@ const SpotMutation = extendType({
   definition(t) {
     /**
      * Adds a direct SPOT transaction.
-     * @param {boolean} args.type - The type of the transaction (true for sell, false for buy).
-     * @param {int} args.spotRateId - The ID of the spot rate.
-     * @param {int} args.currencyId - The ID of the currency for the transaction.
+     * @param {boolean} type - The type of the transaction (true for sell, false for buy).
+     * @param {int} spotRateId - The ID of the spot rate.
+     * @param {int} currencyId - The ID of the currency for the transaction.
      * @returns {SpotBlotter} The created direct SPOT transaction.
      * @throws {GraphQLError} Throws an error if the SessionRate element is not found.
      * @memberOf SpotMutation

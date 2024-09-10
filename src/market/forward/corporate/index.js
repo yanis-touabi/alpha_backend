@@ -12,7 +12,7 @@ const { getUserTeamId, getSession } = require('../../../utils/index.js')
 const { updateFwdScore } = require('../../../utils/types.js')
 
 /**
- * @namespace CorporateForward
+ * @namespace CorporateForwardQuery
  */
 
 const corporateQuery = extendType({
@@ -20,10 +20,9 @@ const corporateQuery = extendType({
   definition(t) {
     /**
      * Retrieves a list of all completed forward transactions in the corporate context.
-     * @param {object} args - The input arguments for the query.
-     * @param {int} args.sessionId - The ID of the session to filter transactions.
+     * @param {int} sessionId - The ID of the session to filter transactions.
      * @returns {FwdBlotter[]} List of completed forward transactions.
-     * @memberOf CorporateForward
+     * @memberOf CorporateForwardQuery
      * @name loadFwdSessionCorporate
      * @function
      */
@@ -46,7 +45,7 @@ const corporateQuery = extendType({
     /**
      * Retrieves a list of active forward dealer calls for the current session.
      * @returns {FwdBestDealers[]} List of active forward dealer calls.
-     * @memberOf CorporateForward
+     * @memberOf CorporateForwardQuery
      * @name loadFwdCalls
      * @function
      */
@@ -69,7 +68,7 @@ const corporateQuery = extendType({
      * @param {boolean} [transactionType] - Filter by transaction type.
      * @returns {BlotterForward[]} List of completed Corporate Forward transactions.
      * @throws {GraphQLError} Throws an error if the user session is invalid.
-     * @memberOf CorporateForward
+     * @memberOf CorporateForwardQuery
      * @name loadUserFwdCorporateDeal
      * @function
      */
@@ -98,19 +97,23 @@ const corporateQuery = extendType({
   },
 })
 
+/**
+ * @namespace CorporateForwardMutation
+ */
+
 const CorporateMutation = extendType({
   type: 'Mutation',
   definition(t) {
     /**
      * Creates a new corporate forward transaction.
      *
-     * @param {int} args.amount - The amount of the forward transaction.
-     * @param {int} args.tenorId - The ID of the tenor.
-     * @param {int} args.sessionCurrencyId - The ID of the currency.
-     * @param {int} args.sessionId - The ID of the session.
-     * @param {boolean} args.type - The type of the transaction (true = SELL, false = BUY).
+     * @param {int} amount - The amount of the forward transaction.
+     * @param {int} tenorId - The ID of the tenor.
+     * @param {int} sessionCurrencyId - The ID of the currency.
+     * @param {int} sessionId - The ID of the session.
+     * @param {boolean} type - The type of the transaction (true = SELL, false = BUY).
      * @returns {ForwardCorporate} The newly created corporate forward transaction.
-     * @memberOf CorporateForward
+     * @memberOf CorporateForwardMutation
      * @name createFwdCorporate
      * @function
      */
@@ -285,12 +288,11 @@ const CorporateMutation = extendType({
 
     /**
      * Creates a new deal for a corporate forward transaction.
-     * @param {object} args - The input arguments for adding the deal.
-     * @param {float} args.spot - The spot value for the deal.
-     * @param {float} args.deposit - The deposit value for the deal.
-     * @param {float} args.loan - The loan value for the deal.
-     * @param {int} args.corporateId - The ID of the corporate entity for the deal.
-     * @memberOf CorporateForward
+     * @param {float} spot - The spot value for the deal.
+     * @param {float} deposit - The deposit value for the deal.
+     * @param {float} loan - The loan value for the deal.
+     * @param {int} corporateId - The ID of the corporate entity for the deal.
+     * @memberOf CorporateForwardMutation
      * @name addFwdCorporateDeal
      * @function
      */

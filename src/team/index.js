@@ -15,12 +15,27 @@ const {
 } = require('../constant/index')
 
 /**
- * @namespace SpotRate
+ * @namespace TeamMutation
  */
 
 const Mutation = extendType({
   type: 'Mutation',
   definition(t) {
+    /**
+     * Create a new team with users and their privileges.
+     * @param {string} name - The name of the team.
+     * @param {int} sessionId - The ID of the session.
+     * @param {UserTeamInput[]} data - The list of users and their privileges.
+     * @returns {UserTeam[]} - The created team and users with their privileges.
+     * @throws {GraphQLError} - If the team already exists.
+     * @throws {GraphQLError} - If the session does not exist.
+     * @throws {GraphQLError} - If the user is not found.
+     * @throws {GraphQLError} - If the user is already in the team.
+     * @throws {GraphQLError} - If the user privileges are not valid.
+     * @memberOf TeamMutation
+     * @name createTeam
+     * @function
+     */
     t.nonNull.list.field('createTeam', {
       type: 'UserTeam',
       args: {
@@ -182,6 +197,21 @@ const Mutation = extendType({
         return createdUserTeam.length ? createdUserTeam : [{ teamId: team.id }]
       },
     })
+    /**
+     * Update user team.
+     *
+     * @param {int} teamId - The ID of the team.
+     * @param {int} sessionId - The ID of the session.
+     * @param {Array<UserTeamInput>} args.data - The data to update the user team.
+     * @returns {Array<UserTeam>} - The updated user team.
+     * @throws {GraphQLError} - If the default team of the session is not found.
+     * @throws {GraphQLError} - If the user is not found.
+     * @throws {GraphQLError} - If the user is already in the team.
+     * @throws {GraphQLError} - If the user is not in the default team.
+     * @memberOf TeamMutation
+     * @name updateUserTeam
+     * @function
+     */
     t.nonNull.list.field('updateUserTeam', {
       type: 'UserTeam',
       args: {
@@ -220,6 +250,7 @@ const Mutation = extendType({
 
         if (!defaultTeam) {
           return new GraphQLError('cant find the dafault team of the session')
+          return new GraphQLError('cant find the dafault team of the session')
         }
 
         const list_userTeam = await Promise.all(
@@ -245,6 +276,7 @@ const Mutation = extendType({
               })
 
               if (!deleted_userTeam) {
+                return new GraphQLError('unable to delete users')
                 return new GraphQLError('unable to delete users')
               }
 
@@ -341,6 +373,17 @@ const Mutation = extendType({
         return userTeam
       },
     })
+    /**
+     * Updates the status of a team.
+     * @param {int} sessionId - The ID of the session.
+     * @param {int} teamId - The ID of the team.
+     * @param {boolean} status - The status of the team.
+     * @returns {Team} The updated team.
+     * @throws {GraphQLError} If there is a user that is already logged in.
+     * @memberOf TeamMutation
+     * @name updateTeamStatus
+     * @function
+     */
     t.field('updateTeamStatus', {
       type: 'Team',
       args: {
@@ -383,9 +426,23 @@ const Mutation = extendType({
   },
 })
 
+/**
+ * @namespace TeamQuery
+ */
+
 const Query = extendType({
   type: 'Query',
   definition(t) {
+    /**
+     * Retrieve the default team of a session.
+     *
+     * @param {Object} args - Input arguments for retrieving the default team of a session.
+     * @param {number} args.sessionId - The ID of the session.
+     * @returns {UserTeam[]} - A list of user teams that are in the default team of the session.
+     * @memberOf TeamQuery
+     * @name loadUserDefaultTeam
+     * @function
+     */
     t.nonNull.list.nonNull.field('loadUserDefaultTeam', {
       type: 'UserTeam',
       args: {
@@ -422,6 +479,15 @@ const Query = extendType({
         return users ? users : []
       },
     })
+    /**
+     * @description Get the user teams in the session.
+     * @param {int} sessionId - The ID of the session.
+     * @param {int} teamId - The ID of the team.
+     * @returns {UserTeam[]} - The list of user teams.
+     * @memberOf TeamQuery
+     * @name loadUserTeam
+     * @function
+     */
     t.nonNull.list.nonNull.field('loadUserTeam', {
       type: 'UserTeam',
       args: {
@@ -459,6 +525,14 @@ const Query = extendType({
         })
       },
     })
+    /**
+     * @description Get all the teams in the session.
+     * @param {int} sessionId - The ID of the session.
+     * @returns {TeamInfo[]} - The list of teams.
+     * @memberOf TeamQuery
+     * @name loadTeams
+     * @function
+     */
     t.nonNull.list.nonNull.field('loadTeams', {
       type: 'TeamInfo',
       args: {
@@ -506,6 +580,17 @@ const Query = extendType({
   },
 })
 
+/**
+ * Initializes a game session for the given user and session.
+ * It creates a record in the `SpotUserScore` table for each user and session.
+ * The initial values are the last rate of the session.
+ * input --> An object containing the database client, the markets to initialize the game for, the user team ID to initialize the game for, and the session ID to initialize the game for.
+ * @param {object} prisma - The database client.
+ * @param {int[]} markets - The markets to initialize the game for.
+ * @param {int} userTeamId - The ID of the user team to initialize the game for.
+ * @param {int} sessionId - The ID of the session to initialize the game for.
+ * @returns {Promise<void>}
+ */
 const initGame = async ({ prisma, markets = [], userTeamId, sessionId }) => {
   const data = []
   // markets = await markets.sort((a, b) => a - b)
@@ -610,6 +695,12 @@ const initGame = async ({ prisma, markets = [], userTeamId, sessionId }) => {
   }
 }
 
+/**
+ * Initializes the user team privileges for a given user team id.
+ * input --> An object with the following properties:
+ * @param {PrismaClient} prisma - The Prisma client.
+ * @param {int} userTeamId - The ID of the user team.
+ */
 const initUserPrivileges = async ({ prisma, userTeamId }) => {
   const dataToInsert = [
     {

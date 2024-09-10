@@ -474,6 +474,28 @@ const SpotBestRateHistory = objectType({
   },
 })
 
+/**
+ * Represents Market Rate in GraphQL.
+ * @typedef {object} SpotMarketRate
+ * @property {int} id - The ID of the Market Rate.
+ * @property {float} buy - The buy rate associated with the Market Rate.
+ * @property {float} sell - The sell rate associated with the Market Rate.
+ * @property {int} sessionCurrencyId - The ID of the associated Session Currency.
+ * @property {int} currencyId - The ID of the associated Currency.
+ * @property {int} baseCurrencyId - The ID of the associated Base Currency.
+ * @property {int} userTeamId - The ID of the associated User Session.
+ * @property {int} teamId - The ID of the associated Team.
+ * @property {string} name - The name of the associated User.
+ * @property {int} userId - The ID of the associated User.
+ * @property {int} sessionId - The ID of the associated Session.
+ * @property {string} fullname - The full name of the associated User.
+ * @property {boolean} type - The type of the associated User.
+ * @property {DateTime} lastLogin - The last login timestamp of the associated User.
+ * @property {string} currencyName - The name of the associated Currency.
+ * @property {string} baseCurrencyName - The name of the associated Base Currency.
+ * @property {Currency} currency - The associated Currency.
+ * @property {Currency} baseCurrency - The associated Base Currency.
+ */
 const MarketRate = objectType({
   name: 'SpotMarketRate',
   definition(t) {
@@ -514,7 +536,6 @@ const MarketRate = objectType({
     })
   },
 })
-
 /**
  * Represents Spot Last Quotation in GraphQL.
  * @typedef {object} SpotLastQuotation
@@ -710,6 +731,29 @@ const SpotTransactionRate = objectType({
   },
 })
 
+/**
+ * Represents Spot Best Market Rate in GraphQL.
+ * @typedef {object} SpotBestMarketRate
+ * @property {int} id - The ID of the Spot Best Market Rate.
+ * @property {float} buy - The buy rate associated with the Spot Best Market Rate.
+ * @property {float} sell - The sell rate associated with the Spot Best Market Rate.
+ * @property {int} sessionCurrencyId - The ID of the associated Session Currency.
+ * @property {int} currencyId - The ID of the associated Currency.
+ * @property {int} baseCurrencyId - The ID of the associated Base Currency.
+ * @property {string} currencyName - The name of the associated Currency.
+ * @property {string} baseCurrencyName - The name of the associated Base Currency.
+ * @property {int} userTeamId - The ID of the associated User Session.
+ * @property {int} teamId - The ID of the associated Team.
+ * @property {string} name - The name of the associated Team.
+ * @property {int} userId - The ID of the associated User.
+ * @property {int} sessionId - The ID of the associated Session.
+ * @property {int} market - The market of the associated Session.
+ * @property {string} fullname - The full name of the associated User.
+ * @property {int} market - The market of the associated Session.
+ * @property {boolean} type - The type of the associated Session.
+ * @property {DateTime} lastLogin - The last login timestamp of the associated User.
+ * @property {string} currencyName - The name of the associated Currency.
+ */
 const BestMarketRate = objectType({
   name: 'SpotBestMarketRate',
   definition(t) {
@@ -912,15 +956,33 @@ const SpotRank = objectType({
     t.int('teamId')
     t.field('userTeam', {
       type: 'UserTeamDetails',
-      resolve: (parent, _, context) => {
-        return context.prisma.userTeamDetails.findUnique({
+      resolve: async (parent, _, context) => {
+        const userTeamDetails = await context.prisma.userTeamDetails.findFirst({
           where: { id: parent.userTeamId },
         })
+
+        if (!userTeamDetails) {
+          // Handle case when no user team details are found
+          return null // or throw new Error("No UserTeamDetails found");
+        }
+
+        return userTeamDetails
       },
     })
   },
 })
 
+/**
+ * Represents Spot Central Rate in GraphQL.
+ * @typedef {object} SpotCentralRate
+ * @property {float} buy - The buy rate associated with the Spot Central Rate.
+ * @property {float} sell - The sell rate associated with the Spot Central Rate.
+ * @property {int} sessionId - The ID of the associated Session.
+ * @property {int} sessionCurrencyId - The ID of the associated Session Currency.
+ * @property {int} baseCurrencyId - The ID of the associated Base Currency.
+ * @property {int} currencyId - The ID of the associated Currency.
+ * @property {int} state - The state of the Spot Central Rate.
+ */
 const SpotCentralRate = objectType({
   name: 'SpotCentralRate',
   definition(t) {
@@ -934,6 +996,26 @@ const SpotCentralRate = objectType({
   },
 })
 
+/**
+ * Represents a Spot Position in GraphQL.
+ * @typedef {object} SpotPosition
+ * @property {int} id - The unique identifier for the Spot Position.
+ * @property {int} userTeamId - The ID of the associated User Team.
+ * @property {int} teamId - The ID of the associated Team.
+ * @property {string} name - The name associated with the Spot Position.
+ * @property {int} sessionId - The ID of the associated Session.
+ * @property {int} sessionCurrencyId - The ID of the associated Session Currency.
+ * @property {int} currencyId - The ID of the associated Currency.
+ * @property {int} baseCurrencyId - The ID of the associated Base Currency.
+ * @property {string} currencyName - The name associated with the Currency.
+ * @property {string} baseCurrencyName - The name associated with the Base Currency.
+ * @property {float} staticPnl - The static profit/loss associated with the Spot Position.
+ * @property {float} dynamicPnl - The dynamic profit/loss associated with the Spot Position.
+ * @property {float} position - The overall position associated with the Spot Position.
+ * @property {float} avgSell - The average sell rate associated with the Spot Position.
+ * @property {float} avgBuy - The average buy rate associated with the Spot Position.
+ * @property {Currency} currency - The associated Currency.
+ */
 const SpotPosition = objectType({
   name: 'SpotPosition',
   definition(t) {
@@ -963,6 +1045,21 @@ const SpotPosition = objectType({
   },
 })
 
+/**
+ * Represents the last Spot Rate in the system.
+ * @typedef {object} SpotLastSessionRate
+ * @property {int} id - The unique identifier for the last Spot Rate.
+ * @property {int} rate - The rate associated with the last Spot Rate.
+ * @property {int} state - The state of the last Spot Rate.
+ * @property {int} sessionId - The ID of the associated Session.
+ * @property {int} sessionCurrencyId - The ID of the associated Session Currency.
+ * @property {int} currencyId - The ID of the associated Currency.
+ * @property {int} baseCurrencyId - The ID of the associated Base Currency.
+ * @property {string} currencyName - The name associated with the Currency.
+ * @property {string} baseCurrencyName - The name associated with the Base Currency.
+ * @property {Currency} currency - The associated Currency.
+ * @property {Currency} baseCurrency - The associated Base Currency.
+ */
 const SpotLastSessionRate = objectType({
   name: 'SpotLastSessionRate',
   definition(t) {
@@ -994,6 +1091,21 @@ const SpotLastSessionRate = objectType({
   },
 })
 
+/**
+ * Represents a User's score in the Spot Market.
+ * @typedef {object} SpotUserScore
+ * @property {int} id - The ID of the User's score.
+ * @property {float} avgBuy - The average buy rate of the User.
+ * @property {float} avgSell - The average sell rate of the User.
+ * @property {float} staticPnl - The static P&L of the User.
+ * @property {float} buyCount - The number of buy transactions of the User.
+ * @property {float} sellCount - The number of sell transactions of the User.
+ * @property {int} amount - The total amount of the User's transactions.
+ * @property {int} sessionCurrencyId - The ID of the associated Session Currency.
+ * @property {int} userTeamId - The ID of the associated User Team.
+ * @property {SessionCurrency} sessionCurrency - The associated Session Currency.
+ * @property {UserTeamDetails} userTeam - The associated User Team.
+ */
 const SpotUserScore = objectType({
   name: 'SpotUserScore',
   definition(t) {
@@ -1027,6 +1139,21 @@ const SpotUserScore = objectType({
   },
 })
 
+/**
+ * Represents a Spot User Score View in GraphQL.
+ * @typedef {object} SpotUserScoreView
+ * @property {int} id - The ID of the Spot User Score View.
+ * @property {float} avgBuy - The average buy price of the User.
+ * @property {float} avgSell - The average sell price of the User.
+ * @property {float} staticPnl - The static profit and loss of the User.
+ * @property {float} buyCount - The number of buy transactions of the User.
+ * @property {float} sellCount - The number of sell transactions of the User.
+ * @property {int} amount - The total amount of the User's transactions.
+ * @property {int} currencyId - The ID of the associated Currency.
+ * @property {int} userTeamId - The ID of the associated User Team.
+ * @property {Currency} currency - The associated Currency.
+ * @property {UserTeamDetails} userTeam - The associated User Team.
+ */
 const SpotUserScoreView = objectType({
   name: 'SpotUserScoreView',
   definition(t) {
@@ -1060,6 +1187,18 @@ const SpotUserScoreView = objectType({
   },
 })
 
+/**
+ * Represents an Admin Spot Transaction in GraphQL.
+ * @typedef {object} AdminSpotTransaction
+ * @property {int} id - The ID of the Admin Spot Transaction.
+ * @property {int} transactionId - The ID of the associated Spot Transaction.
+ * @property {float} amount - The amount of the Admin Spot Transaction.
+ * @property {float} price - The price of the Admin Spot Transaction.
+ * @property {int} adminId - The ID of the associated Admin.
+ * @property {int} userRateId - The ID of the associated Spot User Rate.
+ * @property {DateTime} time - The time of the Admin Spot Transaction.
+ * @property {SpotTransaction} spotTransaction - The associated Spot Transaction.
+ */
 const AdminSpotTransaction = objectType({
   name: 'AdminSpotTransaction',
   definition(t) {
@@ -1079,7 +1218,6 @@ const AdminSpotTransaction = objectType({
         })
       },
     })
-
     t.nonNull.field('spotUserRate', {
       type: 'SpotRate',
       resolve: (parent, _, context) => {
@@ -1100,6 +1238,29 @@ const AdminSpotTransaction = objectType({
   },
 })
 
+/**
+ * Represents General Spot Quotation in GraphQL.
+ * @typedef {object} GeneralSpotQuotation
+ * @property {int} id - The ID of the General Spot Quotation.
+ * @property {float} buy - The buy rate associated with the General Spot Quotation.
+ * @property {float} sell - The sell rate associated with the General Spot Quotation.
+ * @property {int} userTeamId - The ID of the associated User Team.
+ * @property {int} teamId - The ID of the associated Team.
+ * @property {string} name - The name of the associated Team.
+ * @property {int} sessionCurrencyId - The ID of the associated Session Currency.
+ * @property {int} currencyId - The ID of the associated Currency.
+ * @property {int} baseCurrencyId - The ID of the associated Base Currency.
+ * @property {string} currencyName - The name of the associated Currency.
+ * @property {string} baseCurrencyName - The name of the associated Base Currency.
+ * @property {int} userId - The ID of the associated User.
+ * @property {string} fullname - The full name associated with the User.
+ * @property {string} email - The email associated with the User.
+ * @property {boolean} baned - The baned status associated with the User.
+ * @property {DateTime} lastLogin - The last login timestamp associated with the User.
+ * @property {DateTime} created - The creation timestamp associated with the General Spot Quotation.
+ * @property {int} sessionId - The ID of the associated Session.
+ * @property {DateTime} date - The date associated with the General Spot Quotation.
+ */
 const GeneralSpotQuotation = objectType({
   name: 'GeneralSpotQuotation',
   definition(t) {

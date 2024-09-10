@@ -3,10 +3,6 @@ const dayjs = require('dayjs')
 var utc = require('dayjs/plugin/utc')
 //dayjs.extend(utc)
 
-/**
- * @namespace AdminQueries
- */
-
 const { sign } = require('jsonwebtoken')
 const { arg, intArg, nonNull, stringArg, extendType, list } = require('nexus')
 const {
@@ -21,6 +17,10 @@ const { GraphQLError } = require('graphql')
 
 const getAccessExpiry = () => dayjs().add(1, 'd').toDate()
 const getRefreshExpiry = () => dayjs().add(20, 'd').toDate()
+
+/**
+ * @namespace AdminQueries
+ */
 
 const Query = extendType({
   type: 'Query',
@@ -120,8 +120,8 @@ const Mutation = extendType({
 
     /**
      * Logs in an admin user by checking the provided email and password, and returns an authentication token if successful.
-     * @param {string} args.email - The email of the admin user.
-     * @param {string} args.password - The password of the admin user.
+     * @param {string} email - The email of the admin user.
+     * @param {string} password - The password of the admin user.
      * @returns {AuthAdminPayload} The authentication payload containing the token and user information.
      * @memberOf AdminMutations
      * @name loginAdmin
@@ -211,7 +211,7 @@ const Mutation = extendType({
 
     /**
      * Creates a new admin user with the provided data.
-     * @param {AdminCreateInput} args.data - The data for creating the new admin user.
+     * @param {AdminCreateInput} data - The data for creating the new admin user.
      * @returns {UserAdmin} The newly created admin user.
      * @memberOf AdminMutations
      * @name createAdmin
@@ -266,10 +266,10 @@ const Mutation = extendType({
 
     /**
      * Modifies an existing admin user with the provided data.
-     * @param {AdminModifyInput} args.data - The data for modifying the existing admin user.
-     * @param {int} args.permissionLevel - The new permission level for the admin user.
-     * @param {list[]} args.sessions - The list of session IDs for the admin user.
-     * @param {int} args.id - The ID of the admin user to modify.
+     * @param {AdminModifyInput} data - The data for modifying the existing admin user.
+     * @param {int} permissionLevel - The new permission level for the admin user.
+     * @param {list[]} sessions - The list of session IDs for the admin user.
+     * @param {int} id - The ID of the admin user to modify.
      * @returns {Admin} The modified admin user.
      * @memberOf AdminMutations
      * @name modifyAdmin
@@ -324,6 +324,13 @@ const Mutation = extendType({
   },
 })
 
+/**
+ * Handles an admin signin, updates the admin object with the new session, generates a refresh token, and returns the refresh token and the user object.
+ * @param {object} user - The user object to signin.
+ * @param {object} prisma - The prisma client.
+ * @param {int} type - The type of signin. 0 1 2
+ * @returns {object} - An object containing the refresh token, the user object, and the id of the created token.
+ */
 async function handeleAdminSigin(user, prisma, type) {
   const { refreshToken } = getJwtRefreshToken(
     user.id,

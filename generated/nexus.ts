@@ -741,9 +741,11 @@ export interface NexusGenObjects {
     userTeamId?: number | null; // Int
   }
   FxSessionCurrency: { // root type
-    currencyId: number; // Int!
+    baseCurrencyId?: number | null; // Int
+    currencyId?: number | null; // Int
     id: number; // Int!
-    sessionId: number; // Int!
+    sessionCurrencyId?: number | null; // Int
+    sessionId?: number | null; // Int
   }
   GeneralFwdQuotation: { // root type
     baned?: boolean | null; // Boolean
@@ -1129,9 +1131,9 @@ export interface NexusGenObjects {
     userTeamId: number; // Int!
   }
   MmkSessionCurrency: { // root type
-    currencyId: number; // Int!
+    currencyId?: number | null; // Int
     id: number; // Int!
-    sessionId: number; // Int!
+    sessionId?: number | null; // Int
   }
   MmkTeamLastQuotation: { // root type
     currencyId?: number | null; // Int
@@ -1715,6 +1717,7 @@ export interface NexusGenObjects {
     id: number; // Int!
     isLoggedIn?: boolean | null; // Boolean
     login?: boolean | null; // Boolean
+    name?: string | null; // String
     role?: boolean | null; // Boolean
     sessionId?: number | null; // Int
     starting?: NexusGenScalars['DateTime'] | null; // DateTime
@@ -2402,11 +2405,14 @@ export interface NexusGenFieldTypes {
     userTeamId: number | null; // Int
   }
   FxSessionCurrency: { // field return type
-    currency: NexusGenRootTypes['Currency']; // Currency!
-    currencyId: number; // Int!
+    baseCurrency: NexusGenRootTypes['Currency'] | null; // Currency
+    baseCurrencyId: number | null; // Int
+    currency: NexusGenRootTypes['Currency'] | null; // Currency
+    currencyId: number | null; // Int
     id: number; // Int!
     session: NexusGenRootTypes['Session']; // Session!
-    sessionId: number; // Int!
+    sessionCurrencyId: number | null; // Int
+    sessionId: number | null; // Int
   }
   GeneralFwdQuotation: { // field return type
     baned: boolean | null; // Boolean
@@ -2848,10 +2854,10 @@ export interface NexusGenFieldTypes {
   }
   MmkSessionCurrency: { // field return type
     currency: NexusGenRootTypes['Currency']; // Currency!
-    currencyId: number; // Int!
+    currencyId: number | null; // Int
     id: number; // Int!
     session: NexusGenRootTypes['Session']; // Session!
-    sessionId: number; // Int!
+    sessionId: number | null; // Int
   }
   MmkTeamLastQuotation: { // field return type
     currencyId: number | null; // Int
@@ -3103,13 +3109,19 @@ export interface NexusGenFieldTypes {
     bestmarketBySession: NexusGenRootTypes['BestMarketType'][]; // [BestMarketType!]!
     check: NexusGenRootTypes['UserTeamDetails'] | null; // UserTeamDetails
     checkIfSessionCurrencyExist: NexusGenRootTypes['SessionRate'] | null; // SessionRate
+    fwdBestRateHistoryBySession: Array<NexusGenRootTypes['FwdBestRateHistory'] | null> | null; // [FwdBestRateHistory]
+    fwdRateHistoryBySession: Array<NexusGenRootTypes['GeneralFwdQuotation'] | null> | null; // [GeneralFwdQuotation]
+    fwdTeamBestRateHistoryBySession: Array<NexusGenRootTypes['FwdBestRateHistory'] | null> | null; // [FwdBestRateHistory]
+    fwdTeamRankBySession: Array<NexusGenRootTypes['FwdRank'] | null> | null; // [FwdRank]
+    fwdTransactionBySession: Array<NexusGenRootTypes['FwdBlotter'] | null> | null; // [FwdBlotter]
+    fwdUserRankBySession: Array<NexusGenRootTypes['FwdRank'] | null> | null; // [FwdRank]
     getCurrency: NexusGenRootTypes['Currency'][]; // [Currency!]!
     getCurrencyBySession: NexusGenRootTypes['Currency'][]; // [Currency!]!
     getDefaultSessionCrossCurrency: NexusGenRootTypes['SpotLastSessionRate'][]; // [SpotLastSessionRate!]!
     getDefaultSessionCurrencies: NexusGenRootTypes['SpotLastSessionRate'][]; // [SpotLastSessionRate!]!
     getFxsessionCurrencies: NexusGenRootTypes['FxSessionCurrency'][]; // [FxSessionCurrency!]!
     getMarket: NexusGenRootTypes['Market'][]; // [Market!]!
-    getMmksessionCurrencies: NexusGenRootTypes['MmkSessionCurrency'][]; // [MmkSessionCurrency!]!
+    getMmkSessionCurrencies: NexusGenRootTypes['MmkSessionCurrency'][]; // [MmkSessionCurrency!]!
     getSessionCrossCurrency: NexusGenRootTypes['SpotLastSessionRate'][]; // [SpotLastSessionRate!]!
     getSessionCurrency: NexusGenRootTypes['SpotLastSessionRate'][]; // [SpotLastSessionRate!]!
     getSessionRate: NexusGenRootTypes['SessionRate'][]; // [SessionRate!]!
@@ -3210,6 +3222,9 @@ export interface NexusGenFieldTypes {
     mmkBestRateHistoryBySession: Array<NexusGenRootTypes['MmkBestRateHistory'] | null> | null; // [MmkBestRateHistory]
     mmkRateHistoryBySession: Array<NexusGenRootTypes['GeneralMmkQuotation'] | null> | null; // [GeneralMmkQuotation]
     mmkTeamBestRateHistoryBySession: Array<NexusGenRootTypes['MmkBestRateHistory'] | null> | null; // [MmkBestRateHistory]
+    mmkTeamRankBySession: Array<NexusGenRootTypes['MmkRank'] | null> | null; // [MmkRank]
+    mmkTransactionBySession: Array<NexusGenRootTypes['MmkBlotter'] | null> | null; // [MmkBlotter]
+    mmkUserRankBySession: Array<NexusGenRootTypes['MmkRank'] | null> | null; // [MmkRank]
     rateBySession: NexusGenRootTypes['MarketRateType'][]; // [MarketRateType!]!
     sessionCheck: NexusGenRootTypes['UserTeamDetails']; // UserTeamDetails!
     sessionCurrencies: NexusGenRootTypes['UserTeamDetails']; // UserTeamDetails!
@@ -3217,11 +3232,11 @@ export interface NexusGenFieldTypes {
     spotBestRateHistoryBySession: Array<NexusGenRootTypes['SpotBestRateHistory'] | null> | null; // [SpotBestRateHistory]
     spotRateHistoryBySession: Array<NexusGenRootTypes['GeneralSpotQuotation'] | null> | null; // [GeneralSpotQuotation]
     spotTeamBestRateHistoryBySession: Array<NexusGenRootTypes['SpotBestRateHistory'] | null> | null; // [SpotBestRateHistory]
-    teamRankBySession: Array<NexusGenRootTypes['MmkRank'] | null> | null; // [MmkRank]
+    teamRankBySession: Array<NexusGenRootTypes['SpotRank'] | null> | null; // [SpotRank]
     totalBalance: number | null; // Float
     transactionBySession: Array<NexusGenRootTypes['SpotBlotter'] | null> | null; // [SpotBlotter]
     userCalls: NexusGenRootTypes['BlotterType'][]; // [BlotterType!]!
-    userRankBySession: Array<NexusGenRootTypes['MmkRank'] | null> | null; // [MmkRank]
+    userRankBySession: Array<NexusGenRootTypes['SpotRank'] | null> | null; // [SpotRank]
     userTransactions: NexusGenRootTypes['BlotterType'][]; // [BlotterType!]!
     usersById: NexusGenRootTypes['User'] | null; // User
     usersBySession: NexusGenRootTypes['UserTeamDetails'][]; // [UserTeamDetails!]!
@@ -3800,6 +3815,7 @@ export interface NexusGenFieldTypes {
     id: number; // Int!
     isLoggedIn: boolean | null; // Boolean
     login: boolean | null; // Boolean
+    name: string | null; // String
     role: boolean | null; // Boolean
     session: NexusGenRootTypes['Session'] | null; // Session
     sessionId: number | null; // Int
@@ -4474,10 +4490,13 @@ export interface NexusGenFieldTypeNames {
     userTeamId: 'Int'
   }
   FxSessionCurrency: { // field return type name
+    baseCurrency: 'Currency'
+    baseCurrencyId: 'Int'
     currency: 'Currency'
     currencyId: 'Int'
     id: 'Int'
     session: 'Session'
+    sessionCurrencyId: 'Int'
     sessionId: 'Int'
   }
   GeneralFwdQuotation: { // field return type name
@@ -5175,13 +5194,19 @@ export interface NexusGenFieldTypeNames {
     bestmarketBySession: 'BestMarketType'
     check: 'UserTeamDetails'
     checkIfSessionCurrencyExist: 'SessionRate'
+    fwdBestRateHistoryBySession: 'FwdBestRateHistory'
+    fwdRateHistoryBySession: 'GeneralFwdQuotation'
+    fwdTeamBestRateHistoryBySession: 'FwdBestRateHistory'
+    fwdTeamRankBySession: 'FwdRank'
+    fwdTransactionBySession: 'FwdBlotter'
+    fwdUserRankBySession: 'FwdRank'
     getCurrency: 'Currency'
     getCurrencyBySession: 'Currency'
     getDefaultSessionCrossCurrency: 'SpotLastSessionRate'
     getDefaultSessionCurrencies: 'SpotLastSessionRate'
     getFxsessionCurrencies: 'FxSessionCurrency'
     getMarket: 'Market'
-    getMmksessionCurrencies: 'MmkSessionCurrency'
+    getMmkSessionCurrencies: 'MmkSessionCurrency'
     getSessionCrossCurrency: 'SpotLastSessionRate'
     getSessionCurrency: 'SpotLastSessionRate'
     getSessionRate: 'SessionRate'
@@ -5282,6 +5307,9 @@ export interface NexusGenFieldTypeNames {
     mmkBestRateHistoryBySession: 'MmkBestRateHistory'
     mmkRateHistoryBySession: 'GeneralMmkQuotation'
     mmkTeamBestRateHistoryBySession: 'MmkBestRateHistory'
+    mmkTeamRankBySession: 'MmkRank'
+    mmkTransactionBySession: 'MmkBlotter'
+    mmkUserRankBySession: 'MmkRank'
     rateBySession: 'MarketRateType'
     sessionCheck: 'UserTeamDetails'
     sessionCurrencies: 'UserTeamDetails'
@@ -5289,11 +5317,11 @@ export interface NexusGenFieldTypeNames {
     spotBestRateHistoryBySession: 'SpotBestRateHistory'
     spotRateHistoryBySession: 'GeneralSpotQuotation'
     spotTeamBestRateHistoryBySession: 'SpotBestRateHistory'
-    teamRankBySession: 'MmkRank'
+    teamRankBySession: 'SpotRank'
     totalBalance: 'Float'
     transactionBySession: 'SpotBlotter'
     userCalls: 'BlotterType'
-    userRankBySession: 'MmkRank'
+    userRankBySession: 'SpotRank'
     userTransactions: 'BlotterType'
     usersById: 'User'
     usersBySession: 'UserTeamDetails'
@@ -5872,6 +5900,7 @@ export interface NexusGenFieldTypeNames {
     id: 'Int'
     isLoggedIn: 'Boolean'
     login: 'Boolean'
+    name: 'String'
     role: 'Boolean'
     session: 'Session'
     sessionId: 'Int'
@@ -6176,6 +6205,24 @@ export interface NexusGenArgTypes {
       currencyId: number; // Int!
       sessionId: number; // Int!
     }
+    fwdBestRateHistoryBySession: { // args
+      sessionId?: number | null; // Int
+    }
+    fwdRateHistoryBySession: { // args
+      sessionId?: number | null; // Int
+    }
+    fwdTeamBestRateHistoryBySession: { // args
+      sessionId?: number | null; // Int
+    }
+    fwdTeamRankBySession: { // args
+      sessionId?: number | null; // Int
+    }
+    fwdTransactionBySession: { // args
+      sessionId?: number | null; // Int
+    }
+    fwdUserRankBySession: { // args
+      sessionId?: number | null; // Int
+    }
     getCurrency: { // args
       sessionId: number; // Int!
     }
@@ -6193,7 +6240,7 @@ export interface NexusGenArgTypes {
     getFxsessionCurrencies: { // args
       id?: number | null; // Int
     }
-    getMmksessionCurrencies: { // args
+    getMmkSessionCurrencies: { // args
       id?: number | null; // Int
     }
     getSessionCrossCurrency: { // args
@@ -6415,6 +6462,15 @@ export interface NexusGenArgTypes {
       sessionId?: number | null; // Int
     }
     mmkTeamBestRateHistoryBySession: { // args
+      sessionId?: number | null; // Int
+    }
+    mmkTeamRankBySession: { // args
+      sessionId?: number | null; // Int
+    }
+    mmkTransactionBySession: { // args
+      sessionId?: number | null; // Int
+    }
+    mmkUserRankBySession: { // args
       sessionId?: number | null; // Int
     }
     rateBySession: { // args

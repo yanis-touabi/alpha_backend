@@ -10,9 +10,27 @@ const {
 const { getUserId } = require('../auth/jwt')
 const { updateUsersGame } = require('../utils/types')
 
+/**
+ * @namespace CurrencyMutations
+ */
+
 const Mutation = extendType({
   type: 'Mutation',
   definition(t) {
+    /**
+     * Add a new session currency with its rates to the database.
+     * Only an admin can use this mutation.
+     * This mutation will also update the users' game.
+     * @param {int} sid the id of the session
+     * @param {SessionRateInput[]} data the session currency and rates to add
+     * @returns {SpotLastSessionRate[]} the added session currencies and rates
+     * @throws {GraphQLError} if the user is not an admin
+     * @throws {GraphQLError} if the session does not exist
+     * @throws {GraphQLError} if the data is empty
+     * @memberOf CurrencyMutations
+     * @name addSessionCurrency
+     * @function
+     */
     t.list.nonNull.field('addSessionCurrency', {
       type: 'SpotLastSessionRate',
       args: {
@@ -24,7 +42,9 @@ const Mutation = extendType({
         const userId = getUserId(context)
 
         if (data.length === 0) {
-          throw new Error('You must provide at least one exchange rate.')
+          return new GraphQLError(
+            'You must provide at least one exchange rate.',
+          )
         }
 
         // Validate that the session exists
@@ -35,7 +55,7 @@ const Mutation = extendType({
         })
 
         if (!session) {
-          throw new Error(`Session with id ${sid} does not exist.`)
+          return new GraphQLError(`Session with id ${sid} does not exist.`)
         }
 
         // check if  he is an admin
@@ -218,6 +238,20 @@ const Mutation = extendType({
         return sessionRate
       },
     })
+
+    /**
+     * Updates a Session Currency with a new rate.
+     *
+     * @param {int} baseCurrencyId - The ID of the base currency.
+     * @param {int} cid - The ID of the currency.
+     * @param {float} value - The value of the rate.
+     * @param {int} sid - The ID of the session.
+     * @returns {SessionRate} - The updated Session Rate.
+     * @throws {GraphQLError} - If the Session Currency doesn't exist.
+     * @memberOf CurrencyMutations
+     * @name updateSessionCurrency
+     * @function
+     */
     t.nonNull.field('updateSessionCurrency', {
       type: 'SessionRate',
       args: {
@@ -281,6 +315,7 @@ const Mutation = extendType({
         return value
       },
     })
+
     // t.nonNull.field('addSessionCurrency', {
     //   type: 'SessionRate',
     //   args: {
@@ -308,6 +343,15 @@ const Mutation = extendType({
     //     return value
     //   },
     // })
+
+    /**
+     * Creates a new currency.
+     * @param {string} name The name of the currency. Must be unique.
+     * @returns {Promise<Currency>} The created currency.
+     * @memberOf CurrencyMutations
+     * @name createCurrency
+     * @function
+     */
     t.nonNull.field('createCurrency', {
       type: 'Currency',
       args: {
@@ -324,9 +368,21 @@ const Mutation = extendType({
   },
 })
 
+/**
+ * @namespace CurrencyQueries
+ */
+
 const Query = extendType({
   type: 'Query',
   definition(t) {
+    /**
+     * Returns a list of all currencies. The default currency of the provided session is placed first in the list.
+     * @param {number} sessionId The ID of the session.
+     * @returns {Promise<Currency[]>} The list of currencies.
+     * @memberOf CurrencyQueries
+     * @name getCurrency
+     * @function
+     */
     t.nonNull.list.nonNull.field('getCurrency', {
       type: 'Currency',
       args: {
@@ -355,6 +411,15 @@ const Query = extendType({
         return currencies
       },
     })
+
+    /**
+     * Returns a list of all session currencies for the given session ID.
+     * @param {int} sessionId The ID of the session.
+     * @returns {Promise<SpotLastSessionRate[]>} The list of session currencies.
+     * @memberOf CurrencyQueries
+     * @name getSessionCurrency
+     * @function
+     */
     t.nonNull.list.nonNull.field('getSessionCurrency', {
       type: 'SpotLastSessionRate',
       args: {
@@ -368,6 +433,15 @@ const Query = extendType({
         })
       },
     })
+
+    /**
+     * Returns a list of all default session currencies for the given session ID.
+     * @param {int} sessionId The ID of the session.
+     * @returns {Promise<SpotLastSessionRate[]>} The list of default session currencies.
+     * @memberOf CurrencyQueries
+     * @name getDefaultSessionCurrencies
+     * @function
+     */
     t.nonNull.list.nonNull.field('getDefaultSessionCurrencies', {
       type: 'SpotLastSessionRate',
       args: {
@@ -387,6 +461,16 @@ const Query = extendType({
         })
       },
     })
+
+    /**
+     * Returns a list of all cross currencies for the given session ID.
+     * A cross currency is a currency that is not the default currency for the session.
+     * @param {int} sessionId The ID of the session.
+     * @returns {Promise<SpotLastSessionRate[]>} The list of cross currencies.
+     * @memberOf CurrencyQueries
+     * @name getSessionCrossCurrency
+     * @function
+     */
     t.nonNull.list.nonNull.field('getSessionCrossCurrency', {
       type: 'SpotLastSessionRate',
       args: {
@@ -413,6 +497,18 @@ const Query = extendType({
         return rates
       },
     })
+
+    /**
+     * Returns a list of two SpotLastSessionRate records for the given base and quote currencies.
+     * The records are sorted so that the base currency is first, and the quote currency is second.
+     * @param {int} sessionId The ID of the session.
+     * @param {int} baseCurrencyId The ID of the base currency.
+     * @param {int} currencyId The ID of the quote currency.
+     * @returns {Promise<SpotLastSessionRate[]>} The list of SpotLastSessionRate records.
+     * @memberOf CurrencyQueries
+     * @name getDefaultSessionCrossCurrency
+     * @function
+     */
     t.nonNull.list.nonNull.field('getDefaultSessionCrossCurrency', {
       type: 'SpotLastSessionRate',
       args: {
@@ -453,6 +549,17 @@ const Query = extendType({
         return sortedRates
       },
     })
+
+    /**
+     * Checks if a session currency exists
+     * @param {int} sessionId the session id
+     * @param {int} baseCurrencyId the base currency id
+     * @param {int} currencyId the currency id
+     * @returns the last session rate for the session currency if it exists, otherwise null
+     * @memberOf CurrencyQueries
+     * @name checkIfSessionCurrencyExist
+     * @function
+     */
     t.field('checkIfSessionCurrencyExist', {
       type: 'SessionRate',
       args: {
@@ -480,6 +587,15 @@ const Query = extendType({
         })
       },
     })
+
+    /**
+     * Gets all session currencies for a given session in the spot market
+     * @param {int} id the session id
+     * @returns {FxSessionCurrency[]} the session currencies
+     * @memberOf CurrencyQueries
+     * @name getFxsessionCurrencies
+     * @function
+     */
     t.nonNull.list.nonNull.field('getFxsessionCurrencies', {
       type: 'FxSessionCurrency',
       args: {
@@ -493,7 +609,16 @@ const Query = extendType({
         })
       },
     })
-    t.nonNull.list.nonNull.field('getMmksessionCurrencies', {
+
+    /**
+     * Gets all session currencies for a given session in the mmk market
+     * @param {int} id the session id
+     * @returns {MmkSessionCurrency[]} the session currencies
+     * @memberOf CurrencyQueries
+     * @name getMmksessionCurrencies
+     * @function
+     */
+    t.nonNull.list.nonNull.field('getMmkSessionCurrencies', {
       type: 'MmkSessionCurrency',
       args: {
         id: intArg(),
@@ -506,6 +631,16 @@ const Query = extendType({
         })
       },
     })
+
+    /**
+     * Gets all currencies for a given session in the spot market
+     * that are not already associated with a session currency
+     * @param {int} id the session id
+     * @returns {Currency[]} the currencies
+     * @memberOf CurrencyQueries
+     * @name getCurrencyBySession
+     * @function
+     */
     t.nonNull.list.nonNull.field('getCurrencyBySession', {
       type: 'Currency',
       args: {

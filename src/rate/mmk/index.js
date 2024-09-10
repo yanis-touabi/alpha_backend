@@ -12,8 +12,7 @@ const mmkRateQuery = extendType({
   definition(t) {
     /**
      * Load MMK rate for the current user and specified currency.
-     * @param {object} args - The input arguments for retrieving MMK rates.
-     * @param {number} args.currencyId - The ID of the currency.
+     * @param {int} currencyId - The ID of the currency.
      * @returns {MmkMarketRate[]} List of MMK rates for the specified currency and user.
      * @memberOf mmkRateQuery
      * @name loadMmkUserRate
@@ -69,7 +68,7 @@ const mmkRateQuery = extendType({
 
     /**
      * Load MMK user rank.
-     * @returns {number} The rank of the current user.
+     * @returns {int} The rank of the current user.
      * @memberOf mmkRateQuery
      * @name loadMmkUserRank
      * @function
@@ -89,6 +88,13 @@ const mmkRateQuery = extendType({
       },
     })
 
+    /**
+     * Load MMK team rank.
+     * @returns {int} The rank of the current team.
+     * @memberOf mmkRateQuery
+     * @name loadMmkTeamRank
+     * @function
+     */
     t.int('loadMmkTeamRank', {
       resolve: async (_, args, context) => {
         const userId = getUserId(context)
@@ -109,6 +115,7 @@ const mmkRateQuery = extendType({
         return item?.rank ?? 0
       },
     })
+
     /**
      * Load MMK user positions.
      * @returns {MmkPosition[]} List of MMK positions for the current user.
@@ -196,6 +203,15 @@ const mmkRateQuery = extendType({
 
     // begin change
 
+    /**
+     * Load MMK team position by currency and tenor.
+     * @param {int} currencyId - The ID of the currency.
+     * @param {int} tenorId - The ID of the tenor.
+     * @returns {MmkPosition} The MMK position for the team, currency, and tenor.
+     * @memberOf mmkRateQuery
+     * @name loadTeamMmkPositionByTenor
+     * @function
+     */
     t.nonNull.field('loadTeamMmkPositionByTenor', {
       type: 'MmkPosition',
       args: {
@@ -223,8 +239,7 @@ const mmkRateQuery = extendType({
     // end change
     /**
      * Load MMK market rates by user session ID.
-     * @param {object} args - The input arguments for retrieving MMK rates.
-     * @param {number} args.userTeamId - The ID of the user session.
+     * @param {int} userTeamId - The ID of the user session.
      * @returns {MmkMarketRate[]} List of MMK rates for the specified user session.
      * @memberOf mmkRateQuery
      * @name loadMmkUserRateById
@@ -250,8 +265,7 @@ const mmkRateQuery = extendType({
     // begin change
     /**
      * Load MMK market rates by user session ID.
-     * @param {object} args - The input arguments for retrieving MMK rates.
-     * @param {number} args.userTeamId - The ID of the team session.
+     * @param {int} userTeamId - The ID of the team session.
      * @returns {MmkMarketRate[]} List of MMK rates for the specified user session.
      * @memberOf mmkRateQuery
      * @name loadMmkTeamRateById
@@ -284,9 +298,8 @@ const mmkRateQuery = extendType({
 
     /**
      * Load MMK market rates by currency and tenor.
-     * @param {object} args - The input arguments for retrieving MMK rates.
-     * @param {number} args.currencyId - The ID of the currency.
-     * @param {number} args.tenorId - The ID of the tenor.
+     * @param {int} currencyId - The ID of the currency.
+     * @param {int} tenorId - The ID of the tenor.
      * @returns {MmkMarketRate[]} List of MMK rates for the specified currency and tenor.
      * @memberOf mmkRateQuery
      * @name loadMmkMarketRate
@@ -319,9 +332,8 @@ const mmkRateQuery = extendType({
 
     /**
      * Load MMK market rates by currency and tenor.
-     * @param {object} args - The input arguments for retrieving MMK rates.
-     * @param {number} args.currencyId - The ID of the currency.
-     * @param {number} args.tenorId - The ID of the tenor.
+     * @param {int} currencyId - The ID of the currency.
+     * @param {int} tenorId - The ID of the tenor.
      * @returns {MmkMarketRate[]} List of MMK rates for the specified currency and tenor.
      * @memberOf mmkRateQuery
      * @name loadMmkMarketRate
@@ -361,10 +373,9 @@ const mmkRateQuery = extendType({
 
     /**
      * Load MMK market rates by session, currency, and tenor.
-     * @param {object} args - The input arguments for retrieving MMK rates.
-     * @param {number} args.sessionId - The ID of the session.
-     * @param {number} args.currencyId - The ID of the currency.
-     * @param {number} args.tenorId - The ID of the tenor.
+     * @param {int} sessionId - The ID of the session.
+     * @param {int} currencyId - The ID of the currency.
+     * @param {int} tenorId - The ID of the tenor.
      * @returns {MmkMarketRate[]} List of MMK rates for the specified session, currency, and tenor.
      * @memberOf mmkRateQuery
      * @name loadMmkMarketRateBySession
@@ -390,8 +401,7 @@ const mmkRateQuery = extendType({
     })
     /**
      * Load MMK best market rates by currency.
-     * @param {object} args - The input arguments for retrieving MMK rates.
-     * @param {number} args.currencyId - The ID of the currency.
+     * @param {int} currencyId - The ID of the currency.
      * @returns {MmkBestMarketRate[]} List of MMK best market rates for the specified currency.
      * @memberOf mmkRateQuery
      * @name loadMmkBestMarket
@@ -419,6 +429,14 @@ const mmkRateQuery = extendType({
 
     // begin change
 
+    /**
+     * Load MMK best market rates by currency for team.
+     * @param {int} currencyId - The ID of the currency.
+     * @returns {MmkBestMarketRate[]} List of MMK best market rates for the specified currency and team.
+     * @memberOf mmkRateQuery
+     * @name loadMmkTeamBestMarket
+     * @function
+     */
     t.nonNull.list.nonNull.field('loadMmkTeamBestMarket', {
       type: 'MmkBestMarketRate',
       args: {
@@ -438,14 +456,22 @@ const mmkRateQuery = extendType({
         return value
       },
     })
+
     // end change
 
     // ********************************* STAT FUNCTIONS ***************************************
 
     // begin change
 
-    // user rank group by session
-    t.list.field('userRankBySession', {
+    /**
+     * Retrieves a list of MMK user ranks by session.
+     * @param {int} sessionId - The ID of the session.
+     * @returns {MmkRank[]} List of MMK user ranks for the specified session.
+     * @memberOf mmkRateQuery
+     * @name mmkUserRankBySession
+     * @function
+     */
+    t.list.field('mmkUserRankBySession', {
       type: 'MmkRank',
       args: {
         sessionId: intArg(),
@@ -460,8 +486,15 @@ const mmkRateQuery = extendType({
       },
     })
 
-    // team rank group by session
-    t.list.field('teamRankBySession', {
+    /**
+     * Retrieves a list of MMK team ranks by session.
+     * @param {int} sessionId - The ID of the session.
+     * @returns {MmkRank[]} List of MMK team ranks for the specified session.
+     * @memberOf mmkRateQuery
+     * @name mmkTeamRankBySession
+     * @function
+     */
+    t.list.field('mmkTeamRankBySession', {
       type: 'MmkRank',
       args: {
         sessionId: intArg(),
@@ -476,7 +509,40 @@ const mmkRateQuery = extendType({
       },
     })
 
-    // mmk user best rate history by session
+    /**
+     * Retrieves a list of transactions for the specified session ID.
+     * @param {int} sessionId - The ID of the session.
+     * @returns {MmkBlotter[]} List of transactions for the specified session ID.
+     * @memberOf mmkRateQuery
+     * @name mmkTeamRankBySession
+     * @function
+     */
+    t.list.field('mmkTransactionBySession', {
+      type: 'MmkBlotter',
+      args: {
+        sessionId: intArg(),
+      },
+      resolve: async (_, args, context) => {
+        const item = await context.prisma.mmkBlotter.findMany({
+          where: {
+            sessionId: args.sessionId,
+          },
+          orderBy: {
+            id: 'asc',
+          },
+        })
+        return item
+      },
+    })
+
+    /**
+     * Retrieves a list of MMK user best rate histories by session.
+     * @param {int} sessionId - The ID of the session.
+     * @returns {MmkBestRateHistory[]} List of MMK user best rate histories for the specified session.
+     * @memberOf mmkRateQuery
+     * @name mmkBestRateHistoryBySession
+     * @function
+     */
     t.list.field('mmkBestRateHistoryBySession', {
       type: 'MmkBestRateHistory',
       args: {
@@ -495,7 +561,14 @@ const mmkRateQuery = extendType({
       },
     })
 
-    // mmk team best rate history by session
+    /**
+     * Retrieves a list of MMK team best rate histories by session.
+     * @param {int} sessionId - The ID of the session.
+     * @returns {MmkBestRateHistory[]} List of MMK team best rate histories for the specified session.
+     * @memberOf mmkRateQuery
+     * @name mmkTeamBestRateHistoryBySession
+     * @function
+     */
     t.list.field('mmkTeamBestRateHistoryBySession', {
       type: 'MmkBestRateHistory',
       args: {
@@ -514,7 +587,14 @@ const mmkRateQuery = extendType({
       },
     })
 
-    // mmk user rate history by session
+    /**
+     * Retrieves a list of MMK user rate histories by session.
+     * @param {int} sessionId - The ID of the session.
+     * @returns {GeneralMmkQuotation[]} List of MMK user rate histories for the specified session.
+     * @memberOf mmkRateQuery
+     * @name mmkRateHistoryBySession
+     * @function
+     */
     t.list.field('mmkRateHistoryBySession', {
       type: 'GeneralMmkQuotation',
       args: {
@@ -545,11 +625,10 @@ const MmkRateMutation = extendType({
   definition(t) {
     /**
      * Add MMK user rate.
-     * @param {object} args - The input arguments for adding the MMK user rate.
-     * @param {number} args.deposit - The deposit rate value.
-     * @param {number} args.loan - The loan rate value.
-     * @param {number} args.tenorId - The ID of the tenor.
-     * @param {number} args.currencyId - The ID of the session currency.
+     * @param {float} deposit - The deposit rate value.
+     * @param {float} loan - The loan rate value.
+     * @param {int} tenorId - The ID of the tenor.
+     * @param {int} currencyId - The ID of the session currency.
      * @returns {MmkRate} The created MMK user rate.
      * @memberOf MmkRateMutation
      * @name addUserMmkRate

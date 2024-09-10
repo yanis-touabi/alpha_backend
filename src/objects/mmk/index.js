@@ -1300,9 +1300,11 @@ const MmkRank = objectType({
     t.field('userTeam', {
       type: 'UserTeamDetails',
       resolve: (parent, _, context) => {
-        return context.prisma.userTeamDetails.findUnique({
+        const result = context.prisma.userTeamDetails.findFirst({
           where: { id: parent.userTeamId },
         })
+
+        return result ? result : null
       },
     })
 
@@ -1317,6 +1319,26 @@ const MmkRank = objectType({
   },
 })
 
+/**
+ * Represents a position in the MMK game.
+ * @typedef {object} MmkPosition
+ * @property {int} id - The ID of the position.
+ * @property {int} userTeamId - The ID of the associated User Session.
+ * @property {int} sessionId - The ID of the associated Session.
+ * @property {int} currencyId - The ID of the currency.
+ * @property {int} teamId - The ID of the team.
+ * @property {string} name - The name of the position.
+ * @property {int} tenorId - The ID of the tenor.
+ * @property {Tenor} tenor - The tenor associated with the position.
+ * @property {float} staticPnl - The static PNL associated with the position.
+ * @property {float} dynamicPnl - The dynamic PNL associated with the position.
+ * @property {float} position - The position associated with the position.
+ * @property {float} realStaticPnl - The real static PNL associated with the position.
+ * @property {float} realDynamicPnl - The real dynamic PNL associated with the position.
+ * @property {float} realPosition - The real position associated with the position.
+ * @property {float} avgLoan - The average loan associated with the position.
+ * @property {float} avgDeposit - The average deposit associated with the position.
+ */
 const MmkPosition = objectType({
   name: 'MmkPosition',
   definition(t) {
@@ -1345,7 +1367,6 @@ const MmkPosition = objectType({
     t.float('avgDeposit')
   },
 })
-
 /**
  * Represents a view of the best market rate for MMK currency.
  * @typedef {object} MmkRealBestMarket
@@ -1386,6 +1407,21 @@ const MmkRealBestMarket = objectType({
   },
 })
 
+/**
+ * Represents the last quotation of a team in the market.
+ * @typedef {object} MmkTeamLastQuotation
+ * @property {int} id - The ID of the last quotation.
+ * @property {float} deposit - The deposit rate.
+ * @property {float} loan - The loan rate.
+ * @property {int} currencyId - The ID of the currency.
+ * @property {string} currencyName - The name of the currency.
+ * @property {int} userTeamId - The ID of the user session.
+ * @property {int} teamId - The ID of the team.
+ * @property {string} name - The name of the team.
+ * @property {int} sessionId - The ID of the session.
+ * @property {int} tenorId - The ID of the tenor.
+ * @property {int} tenor - The tenor.
+ */
 const MmkTeamLastQuotation = objectType({
   name: 'MmkTeamLastQuotation',
   definition(t) {
@@ -1403,6 +1439,21 @@ const MmkTeamLastQuotation = objectType({
   },
 })
 
+/**
+ * Represents the market rate of a team.
+ * @typedef {object} MmkTeamMarketRate
+ * @property {int} id - The ID of the market rate.
+ * @property {float} deposit - The deposit rate.
+ * @property {float} loan - The loan rate.
+ * @property {int} currencyId - The ID of the currency.
+ * @property {string} currencyName - The name of the currency.
+ * @property {int} userTeamId - The ID of the user session.
+ * @property {int} teamId - The ID of the team.
+ * @property {string} name - The name of the team.
+ * @property {int} sessionId - The ID of the session.
+ * @property {int} tenorId - The ID of the tenor.
+ * @property {int} tenor - The tenor.
+ */
 const MmkTeamMarketRate = objectType({
   name: 'MmkTeamMarketRate',
   definition(t) {
@@ -1420,6 +1471,24 @@ const MmkTeamMarketRate = objectType({
   },
 })
 
+/**
+ * Represents a team negotiate mmk.
+ * @typedef {object} TeamNegotiateMmk
+ * @property {int} id - The ID of the team negotiate mmk.
+ * @property {float} deposit - The deposit rate.
+ * @property {float} loan - The loan rate.
+ * @property {int} notify - The notify status.
+ * @property {boolean} finished - The finished status.
+ * @property {int} recipient - The ID of the recipient.
+ * @property {int} recipientTeamId - The ID of the recipient team.
+ * @property {string} recipientTeamName - The name of the recipient team.
+ * @property {int} senderId - The ID of the sender.
+ * @property {int} senderTeamId - The ID of the sender team.
+ * @property {string} senderTeamName - The name of the sender team.
+ * @property {int} transactionId - The ID of the transaction.
+ * @property {int} tenorId - The ID of the tenor.
+ * @property {int} tenor - The tenor.
+ */
 const TeamNegotiateMmk = objectType({
   name: 'TeamNegotiateMmk',
   definition(t) {
@@ -1440,6 +1509,17 @@ const TeamNegotiateMmk = objectType({
   },
 })
 
+/**
+ * Represents a transaction in the mmk market.
+ * @typedef {object} AdminMmkTransaction
+ * @property {int} id - The ID of the transaction.
+ * @property {int} transactionId - The ID of the transaction.
+ * @property {float} amount - The amount of the transaction.
+ * @property {float} price - The price of the transaction.
+ * @property {int} adminId - The ID of the admin.
+ * @property {int} userMmkRateId - The ID of the user mmk rate.
+ * @property {DateTime} time - The time of the transaction.
+ */
 const AdminMmkTransaction = objectType({
   name: 'AdminMmkTransaction',
   definition(t) {
@@ -1480,6 +1560,27 @@ const AdminMmkTransaction = objectType({
   },
 })
 
+/**
+ * Represents a general mmk quotation.
+ * @typedef {object} GeneralMmkQuotation
+ * @property {int} id - The ID of the quotation.
+ * @property {float} deposit - The deposit rate.
+ * @property {float} loan - The loan rate.
+ * @property {int} tenorId - The ID of the tenor.
+ * @property {int} userTeamId - The ID of the user team.
+ * @property {int} teamId - The ID of the team.
+ * @property {string} teamName - The name of the team.
+ * @property {int} sessionId - The ID of the session.
+ * @property {int} currencyId - The ID of the currency.
+ * @property {string} name - The name of the currency.
+ * @property {int} userId - The ID of the user.
+ * @property {string} fullname - The full name of the user.
+ * @property {string} email - The email of the user.
+ * @property {boolean} baned - The baned status.
+ * @property {DateTime} lastLogin - The last login time of the user.
+ * @property {DateTime} created - The time of the quotation creation.
+ * @property {DateTime} date - The time of the quotation.
+ */
 const GeneralMmkQuotation = objectType({
   name: 'GeneralMmkQuotation',
   definition(t) {
@@ -1503,6 +1604,21 @@ const GeneralMmkQuotation = objectType({
   },
 })
 
+/**
+ * Represents a best rate history in the mmk market.
+ * @typedef {object} MmkBestRateHistory
+ * @property {int} id - The ID of the best rate history.
+ * @property {int} mmkRateId - The ID of the mmk rate.
+ * @property {float} deposit - The deposit rate.
+ * @property {float} loan - The loan rate.
+ * @property {int} tenorId - The ID of the tenor.
+ * @property {int} currencyId - The ID of the currency.
+ * @property {int} userTeamId - The ID of the user team.
+ * @property {boolean} type - The type of the best rate history.
+ * @property {int} sessionId - The ID of the session.
+ * @property {int} teamId - The ID of the team.
+ * @property {string} name - The name of the team.
+ */
 const MmkBestRateHistory = objectType({
   name: 'MmkBestRateHistory',
   definition(t) {
@@ -1543,7 +1659,6 @@ const MmkBestRateHistory = objectType({
     })
   },
 })
-
 module.exports = {
   // tables
   SessionMmkRate,

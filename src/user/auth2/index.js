@@ -18,12 +18,13 @@ const {
 const { GraphQLError } = require('graphql')
 const { getSession } = require('../../utils')
 const { IBANMock } = require('graphql-scalars')
+const { cp } = require('fs')
 
 const getAccessExpiry = () => dayjs().add(1, 'd').toDate()
 const getRefreshExpiry = () => dayjs().add(30, 'd').toDate()
 
 /**
- * @namespace UserAuthQuery
+ * @namespace UserAuth2Query
  */
 
 const Query = extendType({
@@ -35,7 +36,7 @@ const Query = extendType({
      * Retrieve all users.
      *
      * @returns {User[]} - A list of all users.
-     * @memberOf UserAuthQuery
+     * @memberOf UserAuth2Query
      * @name allUsers
      * @function
      */
@@ -106,7 +107,7 @@ const Query = extendType({
      * Retrieve all online users.
      *
      * @returns {UserTeam[]} - A list of all online users.
-     * @memberOf UserAuthQuery
+     * @memberOf UserAuth2Query
      * @name allOnlineUsers
      * @function
      */
@@ -142,7 +143,7 @@ const Query = extendType({
      * Retrieve information about the current user.
      *
      * @returns {UserTeam} - Information about the current user.
-     * @memberOf UserAuthQuery
+     * @memberOf UserAuth2Query
      * @name me
      * @function
      */
@@ -167,7 +168,7 @@ const Query = extendType({
      * Check user subscription status.
      *
      * @returns {UserTeam} - User subscription status.
-     * @memberOf UserAuthQuery
+     * @memberOf UserAuth2Query
      * @name check
      * @function
      */
@@ -244,7 +245,7 @@ const Query = extendType({
      * Check session status for the current user.
      *
      * @returns {UserTeam} - Session status for the current user.
-     * @memberOf UserAuthQuery
+     * @memberOf UserAuth2Query
      * @name sessionCheck
      * @function
      */
@@ -280,7 +281,7 @@ const Query = extendType({
      * @param {Object} args - Input arguments for retrieving user by ID.
      * @param {number} args.id - The ID of the user.
      * @returns {User} - The user with the specified ID.
-     * @memberOf UserAuthQuery
+     * @memberOf UserAuth2Query
      * @name usersById
      * @function
      */
@@ -302,7 +303,7 @@ const Query = extendType({
 })
 
 /**
- * @namespace UserAuthMutation
+ * @namespace UserAuth2Mutation
  */
 
 const Mutation = extendType({
@@ -312,7 +313,7 @@ const Mutation = extendType({
      * Perform user heartbreak action.
      *
      * @returns {boolean} - Indicates if the heartbreak action was successful.
-     * @memberOf UserAuthMutation
+     * @memberOf UserAuth2Mutation
      * @name heartbreak
      * @function
      */
@@ -427,7 +428,7 @@ const Mutation = extendType({
      * Sign out a user.
      *
      * @returns {Token} - The token of the signed-out user.
-     * @memberOf UserAuthMutation
+     * @memberOf UserAuth2Mutation
      * @name signOutUser
      * @function
      */
@@ -614,6 +615,16 @@ const Mutation = extendType({
       },
     })
 
+    /**
+     * Sign in a user to a session.
+     *
+     * @param {string} session - The name of the session.
+     * @param {string} code - The code of the session.
+     * @returns {Session} - The session the user has signed in to.
+     * @memberOf UserAuth2Mutation
+     * @name signInSession
+     * @function
+     */
     t.field('signInSession', {
       type: 'Session',
       args: {
@@ -738,13 +749,12 @@ const Mutation = extendType({
     /**
      * Sign in a user.
      *
-     * @param {Object} args - Input arguments for signing in a user.
-     * @param {string} args.email - The user's email.
-     * @param {string} args.password - The user's password.
-     * @param {string} args.session - The session name.
-     * @param {string} args.code - The session code.
+     * @param {string} email - The user's email.
+     * @param {string} password - The user's password.
+     * @param {string} session - The session name.
+     * @param {string} code - The session code.
      * @returns {AuthPayload} - The signed-in user's information.
-     * @memberOf UserAuthMutation
+     * @memberOf UserAuth2Mutation
      * @name signInUser
      * @function
      */
@@ -903,7 +913,7 @@ const Mutation = extendType({
      * Refresh a user's access token.
      *
      * @returns {AuthPayload} - The refreshed access token.
-     * @memberOf UserAuthMutation
+     * @memberOf UserAuth2Mutation
      * @name refrechUserToken
      * @function
      */
@@ -1015,6 +1025,12 @@ const Mutation = extendType({
 
 //SignIn
 
+/**
+ * Handles a user signin, updates the user object with the new session, generates a refresh token, and returns the refresh token and the user object.
+ * @param {object} user - The user object to signin.
+ * @param {object} prisma - The prisma client.
+ * @returns {object} - An object containing the refresh token, the user object, and the id of the created token.
+ */
 async function handeleSignIn(user, tokenId, prisma) {
   const { refreshToken } = getJwtRefreshToken(
     user.id,
@@ -1064,9 +1080,20 @@ async function handeleSignIn(user, tokenId, prisma) {
       accessTokenExpires: getAccessExpiry(),
       user,
     }
-  } catch (error) {}
+  } catch (error) {
+    return new GraphQLError('Somthing wrong please login')
+  }
 }
 
+/**
+ * Generates an access token for a user.
+ * @param {int} sub - The user ID.
+ * @param {object} user - The user object.
+ * @param {string} email - The user's email.
+ * @param {int} type - The type of the user.
+ * @param {boolean} isSecondFactorAuthenticated - Is the user 2FA authenticated?
+ * @returns {object} - An object containing the access token.
+ */
 function getJwtAccessToken(
   sub,
   user,
@@ -1093,6 +1120,12 @@ function getJwtAccessToken(
   }
 }
 
+/**
+ * Generates a refresh token for a user.
+ * @param {int} sub - The user ID.
+ * @param {string} email - The user's email.
+ * @returns {object} - An object containing the refresh token.
+ */
 function getJwtRefreshToken(sub, email) {
   const payload = { sub, email }
   const refreshToken = sign(payload, REFRECH_SECRET, {
@@ -1103,6 +1136,12 @@ function getJwtRefreshToken(sub, email) {
   }
 }
 
+/**
+ * Checks if a user is subscribed to the socket.
+ * input an object --> The object containing the user ID.
+ * @param {int} userId - The user ID.
+ * @returns {Promise<boolean>} - Is the user subscribed?
+ */
 const IsSubscribed = async ({ userId }, prisma) => {
   const value = await prisma.socketToken.findUnique({
     where: {

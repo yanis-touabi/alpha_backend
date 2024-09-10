@@ -5,7 +5,7 @@ const { getSession } = require('../../../utils/index.js')
 const { updateSpotScore } = require('../../../utils/types.js')
 
 /**
- * @namespace SpotMutation
+ * @namespace CorporateSpotMutation
  */
 
 const Mutation = extendType({
@@ -13,13 +13,13 @@ const Mutation = extendType({
   definition(t) {
     /**
      * Creates a new corporate SPOT transaction with the provided data.
-     * @param {int} args.amount - The amount for the corporate SPOT transaction.
-     * @param {int} args.sessionCurrencyId - The ID of the currency for the transaction.
-     * @param {boolean} args.type - The type of the transaction (true for sell, false for buy).
-     * @param {int} args.sessionId - The ID of the session for the transaction.
+     * @param {int} amount - The amount for the corporate SPOT transaction.
+     * @param {int} sessionCurrencyId - The ID of the currency for the transaction.
+     * @param {boolean} type - The type of the transaction (true for sell, false for buy).
+     * @param {int} sessionId - The ID of the session for the transaction.
      * @returns {SpotBestDealers} - The created corporate SPOT transaction.
      * @throws {GraphQLError} Throws an error if the transaction cannot be completed.
-     * @memberOf SpotMutation
+     * @memberOf CorporateSpotMutation
      * @name createSpotCorporate
      * @function
      */
@@ -179,11 +179,11 @@ const Mutation = extendType({
 
     /**
      * Adds a corporate SPOT deal with the provided price to an existing corporate SPOT transaction.
-     * @param {float} args.price - The price for the corporate SPOT deal.
-     * @param {int} args.corporateId - The ID of the corporate SPOT transaction to add the deal to.
+     * @param {float} price - The price for the corporate SPOT deal.
+     * @param {int} corporateId - The ID of the corporate SPOT transaction to add the deal to.
      * @returns {SpotBestDealers} - The updated corporate SPOT transaction.
      * @throws {GraphQLError} Throws an error if the provided corporate transaction is finished or if there are any issues creating the deal.
-     * @memberOf SpotMutation
+     * @memberOf CorporateSpotMutation
      * @name addSpotCorporateDeal
      * @function
      */
@@ -246,7 +246,7 @@ const Mutation = extendType({
 })
 
 /**
- * @namespace SpotQuery
+ * @namespace CorporateSpotQuery
  */
 
 const Query = extendType({
@@ -254,9 +254,9 @@ const Query = extendType({
   definition(t) {
     /**
      * Retrieves a list of corporate SPOT transactions for a specific session.
-     * @param {int} args.sessionId - The ID of the session to filter transactions (optional).
+     * @param {int} sessionId - The ID of the session to filter transactions (optional).
      * @returns {SpotBlotter[]} List of corporate SPOT transactions for the session.
-     * @memberOf SpotQuery
+     * @memberOf CorporateSpotQuery
      * @name loadSpotSessionCorporate
      * @function
      */
@@ -280,7 +280,7 @@ const Query = extendType({
     /**
      * Retrieves a list of active corporate SPOT transactions for the current session.
      * @returns {SpotBestDealers[]} List of active corporate SPOT transactions.
-     * @memberOf SpotQuery
+     * @memberOf CorporateSpotQuery
      * @name loadSpotCalls
      * @function
      */
@@ -298,10 +298,11 @@ const Query = extendType({
         // console.log(value)
       },
     })
+
     /**
      * Retrieves a list of corporate SPOT transactions for a specific user.
      * @returns {SpotBlotter[]} List of corporate SPOT transactions for the user.
-     * @memberOf SpotQuery
+     * @memberOf CorporateSpotQuery
      * @name loadSpotUserCorporate
      * @function
      */

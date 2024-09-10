@@ -1,9 +1,21 @@
 const { intArg, nonNull, extendType, booleanArg } = require('nexus')
 const { getUserId } = require('../auth/jwt')
 
+/**
+ * @namespace TransactionQuery
+ */
+
 const Query = extendType({
   type: 'Query',
   definition(t) {
+    /**
+     * Retrieves a list of Spot Blotter transactions for a specific user.
+     * @returns {SpotBlotter[]} List of Spot Blotter transactions for the user.
+     * @throws {GraphQLError} Throws an error if the user session is invalid.
+     * @memberOf TransactionQuery
+     * @name loadSpotBlotter
+     * @function
+     */
     t.nonNull.list.nonNull.field('loadSpotBlotter', {
       type: 'SpotBlotter',
       resolve: async (_, args, context) => {
@@ -52,6 +64,14 @@ const Query = extendType({
         })
       },
     })
+    /**
+     * Retrieves a list of Forward Blotter transactions for a specific user.
+     * @returns {FwdBlotter[]} List of Forward Blotter transactions for the user.
+     * @throws {GraphQLError} Throws an error if the user session is invalid.
+     * @memberOf TransactionQuery
+     * @name loadFwdBlotter
+     * @function
+     */
     t.nonNull.list.nonNull.field('loadFwdBlotter', {
       type: 'FwdBlotter',
       resolve: async (_, args, context) => {
@@ -79,6 +99,17 @@ const Query = extendType({
         return value
       },
     })
+    /**
+     * Retrieves a list of Forward Blotter transactions for a specific user filtered by currency, tenor and hedge.
+     * @param {int} sessionCurrencyId - The ID of the currency to filter.
+     * @param {int} tenorId - The ID of the tenor to filter.
+     * @param {boolean} isHedged - The hedge status to filter.
+     * @returns {FwdBlotter[]} List of Forward Blotter transactions for the user, filtered by the provided parameters.
+     * @throws {GraphQLError} Throws an error if the user session is invalid.
+     * @memberOf TransactionQuery
+     * @name loadFwdBlotterByCurrency
+     * @function
+     */
     t.nonNull.list.nonNull.field('loadFwdBlotterByCurrency', {
       type: 'FwdBlotter',
       args: {
@@ -109,6 +140,14 @@ const Query = extendType({
         return value
       },
     })
+    /**
+     * Retrieves a list of MMK Blotter transactions for a specific user.
+     * @returns {MmkBlotter[]} List of MMK Blotter transactions for the user.
+     * @throws {GraphQLError} Throws an error if the user session is invalid.
+     * @memberOf TransactionQuery
+     * @name loadMmkBlotter
+     * @function
+     */
     t.nonNull.list.nonNull.field('loadMmkBlotter', {
       type: 'MmkBlotter',
       resolve: async (_, args, context) => {

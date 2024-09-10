@@ -4,7 +4,7 @@ const { GraphQLError } = require('graphql')
 const { getUserId } = require('../../auth/jwt.js')
 
 /**
- * @namespace Rate
+ * @namespace FwdRateQuery
  */
 
 const FwdRateQuery = extendType({
@@ -12,10 +12,9 @@ const FwdRateQuery = extendType({
   definition(t) {
     /**
      * Load Fwd user rate.
-     * @param {object} args - The input arguments for loading the Fwd user rate.
-     * @param {number} args.sessionCurrencyId - The ID of the session currency.
+     * @param {int} sessionCurrencyId - The ID of the session currency.
      * @returns {FwdMarketRate[]} - A list of Fwd user rates.
-     * @memberOf Rate
+     * @memberOf FwdRateQuery
      * @name loadFwdUserRate
      * @function
      */
@@ -36,6 +35,14 @@ const FwdRateQuery = extendType({
     })
 
     // begin change
+    /**
+     * Load Fwd team rate.
+     * @param {int} sessionCurrencyId - The ID of the session currency.
+     * @returns {FwdMarketRate[]} - A list of Fwd team rates.
+     * @memberOf FwdRateQuery
+     * @name loadFwdTeamRate
+     * @function
+     */
     t.nonNull.list.nonNull.field('loadFwdTeamRate', {
       type: 'FwdMarketRate',
       args: {
@@ -64,7 +71,7 @@ const FwdRateQuery = extendType({
     /**
      * Load Fwd user rank.
      * @returns {number} - The Fwd user rank.
-     * @memberOf Rate
+     * @memberOf FwdRateQuery
      * @name loadFwdUserRank
      * @function
      */
@@ -83,7 +90,15 @@ const FwdRateQuery = extendType({
       },
     })
 
+    /**
+     * Load Fwd team rank.
+     * @returns {number} - The Fwd team rank.
+     * @memberOf FwdRateQuery
+     * @name loadFwdTeamRank
+     * @function
+     */
     t.int('loadFwdTeamRank', {
+      description: 'Load Fwd team rank.',
       resolve: async (_, args, context) => {
         const userId = getUserId(context)
         // get the userTeam element so we can extract the teamId
@@ -106,7 +121,7 @@ const FwdRateQuery = extendType({
     /**
      * Load user Fwd position.
      * @returns {FwdPosition[]} - A list of user Fwd positions.
-     * @memberOf Rate
+     * @memberOf FwdRateQuery
      * @name loadUserFwdPosition
      * @function
      */
@@ -127,6 +142,13 @@ const FwdRateQuery = extendType({
     })
 
     // begin change
+    /**
+     * Load team Fwd position.
+     * @returns {FwdPosition[]} - A list of team Fwd positions.
+     * @memberOf FwdRateQuery
+     * @name loadTeamFwdPosition
+     * @function
+     */
     t.nonNull.list.nonNull.field('loadTeamFwdPosition', {
       type: 'FwdPosition',
       resolve: async (_, args, context) => {
@@ -151,11 +173,10 @@ const FwdRateQuery = extendType({
 
     /**
      * Load user Fwd position by tenor.
-     * @param {object} args - The input arguments for loading user Fwd position by tenor.
-     * @param {number} args.sessionCurrencyId - The ID of the currency.
-     * @param {number} args.tenorId - The ID of the tenor.
+     * @param {int} sessionCurrencyId - The ID of the currency.
+     * @param {int} tenorId - The ID of the tenor.
      * @returns {FwdPosition[]} - A list of user Fwd positions by tenor.
-     * @memberOf Rate
+     * @memberOf FwdRateQuery
      * @name loadUserFwdPositionByTenor
      * @function
      */
@@ -179,6 +200,15 @@ const FwdRateQuery = extendType({
     })
 
     // begin change
+    /**
+     * Load team Fwd position by tenor.
+     * @param {int} sessionCurrencyId - The ID of the currency.
+     * @param {int} tenorId - The ID of the tenor.
+     * @returns {FwdPosition[]} - A list of team Fwd positions by tenor.
+     * @memberOf FwdRateQuery
+     * @name loadTeamFwdPositionByTenor
+     * @function
+     */
     t.nonNull.list.nonNull.field('loadTeamFwdPositionByTenor', {
       type: 'FwdPosition',
       args: {
@@ -202,14 +232,14 @@ const FwdRateQuery = extendType({
         return item
       },
     })
+
     // end change
 
     /**
      * Load Fwd user rate by ID.
-     * @param {object} args - The input arguments for loading Fwd user rate by ID.
-     * @param {number} args.userTeamId - The ID of the user session.
+     * @param {int} userTeamId - The ID of the user session.
      * @returns {FwdMarketRate[]} - A list of Fwd user rates by ID.
-     * @memberOf Rate
+     * @memberOf FwdRateQuery
      * @name loadFwdUserRateById
      * @function
      */
@@ -231,6 +261,14 @@ const FwdRateQuery = extendType({
     })
 
     // begin change
+    /**
+     * Load Fwd team rate by ID.
+     * @param {int} userTeamId - The ID of the user session.
+     * @returns {FwdMarketRate[]} - A list of Fwd team rates by ID.
+     * @memberOf FwdRateQuery
+     * @name loadFwdTeamRateById
+     * @function
+     */
     t.nonNull.list.nonNull.field('loadFwdTeamRateById', {
       type: 'FwdMarketRate',
       args: {
@@ -258,11 +296,10 @@ const FwdRateQuery = extendType({
     // end change
     /**
      * Load Fwd market rate.
-     * @param {object} args - The input arguments for loading Fwd market rate.
-     * @param {number} args.sessionCurrencyId - The ID of the currency.
-     * @param {number} args.tenorId - The ID of the tenor.
+     * @param {int} sessionCurrencyId - The ID of the currency.
+     * @param {int} tenorId - The ID of the tenor.
      * @returns {FwdMarketRate[]} - A list of Fwd market rates.
-     * @memberOf Rate
+     * @memberOf FwdRateQuery
      * @name loadFwdMarketRate
      * @function
      */
@@ -290,6 +327,15 @@ const FwdRateQuery = extendType({
     })
 
     // begin change
+    /**
+     * Load Fwd team market rate.
+     * @param {int} sessionCurrencyId - The ID of the currency.
+     * @param {int} tenorId - The ID of the tenor.
+     * @returns {FwdMarketRate[]} - A list of Fwd team market rates.
+     * @memberOf FwdRateQuery
+     * @name loadFwdTeamMarketRate
+     * @function
+     */
     t.nonNull.list.nonNull.field('loadFwdTeamMarketRate', {
       type: 'FwdMarketRate',
       args: {
@@ -323,12 +369,11 @@ const FwdRateQuery = extendType({
 
     /**
      * Load Fwd market rate by session.
-     * @param {object} args - The input arguments for loading Fwd market rate by session.
-     * @param {number} args.sessionId - The ID of the session.
-     * @param {number} args.sessionCurrencyId - The ID of the currency.
-     * @param {number} args.tenorId - The ID of the tenor.
+     * @param {int} sessionId - The ID of the session.
+     * @param {int} sessionCurrencyId - The ID of the currency.
+     * @param {int} tenorId - The ID of the tenor.
      * @returns {FwdMarketRate[]} - A list of Fwd market rates by session.
-     * @memberOf Rate
+     * @memberOf FwdRateQuery
      * @name loadFwdMarketRateBySession
      * @function
      */
@@ -352,10 +397,9 @@ const FwdRateQuery = extendType({
     })
     /**
      * Load best Fwd market rates.
-     * @param {object} args - The input arguments for loading best Fwd market rates.
-     * @param {number} args.sessionCurrencyId - The ID of the currency.
+     * @param {int} sessionCurrencyId - The ID of the currency.
      * @returns {FwdBestMarketRate[]} - A list of best Fwd market rates.
-     * @memberOf Rate
+     * @memberOf FwdRateQuery
      * @name loadFwdBestMarket
      * @function
      */
@@ -402,8 +446,164 @@ const FwdRateQuery = extendType({
     //     return existing_currency
     //   },
     // })
+
+    // ********************************* STAT FUNCTIONS ***************************************
+
+    /**
+     * Retrieves a list of user Fwd ranks grouped by session.
+     * @param {int} sessionId - The ID of the session to filter user Fwd ranks.
+     * @returns {FwdRank[]} - A list of user Fwd ranks grouped by session.
+     * @memberOf FwdRateQuery
+     * @name loadFwdUserRankBySession
+     * @function
+     */
+    t.list.field('fwdUserRankBySession', {
+      type: 'FwdRank',
+      args: {
+        sessionId: intArg(),
+      },
+      resolve: async (_, args, context) => {
+        const item = await context.prisma.fwdRank.findMany({
+          where: {
+            sessionId: args.sessionId,
+          },
+        })
+        return item
+      },
+    })
+
+    /**
+     * Retrieves a list of team Fwd ranks grouped by session.
+     * @param {int} sessionId - The ID of the session to filter team Fwd ranks.
+     * @returns {FwdRank[]} - A list of team Fwd ranks grouped by session.
+     * @memberOf FwdRateQuery
+     * @name loadFwdTeamRankBySession
+     * @function
+     */
+    t.list.field('fwdTeamRankBySession', {
+      type: 'FwdRank',
+      args: {
+        sessionId: intArg(),
+      },
+      resolve: async (_, args, context) => {
+        const item = await context.prisma.fwdTeamRank.findMany({
+          where: {
+            sessionId: args.sessionId,
+          },
+        })
+        return item
+      },
+    })
+
+    /**
+     * Retrieves a list of all completed forward transactions in the specified session.
+     * @param {int} sessionId - The ID of the session to filter transactions.
+     * @returns {FwdBlotter[]} - A list of completed forward transactions.
+     * @memberOf FwdRateQuery
+     * @name loadFwdTransactionBySession
+     * @function
+     */
+    t.list.field('fwdTransactionBySession', {
+      type: 'FwdBlotter',
+      args: {
+        sessionId: intArg(),
+      },
+      resolve: async (_, args, context) => {
+        const item = await context.prisma.fwdBlotter.findMany({
+          where: {
+            sessionId: args.sessionId,
+          },
+          orderBy: {
+            id: 'asc',
+          },
+        })
+        return item
+      },
+    })
+
+    /**
+     * Retrieves a list of best forward rate histories for the specified session ID.
+     * @param {int} sessionId - The ID of the session.
+     * @returns {FwdBestRateHistory[]} - A list of best forward rate histories for the specified session ID.
+     * @memberOf FwdRateQuery
+     * @name fwdBestRateHistoryBySession
+     * @function
+     */
+    t.list.field('fwdBestRateHistoryBySession', {
+      type: 'FwdBestRateHistory',
+      args: {
+        sessionId: intArg(),
+      },
+      resolve: async (_, args, context) => {
+        const item = await context.prisma.fwdBestRateHistory.findMany({
+          where: {
+            sessionId: args.sessionId,
+          },
+          orderBy: {
+            id: 'asc',
+          },
+        })
+        return item
+      },
+    })
+
+    /**
+     * Retrieves a list of best forward rate histories for the specified session ID.
+     * @param {int} sessionId - The ID of the session.
+     * @returns {FwdBestRateHistory[]} - A list of best forward rate histories for the specified session ID.
+     * @memberOf FwdRateQuery
+     * @name fwdTeamBestRateHistoryBySession
+     * @function
+     */
+    t.list.field('fwdTeamBestRateHistoryBySession', {
+      type: 'FwdBestRateHistory',
+      args: {
+        sessionId: intArg(),
+      },
+      resolve: async (_, args, context) => {
+        const item = await context.prisma.fwdTeamBestRateHistory.findMany({
+          where: {
+            sessionId: args.sessionId,
+          },
+          orderBy: {
+            id: 'asc',
+          },
+        })
+        return item
+      },
+    })
+
+    /**
+     * Retrieves a list of forward rate histories for the specified session ID.
+     * @param {int} sessionId - The ID of the session.
+     * @returns {GeneralFwdQuotation[]} - A list of forward rate histories for the specified session ID.
+     * @memberOf FwdRateQuery
+     * @name fwdRateHistoryBySession
+     * @function
+     */
+    t.list.field('fwdRateHistoryBySession', {
+      type: 'GeneralFwdQuotation',
+      args: {
+        sessionId: intArg(),
+      },
+      resolve: async (_, args, context) => {
+        const item = await context.prisma.generalFwdQuotation.findMany({
+          where: {
+            sessionId: args.sessionId,
+          },
+          orderBy: {
+            id: 'asc',
+          },
+        })
+        return item
+      },
+    })
   },
 })
+
+/**
+ * @namespace FwdRateMutation
+ */
 
 const FwdRateMutation = extendType({
   type: 'Mutation',
@@ -411,19 +611,18 @@ const FwdRateMutation = extendType({
     /**
      * Mutation to add a new FwdRate.
      *
-     * @param {Object} args - Input arguments for adding FwdRate.
-     * @param {float} args.buy - The bid amount of the FwdRate.
-     * @param {float} args.sell - The ask amount of the FwdRate.
-     * @param {float} args.vDeposit - The deposit value for MmkUserRate value.
-     * @param {float} args.vLoan - The loan value for MmkUserRate value.
-     * @param {float} args.cvDeposit - The counter value for deposit in MmkUserRate counter value.
-     * @param {float} args.cvLoan - The counter value for loan in MmkUserRate counter value.
-     * @param {int} args.tenorId - The tenorId of the FwdRate.
-     * @param {int} args.sessionCurrencyId - The sessionCurrencyId for Mmk rate conter value.
+     * @param {float} buy - The bid amount of the FwdRate.
+     * @param {float} sell - The ask amount of the FwdRate.
+     * @param {float} vDeposit - The deposit value for MmkUserRate value.
+     * @param {float} vLoan - The loan value for MmkUserRate value.
+     * @param {float} cvDeposit - The counter value for deposit in MmkUserRate counter value.
+     * @param {float} cvLoan - The counter value for loan in MmkUserRate counter value.
+     * @param {int} tenorId - The tenorId of the FwdRate.
+     * @param {int} sessionCurrencyId - The sessionCurrencyId for Mmk rate conter value.
      *
      * @returns {FwdRateView | null} The new FwdRate added or null if no insertion is performed.
      *
-     * @memberOf Rate
+     * @memberOf FwdRateMutation
      * @name addUserFwdRate
      * @function
      */

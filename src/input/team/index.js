@@ -2,6 +2,12 @@ const { inputObjectType, list } = require('nexus')
 
 //****************************** TEAM INPUT OBJECTS *******************************/
 
+/**
+ * @typedef {Object} UserPrivilegesInput
+ * @property {int} marketId - The ID of the market.
+ * @property {boolean} canDirectAndNegotiate - Can the user do Direct and Negotiate transactions.
+ * @property {boolean} canCorporate - Can the user do Corporate transactions.
+ */
 const UserPrivilegesInput = inputObjectType({
   name: 'UserPrivilegesInput',
   definition(t) {
@@ -11,6 +17,11 @@ const UserPrivilegesInput = inputObjectType({
   },
 })
 
+/**
+ * @typedef {Object} UserTeamInput
+ * @property {UserPrivilegesInput[]} data - The list of User Privileges.
+ * @property {int} userId - The ID of the user.
+ */
 const UserTeamInput = inputObjectType({
   name: 'UserTeamInput',
   definition(t) {

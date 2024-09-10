@@ -2,6 +2,27 @@ const { inputObjectType } = require('nexus')
 const { DateTime } = require('../../utils/types')
 const { extendType, unionType } = require('nexus')
 
+/**
+ * The input for creating a Session.
+ *
+ * @typedef {Object} SessionCreateInput
+ *
+ * @property {string} name - The name of the Session.
+ * @property {string} code - The code associated with the Session.
+ * @property {int} numComp - The int of companies associated with the Session.
+ * @property {int} startedPos - The starting position of the Session.
+ * @property {int} limit - The limit of the Session.
+ * @property {int} direct - The direct value associated with the Session.
+ * @property {DateTime} [starting] - The starting timestamp of the Session. Defaults to the current time.
+ * @property {int} interval - The interval of the Session.
+ * @property {int} defaultCurrencyId - The ID of the default Currency associated with the Session.
+ * @property {int} positionLimit - The position limit of the Session.
+ * @property {ConfigCreateInput} config - The configuration of the Session.
+ * @property {SpreadCreateInput} spread - The spread associated with the Session.
+ * @property {SessionRateCreateInput} sessionRate - The session rate associated with the Session.
+ * @property {SessionMmkRateCreateInput} sessionMmkRate - The session Mmk rate associated with the Session.
+ * @property {MarketCreateInput[]} markets - The list of markets associated with the Session.
+ */
 const SessionCreateInput = inputObjectType({
   name: 'SessionCreateInput',
   definition(t) {
@@ -33,6 +54,13 @@ const SessionCreateInput = inputObjectType({
   },
 })
 
+/**
+ * Input type for creating or updating a Session's config.
+ * @typedef {Object} ConfigInput
+ * @property {boolean} pause - Whether the Session is paused.
+ * @property {boolean} closed - Whether the Session is closed.
+ * @property {boolean} playWithLimit - Whether the Session is in play with limit mode.
+ */
 const ConfigInput = inputObjectType({
   name: 'ConfigInput',
   definition(t) {
@@ -42,6 +70,11 @@ const ConfigInput = inputObjectType({
   },
 })
 
+/**
+ * Input type for creating a Session's config.
+ * @typedef {Object} ConfigCreateInput
+ * @property {ConfigInput} create - The config object.
+ */
 const ConfigCreateInput = inputObjectType({
   name: 'ConfigCreateInput',
   definition(t) {
@@ -49,6 +82,11 @@ const ConfigCreateInput = inputObjectType({
   },
 })
 
+/**
+ * Input type for creating a Spread.
+ * @typedef {Object} SpreadInput
+ * @property {number} value - The value of the spread.
+ */
 const SpreadInput = inputObjectType({
   name: 'SpreadInput',
   definition(t) {
@@ -56,6 +94,11 @@ const SpreadInput = inputObjectType({
   },
 })
 
+/**
+ * Input type for creating a Spread.
+ * @typedef {Object} SpreadCreateInput
+ * @property {SpreadInput} create - The spread object.
+ */
 const SpreadCreateInput = inputObjectType({
   name: 'SpreadCreateInput',
   definition(t) {
@@ -63,6 +106,13 @@ const SpreadCreateInput = inputObjectType({
   },
 })
 
+/**
+ * Input type for creating a Session Rate.
+ * @typedef {Object} SessionRateInput
+ * @property {int} baseCurrencyId - The ID of the base currency.
+ * @property {int} currencyId - The ID of the currency.
+ * @property {float} rate - The rate of the currency.
+ */
 const SessionRateInput = inputObjectType({
   name: 'SessionRateInput',
   definition(t) {
@@ -72,6 +122,13 @@ const SessionRateInput = inputObjectType({
   },
 })
 
+/**
+ * Input type for creating a Currency Rate.
+ * @typedef {Object} CurrencyRateInput
+ * @property {int} currencyId - The ID of the currency.
+ * @property {number} spotRate - The spot rate of the currency.
+ * @property {number} mmkRate - The MMK rate of the currency.
+ */
 const CurrencyRateInput = inputObjectType({
   name: 'CurrencyRateInput',
   definition(t) {
@@ -81,6 +138,11 @@ const CurrencyRateInput = inputObjectType({
   },
 })
 
+/**
+ * Input type for creating a Session Rate.
+ * @typedef {Object} SessionRateCreateInput
+ * @property {SessionRateInput[]} create - An array of Session Rate objects.
+ */
 const SessionRateCreateInput = inputObjectType({
   name: 'SessionRateCreateInput',
   definition(t) {
@@ -88,6 +150,11 @@ const SessionRateCreateInput = inputObjectType({
   },
 })
 
+/**
+ * Input type for creating a Session Currency.
+ * @typedef {Object} SessionCurrencyInput
+ * @property {int} currencyId - The ID of the currency.
+ */
 const SessionCurrencyInput = inputObjectType({
   name: 'SessionCurrencyInput',
   definition(t) {
@@ -95,6 +162,11 @@ const SessionCurrencyInput = inputObjectType({
   },
 })
 
+/**
+ * Input type for creating a Session Currency.
+ * @typedef {Object} SessionCurrencyCreateInput
+ * @property {SessionCurrencyInput[]} create - An array of Session Currency objects.
+ */
 const SessionCurrencyCreateInput = inputObjectType({
   name: 'SessionCurrencyCreateInput',
   definition(t) {
@@ -102,6 +174,13 @@ const SessionCurrencyCreateInput = inputObjectType({
   },
 })
 
+/**
+ * Input type for creating a Session Mmk Rate.
+ * @typedef {Object} SessionMmkRateInput
+ * @property {int} tenorId - The ID of the tenor.
+ * @property {int} currencyId - The ID of the currency.
+ * @property {number} rate - The rate of the MMK.
+ */
 const SessionMmkRateInput = inputObjectType({
   name: 'SessionMmkRateInput',
   definition(t) {
@@ -111,6 +190,11 @@ const SessionMmkRateInput = inputObjectType({
   },
 })
 
+/**
+ * Input type for creating a Session Mmk Rate.
+ * @typedef {Object} SessionMmkRateCreateInput
+ * @property {SessionMmkRateInput[]} create - An array of Session Mmk Rate objects.
+ */
 const SessionMmkRateCreateInput = inputObjectType({
   name: 'SessionMmkRateCreateInput',
   definition(t) {
@@ -118,6 +202,11 @@ const SessionMmkRateCreateInput = inputObjectType({
   },
 })
 
+/**
+ * Input type for creating a Market.
+ * @typedef {Object} MarketInput
+ * @property {int} marketId - The ID of the market.
+ */
 const MarketInput = inputObjectType({
   name: 'MarketInput',
   definition(t) {
@@ -125,6 +214,11 @@ const MarketInput = inputObjectType({
   },
 })
 
+/**
+ * Input type for creating a Market.
+ * @typedef {Object} MarketCreateInput
+ * @property {MarketInput[]} create - An array of Market objects.
+ */
 const MarketCreateInput = inputObjectType({
   name: 'MarketCreateInput',
   definition(t) {
@@ -190,6 +284,13 @@ const SessionItems = inputObjectType({
 //     },
 // })
 
+/**
+ * The input for closing a Session.
+ *
+ * @typedef {Object} CloseSessionRate
+ * @property {SpotCloseSessionRate[]} spotCloseSesisonRate - The list of Spot Close Session Rate
+ * @property {MmkCloseSessionRate[]} mmkCloseSessionRate - The list of MMK Close Session Rate
+ */
 const CloseSessionRate = inputObjectType({
   name: 'CloseSessionRate',
   definition(t) {
@@ -198,6 +299,13 @@ const CloseSessionRate = inputObjectType({
   },
 })
 
+/**
+ * The input for closing a Spot Session.
+ *
+ * @typedef {Object} SpotCloseSessionRate
+ * @property {int} sessionCurrencyId - The ID of the associated Session Currency
+ * @property {float} rate - The rate associated with the Spot Close Session Rate
+ */
 const SpotCloseSessionRate = inputObjectType({
   name: 'SpotCloseSessionRate',
   definition(t) {
@@ -206,6 +314,14 @@ const SpotCloseSessionRate = inputObjectType({
   },
 })
 
+/**
+ * The input for closing a MMK Session.
+ *
+ * @typedef {Object} MmkCloseSessionRate
+ * @property {int} currencyId - The ID of the associated Currency
+ * @property {float} value_1 - The value for the MMK Close Session Rate
+ * @property {float} value_360 - The value for the MMK Close Session Rate
+ */
 const MmkCloseSessionRate = inputObjectType({
   name: 'MmkCloseSessionRate',
   definition(t) {
@@ -229,6 +345,15 @@ const NewsCreateInput = inputObjectType({
 
 // ******************************* BEGIN GRAPH INPUT ************************************
 
+/**
+ * The input for creating a Graph.
+ *
+ * @typedef {Object} GraphCreateInput
+ * @property {int} sessionId - The ID of the associated Session.
+ * @property {string} title - The title of the Graph.
+ * @property {Upload} url - The URL of the Graph.
+ * @property {boolean} [generate=false] - Whether the graph should be generated.
+ */
 const GraphCreateInput = inputObjectType({
   name: 'GraphCreateInput',
   definition(t) {

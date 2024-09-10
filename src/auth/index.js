@@ -3,7 +3,15 @@ const { getUserId, getSessionId } = require('./jwt')
 
 // Begin change
 
+// Rule to check if a user is logged in
 const rules = {
+  /**
+   * Rule to check if a user is logged in
+   * @param {Object} parent - The parent object
+   * @param {Object} args - The arguments object
+   * @param {Object} context - The GraphQL context object
+   * @returns {boolean} - True if the user is logged in, false otherwise
+   */
   isUser: rule({ cache: 'contextual' })(async (parent, args, context) => {
     const userId = getRealUserId(context)
     const user = await context.prisma.user.findUnique({
@@ -14,6 +22,13 @@ const rules = {
     return user ? true : false
   }),
 
+  /**
+   * Rule to check if a user is an admin
+   * @param {Object} parent - The parent object
+   * @param {Object} args - The arguments object
+   * @param {Object} context - The GraphQL context object
+   * @returns {boolean} - True if the user is an admin, false otherwise
+   */
   isAdmin: rule({ cache: 'contextual' })(async (parent, args, context) => {
     const userId = getUserId(context)
     const isAdmin = await context.prisma.admin.findUnique({
@@ -24,6 +39,13 @@ const rules = {
     return isAdmin ? true : false
   }),
 
+  /**
+   * Rule to check if a user is a super user
+   * @param {Object} parent - The parent object
+   * @param {Object} args - The arguments object
+   * @param {Object} context - The GraphQL context object
+   * @returns {boolean} - True if the user is a super user, false otherwise
+   */
   isSuperUser: rule({ cache: 'contextual' })(async (parent, args, context) => {
     const userId = getRealUserId(context)
     const isAdmin = await context.prisma.admin.findUnique({
@@ -42,6 +64,13 @@ const rules = {
     return isSuperUser ? true : false
   }),
 
+  /**
+   * Rule to check if a admin is the owner of a session
+   * @param {Object} parent - The parent object
+   * @param {Object} args - The arguments object
+   * @param {Object} context - The GraphQL context object
+   * @returns {boolean} - True if the admin is the owner of the session, false otherwise
+   */
   isSessionOwner: rule({ cache: 'contextual' })(
     async (parent, args, context) => {
       const userId = getRealUserId(context)
@@ -68,6 +97,13 @@ const rules = {
     },
   ),
 
+  /**
+   * Rule to check if a user is banned or not
+   * @param {Object} parent - The parent object
+   * @param {Object} args - The arguments object
+   * @param {Object} context - The GraphQL context object
+   * @returns {boolean} - True if the user is banned, false otherwise
+   */
   isBanned: rule({ cache: 'contextual' })(async (parent, args, context) => {
     const userId = getRealUserId(context)
     const isBanned = await context.prisma.user.findUnique({
@@ -79,6 +115,13 @@ const rules = {
     return isBanned ? true : false
   }),
 
+  /**
+   * Rule to check if a user is authenticated and active
+   * @param {Object} parent - The parent object
+   * @param {Object} args - The arguments object
+   * @param {Object} context - The GraphQL context object
+   * @returns {boolean} - True if the user is authenticated and active, false otherwise
+   */
   isAuthenticatedUser: rule({ cache: 'contextual' })(
     async (_parent, _args, context) => {
       const userId = getRealUserId(context)
@@ -94,6 +137,13 @@ const rules = {
     },
   ),
 
+  /**
+   * Rule to check if the user is authenticated and has an account
+   * @param {Object} parent - The parent object
+   * @param {Object} args - The arguments object
+   * @param {Object} context - The GraphQL context object
+   * @returns {boolean} - True if the user is authenticated and has an account, false otherwise
+   */
   isAuthenticatedUserAccount: rule({ cache: 'contextual' })(
     async (_parent, _args, context) => {
       const userId = getUserIdAuth(context)
@@ -106,6 +156,13 @@ const rules = {
     },
   ),
 
+  /**
+   * Rule to check if the user is an admin with the create permission
+   * @param {Object} parent - The parent object
+   * @param {Object} args - The arguments object
+   * @param {Object} context - The GraphQL context object
+   * @returns {boolean} - True if the user is an admin with the create permission, false otherwise
+   */
   isAdminCreate: rule({ cache: 'contextual' })(
     async (_parent, _args, context) => {
       const userId = getRealUserId(context)
@@ -119,6 +176,13 @@ const rules = {
     },
   ),
 
+  /**
+   * Rule to check if the session is paused or closed
+   * @param {Object} parent - The parent object
+   * @param {Object} args - The arguments object
+   * @param {Object} context - The GraphQL context object
+   * @returns {boolean} - True if the session is paused or closed, false otherwise
+   */
   isSessionPauseOrClose: rule({ cache: 'contextual' })(
     async (_parent, _args, context) => {
       const sessionId = getSessionId(context)

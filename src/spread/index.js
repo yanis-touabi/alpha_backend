@@ -10,9 +10,8 @@ const Mutation = extendType({
     /**
      * Update the spread value for a session.
      *
-     * @param {Object} args - Input arguments for updating the spread.
-     * @param {number} args.sid - The ID of the session.
-     * @param {number} args.value - The new spread value.
+     * @param {int} sid - The ID of the session.
+     * @param {int} value - The new spread value.
      * @returns {Spread} - The updated spread object.
      * @memberOf SpreadMutation
      * @name updateSpread

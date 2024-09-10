@@ -1363,6 +1363,27 @@ const FwdRank = objectType({
   },
 })
 
+/**
+ * Represents Forward Position in GraphQL.
+ * @typedef {object} FwdPosition
+ * @property {int} id - The ID of the Forward Position.
+ * @property {int} userTeamId - The ID of the associated User Session.
+ * @property {int} sessionId - The ID of the associated Session.
+ * @property {int} sessionCurrencyId - The ID of the associated Session Currency.
+ * @property {int} currencyId - The ID of the associated Currency.
+ * @property {int} baseCurrencyId - The ID of the associated Base Currency.
+ * @property {string} currencyName - The name of the associated Currency.
+ * @property {string} baseCurrencyName - The name of the associated Base Currency.
+ * @property {int} tenorId - The ID of the associated Tenor.
+ * @property {int} teamId - The ID of the associated User Team.
+ * @property {string} teamName - The name of the associated User Team.
+ * @property {float} staticPnl - The static PnL associated with the Forward Position.
+ * @property {float} dynamicPnl - The dynamic PnL associated with the Forward Position.
+ * @property {float} position - The position associated with the Forward Position.
+ * @property {float} avgAsk - The average ask associated with the Forward Position.
+ * @property {float} avgBid - The average bid associated with the Forward Position.
+ * @property {Tenor} tenor - The associated Tenor.
+ */
 const FwdPosition = objectType({
   name: 'FwdPosition',
   definition(t) {
@@ -1393,6 +1414,22 @@ const FwdPosition = objectType({
   },
 })
 
+/**
+ * Represents Session Forward Rate in GraphQL.
+ * @typedef {object} SessionFwdRate
+ * @property {int} id - The ID of the Session Forward Rate.
+ * @property {float} rate - The rate associated with the Session Forward Rate.
+ * @property {float} vRate - The vRate associated with the Session Forward Rate.
+ * @property {float} cvRate - The cvRate associated with the Session Forward Rate.
+ * @property {int} state - The state associated with the Session Forward Rate.
+ * @property {int} sessionId - The ID of the associated Session.
+ * @property {int} sessionCurrencyId - The ID of the associated Session Currency.
+ * @property {int} tenorId - The ID of the associated Tenor.
+ * @property {DateTime} date - The timestamp associated with the Session Forward Rate.
+ * @property {Currency} currency - The associated Currency.
+ * @property {SessionCurrency} sessionCurrency - The associated Session Currency.
+ * @property {Tenor} tenor - The associated Tenor.
+ */
 const SessionFwdRate = objectType({
   name: 'SessionFwdRate',
   definition(t) {
@@ -1437,7 +1474,6 @@ const SessionFwdRate = objectType({
     })
   },
 })
-
 /**
  * Represents Fair Value in GraphQL.
  * @typedef {object} FairValue
@@ -1560,6 +1596,27 @@ const FwdRealBestMarket = objectType({
   },
 })
 
+/**
+ * Represents a Fwd User Score View in GraphQL.
+ * @typedef {object} FwdUserScoreView
+ * @property {int} id - The unique identifier for the Fwd User Score View.
+ * @property {float} avgAsk - The average ask value associated with the user score.
+ * @property {float} avgBid - The average bid value associated with the user score.
+ * @property {float} staticPnl - The static profit and loss associated with the user score.
+ * @property {float} askCount - The count of ask transactions associated with the user score.
+ * @property {float} bidCount - The count of bid transactions associated with the user score.
+ * @property {int} amount - The amount of the user score.
+ * @property {int} currencyId - The ID of the currency.
+ * @property {int} userTeamId - The ID of the user session.
+ * @property {int} tenorId - The ID of the tenor.
+ * @property {int} teamId - The ID of the team.
+ * @property {string} teamName - The name of the team.
+ * @property {int} baseCurrencyId - The ID of the base currency.
+ * @property {int} defaultCurrencyId - The ID of the default currency.
+ * @property {Currency} currency - The associated Currency.
+ * @property {UserTeamDetails} userTeam - The associated User Session.
+ * @property {Tenor} tenor - The associated Tenor.
+ */
 const FwdUserScoreView = objectType({
   name: 'FwdUserScoreView',
   definition(t) {
@@ -1607,6 +1664,48 @@ const FwdUserScoreView = objectType({
   },
 })
 
+/**
+ * Represents a Fwd Hedged in GraphQL.
+ * @typedef {object} FwdHedged
+ * @property {int} id - The unique identifier for the Fwd Hedged.
+ * @property {boolean} action - The action of the hedged.
+ * @property {float} sell - The sell rate of the hedged.
+ * @property {float} buy - The buy rate of the hedged.
+ * @property {float} vLoan - The virtual loan of the hedged.
+ * @property {int} vDepositId - The ID of the virtual deposit associated with the hedged.
+ * @property {float} cvLoan - The cash value loan of the hedged.
+ * @property {float} cvDeposit - The cash value deposit of the hedged.
+ * @property {float} ask - The ask rate of the hedged.
+ * @property {float} bid - The bid rate of the hedged.
+ * @property {float} amount - The amount of the hedged.
+ * @property {int} recipientId - The ID of the recipient of the hedged.
+ * @property {int} recipientTeamId - The ID of the recipient team of the hedged.
+ * @property {string} recipientTeamName - The name of the recipient team of the hedged.
+ * @property {string} fullnameRecipient - The full name of the recipient of the hedged.
+ * @property {int} senderId - The ID of the sender of the hedged.
+ * @property {int} senderTeamId - The ID of the sender team of the hedged.
+ * @property {string} senderTeamName - The name of the sender team of the hedged.
+ * @property {string} fullnameSender - The full name of the sender of the hedged.
+ * @property {int} tenorId - The ID of the tenor of the hedged.
+ * @property {int} tenor - The tenor of the hedged.
+ * @property {boolean} finished - Indicates if the hedged is finished.
+ * @property {string} market - The market of the hedged.
+ * @property {int} sessionCurrencyId - The ID of the session currency of the hedged.
+ * @property {int} baseCurrencyId - The ID of the base currency of the hedged.
+ * @property {string} baseCurrencyName - The name of the base currency of the hedged.
+ * @property {int} currencyId - The ID of the currency of the hedged.
+ * @property {string} currencyName - The name of the currency of the hedged.
+ * @property {boolean} isHedged - Indicates if the hedged is hedged.
+ * @property {boolean} isDeposit - Indicates if the hedged is a deposit.
+ * @property {float} deposit - The deposit amount of the hedged.
+ * @property {boolean} isLoan - Indicates if the hedged is a loan.
+ * @property {float} loan - The loan amount of the hedged.
+ * @property {boolean} isSpot - Indicates if the hedged is a spot.
+ * @property {float} spot - The spot amount of the hedged.
+ * @property {int} hedgedId - The ID of the hedged.
+ * @property {DateTime} time - The date and time when the hedged was created.
+ * @property {int} sessionId - The ID of the session of the hedged.
+ */
 const FwdHedged = objectType({
   name: 'FwdHedged',
   definition(t) {
@@ -1651,6 +1750,34 @@ const FwdHedged = objectType({
   },
 })
 
+/**
+ * Represents General Forward Quotation in GraphQL.
+ * @typedef {object} GeneralFwdQuotation
+ * @property {int} id - The ID of the General Forward Quotation.
+ * @property {float} buy - The buy price of the General Forward Quotation.
+ * @property {float} sell - The sell price of the General Forward Quotation.
+ * @property {float} vDeposit - The deposit value of the General Forward Quotation.
+ * @property {float} vLoan - The loan value of the General Forward Quotation.
+ * @property {float} cvDeposit - The deposit value coefficient of the General Forward Quotation.
+ * @property {float} cvLoan - The loan value coefficient of the General Forward Quotation.
+ * @property {int} userTeamId - The ID of the related User Team.
+ * @property {int} tenorId - The ID of the related Tenor.
+ * @property {int} teamId - The ID of the related Team.
+ * @property {string} name - The name of the General Forward Quotation.
+ * @property {int} sessionCurrencyId - The ID of the related Session Currency.
+ * @property {int} currencyId - The ID of the related Currency.
+ * @property {int} baseCurrencyId - The ID of the related Base Currency.
+ * @property {string} currencyName - The name of the related Currency.
+ * @property {string} baseCurrencyName - The name of the related Base Currency.
+ * @property {int} userId - The ID of the related User.
+ * @property {string} fullname - The full name of the related User.
+ * @property {string} email - The email of the related User.
+ * @property {boolean} baned - The banned status of the related User.
+ * @property {DateTime} lastLogin - The last login time of the related User.
+ * @property {DateTime} created - The created time of the related User.
+ * @property {int} sessionId - The ID of the related Session.
+ * @property {DateTime} date - The date of the General Forward Quotation.
+ */
 const GeneralFwdQuotation = objectType({
   name: 'GeneralFwdQuotation',
   definition(t) {

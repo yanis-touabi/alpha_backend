@@ -97,6 +97,14 @@ const Query = objectType({
       },
     })
 
+    /**
+     * Retrieves a list of markets associated with a given session. Only accessible by admin and superuser.
+     * @param {int} sessionId - The ID of the session to retrieve.
+     * @returns {Promise<MarketSession[]>} The list of markets for the given session.
+     * @memberOf SessionQueries
+     * @name loadMarketBySessionId
+     * @function
+     */
     t.nonNull.list.nonNull.field('loadMarketBySessionId', {
       type: 'MarketSession',
       args: {
@@ -104,7 +112,7 @@ const Query = objectType({
       },
       resolve: async (_, args, context) => {
         const userType = getUserType(context)
-        if (userType == 2) {
+        if (userType == 2 || userType == 1) {
           return context.prisma.marketSession.findMany({
             where: {
               sessionId: args.sessionId,
@@ -114,6 +122,15 @@ const Query = objectType({
       },
     })
 
+    /**
+     * Retrieves a list of session currencies for a given session and market. Only accessible by superuser.
+     * @param {int} sessionId - The ID of the session to retrieve.
+     * @param {int} marketId - The ID of the market to retrieve.
+     * @returns {Promise<SessionRates[]>} The list of session currencies for the given session and market.
+     * @memberOf SessionQueries
+     * @name loadSessionCurrenciesByMarket
+     * @function
+     */
     t.nonNull.list.nonNull.field('loadSessionCurrenciesByMarket', {
       type: 'SessionRates',
       args: {
@@ -191,6 +208,14 @@ const Query = objectType({
       },
     })
 
+    /**
+     * Retrieves a session limit by its ID. Only accessible by superuser.
+     * @param {number} sessionId - The ID of the session to retrieve.
+     * @returns {Promise<Session | null>} The session with the given ID, or null if not found.
+     * @memberOf SessionQueries
+     * @name loadSessionLimitById
+     * @function
+     */
     t.field('loadSessionLimitById', {
       type: 'Session',
       args: {
@@ -219,9 +244,9 @@ const Mutation = objectType({
   definition(t) {
     /**
      * Adds session rates for currencies and tenors to a session.
-     * @param {CurrencyRateInput[]} args.data - The list of session rate inputs.
-     * @param {int} args.sid - The ID of the session.
-     * @param {int} args.currentMarket - The ID of the current market.
+     * @param {CurrencyRateInput[]} data - The list of session rate inputs.
+     * @param {int} sid - The ID of the session.
+     * @param {int} currentMarket - The ID of the current market.
      * @returns {Boolean} True if the session rates were added successfully, false otherwise.
      * @memberOf SessionMutations
      * @name addSessionRate
@@ -447,6 +472,16 @@ const Mutation = objectType({
       },
     })
 
+    /**
+     * Add a new market to a session
+     * @param {CurrencyRateInput[]} data - The data to add to the session
+     * @param {int} marketId - The ID of the market to add
+     * @param {int} sid - The ID of the session to add the market to
+     * @returns {Promise<MarketSession>} - The newly created market session
+     * @memberOf SessionMutations
+     * @name addMarket
+     * @function
+     */
     t.field('addMarket', {
       type: 'MarketSession',
       args: {
@@ -588,6 +623,15 @@ const Mutation = objectType({
       },
     })
 
+    /**
+     * Update a session config with a limit
+     * @param {int} sessionId - The id of the session
+     * @param {int} amount - The amount of the limit
+     * @returns {Session} - The updated session
+     * @memberOf SessionMutations
+     * @name updateSessionConfigLimit
+     * @function
+     */
     t.field('updateSessionConfigLimit', {
       type: 'Session',
       args: {
@@ -627,6 +671,17 @@ const Mutation = objectType({
   },
 })
 
+/**
+ * Initializes a game session for the given users and session.
+ * It creates a record in the `SpotUserScore` table for each user and session.
+ * The initial values are the last rate of the session.
+ * @param {int} market - The market to initialize the game for.
+ * @param {int[]} userTeamsId - The IDs of the users that are part of the session.
+ * @param {int} sessionId - The ID of the session to initialize the game for.
+ * @param {int} sessionCurrencyId - The ID of the session currency to use.
+ * @param {int} currencyId - The ID of the currency to use.
+ * @returns {Promise<void>}
+ */
 const initGame = async ({
   prisma,
   market,

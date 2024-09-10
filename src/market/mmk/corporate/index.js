@@ -20,8 +20,7 @@ const corporateQuery = extendType({
   definition(t) {
     /**
      * Retrieves a list of completed phone call transactions in the corporate context for a specific session.
-     * @param {object} args - The input arguments for the query.
-     * @param {int} args.sessionId - The ID of the session to filter by.
+     * @param {int} sessionId - The ID of the session to filter by.
      * @returns {MmkBlotter[]} List of completed phone call transactions for the specified session in the corporate context.
      * @memberOf CorporateMmkQuery
      * @name loadMmkSessionCorporate
@@ -66,8 +65,7 @@ const corporateQuery = extendType({
 
     /**
      * Retrieves a list of completed MMK corporate transactions for a specific user.
-     * @param {object} args - The input arguments for the query.
-     * @param {boolean} args.action - The type of transaction to filter (optional).
+     * @param {boolean} action - The type of transaction to filter (optional).
      * @returns {MmkBlotter[]} List of completed MMK corporate transactions.
      * @throws {GraphQLError} Throws an error if the user session is invalid.
      * @memberOf CorporateMmkQuery
@@ -115,11 +113,11 @@ const CorporateMutation = extendType({
     /**
      * Creates a new corporate mmk transaction.
      *
-     * @param {int} args.amount - The amount of the mmk transaction.
-     * @param {int} args.tenorId - The ID of the tenor.
-     * @param {int} args.currencyId - The ID of the currency.
-     * @param {int} args.sessionId - The ID of the session.
-     * @param {boolean} args.type - The type of the transaction (true = SELL, false = BUY).
+     * @param {int} amount - The amount of the mmk transaction.
+     * @param {int} tenorId - The ID of the tenor.
+     * @param {int} currencyId - The ID of the currency.
+     * @param {int} sessionId - The ID of the session.
+     * @param {boolean} type - The type of the transaction (true = SELL, false = BUY).
      * @returns {MmkCorporate} The newly created corporate mmk transaction.
      * @memberOf CorporateMmkMutation
      * @name addCorporateMmk
@@ -280,8 +278,8 @@ const CorporateMutation = extendType({
     /**
      * Creates a new deal for a corporate mmk transaction.
      *
-     * @param {float} args.price - The price of the deal.
-     * @param {int} args.corporateId - The ID of the corporate mmk transaction.
+     * @param {float} price - The price of the deal.
+     * @param {int} corporateId - The ID of the corporate mmk transaction.
      *
      * @returns {MmkCorporateDeal} The newly created corporate mmk deal.
      * @memberOf CorporateMmkMutation

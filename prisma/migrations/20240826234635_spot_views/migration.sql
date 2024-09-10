@@ -1157,16 +1157,3 @@ CREATE OR REPLACE VIEW public."FxSessionCurrency" AS  SELECT row_number() OVER (
 			sc."baseCurrencyId"
            FROM "SessionRate" sr
 		   JOIN "SessionCurrencyView" sc ON (sr."sessionCurrencyId" = sc."id")) m;
-    
-
-CREATE OR REPLACE VIEW public."FxSessionCurrency" AS  SELECT row_number() OVER () AS id,
-    m."sessionId",
-	m."sessionCurrencyId",
-    m."currencyId",
-	m."baseCurrencyId"
-   FROM ( SELECT DISTINCT sr."sessionId",
-            sr."sessionCurrencyId",
-			sc."currencyId",
-			sc."baseCurrencyId"
-           FROM "SessionRate" sr
-		   JOIN "SessionCurrencyView" sc ON (sr."sessionCurrencyId" = sc."id")) m;

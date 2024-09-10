@@ -5,7 +5,7 @@ const { updateFwdScore } = require('../../../utils/types.js')
 const { getUserId } = require('../../../auth/jwt.js')
 
 /**
- * @namespace NegotiateForward
+ * @namespace NegotiateForwardQuery
  */
 const NegotiateForwardQuery = extendType({
   type: 'Query',
@@ -63,18 +63,22 @@ const NegotiateForwardQuery = extendType({
   },
 })
 
+/**
+ * @namespace NegotiateForwardMutation
+ */
+
 const NegotiateForwardMutation = extendType({
   type: 'Mutation',
   definition(t) {
     /**
      * Adds a new negotiation for a forward transaction.
      *
-     * @param {float} args.amount - The amount to negotiate.
-     * @param {int} args.senderId - The ID of the sender.
-     * @param {int} args.tenorId - The ID of the tenor.
-     * @param {int} args.sessionCurrencyId - The ID of the session currency.
+     * @param {float} amount - The amount to negotiate.
+     * @param {int} senderId - The ID of the sender.
+     * @param {int} tenorId - The ID of the tenor.
+     * @param {int} sessionCurrencyId - The ID of the session currency.
      * @returns {NegotiateForward} The newly created negotiation.
-     * @memberOf NegotiateForward
+     * @memberOf NegotiateForwardMutation
      * @name addNegotiateFwd
      * @function
      */
@@ -205,14 +209,13 @@ const NegotiateForwardMutation = extendType({
 
     /**
      * Update a negotiated forward transaction.
-     * @param {object} args - The input arguments for the mutation.
-     * @param {int} args.id - The ID of the negotiation to update.
-     * @param {float} args.buy - The buy value for the negotiated forward transaction.
-     * @param {float} args.sell - The sell value for the negotiated forward transaction.
-     * @param {float} args.vDeposit - The vDeposit value for the negotiated forward transaction.
-     * @param {float} args.vLoan - The vLoan value for the negotiated forward transaction.
-     * @param {float} args.cvDeposit - The cvDeposit value for the negotiated forward transaction.
-     * @param {float} args.cvLoan - The cvLoan value for the negotiated forward transaction.
+     * @param {int} id - The ID of the negotiation to update.
+     * @param {float} buy - The buy value for the negotiated forward transaction.
+     * @param {float} sell - The sell value for the negotiated forward transaction.
+     * @param {float} vDeposit - The vDeposit value for the negotiated forward transaction.
+     * @param {float} vLoan - The vLoan value for the negotiated forward transaction.
+     * @param {float} cvDeposit - The cvDeposit value for the negotiated forward transaction.
+     * @param {float} cvLoan - The cvLoan value for the negotiated forward transaction.
      * @returns {object} - The updated negotiated forward transaction.
      * @memberOf NegotiateForwardMutation
      * @name setNegotiateFwd
@@ -286,9 +289,8 @@ const NegotiateForwardMutation = extendType({
 
     /**
      * Accept a negotiated forward transaction.
-     * @param {object} args - The input arguments for the mutation.
-     * @param {int} args.id - The ID of the negotiation to update.
-     * @param {boolean} args.type - The type of the transaction (true for sell, false for buy).
+     * @param {int} id - The ID of the negotiation to update.
+     * @param {boolean} type - The type of the transaction (true for sell, false for buy).
      * @returns {object} - The updated forward transaction.
      * @memberOf NegotiateForwardMutation
      * @name acceptNegotiateFwd

@@ -11,7 +11,7 @@ const { SPOT_MARKET_ID } = require('../../constant/index.js')
 const { GraphQLError } = require('graphql')
 
 /**
- * @namespace SpotRate
+ * @namespace SpotRateMutation
  */
 
 const Mutation = extendType({
@@ -19,10 +19,9 @@ const Mutation = extendType({
   definition(t) {
     /**
      * Adds a new spot market rate for the current user.
-     * @param {object} args - The input arguments for adding a spot market rate.
-     * @param {RateInput} args.data - The data for the new spot market rate.
+     * @param {RateInput} data - The data for the new spot market rate.
      * @returns {SpotMarketRate} The newly created spot market rate.
-     * @memberOf SpotRate
+     * @memberOf SpotRateQuery
      * @name addUserSpotRate
      * @function
      */
@@ -100,13 +99,17 @@ const Mutation = extendType({
   },
 })
 
+/**
+ * @namespace SpotRateQuery
+ */
+
 const Query = extendType({
   type: 'Query',
   definition(t) {
     /**
      * Retrieves a list of spot market rates for the current user.
      * @returns {SpotMarketRate[]} List of spot market rates for the current user.
-     * @memberOf SpotRate
+     * @memberOf SpotRateQuery
      * @name loadSpotUserRate
      * @function
      */
@@ -127,7 +130,7 @@ const Query = extendType({
     /**
      * Retrieves a list of spot market rates for the current team.
      * @returns {SpotMarketRate[]} List of spot market rates for the current team.
-     * @memberOf SpotRate
+     * @memberOf SpotRateQuery
      * @name loadSpotUserRate
      * @function
      */
@@ -154,7 +157,7 @@ const Query = extendType({
     /**
      * Retrieves the spot market rate rank for the current user.
      * @returns {number} The spot market rate rank for the current user.
-     * @memberOf SpotRate
+     * @memberOf SpotRateQuery
      * @name loadSpotUserRank
      * @function
      */
@@ -173,6 +176,13 @@ const Query = extendType({
       },
     })
 
+    /**
+     * Retrieves the spot market rate rank for the current team.
+     * @returns {number} The spot market rate rank for the current team.
+     * @memberOf SpotRateQuery
+     * @name loadSpotTeamRank
+     * @function
+     */
     t.int('loadSpotTeamRank', {
       resolve: async (_, args, context) => {
         const userId = getUserId(context)
@@ -197,7 +207,7 @@ const Query = extendType({
     /**
      * Retrieves a list of spot user score for the current user.
      * @returns {SpotUserScore[]} List of spot user score for the current user.
-     * @memberOf SpotRate
+     * @memberOf SpotRateQuery
      * @name loadSpotUserScore
      * @function
      */
@@ -220,7 +230,7 @@ const Query = extendType({
     /**
      * Retrieves a list of spot positions for the current user.
      * @returns {SpotPosition[]} List of spot positions for the current user.
-     * @memberOf SpotRate
+     * @memberOf SpotRateQuery
      * @name loadUserSpotPosition
      * @function
      */
@@ -247,7 +257,7 @@ const Query = extendType({
     /**
      * Retrieves a list of spot positions for the current user.
      * @returns {SpotPosition[]} List of spot positions for the current user.
-     * @memberOf SpotRate
+     * @memberOf SpotRateQuery
      * @name loadTeamSpotPosition
      * @function
      */
@@ -278,10 +288,9 @@ const Query = extendType({
 
     /**
      * Retrieves the spot position for the current user and specified currency.
-     * @param {object} args - The input arguments for retrieving the spot position.
-     * @param {number} args.sessionCurrencyId - The ID of the currency.
+     * @param {int} sessionCurrencyId - The ID of the currency.
      * @returns {SpotPosition} The spot position for the current user and specified currency.
-     * @memberOf SpotRate
+     * @memberOf SpotRateQuery
      * @name loadUserSpotPositionByCurrency
      * @function
      */
@@ -306,10 +315,9 @@ const Query = extendType({
 
     /**
      * Retrieves the spot position for the current team and specified currency.
-     * @param {object} args - The input arguments for retrieving the spot position.
-     * @param {number} args.sessionCurrencyId - The ID of the currency.
+     * @param {int} sessionCurrencyId - The ID of the currency.
      * @returns {SpotPosition} The spot position for the current user and specified currency.
-     * @memberOf SpotRate
+     * @memberOf SpotRateQuery
      * @name loadTeamSpotPositionByCurrency
      * @function
      */
@@ -339,10 +347,9 @@ const Query = extendType({
 
     /**
      * Retrieves a list of spot market rates for a specific user session ID.
-     * @param {object} args - The input arguments for retrieving spot market rates.
-     * @param {number} args.userTeamId - The ID of the user session.
+     * @param {int} userTeamId - The ID of the user session.
      * @returns {SpotMarketRate[]} List of spot market rates for the specified user session ID.
-     * @memberOf SpotRate
+     * @memberOf SpotRateQuery
      * @name loadSpotUserRateById
      * @function
      */
@@ -371,10 +378,9 @@ const Query = extendType({
     // begin change
     /**
      * Retrieves a list of spot market rates for a specific team session ID.
-     * @param {object} args - The input arguments for retrieving spot market rates.
-     * @param {number} args.userTeamId - The ID of the user session.
+     * @param {int} userTeamId - The ID of the user session.
      * @returns {SpotMarketRate[]} List of spot market rates for the specified team session ID.
-     * @memberOf SpotRate
+     * @memberOf SpotRateQuery
      * @name loadSpotUserRateById
      * @function
      */
@@ -404,10 +410,9 @@ const Query = extendType({
 
     /**
      * Retrieves a list of spot market rates for a specific currency, excluding the current user.
-     * @param {object} args - The input arguments for retrieving spot market rates.
-     * @param {number} args.sessionCurrencyId - The ID of the currency.
+     * @param {int} sessionCurrencyId - The ID of the currency.
      * @returns {SpotMarketRate[]} List of spot market rates for the specified currency.
-     * @memberOf SpotRate
+     * @memberOf SpotRateQuery
      * @name loadSpotMarketRate
      * @function
      */
@@ -435,10 +440,9 @@ const Query = extendType({
     // begin change
     /**
      * Retrieves a list of spot market rates for a specific currency, excluding the current user.
-     * @param {object} args - The input arguments for retrieving spot market rates.
-     * @param {number} args.sessionCurrencyId - The ID of the currency.
+     * @param {int} sessionCurrencyId - The ID of the currency.
      * @returns {SpotMarketRate[]} List of spot market rates for the specified currency.
-     * @memberOf SpotRate
+     * @memberOf SpotRateQuery
      * @name loadSpotMarketRate
      * @function
      */
@@ -462,7 +466,7 @@ const Query = extendType({
             sessionId: session.id,
             sessionCurrencyId: args.sessionCurrencyId,
             NOT: {
-              teamId: userTeam.teamId,
+              teamId: userTeam?.teamId,
             },
           },
         })
@@ -473,11 +477,10 @@ const Query = extendType({
 
     /**
      * Retrieves a list of spot market rates for a specific session and currency.
-     * @param {object} args - The input arguments for retrieving spot market rates.
-     * @param {number} args.sessionId - The ID of the session.
-     * @param {number} args.sessionCurrencyId - The ID of the currency.
+     * @param {int} sessionId - The ID of the session.
+     * @param {int} sessionCurrencyId - The ID of the currency.
      * @returns {SpotMarketRate[]} List of spot market rates for the specified session and currency.
-     * @memberOf SpotRate
+     * @memberOf SpotRateQuery
      * @name loadSpotMarketRateBySession
      * @function
      */
@@ -501,11 +504,10 @@ const Query = extendType({
     // begin change
     /**
      * Retrieves a list of spot market rates for a specific session and currency.
-     * @param {object} args - The input arguments for retrieving spot market rates.
-     * @param {number} args.sessionId - The ID of the session.
-     * @param {number} args.sessionCurrencyId - The ID of the currency.
+     * @param {int} sessionId - The ID of the session.
+     * @param {int} sessionCurrencyId - The ID of the currency.
      * @returns {SpotMarketRate[]} List of spot market rates for the specified session and currency.
-     * @memberOf SpotRate
+     * @memberOf SpotRateQuery
      * @name loadSpotMarketRateBySession
      * @function
      */
@@ -530,7 +532,7 @@ const Query = extendType({
     /**
      * Retrieves a list of best spot market rates for the current session.
      * @returns {SpotBestMarketRate[]} List of best spot market rates for the current session.
-     * @memberOf SpotRate
+     * @memberOf SpotRateQuery
      * @name loadSpotBestMarket
      * @function
      */
@@ -554,7 +556,7 @@ const Query = extendType({
     /**
      * Retrieves a list of best spot market rates for the current session.
      * @returns {SpotBestMarketRate[]} List of best spot market rates for the current session.
-     * @memberOf SpotRate
+     * @memberOf SpotRateQuery
      * @name loadSpotBestMarket
      * @function
      */
@@ -653,7 +655,14 @@ const Query = extendType({
 
     // begin change
 
-    // user rank group by session
+    /**
+     * Retrieves a list of user ranks for the specified session ID.
+     * @param {int} sessionId - The ID of the session.
+     * @returns {SpotRank[]} List of user ranks for the specified session ID.
+     * @memberOf SpotRateQuery
+     * @name userRankBySession
+     * @function
+     */
     t.list.field('userRankBySession', {
       type: 'SpotRank',
       args: {
@@ -669,7 +678,14 @@ const Query = extendType({
       },
     })
 
-    // team rank group by session
+    /**
+     * Retrieves a list of team ranks for the specified session ID.
+     * @param {int} sessionId - The ID of the session.
+     * @returns {SpotRank[]} List of team ranks for the specified session ID.
+     * @memberOf SpotRateQuery
+     * @name teamRankBySession
+     * @function
+     */
     t.list.field('teamRankBySession', {
       type: 'SpotRank',
       args: {
@@ -685,7 +701,14 @@ const Query = extendType({
       },
     })
 
-    // transaction by session
+    /**
+     * Retrieves a list of transactions for the specified session ID.
+     * @param {int} sessionId - The ID of the session.
+     * @returns {SpotBlotter[]} List of transactions for the specified session ID.
+     * @memberOf SpotRateQuery
+     * @name transactionBySession
+     * @function
+     */
     t.list.field('transactionBySession', {
       type: 'SpotBlotter',
       args: {
@@ -704,7 +727,14 @@ const Query = extendType({
       },
     })
 
-    // spot user best rate history by session
+    /**
+     * Retrieves a list of best spot rate histories for the specified session ID.
+     * @param {int} sessionId - The ID of the session.
+     * @returns {SpotBestRateHistory[]} List of best spot rate histories for the specified session ID.
+     * @memberOf SpotRateQuery
+     * @name spotBestRateHistoryBySession
+     * @function
+     */
     t.list.field('spotBestRateHistoryBySession', {
       type: 'SpotBestRateHistory',
       args: {
@@ -723,7 +753,14 @@ const Query = extendType({
       },
     })
 
-    // spot team best rate history by session
+    /**
+     * Retrieves a list of best spot rate histories for the specified session ID.
+     * @param {int} sessionId - The ID of the session.
+     * @returns {SpotBestRateHistory[]} List of best spot rate histories for the specified session ID.
+     * @memberOf SpotRateQuery
+     * @name spotTeamBestRateHistoryBySession
+     * @function
+     */
     t.list.field('spotTeamBestRateHistoryBySession', {
       type: 'SpotBestRateHistory',
       args: {
@@ -742,7 +779,14 @@ const Query = extendType({
       },
     })
 
-    // spot user rate history by session
+    /**
+     * Retrieves a list of spot rate histories for the specified session ID.
+     * @param {int} sessionId - The ID of the session.
+     * @returns {GeneralSpotQuotation[]} List of spot rate histories for the specified session ID.
+     * @memberOf SpotRateQuery
+     * @name spotRateHistoryBySession
+     * @function
+     */
     t.list.field('spotRateHistoryBySession', {
       type: 'GeneralSpotQuotation',
       args: {

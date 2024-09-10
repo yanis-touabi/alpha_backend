@@ -26,6 +26,27 @@ const Hedged = objectType({
   },
 })
 
+/**
+ * Represents the LoadHedge object in GraphQL.
+ * @typedef {object} LoadHedge
+ * @property {int} id - The ID of the LoadHedge entity.
+ * @property {boolean} action - The action of the LoadHedge entity.
+ * @property {float} bid - The bid of the LoadHedge entity.
+ * @property {float} ask - The ask of the LoadHedge entity.
+ * @property {float} amount - The amount of the LoadHedge entity.
+ * @property {int} recipientId - The ID of the recipient associated with the LoadHedge entity.
+ * @property {string} fullnameRecipient - The full name of the recipient associated with the LoadHedge entity.
+ * @property {int} senderId - The ID of the sender associated with the LoadHedge entity.
+ * @property {string} fullnameSender - The full name of the sender associated with the LoadHedge entity.
+ * @property {int} tenorId - The ID of the tenor associated with the LoadHedge entity.
+ * @property {string} tenor - The tenor associated with the LoadHedge entity.
+ * @property {boolean} finished - Indicates whether the LoadHedge entity is finished.
+ * @property {string} market - The market associated with the LoadHedge entity.
+ * @property {int} currencyId - The ID of the currency associated with the LoadHedge entity.
+ * @property {string} currency - The currency associated with the LoadHedge entity.
+ * @property {Date} time - The date associated with the LoadHedge entity.
+ * @property {int} sessionId - The ID of the session associated with the LoadHedge entity.
+ */
 const LoadHedge = objectType({
   name: 'LoadHedge',
   definition(t) {
@@ -49,6 +70,7 @@ const LoadHedge = objectType({
 
     t.field('recipient', {
       type: 'UserTeamDetails',
+      description: 'The recipient associated with the LoadHedge entity.',
       resolve: (parent, _, context) => {
         return context.prisma.userTeamDetails.findUnique({
           where: { id: parent.recipientId },
@@ -58,6 +80,7 @@ const LoadHedge = objectType({
 
     t.field('sender', {
       type: 'UserTeamDetails',
+      description: 'The sender associated with the LoadHedge entity.',
       resolve: (parent, _, context) => {
         return context.prisma.userTeamDetails.findUnique({
           where: { id: parent.senderId },
@@ -66,7 +89,6 @@ const LoadHedge = objectType({
     })
   },
 })
-
 module.exports = {
   Hedged,
   LoadHedge,

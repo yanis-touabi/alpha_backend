@@ -10,9 +10,8 @@ const Mutation = extendType({
   definition(t) {
     /**
      * Creates a new news item with the specified name and session ID.
-     * @param {object} args - The input arguments for creating the news item.
-     * @param {string} args.name - The name or details of the news item.
-     * @param {int} args.sid - The session ID associated with the news item.
+     * @param {string} name - The name or details of the news item.
+     * @param {int} sid - The session ID associated with the news item.
      * @returns {News} The newly created news item.
      * @memberOf News
      * @name createNews

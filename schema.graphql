@@ -751,11 +751,14 @@ type FwdUserScoreView {
 }
 
 type FxSessionCurrency {
-  currency: Currency!
-  currencyId: Int!
+  baseCurrency: Currency
+  baseCurrencyId: Int
+  currency: Currency
+  currencyId: Int
   id: Int!
   session: Session!
-  sessionId: Int!
+  sessionCurrencyId: Int
+  sessionId: Int
 }
 
 type GeneralFwdQuotation {
@@ -929,8 +932,12 @@ type LoadHedge {
   fullnameSender: String
   id: Int
   market: String
+
+  """The recipient associated with the LoadHedge entity."""
   recipient: UserTeamDetails
   recipientId: Int
+
+  """The sender associated with the LoadHedge entity."""
   sender: UserTeamDetails
   senderId: Int
   sessionId: Int
@@ -1266,10 +1273,10 @@ type MmkRealBestMarket {
 
 type MmkSessionCurrency {
   currency: Currency!
-  currencyId: Int!
+  currencyId: Int
   id: Int!
   session: Session!
-  sessionId: Int!
+  sessionId: Int
 }
 
 type MmkTeamLastQuotation {
@@ -1541,13 +1548,19 @@ type Query {
   bestmarketBySession(id: Int, marketId: Int, tenorId: Int): [BestMarketType!]!
   check: UserTeamDetails
   checkIfSessionCurrencyExist(baseCurrencyId: Int!, currencyId: Int!, sessionId: Int!): SessionRate
+  fwdBestRateHistoryBySession(sessionId: Int): [FwdBestRateHistory]
+  fwdRateHistoryBySession(sessionId: Int): [GeneralFwdQuotation]
+  fwdTeamBestRateHistoryBySession(sessionId: Int): [FwdBestRateHistory]
+  fwdTeamRankBySession(sessionId: Int): [FwdRank]
+  fwdTransactionBySession(sessionId: Int): [FwdBlotter]
+  fwdUserRankBySession(sessionId: Int): [FwdRank]
   getCurrency(sessionId: Int!): [Currency!]!
   getCurrencyBySession(id: Int): [Currency!]!
   getDefaultSessionCrossCurrency(baseCurrencyId: Int!, currencyId: Int!, sessionId: Int!): [SpotLastSessionRate!]!
   getDefaultSessionCurrencies(sessionId: Int!): [SpotLastSessionRate!]!
   getFxsessionCurrencies(id: Int): [FxSessionCurrency!]!
   getMarket: [Market!]!
-  getMmksessionCurrencies(id: Int): [MmkSessionCurrency!]!
+  getMmkSessionCurrencies(id: Int): [MmkSessionCurrency!]!
   getSessionCrossCurrency(sessionId: Int!): [SpotLastSessionRate!]!
   getSessionCurrency(sessionId: Int!): [SpotLastSessionRate!]!
   getSessionRate(sessionId: Int): [SessionRate!]!
@@ -1570,6 +1583,8 @@ type Query {
   loadFwdMarketRateBySession(sessionCurrencyId: Int, sessionId: Int, tenorId: Int): [FwdMarketRate!]!
   loadFwdSessionCorporate(sessionId: Int): [FwdBlotter]
   loadFwdTeamMarketRate(sessionCurrencyId: Int, tenorId: Int): [FwdMarketRate!]!
+
+  """Load Fwd team rank."""
   loadFwdTeamRank: Int
   loadFwdTeamRate(sessionCurrencyId: Int): [FwdMarketRate!]!
   loadFwdTeamRateById(userTeamId: Int): [FwdMarketRate!]!
@@ -1648,6 +1663,9 @@ type Query {
   mmkBestRateHistoryBySession(sessionId: Int): [MmkBestRateHistory]
   mmkRateHistoryBySession(sessionId: Int): [GeneralMmkQuotation]
   mmkTeamBestRateHistoryBySession(sessionId: Int): [MmkBestRateHistory]
+  mmkTeamRankBySession(sessionId: Int): [MmkRank]
+  mmkTransactionBySession(sessionId: Int): [MmkBlotter]
+  mmkUserRankBySession(sessionId: Int): [MmkRank]
   rateBySession(currencyId: Int, id: Int, marketId: Int, tenorId: Int): [MarketRateType!]!
   sessionCheck: UserTeamDetails!
   sessionCurrencies: UserTeamDetails!
@@ -1655,11 +1673,11 @@ type Query {
   spotBestRateHistoryBySession(sessionId: Int): [SpotBestRateHistory]
   spotRateHistoryBySession(sessionId: Int): [GeneralSpotQuotation]
   spotTeamBestRateHistoryBySession(sessionId: Int): [SpotBestRateHistory]
-  teamRankBySession(sessionId: Int): [MmkRank]
+  teamRankBySession(sessionId: Int): [SpotRank]
   totalBalance: Float
   transactionBySession(sessionId: Int): [SpotBlotter]
   userCalls(id: Int!, marketId: Int!): [BlotterType!]!
-  userRankBySession(sessionId: Int): [MmkRank]
+  userRankBySession(sessionId: Int): [SpotRank]
   userTransactions(id: Int!, marketId: Int!): [BlotterType!]!
   usersById(id: Int): User
   usersBySession(id: Int): [UserTeamDetails!]!
@@ -2210,6 +2228,8 @@ type Subscription {
   subscribeAdminCalls(marketId: Int!, sessionId: Int!): BlotterType
   subscribeAdminMarketRate(currencyId: Int!, marketId: Int!, sessionId: Int!, tenorId: Int!): MarketRateType
   subscribeAdminTraders(marketId: Int!, sessionId: Int!): TraderType
+
+  """Subscribe to the close session event."""
   subscribeCloseSession: SessionCloseRate
   subscribeCrossSessionRate: SessionRate
   subscribeEditSpread: Spread!
@@ -2231,8 +2251,12 @@ type Subscription {
   subscribeMmkPrice: MmkMarketRate
   subscribeMmkRate(currencyId: Int!, tenorId: Int!): MmkMarketRate
   subscribeNews: News
+
+  """Subscribe to the pause state of a session."""
   subscribePauseSession: Boolean
   subscribeSessionFwdRate: [SessionFwdRate!]!
+
+  """Subscribe to the list of Mmk rates for a session."""
   subscribeSessionMmkRate: [SessionMmkRate]
   subscribeSessionRate: SessionRate
   subscribeSignInUserTeam: UserTeam
@@ -2240,9 +2264,13 @@ type Subscription {
   subscribeSpotBlotter: SpotBlotter
   subscribeSpotCorporate: SpotBestDealers
   subscribeSpotNegotiate: NegotiateSpot
+
+  """Subscribe to the list of spot positions for the current session."""
   subscribeSpotPosition: [SpotPosition]
   subscribeSpotPrice: SpotMarketRate
   subscribeSpotRate(sessionCurrencyId: Int!): SpotMarketRate
+
+  """Subscribe to the list of spot user scores for the current user."""
   subscribeSpotUserScore: [SpotUserScore]
   subscribeUserTeamPrivilege: LastUserTeamPrivilege
 }
@@ -2387,6 +2415,7 @@ type UserTeamDetails {
   id: Int!
   isLoggedIn: Boolean
   login: Boolean
+  name: String
   role: Boolean
   session: Session
   sessionId: Int

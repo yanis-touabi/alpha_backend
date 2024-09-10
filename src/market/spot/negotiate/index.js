@@ -14,8 +14,7 @@ const NegotiateSpotQuery = extendType({
   definition(t) {
     /**
      * Retrieves a list of completed Negotiate Spot transactions for a specific user.
-     * @param {object} args - The input arguments for the query.
-     * @param {boolean} args.transactionType - The type of transaction to filter (optional).
+     * @param {boolean} transactionType - The type of transaction to filter (optional).
      * @returns {BlotterSpot[]} List of completed Negotiate Spot transactions.
      * @throws {GraphQLError} Throws an error if the user session is invalid.
      * @memberOf NegotiateSpotQuery
@@ -71,9 +70,9 @@ const NegotiateSpotMutation = extendType({
   definition(t) {
     /**
      * Add a negotiated SPOT transaction.
-     * @param {float} args.amount - The amount for the negotiated SPOT transaction.
-     * @param {int} args.senderId - The ID of the sender.
-     * @param {int} args.sessionCurrencyId - The ID of the currency.
+     * @param {float} amount - The amount for the negotiated SPOT transaction.
+     * @param {int} senderId - The ID of the sender.
+     * @param {int} sessionCurrencyId - The ID of the currency.
      * @returns {object} - The created negotiated SPOT transaction.
      * @throws {GraphQLError} Throws an error if the session rate element is not found.
      * @memberOf NegotiateSpotMutation
@@ -195,9 +194,9 @@ const NegotiateSpotMutation = extendType({
 
     /**
      * Update the sell and buy rates for a negotiated SPOT transaction.
-     * @param {int} args.id - The ID of the negotiation to update.
-     * @param {float} args.sell - The new sell rate for the negotiation.
-     * @param {float} args.buy - The new buy rate for the negotiation.
+     * @param {int} id - The ID of the negotiation to update.
+     * @param {float} sell - The new sell rate for the negotiation.
+     * @param {float} buy - The new buy rate for the negotiation.
      * @returns {NegotiateSpot} - The updated negotiated SPOT transaction.
      * @throws {GraphQLError} Throws an error if the negotiation element is not found or has already been completed.
      * @memberOf NegotiateSpotMutation
@@ -253,8 +252,8 @@ const NegotiateSpotMutation = extendType({
 
     /**
      * Accepts a negotiated SPOT transaction and updates its status.
-     * @param {int} args.id - The ID of the negotiation to accept.
-     * @param {boolean} args.type - The type of the transaction (true for sell, false for buy).
+     * @param {int} id - The ID of the negotiation to accept.
+     * @param {boolean} type - The type of the transaction (true for sell, false for buy).
      * @returns {SpotBlotter} - The updated negotiated SPOT transaction.
      * @throws {GraphQLError} Throws an error if the negotiation element is not found or has already been completed.
      * @memberOf NegotiateSpotMutation

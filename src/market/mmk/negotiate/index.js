@@ -13,8 +13,7 @@ const NegotiateMmkQuery = extendType({
   definition(t) {
     /**
      * Retrieves a list of completed Negotiate Mmk transactions for a specific team.
-     * @param {object} args - The input arguments for the query.
-     * @param {boolean} args.transactionType - The type of transaction to filter (optional).
+     * @param {boolean} transactionType - The type of transaction to filter (optional).
      * @returns {BlotterMmk[]} List of completed Negotiate Mmk transactions.
      * @throws {GraphQLError} Throws an error if the user session is invalid.
      * @memberOf NegotiateMmkQuery
@@ -70,12 +69,12 @@ const NegotiateMmkMutation = extendType({
   definition(t) {
     /**
      * Add a negotiated MMK transaction.
-     * @param {float} args.amount - The amount for the negotiated MMK transaction.
-     * @param {int} args.recipientId - The ID of the recipient.
-     * @param {int} args.senderId - The ID of the sender.
-     * @param {int} args.tenorId - The ID of the tenor.
-     * @param {int} args.sessionCurrencyId - The ID of the session currency.
-     * @param {boolean} args.type - The type of the transaction (true for sell, false for buy).
+     * @param {float} amount - The amount for the negotiated MMK transaction.
+     * @param {int} recipientId - The ID of the recipient.
+     * @param {int} senderId - The ID of the sender.
+     * @param {int} tenorId - The ID of the tenor.
+     * @param {int} sessionCurrencyId - The ID of the session currency.
+     * @param {boolean} type - The type of the transaction (true for sell, false for buy).
      * @returns {object} - The created negotiated MMK transaction.
      * @memberOf NegotiateMmkMutation
      * @name addNegotiateMmk
@@ -201,10 +200,9 @@ const NegotiateMmkMutation = extendType({
 
     /**
      * Set the deposit and loan values for a negotiated MMK transaction.
-     * @param {object} args - The input arguments for setting the values.
-     * @param {int} args.id - The ID of the negotiation to update.
-     * @param {float} args.deposit - The deposit amount for the negotiation.
-     * @param {float} args.loan - The loan amount for the negotiation.
+     * @param {int} id - The ID of the negotiation to update.
+     * @param {float} deposit - The deposit amount for the negotiation.
+     * @param {float} loan - The loan amount for the negotiation.
      * @returns {NegotiateMmk} - The updated negotiated MMK transaction.
      * @throws {GraphQLError} - Throws an error if the negotiation is not found or already finished.
      * @memberOf NegotiateMmkMutation
@@ -261,7 +259,7 @@ const NegotiateMmkMutation = extendType({
 
     /**
      * Accept a negotiated MMK transaction.
-     * @param {int} args.id - The ID of the negotiation to update.
+     * @param {int} id - The ID of the negotiation to update.
      * @returns {object} - The updated negotiated MMK transaction.
      * @memberOf NegotiateMmkMutation
      * @name accept
