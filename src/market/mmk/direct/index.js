@@ -100,7 +100,7 @@ const MmkMutation = extendType({
 
         let loan = null
         let deposit = null
-        const best = await context.prisma.mmkBestMarketRate.findMany({
+        const best = await context.prisma.mmkTeamBestMarketRate.findMany({
           where: {
             currencyId: args.currencyId,
             sessionId: session.id,

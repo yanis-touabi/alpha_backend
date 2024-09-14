@@ -633,6 +633,44 @@ const Query = extendType({
     })
 
     /**
+     * Gets all session currencies for a given session in the forward market
+     * @param {int} sessionId the session id
+     * @returns {SessionCurrency[]} the session currencies
+     * @memberOf CurrencyQueries
+     * @name getFwdSessionCurrencies
+     * @function
+     */
+    t.list.field('getFwdSessionCurrencies', {
+      type: 'SessionCurrency',
+      args: {
+        sessionId: intArg(),
+      },
+      resolve: async (_, args, context) => {
+        let sessionCurrency = await context.prisma.fwdUserScoreView.findMany({
+          where: {
+            sessionId: args.sessionId,
+          },
+          select: {
+            sessionCurrencyId: true,
+            sessionId: true,
+            currencyId: true,
+            baseCurrencyId: true,
+          },
+          distinct: ['currencyId', 'baseCurrencyId'],
+        })
+
+        const updatedData = sessionCurrency.map(
+          ({ sessionCurrencyId, ...rest }) => ({
+            id: sessionCurrencyId, // Replacing sessionCurrencyId with Id
+            ...rest,
+          }),
+        )
+
+        return updatedData
+      },
+    })
+
+    /**
      * Gets all currencies for a given session in the spot market
      * that are not already associated with a session currency
      * @param {int} id the session id

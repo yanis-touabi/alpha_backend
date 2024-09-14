@@ -146,7 +146,7 @@ const CorporateMutation = extendType({
         let loan = null
         let deposit = null
 
-        const best = await context.prisma.mmkBestMarketRate.findMany({
+        const best = await context.prisma.mmkTeamBestMarketRate.findMany({
           where: {
             sessionId: args.sessionId,
             currencyId: args.currencyId,

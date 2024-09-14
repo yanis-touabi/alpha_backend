@@ -129,7 +129,7 @@ const Subscription = subscriptionType({
           ctx.pubsub.asyncIterator('SPOT_BEST_MARKET'),
           map((payload) => payload.data),
           filter((payload) => {
-            return payload[0].sessionId == session.id
+            return payload[0]?.sessionId == session.id
           }),
         )
       },

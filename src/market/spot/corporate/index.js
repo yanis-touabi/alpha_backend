@@ -50,7 +50,7 @@ const Mutation = extendType({
         // Create a new Transaction
         let buy = null
         let sell = null
-        const best = await context.prisma.spotBestMarketRate.findMany({
+        const best = await context.prisma.spotTeamBestMarketRate.findMany({
           where: {
             sessionId: args.sessionId,
             sessionCurrencyId: args.sessionCurrencyId,

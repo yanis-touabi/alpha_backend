@@ -105,7 +105,7 @@ const NegotiateSpotMutation = extendType({
 
         let sell = null
         let buy = null
-        const best = await context.prisma.spotBestMarketRate.findMany({
+        const best = await context.prisma.spotTeamBestMarketRate.findMany({
           where: {
             sessionCurrencyId: args.sessionCurrencyId,
             sessionId: session.id,
@@ -161,7 +161,7 @@ const NegotiateSpotMutation = extendType({
             },
           })
           if (isdealaccepted.buy == 0 && isdealaccepted.sell == 0) {
-            const rate = await context.prisma.spotLastQuotation.findFirst({
+            const rate = await context.prisma.spotTeamLastQuotation.findFirst({
               where: {
                 userTeamId: senderId,
                 sessionCurrencyId: args.sessionCurrencyId,

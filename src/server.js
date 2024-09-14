@@ -4,8 +4,8 @@ const { useServer } = require('graphql-ws/lib/use/ws')
 const { execute, subscribe } = require('graphql')
 
 const { schema } = require('./schema')
-const { createContext, pubsub } = require('./context/index')
-// const { createContext, pubsub } = require('./context')
+// const { createContext, pubsub } = require('./context/index')
+const { createContext, pubsub } = require('./context')
 const { PrismaClient } = require('@prisma/client')
 
 // import pkg from 'body-parser';

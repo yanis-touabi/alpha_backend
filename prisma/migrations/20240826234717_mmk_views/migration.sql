@@ -341,7 +341,7 @@ CREATE OR REPLACE VIEW public."MmkBestDealers" AS  SELECT a.id,
                     u."name" AS "teamName"
                    FROM "MmkCorporateDeal"
                    JOIN "UserTeamDetails" u ON ("MmkCorporateDeal"."dealerId" = u.id)
-                  WHERE ("MmkCorporateDeal".id IN ( SELECT min(a_1.id) AS id
+                  WHERE ("MmkCorporateDeal".id IN ( SELECT max(a_1.id) AS id
                            FROM ("MmkCorporateDeal" a_1
                              JOIN ( SELECT min("MmkCorporateDeal_1".price) AS prices,
                                     "MmkCorporateDeal_1"."corporateId"
@@ -872,6 +872,53 @@ UNION
                   GROUP BY m_2."sessionId", m_2."currencyId", m_2."tenorId") b ON (((m_1.loan = b.loan) AND (m_1."sessionId" = b."sessionId") AND (m_1."currencyId" = b."currencyId") AND (m_1."tenorId" = b."tenorId"))))
           GROUP BY m_1."sessionId", m_1."currencyId", m_1."tenorId"));
 
+-- begin change
+
+CREATE OR REPLACE VIEW public."MmkTeamRealBestMarket" AS  SELECT m.id,
+    m.deposit,
+    m.loan,
+    m."currencyId",
+    m."userTeamId",
+    m."currencyName",
+    m."sessionId",
+    m."tenorId",
+    false AS type
+   FROM "MmkTeamMarketRate" m
+  WHERE (m.id IN ( SELECT max(m_1.id) AS id
+           FROM (("MmkTeamMarketRate" m_1
+             JOIN "SocketToken" s ON ((s."userId" = m_1."userTeamId")))
+             JOIN ( SELECT min(m_2.deposit) AS deposit,
+                    m_2."sessionId",
+                    m_2."currencyId",
+                    m_2."tenorId"
+                   FROM ("MmkTeamMarketRate" m_2
+                     JOIN "SocketToken" s_1 ON ((s_1."userId" = m_2."userTeamId")))
+                  GROUP BY m_2."sessionId", m_2."currencyId", m_2."tenorId") b ON (((m_1.deposit = b.deposit) AND (m_1."sessionId" = b."sessionId") AND (m_1."currencyId" = b."currencyId") AND (m_1."tenorId" = b."tenorId"))))
+          GROUP BY m_1."sessionId", m_1."currencyId", m_1."tenorId"))
+UNION
+ SELECT m.id,
+    m.deposit,
+    m.loan,
+    m."currencyId",
+    m."userTeamId",
+    m."currencyName",
+    m."sessionId",
+    m."tenorId",
+    true AS type
+   FROM "MmkTeamMarketRate" m
+  WHERE (m.id IN ( SELECT max(m_1.id) AS id
+           FROM (("MmkTeamMarketRate" m_1
+             JOIN "SocketToken" s ON ((s."userId" = m_1."userTeamId")))
+             JOIN ( SELECT max(m_2.loan) AS loan,
+                    m_2."sessionId",
+                    m_2."currencyId",
+                    m_2."tenorId"
+                   FROM ("MmkTeamMarketRate" m_2
+                     JOIN "SocketToken" s_1 ON ((s_1."userId" = m_2."userTeamId")))
+                  GROUP BY m_2."sessionId", m_2."currencyId", m_2."tenorId") b ON (((m_1.loan = b.loan) AND (m_1."sessionId" = b."sessionId") AND (m_1."currencyId" = b."currencyId") AND (m_1."tenorId" = b."tenorId"))))
+          GROUP BY m_1."sessionId", m_1."currencyId", m_1."tenorId"));
+-- end change
+
 CREATE OR REPLACE VIEW public."MmkActiveMarketRate" AS  SELECT m.id,
     m.loan,
     m.deposit,
@@ -888,6 +935,20 @@ CREATE OR REPLACE VIEW public."MmkActiveMarketRate" AS  SELECT m.id,
     m."tenorId"
    FROM ("MmkMarketRate" m
      JOIN "SocketToken" s ON ((m."userTeamId" = s."userId")));
+
+-- begin change
+CREATE OR REPLACE VIEW public."MmkTeamActiveMarketRate" AS  SELECT m.id,
+    m.loan,
+    m.deposit,
+    m."currencyId",
+    m."userTeamId",
+    m."currencyName",
+    m."sessionId",
+    m."tenorId"
+   FROM ("MmkTeamMarketRate" m
+     JOIN "SocketToken" s ON ((m."userTeamId" = s."userId")));
+-- end change
+
 
 CREATE OR REPLACE VIEW public."MmkSessionCurrency" AS  SELECT row_number() OVER () AS id,
     "sessionId",

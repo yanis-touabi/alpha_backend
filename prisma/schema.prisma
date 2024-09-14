@@ -1114,6 +1114,19 @@ view SpotActiveMarketRate {
   sessionId         Int
 }
 
+view SpotTeamActiveMarketRate {
+  id                Int    @unique
+  buy               Float
+  sell              Float
+  sessionCurrencyId Int
+  currencyId        Int
+  baseCurrencyId    Int
+  currencyName      String
+  baseCurrencyName  String
+  userTeamId        Int
+  sessionId         Int
+}
+
 view SpotTransactionRate {
   id                Int      @unique
   buy               Float
@@ -1184,6 +1197,20 @@ view SpotRealBestMarket {
   baned             Boolean
   created           DateTime
   lastLogin         DateTime
+  type              Boolean
+}
+
+view SpotTeamRealBestMarket {
+  id                Int     @unique
+  buy               Float
+  sell              Float
+  sessionCurrencyId Int
+  currencyId        Int
+  baseCurrencyId    Int
+  currencyName      String
+  baseCurrencyName  String
+  userTeamId        Int
+  sessionId         Int
   type              Boolean
 }
 
@@ -1322,8 +1349,10 @@ view FwdUserScoreView {
   askCount          Float
   bidCount          Float
   amount            Int
+  sessionId         Int
   userTeamId        Int?
   teamId            Int
+  sessionCurrencyId Int
   teamName          String
   currencyId        Int?
   tenorId           Int?
@@ -1373,8 +1402,56 @@ view FwdBestRateHistory {
   sessionId         Int
 }
 
+// begin change 
+
+view FwdTeamBestRateHistory {
+  id                Int     @unique
+  fwdRateId         Int
+  bid               Float
+  ask               Float
+  tenorId           Int
+  teamId            Int
+  teamName          String
+  sessionCurrencyId Int
+  currencyId        Int
+  baseCurrencyId    Int
+  currencyName      String
+  baseCurrencyName  String
+  userTeamId        Int
+  type              Boolean
+  sessionId         Int
+}
+
+// end change
+
 // FwdBestMarketRate view
 view FwdBestMarketRate {
+  id                Int
+  bestFwdId         Int      @unique
+  bid               Float
+  ask               Float
+  type              Boolean
+  userId            Int
+  email             String
+  baned             Boolean
+  created           DateTime
+  lastLogin         DateTime
+  userTeamId        Int
+  teamId            Int
+  teamName          String
+  sessionId         Int
+  sessionCurrencyId Int
+  currencyId        Int
+  baseCurrencyId    Int
+  currencyName      String
+  baseCurrencyName  String
+  tenorId           Int
+  fullname          String
+
+  @@unique([id, bestFwdId])
+}
+
+view FwdTeamBestMarketRate {
   id                Int
   bestFwdId         Int      @unique
   bid               Float
@@ -1509,6 +1586,12 @@ view GeneralFwdQuotation {
 view FwdBlotter {
   id                Int      @unique
   action            Boolean
+  buy               Float?
+  sell              Float?
+  vDeposit          Float?
+  vLoan             Float?
+  cvDeposit         Float?
+  cvLoan            Float?
   bid               Float?
   ask               Float?
   amount            Float
@@ -1718,7 +1801,7 @@ view FwdTeamMarketRate {
 
 // end change
 
-view FwdActiveMarketRate {
+view FwdTeamActiveMarketRate {
   id                Int       @unique
   ask               Float
   bid               Float
@@ -1807,6 +1890,31 @@ view FwdRealBestMarket {
   currencyName      String
   baseCurrencyName  String
   userTeamId        Int
+  teamId            Int
+  teamName          String
+  userId            Int
+  email             String
+  baned             Boolean
+  created           DateTime
+  lastLogin         DateTime
+  fullname          String
+  sessionId         Int
+  tenorId           Int
+  type              Boolean
+}
+
+view FwdTeamRealBestMarket {
+  id                Int      @unique
+  bid               Float
+  ask               Float
+  sessionCurrencyId Int
+  currencyId        Int
+  baseCurrencyId    Int
+  currencyName      String
+  baseCurrencyName  String
+  userTeamId        Int
+  teamId            Int
+  teamName          String
   userId            Int
   email             String
   baned             Boolean
@@ -2374,6 +2482,18 @@ view MmkRealBestMarket {
   type         Boolean
 }
 
+view MmkTeamRealBestMarket {
+  id           Int     @unique
+  deposit      Float
+  loan         Float
+  currencyId   Int
+  userTeamId   Int
+  currencyName String
+  sessionId    Int
+  tenorId      Int
+  type         Boolean
+}
+
 view MmkActiveMarketRate {
   id           Int       @unique
   loan         Float
@@ -2387,6 +2507,17 @@ view MmkActiveMarketRate {
   lastLogin    DateTime?
   currencyName String
   fullname     String
+  sessionId    Int
+  tenorId      Int
+}
+
+view MmkTeamActiveMarketRate {
+  id           Int    @unique
+  loan         Float
+  deposit      Float
+  currencyId   Int
+  userTeamId   Int
+  currencyName String
   sessionId    Int
   tenorId      Int
 }

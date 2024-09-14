@@ -741,7 +741,7 @@ const Query = extendType({
         sessionId: intArg(),
       },
       resolve: async (_, args, context) => {
-        const item = await context.prisma.spotBestRateHistory.findMany({
+        const item = await context.prisma.spotTeamBestRateHistory.findMany({
           where: {
             sessionId: args.sessionId,
           },

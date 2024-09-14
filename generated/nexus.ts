@@ -232,6 +232,7 @@ export interface NexusGenObjects {
   AuthPayload: { // root type
     accessToken?: string | null; // String
     accessTokenExpires?: NexusGenScalars['DateTime'] | null; // DateTime
+    market?: Array<NexusGenRootTypes['Market'] | null> | null; // [Market]
     refreshToken?: string | null; // String
     tokenId?: string | null; // String
     user?: NexusGenRootTypes['UserTeamDetails'] | null; // UserTeamDetails
@@ -733,7 +734,7 @@ export interface NexusGenObjects {
     bidCount?: number | null; // Float
     currencyId?: number | null; // Int
     defaultCurrencyId?: number | null; // Int
-    id: number; // Int!
+    sessionCurrencyId?: number | null; // Int
     staticPnl?: number | null; // Float
     teamId?: number | null; // Int
     teamName?: string | null; // String
@@ -1806,6 +1807,7 @@ export interface NexusGenFieldTypes {
   AuthPayload: { // field return type
     accessToken: string | null; // String
     accessTokenExpires: NexusGenScalars['DateTime'] | null; // DateTime
+    market: Array<NexusGenRootTypes['Market'] | null> | null; // [Market]
     refreshToken: string | null; // String
     tokenId: string | null; // String
     user: NexusGenRootTypes['UserTeamDetails'] | null; // UserTeamDetails
@@ -2390,12 +2392,13 @@ export interface NexusGenFieldTypes {
     askCount: number | null; // Float
     avgAsk: number | null; // Float
     avgBid: number | null; // Float
+    baseCurrency: NexusGenRootTypes['Currency'] | null; // Currency
     baseCurrencyId: number | null; // Int
     bidCount: number | null; // Float
     currency: NexusGenRootTypes['Currency'] | null; // Currency
     currencyId: number | null; // Int
     defaultCurrencyId: number | null; // Int
-    id: number; // Int!
+    sessionCurrencyId: number | null; // Int
     staticPnl: number | null; // Float
     teamId: number | null; // Int
     teamName: string | null; // String
@@ -3119,6 +3122,7 @@ export interface NexusGenFieldTypes {
     getCurrencyBySession: NexusGenRootTypes['Currency'][]; // [Currency!]!
     getDefaultSessionCrossCurrency: NexusGenRootTypes['SpotLastSessionRate'][]; // [SpotLastSessionRate!]!
     getDefaultSessionCurrencies: NexusGenRootTypes['SpotLastSessionRate'][]; // [SpotLastSessionRate!]!
+    getFwdSessionCurrencies: Array<NexusGenRootTypes['SessionCurrency'] | null> | null; // [SessionCurrency]
     getFxsessionCurrencies: NexusGenRootTypes['FxSessionCurrency'][]; // [FxSessionCurrency!]!
     getMarket: NexusGenRootTypes['Market'][]; // [Market!]!
     getMmkSessionCurrencies: NexusGenRootTypes['MmkSessionCurrency'][]; // [MmkSessionCurrency!]!
@@ -3891,6 +3895,7 @@ export interface NexusGenFieldTypeNames {
   AuthPayload: { // field return type name
     accessToken: 'String'
     accessTokenExpires: 'DateTime'
+    market: 'Market'
     refreshToken: 'String'
     tokenId: 'String'
     user: 'UserTeamDetails'
@@ -4475,12 +4480,13 @@ export interface NexusGenFieldTypeNames {
     askCount: 'Float'
     avgAsk: 'Float'
     avgBid: 'Float'
+    baseCurrency: 'Currency'
     baseCurrencyId: 'Int'
     bidCount: 'Float'
     currency: 'Currency'
     currencyId: 'Int'
     defaultCurrencyId: 'Int'
-    id: 'Int'
+    sessionCurrencyId: 'Int'
     staticPnl: 'Float'
     teamId: 'Int'
     teamName: 'String'
@@ -5204,6 +5210,7 @@ export interface NexusGenFieldTypeNames {
     getCurrencyBySession: 'Currency'
     getDefaultSessionCrossCurrency: 'SpotLastSessionRate'
     getDefaultSessionCurrencies: 'SpotLastSessionRate'
+    getFwdSessionCurrencies: 'SessionCurrency'
     getFxsessionCurrencies: 'FxSessionCurrency'
     getMarket: 'Market'
     getMmkSessionCurrencies: 'MmkSessionCurrency'
@@ -6236,6 +6243,9 @@ export interface NexusGenArgTypes {
     }
     getDefaultSessionCurrencies: { // args
       sessionId: number; // Int!
+    }
+    getFwdSessionCurrencies: { // args
+      sessionId?: number | null; // Int
     }
     getFxsessionCurrencies: { // args
       id?: number | null; // Int

@@ -1345,6 +1345,7 @@ const AuthPayload = objectType({
     t.string('tokenId')
     t.field('accessTokenExpires', { type: 'DateTime' })
     t.field('user', { type: 'UserTeamDetails' })
+    t.list.field('market', { type: 'Market' })
   },
 })
 

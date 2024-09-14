@@ -85,7 +85,7 @@ const SpotAdminMutation = extendType({
         let sell = null
         let buy = null
 
-        const best = await context.prisma.spotBestMarketRate.findMany({
+        const best = await context.prisma.spotTeamBestMarketRate.findMany({
           where: {
             sessionCurrencyId: args.sessionCurrencyId,
             sessionId: args.sessionId,

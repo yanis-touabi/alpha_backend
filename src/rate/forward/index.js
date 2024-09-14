@@ -385,7 +385,7 @@ const FwdRateQuery = extendType({
         tenorId: intArg(),
       },
       resolve: async (_, args, context) => {
-        const value = await context.prisma.FwdMarketRate.findMany({
+        const value = await context.prisma.FwdTeamMarketRate.findMany({
           where: {
             sessionId: args.sessionId,
             sessionCurrencyId: args.sessionCurrencyId,
@@ -410,7 +410,7 @@ const FwdRateQuery = extendType({
       },
       resolve: async (_, args, context) => {
         const session = getSession(context)
-        const value = await context.prisma.fwdBestMarketRate.findMany({
+        const value = await context.prisma.fwdTeamBestMarketRate.findMany({
           where: {
             sessionId: session.id,
             sessionCurrencyId: args.sessionCurrencyId,
@@ -535,7 +535,7 @@ const FwdRateQuery = extendType({
         sessionId: intArg(),
       },
       resolve: async (_, args, context) => {
-        const item = await context.prisma.fwdBestRateHistory.findMany({
+        const item = await context.prisma.fwdTeamBestRateHistory.findMany({
           where: {
             sessionId: args.sessionId,
           },

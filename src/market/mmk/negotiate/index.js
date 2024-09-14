@@ -107,7 +107,7 @@ const NegotiateMmkMutation = extendType({
 
         let loan = null
         let deposit = null
-        const best = await context.prisma.mmkBestMarketRate.findMany({
+        const best = await context.prisma.mmkTeamBestMarketRate.findMany({
           where: {
             currencyId: args.currencyId,
             sessionId: session.id,
@@ -166,7 +166,7 @@ const NegotiateMmkMutation = extendType({
             },
           })
           if (isdealaccepted.loan == 0 && isdealaccepted.deposit == 0) {
-            const rate = await context.prisma.mmkLastQuotation.findFirst({
+            const rate = await context.prisma.mmkTeamLastQuotation.findFirst({
               where: {
                 tenorId: args.tenorId,
                 userTeamId: senderId,

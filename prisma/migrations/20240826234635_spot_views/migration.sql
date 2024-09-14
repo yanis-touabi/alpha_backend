@@ -457,7 +457,7 @@ CREATE OR REPLACE VIEW public."SpotBestDealers" AS  SELECT a.id,
                     u."name" AS "teamName"
                    FROM "SpotCorporateDeal"
                    JOIN "UserTeamDetails" u ON ("SpotCorporateDeal"."dealerId" = u.id)
-                  WHERE ("SpotCorporateDeal".id IN ( SELECT min(a_1.id) AS id
+                  WHERE ("SpotCorporateDeal".id IN ( SELECT max(a_1.id) AS id
                            FROM ("SpotCorporateDeal" a_1
                              JOIN ( SELECT min("SpotCorporateDeal_1".price) AS prices,
                                     "SpotCorporateDeal_1"."corporateId"
@@ -519,7 +519,7 @@ UNION
                    JOIN "UserTeamDetails" u ON ("SpotCorporateDeal"."dealerId" = u.id)
                   WHERE ("SpotCorporateDeal".id IN ( SELECT max(a_1.id) AS id
                            FROM ("SpotCorporateDeal" a_1
-                             JOIN ( SELECT min("SpotCorporateDeal_1".price) AS prices,
+                             JOIN ( SELECT max("SpotCorporateDeal_1".price) AS prices,
                                     "SpotCorporateDeal_1"."corporateId"
                                    FROM "SpotCorporateDeal" "SpotCorporateDeal_1"
                                   GROUP BY "SpotCorporateDeal_1"."corporateId") b_1 ON ((a_1.price = b_1.prices)))
@@ -804,6 +804,64 @@ CREATE OR REPLACE VIEW public."SpotRealBestMarket" AS
         GROUP BY m_1."sessionId", m_1."sessionCurrencyId"
     );
 
+-- begin change
+CREATE OR REPLACE VIEW public."SpotTeamRealBestMarket" AS  
+    SELECT 
+        m.id,
+        m.buy,
+        m.sell,
+        m."sessionCurrencyId",
+        m."currencyId",
+        m."baseCurrencyId",
+        m."userTeamId",
+        m."currencyName",
+        m."baseCurrencyName",
+        m."sessionId",
+        false AS type
+    FROM "SpotTeamMarketRate" m
+    WHERE m.id IN (
+        SELECT max(m_1.id) AS id
+        FROM "SpotTeamMarketRate" m_1
+        JOIN "SocketToken" s ON s."userId" = m_1."userTeamId"
+        JOIN (
+            SELECT min(m_2.buy) AS buy,
+                   m_2."sessionId",
+                   m_2."sessionCurrencyId"
+            FROM "SpotTeamMarketRate" m_2
+            JOIN "SocketToken" s_1 ON s_1."userId" = m_2."userTeamId"
+            GROUP BY m_2."sessionId", m_2."sessionCurrencyId"
+        ) b ON m_1.buy = b.buy AND m_1."sessionId" = b."sessionId" AND m_1."sessionCurrencyId" = b."sessionCurrencyId"
+        GROUP BY m_1."sessionId", m_1."sessionCurrencyId"
+    )
+    UNION
+    SELECT 
+        m.id,
+        m.buy,
+        m.sell,
+        m."sessionCurrencyId",
+        m."currencyId",
+        m."baseCurrencyId",
+        m."userTeamId",
+        m."currencyName",
+        m."baseCurrencyName",
+        m."sessionId",
+        true AS type
+    FROM "SpotTeamMarketRate" m
+    WHERE m.id IN (
+        SELECT max(m_1.id) AS id
+        FROM "SpotTeamMarketRate" m_1
+        JOIN "SocketToken" s ON s."userId" = m_1."userTeamId"
+        JOIN (
+            SELECT max(m_2.sell) AS sell,
+                   m_2."sessionId",
+                   m_2."sessionCurrencyId"
+            FROM "SpotTeamMarketRate" m_2
+            JOIN "SocketToken" s_1 ON s_1."userId" = m_2."userTeamId"
+            GROUP BY m_2."sessionId", m_2."sessionCurrencyId"
+        ) b ON m_1.sell = b.sell AND m_1."sessionId" = b."sessionId" AND m_1."sessionCurrencyId" = b."sessionCurrencyId"
+        GROUP BY m_1."sessionId", m_1."sessionCurrencyId"
+    );
+-- end change
 
 CREATE OR REPLACE VIEW public."SpotUserBlotter" AS  SELECT fx.id,
     us.id AS "usId",
@@ -1007,6 +1065,21 @@ CREATE OR REPLACE VIEW public."SpotActiveMarketRate" AS  SELECT m.id,
     m."sessionId"
    FROM ("SpotMarketRate" m
      JOIN "SocketToken" s ON ((m."userTeamId" = s."userId")));
+
+-- begin change
+CREATE OR REPLACE VIEW public."SpotTeamActiveMarketRate" AS  SELECT m.id,
+    m.buy,
+    m.sell,
+    m."sessionCurrencyId",
+    m."currencyId",
+    m."baseCurrencyId",
+    m."userTeamId",
+    m."currencyName",
+    m."baseCurrencyName",
+    m."sessionId"
+   FROM ("SpotTeamMarketRate" m
+     JOIN "SocketToken" s ON ((m."userTeamId" = s."userId")));
+-- end change
 
 CREATE OR REPLACE VIEW public."SpotDynamicRate" AS 
     SELECT fd."usId",

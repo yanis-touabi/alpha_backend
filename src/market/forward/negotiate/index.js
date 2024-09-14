@@ -98,7 +98,7 @@ const NegotiateForwardMutation = extendType({
 
         let ask = null
         let bid = null
-        const best = await context.prisma.fwdBestMarketRate.findMany({
+        const best = await context.prisma.fwdTeamBestMarketRate.findMany({
           where: {
             sessionCurrencyId: args.sessionCurrencyId,
             sessionId: session.id,
@@ -168,7 +168,7 @@ const NegotiateForwardMutation = extendType({
             isdealaccepted.vLoan == 0 &&
             isdealaccepted.cvLoan == 0
           ) {
-            const rate = await context.prisma.fwdLastQuotation.findFirst({
+            const rate = await context.prisma.fwdTeamLastQuotation.findFirst({
               where: {
                 tenorId: args.tenorId,
                 userTeamId: createdNegotiateForward.senderId,

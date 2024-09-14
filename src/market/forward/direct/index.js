@@ -141,7 +141,7 @@ const fwdMutation = extendType({
 
         let ask = null
         let bid = null
-        const best = await context.prisma.fwdBestMarketRate.findMany({
+        const best = await context.prisma.fwdTeamBestMarketRate.findMany({
           where: {
             sessionCurrencyId: rate.sessionCurrencyId,
             sessionId: rate.sessionId,

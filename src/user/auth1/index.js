@@ -322,8 +322,6 @@ const Mutation = extendType({
     t.field('signOutUserAccount', {
       type: 'Token',
       resolve: async (_parent, args, context) => {
-        console.log(context.req.headers)
-
         const tokenId = context.req.headers['token-id']
 
         if (!tokenId) {

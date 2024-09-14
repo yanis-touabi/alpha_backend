@@ -8,7 +8,7 @@ module.exports = {
         where: { id: args.data.userTeamId },
       })
 
-      const lastMaxBidId = await prisma.spotBestMarketRate.findFirst({
+      const lastMaxBidId = await prisma.spotTeamBestMarketRate.findFirst({
         where: {
           type: true,
           sessionCurrencyId: args.data.sessionCurrencyId,
@@ -23,7 +23,7 @@ module.exports = {
         },
       })
 
-      const lastMinAskId = await prisma.spotBestMarketRate.findFirst({
+      const lastMinAskId = await prisma.spotTeamBestMarketRate.findFirst({
         where: {
           type: false,
           sessionCurrencyId: args.data.sessionCurrencyId,
@@ -44,19 +44,20 @@ module.exports = {
       let bestFwdRateBid = null
       let bestFwdRateAsk = null
 
-      const lastMaxQotationBid = await prisma.spotActiveMarketRate.findFirst({
-        where: {
-          sessionCurrencyId: args.sessionCurrencyId,
-          sessionId: userTeam.sessionId,
-        },
-        select: {
-          id: true,
-          sell: true,
-        },
-        orderBy: {
-          sell: 'desc', // Order by 'bid' column in descending order
-        },
-      })
+      const lastMaxQotationBid =
+        await prisma.spotTeamActiveMarketRate.findFirst({
+          where: {
+            sessionCurrencyId: args.sessionCurrencyId,
+            sessionId: userTeam.sessionId,
+          },
+          select: {
+            id: true,
+            sell: true,
+          },
+          orderBy: {
+            sell: 'desc', // Order by 'bid' column in descending order
+          },
+        })
 
       if (!lastMaxBidId) {
         // Insert a new row into BestFwdRate for max bid
@@ -75,19 +76,20 @@ module.exports = {
         })
       }
 
-      const lastMinQotationAsk = await prisma.spotActiveMarketRate.findFirst({
-        where: {
-          sessionCurrencyId: args.sessionCurrencyId,
-          sessionId: userTeam.sessionId,
-        },
-        select: {
-          id: true,
-          buy: true,
-        },
-        orderBy: {
-          buy: 'asc', // Order by 'bid' column in descending order
-        },
-      })
+      const lastMinQotationAsk =
+        await prisma.spotTeamActiveMarketRate.findFirst({
+          where: {
+            sessionCurrencyId: args.sessionCurrencyId,
+            sessionId: userTeam.sessionId,
+          },
+          select: {
+            id: true,
+            buy: true,
+          },
+          orderBy: {
+            buy: 'asc', // Order by 'bid' column in descending order
+          },
+        })
 
       if (!lastMinAskId) {
         // Insert a new row into BestFwdRate for max bid

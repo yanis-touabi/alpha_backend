@@ -46,7 +46,7 @@ const Query = extendType({
               }))
             }
             case 2: {
-              const value = await context.prisma.fwdMarketRate.findMany({
+              const value = await context.prisma.fwdTeamMarketRate.findMany({
                 where: {
                   sessionId: args.id,
                   currencyId: args.currencyId,
@@ -62,7 +62,7 @@ const Query = extendType({
               }))
             }
           }
-          const value = await context.prisma.mmkMarketRate.findMany({
+          const value = await context.prisma.mmkTeamMarketRate.findMany({
             where: {
               sessionId: args.id,
               currencyId: args.currencyId,
@@ -89,36 +89,39 @@ const Query = extendType({
         resolve: async (_, args, context) => {
           switch (args.marketId) {
             case 1: {
-              const value = await context.prisma.spotBestMarketRate.findMany({
-                where: {
-                  sessionId: args.id,
-                },
-                orderBy: {
-                  id: 'desc',
-                },
-              })
+              const value =
+                await context.prisma.spotTeamBestMarketRate.findMany({
+                  where: {
+                    sessionId: args.id,
+                  },
+                  orderBy: {
+                    id: 'desc',
+                  },
+                })
               return value.map((v) => ({
                 ...v,
                 market: 1,
               }))
             }
             case 2: {
-              const value = await context.prisma.fwdBestMarketRate.findMany({
-                where: {
-                  sessionId: args.id,
-                  tenorId: args.tenorId,
+              const value = await context.prisma.fwdTeamBestMarketRate.findMany(
+                {
+                  where: {
+                    sessionId: args.id,
+                    tenorId: args.tenorId,
+                  },
+                  orderBy: {
+                    id: 'desc',
+                  },
                 },
-                orderBy: {
-                  id: 'desc',
-                },
-              })
+              )
               return value.map((v) => ({
                 ...v,
                 market: 2,
               }))
             }
           }
-          const value = await context.prisma.mmkBestMarketRate.findMany({
+          const value = await context.prisma.mmkTeamBestMarketRate.findMany({
             where: {
               sessionId: args.id,
               tenorId: args.tenorId,

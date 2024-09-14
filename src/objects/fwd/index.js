@@ -1346,7 +1346,7 @@ const FwdRank = objectType({
     t.field('userTeam', {
       type: 'UserTeamDetails',
       resolve: (parent, _, context) => {
-        return context.prisma.userTeamDetails.findUnique({
+        return context.prisma.userTeamDetails.findFirst({
           where: { id: parent.userTeamId },
         })
       },
@@ -1620,13 +1620,13 @@ const FwdRealBestMarket = objectType({
 const FwdUserScoreView = objectType({
   name: 'FwdUserScoreView',
   definition(t) {
-    t.nonNull.int('id')
     t.float('avgAsk')
     t.float('avgBid')
     t.float('staticPnl')
     t.float('askCount')
     t.float('bidCount')
     t.int('amount')
+    t.int('sessionCurrencyId')
     t.int('currencyId')
     t.int('userTeamId')
     t.int('tenorId')
@@ -1640,6 +1640,15 @@ const FwdUserScoreView = objectType({
       resolve: (parent, _, context) => {
         return context.prisma.currency.findUnique({
           where: { id: parent.currencyId },
+        })
+      },
+    })
+
+    t.field('baseCurrency', {
+      type: 'Currency',
+      resolve: (parent, _, context) => {
+        return context.prisma.currency.findUnique({
+          where: { id: parent.baseCurrencyId },
         })
       },
     })

@@ -78,6 +78,7 @@ type AuthAdminPayload {
 type AuthPayload {
   accessToken: String
   accessTokenExpires: DateTime
+  market: [Market]
   refreshToken: String
   tokenId: String
   user: UserTeamDetails
@@ -735,12 +736,13 @@ type FwdUserScoreView {
   askCount: Float
   avgAsk: Float
   avgBid: Float
+  baseCurrency: Currency
   baseCurrencyId: Int
   bidCount: Float
   currency: Currency
   currencyId: Int
   defaultCurrencyId: Int
-  id: Int!
+  sessionCurrencyId: Int
   staticPnl: Float
   teamId: Int
   teamName: String
@@ -1558,6 +1560,7 @@ type Query {
   getCurrencyBySession(id: Int): [Currency!]!
   getDefaultSessionCrossCurrency(baseCurrencyId: Int!, currencyId: Int!, sessionId: Int!): [SpotLastSessionRate!]!
   getDefaultSessionCurrencies(sessionId: Int!): [SpotLastSessionRate!]!
+  getFwdSessionCurrencies(sessionId: Int): [SessionCurrency]
   getFxsessionCurrencies(id: Int): [FxSessionCurrency!]!
   getMarket: [Market!]!
   getMmkSessionCurrencies(id: Int): [MmkSessionCurrency!]!

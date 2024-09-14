@@ -36,58 +36,6 @@ CREATE OR REPLACE VIEW public."FwdRateView" AS  SELECT fr.id,
      JOIN "UserTeamDetails" us ON ((us.id = fr."userTeamId")))
      JOIN "Tenor" t ON ((t.id = fr."tenorId")))
      JOIN "SessionCurrencyView" c ON ((c.id = fr."sessionCurrencyId")));
-  
-
-CREATE OR REPLACE VIEW public."FwdBestRateHistory" AS  SELECT bf.id,
-    fr.id AS "fwdRateId",
-    fr.bid,
-    fr.ask,
-    fr."tenorId",
-	fr."sessionCurrencyId",
-    fr."currencyId",
-	fr."baseCurrencyId",
-	fr."currencyName",
-	fr."baseCurrencyName",
-    fr."userTeamId",
-    us."teamId",
-    us."name" AS "teamName",
-    us."userId",
-    bf.type,
-    us."sessionId"
-   FROM (("FwdRateView" fr
-     RIGHT JOIN "BestFwdRate" bf ON ((fr.id = bf."fwdRateId")))
-     JOIN "UserTeamDetails" us ON ((fr."userTeamId" = us.id)));
-
-CREATE OR REPLACE VIEW public."FwdBestMarketRate" AS  SELECT bmr."fwdRateId" AS id,
-    bmr.id AS "bestFwdId",
-    bmr.bid,
-    bmr.ask,
-    bmr.type,
-    us."teamId",
-    us."name" AS "teamName",
-    us."userId",
-    u.email,
-    u.baned,
-    u.created,
-    u."lastLogin",
-    bmr."userTeamId",
-    us."sessionId",
-	bmr."sessionCurrencyId",
-    bmr."currencyId",
-	bmr."baseCurrencyId",
-	bmr."currencyName",
-	bmr."baseCurrencyName",
-    bmr."tenorId",
-    t.tenor,
-    u.fullname
-   FROM (((("FwdBestRateHistory" bmr
-     LEFT JOIN "Tenor" t ON (bmr."tenorId" = t.id))
-     LEFT JOIN "UserTeamDetails" us ON (bmr."userTeamId" = us.id))
-     JOIN "User" u ON (us."userId" = u.id)))
-  WHERE (bmr.id IN ( SELECT max("FwdBestRateHistory".id) AS max
-           FROM ("FwdBestRateHistory"
-             JOIN "SocketToken" st ON (("FwdBestRateHistory"."userTeamId" = st."userId")))
-          GROUP BY "FwdBestRateHistory".type, "FwdBestRateHistory"."sessionId", "FwdBestRateHistory"."sessionCurrencyId", "FwdBestRateHistory"."tenorId"));
 
 CREATE OR REPLACE VIEW public."FwdFirstQuotation" AS  SELECT fr.id,
     fr.bid,
@@ -123,6 +71,215 @@ CREATE OR REPLACE VIEW public."FwdFirstQuotation" AS  SELECT fr.id,
            FROM "FwdRateView" fr_1
            JOIN "UserTeam" us ON (fr_1."userTeamId" = us."id")
           GROUP BY us."teamId", fr_1."sessionCurrencyId", fr_1."tenorId"));
+
+CREATE OR REPLACE VIEW public."FwdLastQuotation" AS  SELECT m.id,
+    m.bid,
+    m.ask,
+    m."vDeposit",
+    m."vLoan",
+    m."cvDeposit",
+    m."cvLoan",
+    m.buy,
+    m.sell,
+	m."sessionCurrencyId",
+    m."currencyId",
+	m."baseCurrencyId",
+	m."currencyName",
+	m."baseCurrencyName",
+    m."userTeamId",
+    us."userId",
+    u.email,
+    u.baned,
+    u.created,
+    u."lastLogin",
+    u.fullname,
+    us."sessionId",
+    m."tenorId",
+    t.tenor
+   FROM ("FwdRateView" m
+     JOIN "UserTeamDetails" us ON ((m."userTeamId" = us.id)))
+     JOIN "User" u ON ((us."userId" = u.id))
+     JOIN "Tenor" t ON ((m."tenorId" = t.id))
+  WHERE (m.id IN ( SELECT max(m_1.id) AS max
+           FROM "FwdRateView" m_1
+          GROUP BY m_1."userTeamId", m_1."sessionCurrencyId", m_1."tenorId"));
+
+CREATE OR REPLACE VIEW public."FwdMarketRate" AS  SELECT m.id,
+    m.bid,
+    m.ask,
+    m.buy,
+    m.sell,
+    m."vDeposit",
+    m."vLoan",
+    m."cvDeposit",
+    m."cvLoan",
+	m."sessionCurrencyId",
+    m."currencyId",
+	m."baseCurrencyId",
+	m."currencyName",
+	m."baseCurrencyName",
+    m."userTeamId",
+    us."userId",
+    u.email,
+    u.baned,
+    u.created,
+    u."lastLogin",
+    u.fullname,
+    us."sessionId",
+    m."tenorId",
+    t.tenor
+   FROM "FwdRateView" m
+     JOIN "UserTeamDetails" us ON (m."userTeamId" = us.id)
+     JOIN "User" u ON (us."userId" = u.id)
+     JOIN "Tenor" t ON (m."tenorId" = t.id)
+  WHERE (m.id IN ( SELECT max(m_1.id) AS max
+           FROM "FwdRateView" m_1
+          GROUP BY m_1."userTeamId", m_1."sessionCurrencyId", m_1."tenorId"));
+
+-- begin change
+CREATE OR REPLACE VIEW public."FwdTeamMarketRate" AS  SELECT m.id,
+    m.bid,
+    m.ask,
+    m.buy,
+    m.sell,
+    m."vDeposit",
+    m."vLoan",
+    m."cvDeposit",
+    m."cvLoan",
+	m."sessionCurrencyId",
+    m."currencyId",
+	m."baseCurrencyId",
+	m."currencyName",
+	m."baseCurrencyName",
+    m."userTeamId",
+    us."userId",
+    us."teamId",
+    us.name AS "teamName",
+    u.email,
+    u.baned,
+    u.created,
+    u."lastLogin",
+    u.fullname,
+    us."sessionId",
+    m."tenorId",
+    t.tenor
+   FROM "FwdRateView" m
+     JOIN "UserTeamDetails" us ON (m."userTeamId" = us.id)
+     JOIN "User" u ON (us."userId" = u.id)
+     JOIN "Tenor" t ON (m."tenorId" = t.id)
+  WHERE (m.id IN ( SELECT max(m_1.id) AS max
+           FROM "FwdRateView" m_1
+           JOIN "UserTeam" us_1 ON ((m_1."userTeamId" = us_1.id))
+          GROUP BY us_1."teamId", m_1."sessionCurrencyId", m_1."tenorId"));
+-- end change
+  
+
+CREATE OR REPLACE VIEW public."FwdBestRateHistory" AS  SELECT bf.id,
+    fr.id AS "fwdRateId",
+    fr.bid,
+    fr.ask,
+    fr."tenorId",
+	fr."sessionCurrencyId",
+    fr."currencyId",
+	fr."baseCurrencyId",
+	fr."currencyName",
+	fr."baseCurrencyName",
+    fr."userTeamId",
+    us."teamId",
+    us."name" AS "teamName",
+    us."userId",
+    bf.type,
+    us."sessionId"
+   FROM (("FwdMarketRate" fr
+     RIGHT JOIN "BestFwdRate" bf ON ((fr.id = bf."fwdRateId")))
+     JOIN "UserTeamDetails" us ON ((fr."userTeamId" = us.id)));
+
+-- begin change
+CREATE OR REPLACE VIEW public."FwdTeamBestRateHistory" AS  SELECT bf.id,
+    fr.id AS "fwdRateId",
+    fr.bid,
+    fr.ask,
+    fr."tenorId",
+	fr."sessionCurrencyId",
+    fr."currencyId",
+	fr."baseCurrencyId",
+	fr."currencyName",
+	fr."baseCurrencyName",
+    fr."userTeamId",
+    us."teamId",
+    us."name" AS "teamName",
+    us."userId",
+    bf.type,
+    us."sessionId"
+   FROM (("FwdTeamMarketRate" fr
+     RIGHT JOIN "BestFwdRate" bf ON ((fr.id = bf."fwdRateId")))
+     JOIN "UserTeamDetails" us ON ((fr."userTeamId" = us.id)));
+-- end change
+
+
+CREATE OR REPLACE VIEW public."FwdBestMarketRate" AS  SELECT bmr."fwdRateId" AS id,
+    bmr.id AS "bestFwdId",
+    bmr.bid,
+    bmr.ask,
+    bmr.type,
+    us."teamId",
+    us."name" AS "teamName",
+    us."userId",
+    u.email,
+    u.baned,
+    u.created,
+    u."lastLogin",
+    bmr."userTeamId",
+    us."sessionId",
+	bmr."sessionCurrencyId",
+    bmr."currencyId",
+	bmr."baseCurrencyId",
+	bmr."currencyName",
+	bmr."baseCurrencyName",
+    bmr."tenorId",
+    t.tenor,
+    u.fullname
+   FROM (((("FwdBestRateHistory" bmr
+     LEFT JOIN "Tenor" t ON (bmr."tenorId" = t.id))
+     LEFT JOIN "UserTeamDetails" us ON (bmr."userTeamId" = us.id))
+     JOIN "User" u ON (us."userId" = u.id)))
+  WHERE (bmr.id IN ( SELECT max("FwdBestRateHistory".id) AS max
+           FROM ("FwdBestRateHistory"
+             JOIN "SocketToken" st ON (("FwdBestRateHistory"."userTeamId" = st."userId")))
+          GROUP BY "FwdBestRateHistory".type, "FwdBestRateHistory"."sessionId", "FwdBestRateHistory"."sessionCurrencyId", "FwdBestRateHistory"."tenorId"));
+
+-- begin change
+CREATE OR REPLACE VIEW public."FwdTeamBestMarketRate" AS  SELECT bmr."fwdRateId" AS id,
+    bmr.id AS "bestFwdId",
+    bmr.bid,
+    bmr.ask,
+    bmr.type,
+    us."teamId",
+    us."name" AS "teamName",
+    us."userId",
+    u.email,
+    u.baned,
+    u.created,
+    u."lastLogin",
+    bmr."userTeamId",
+    us."sessionId",
+	bmr."sessionCurrencyId",
+    bmr."currencyId",
+	bmr."baseCurrencyId",
+	bmr."currencyName",
+	bmr."baseCurrencyName",
+    bmr."tenorId",
+    t.tenor,
+    u.fullname
+   FROM (((("FwdTeamBestRateHistory" bmr
+     LEFT JOIN "Tenor" t ON (bmr."tenorId" = t.id))
+     LEFT JOIN "UserTeamDetails" us ON (bmr."userTeamId" = us.id))
+     JOIN "User" u ON (us."userId" = u.id)))
+  WHERE (bmr.id IN ( SELECT max("FwdTeamBestRateHistory".id) AS max
+           FROM ("FwdTeamBestRateHistory"
+             JOIN "SocketToken" st ON (("FwdTeamBestRateHistory"."userTeamId" = st."userId")))
+          GROUP BY "FwdTeamBestRateHistory".type, "FwdTeamBestRateHistory"."sessionId", "FwdTeamBestRateHistory"."sessionCurrencyId", "FwdTeamBestRateHistory"."tenorId"));
+-- end change
 
 CREATE OR REPLACE VIEW public."ForwardCorporateDealView" AS  SELECT fcd.id,
     fcd.spot,
@@ -175,38 +332,6 @@ CREATE OR REPLACE VIEW public."TeamNegotiateFwd" AS  SELECT
     JOIN "Tenor" t ON (nf."tenorId" = t.id);
 -- end change
 
-CREATE OR REPLACE VIEW public."FwdLastQuotation" AS  SELECT m.id,
-    m.bid,
-    m.ask,
-    m."vDeposit",
-    m."vLoan",
-    m."cvDeposit",
-    m."cvLoan",
-    m.buy,
-    m.sell,
-	m."sessionCurrencyId",
-    m."currencyId",
-	m."baseCurrencyId",
-	m."currencyName",
-	m."baseCurrencyName",
-    m."userTeamId",
-    us."userId",
-    u.email,
-    u.baned,
-    u.created,
-    u."lastLogin",
-    u.fullname,
-    us."sessionId",
-    m."tenorId",
-    t.tenor
-   FROM ("FwdRateView" m
-     JOIN "UserTeamDetails" us ON ((m."userTeamId" = us.id)))
-     JOIN "User" u ON ((us."userId" = u.id))
-     JOIN "Tenor" t ON ((m."tenorId" = t.id))
-  WHERE (m.id IN ( SELECT max(m_1.id) AS max
-           FROM "FwdRateView" m_1
-          GROUP BY m_1."userTeamId", m_1."sessionCurrencyId", m_1."tenorId"));
-
 -- begin change
 CREATE OR REPLACE VIEW public."FwdTeamLastQuotation" AS  SELECT m.id,
     m.bid,
@@ -239,75 +364,6 @@ CREATE OR REPLACE VIEW public."FwdTeamLastQuotation" AS  SELECT m.id,
            JOIN "UserTeam" us_1 on ((m_1."userTeamId" = us_1.id))
           GROUP BY us_1."teamId", m_1."sessionCurrencyId", m_1."tenorId"));
 
--- end change
-
-CREATE OR REPLACE VIEW public."FwdMarketRate" AS  SELECT m.id,
-    m.bid,
-    m.ask,
-    m.buy,
-    m.sell,
-    m."vDeposit",
-    m."vLoan",
-    m."cvDeposit",
-    m."cvLoan",
-	m."sessionCurrencyId",
-    m."currencyId",
-	m."baseCurrencyId",
-	m."currencyName",
-	m."baseCurrencyName",
-    m."userTeamId",
-    us."userId",
-    u.email,
-    u.baned,
-    u.created,
-    u."lastLogin",
-    u.fullname,
-    us."sessionId",
-    m."tenorId",
-    t.tenor
-   FROM "FwdRateView" m
-     JOIN "UserTeamDetails" us ON (m."userTeamId" = us.id)
-     JOIN "User" u ON (us."userId" = u.id)
-     JOIN "Tenor" t ON (m."tenorId" = t.id)
-  WHERE (m.id IN ( SELECT max(m_1.id) AS max
-           FROM "FwdRateView" m_1
-          GROUP BY m_1."userTeamId", m_1."sessionCurrencyId", m_1."tenorId"));
-
--- begin change
-CREATE OR REPLACE VIEW public."FwdTeamMarketRate" AS  SELECT m.id,
-    m.bid,
-    m.ask,
-    m.buy,
-    m.sell,
-    m."vDeposit",
-    m."vLoan",
-    m."cvDeposit",
-    m."cvLoan",
-	m."sessionCurrencyId",
-    m."currencyId",
-	m."baseCurrencyId",
-	m."currencyName",
-	m."baseCurrencyName",
-    m."userTeamId",
-    us."userId",
-    us."teamId",
-    us."name" AS "teamName",
-    u.email,
-    u.baned,
-    u.created,
-    u."lastLogin",
-    u.fullname,
-    us."sessionId",
-    m."tenorId",
-    t.tenor
-   FROM "FwdRateView" m
-     JOIN "UserTeamDetails" us ON (m."userTeamId" = us.id)
-     JOIN "User" u ON (us."userId" = u.id)
-     JOIN "Tenor" t ON (m."tenorId" = t.id)
-  WHERE (m.id IN ( SELECT max(m_1.id) AS max
-           FROM "FwdRateView" m_1
-           JOIN "UserTeam" us_1 ON ((m_1."userTeamId" = us_1.id))
-          GROUP BY us_1."teamId", m_1."sessionCurrencyId", m_1."tenorId"));
 -- end change
 
 
@@ -425,7 +481,7 @@ CREATE OR REPLACE VIEW public."FwdBestDealers" AS  SELECT a.id,
                     "ForwardCorporateDealView"."corporateId"
                    FROM "ForwardCorporateDealView"
                    JOIN "UserTeamDetails" u ON ("ForwardCorporateDealView"."dealerId" = u.id)
-                  WHERE ("ForwardCorporateDealView".id IN ( SELECT min(a_1.id) AS id
+                  WHERE ("ForwardCorporateDealView".id IN ( SELECT max(a_1.id) AS id
                            FROM ("ForwardCorporateDealView" a_1
                              JOIN ( SELECT min("ForwardCorporateDealView_1".price) AS prices,
                                     "ForwardCorporateDealView_1"."corporateId"
@@ -491,7 +547,7 @@ UNION
                     "ForwardCorporateDealView"."corporateId"
                    FROM "ForwardCorporateDealView"
                    JOIN "UserTeamDetails" u ON ("ForwardCorporateDealView"."dealerId" = u.id)
-                  WHERE ("ForwardCorporateDealView".id IN ( SELECT min(a_1.id) AS id
+                  WHERE ("ForwardCorporateDealView".id IN ( SELECT max(a_1.id) AS id
                            FROM ("ForwardCorporateDealView" a_1
                              JOIN ( SELECT max("ForwardCorporateDealView_1".price) AS prices,
                                     "ForwardCorporateDealView_1"."corporateId"
@@ -883,6 +939,7 @@ CREATE OR REPLACE VIEW public."FwdCentralRate" AS
 -- Begin Change
 CREATE VIEW "FwdUserScoreView" AS
     SELECT
+        a."id",
         a."avgAsk",
         a."avgBid",
         a."staticPnl",
@@ -890,6 +947,7 @@ CREATE VIEW "FwdUserScoreView" AS
         a."bidCount",
         a."amount",
         a."tenorId",
+        sc."id" AS "sessionCurrencyId",
         sc."currencyId",
         a."userTeamId",
         utd."teamId",
@@ -904,6 +962,7 @@ CREATE VIEW "FwdUserScoreView" AS
     WHERE sc."baseCurrencyId" = s."defaultCurrencyId"
 UNION
 SELECT 
+    sus."id",
     (sus2."avgAsk" / sus1."avgBid") AS "avgAsk",
     (sus2."avgBid" / sus1."avgAsk") AS "avgBid",
 	sus."staticPnl",
@@ -911,6 +970,7 @@ SELECT
 	sus."bidCount",
 	sus.amount,
     sus."tenorId",
+    sus."id" AS "sessionCurrencyId",
     sc."currencyId",
     sus."userTeamId",
     utd."teamId",
@@ -975,6 +1035,27 @@ CREATE OR REPLACE VIEW public."FwdActiveMarketRate" AS  SELECT m.id,
 	m."baseCurrencyName",
     m."userTeamId",
     m."userId",
+    m.email,
+    m.baned,
+    m.created,
+    m."lastLogin",
+    m.fullname,
+    m."sessionId",
+    m."tenorId"
+   FROM ("FwdMarketRate" m
+     JOIN "SocketToken" s ON ((m."userTeamId" = s."userId")));
+
+-- begin change
+CREATE OR REPLACE VIEW public."FwdTeamActiveMarketRate" AS  SELECT m.id,
+    m.ask,
+    m.bid,
+	m."sessionCurrencyId",
+    m."currencyId",
+	m."baseCurrencyId",
+	m."currencyName",
+	m."baseCurrencyName",
+    m."userTeamId",
+    m."userId",
     m."teamId",
     m."teamName",
     m.email,
@@ -986,6 +1067,7 @@ CREATE OR REPLACE VIEW public."FwdActiveMarketRate" AS  SELECT m.id,
     m."tenorId"
    FROM ("FwdTeamMarketRate" m
      JOIN "SocketToken" s ON ((m."userTeamId" = s."userId")));
+-- end change
 
 CREATE OR REPLACE VIEW public."FwdPosition" AS  SELECT row_number() OVER () AS id,
     a."usId" AS "userTeamId",
@@ -1159,6 +1241,75 @@ UNION
                      JOIN "SocketToken" s_1 ON ((s_1."userId" = m_2."userTeamId")))
                   GROUP BY m_2."sessionId", m_2."sessionCurrencyId", m_2."tenorId") b ON (((m_1.bid = b.bid) AND (m_1."sessionId" = b."sessionId") AND (m_1."sessionCurrencyId" = b."sessionCurrencyId") AND (m_1."tenorId" = b."tenorId"))))
           GROUP BY m_1."sessionId", m_1."sessionCurrencyId", m_1."tenorId"));
+
+
+CREATE OR REPLACE VIEW public."FwdTeamRealBestMarket" AS  SELECT m.id,
+    m.bid,
+    m.ask,
+    m."sessionCurrencyId",
+	m."currencyId",
+	m."baseCurrencyId",
+	m."currencyName",
+	m."baseCurrencyName",
+    m."userTeamId",
+    m."teamId",
+    m."teamName",
+    m."userId",
+    m.email,
+    m.baned,
+    m.created,
+    m."lastLogin",
+    m.fullname,
+    m."sessionId",
+    m."tenorId",
+    false AS type
+   FROM "FwdTeamMarketRate" m
+  WHERE (m.id IN ( SELECT max(m_1.id) AS id
+           FROM (("FwdTeamMarketRate" m_1
+             JOIN "SocketToken" s ON ((s."userId" = m_1."userTeamId")))
+             JOIN ( SELECT min(m_2.ask) AS ask,
+                    m_2."sessionId",
+                    m_2."sessionCurrencyId",
+                    m_2."tenorId"
+                   FROM ("FwdTeamMarketRate" m_2
+                     JOIN "SocketToken" s_1 ON ((s_1."userId" = m_2."userTeamId")))
+                  GROUP BY m_2."sessionId", m_2."sessionCurrencyId", m_2."tenorId") b ON (((m_1.ask = b.ask) AND (m_1."sessionId" = b."sessionId") AND (m_1."sessionCurrencyId" = b."sessionCurrencyId") AND (m_1."tenorId" = b."tenorId"))))
+          GROUP BY m_1."sessionId", m_1."sessionCurrencyId", m_1."tenorId"))
+UNION
+ SELECT m.id,
+    m.bid,
+    m.ask,
+    m."sessionCurrencyId",
+	m."currencyId",
+	m."baseCurrencyId",
+	m."currencyName",
+	m."baseCurrencyName",
+    m."userTeamId",
+    m."teamId",
+    m."teamName",
+    m."userId",
+    m.email,
+    m.baned,
+    m.created,
+    m."lastLogin",
+    m.fullname,
+    m."sessionId",
+    m."tenorId",
+    true AS type
+   FROM "FwdTeamMarketRate" m
+  WHERE (m.id IN ( SELECT max(m_1.id) AS id
+           FROM (("FwdTeamMarketRate" m_1
+             JOIN "SocketToken" s ON ((s."userId" = m_1."userTeamId")))
+             JOIN ( SELECT max(m_2.bid) AS bid,
+                    m_2."sessionId",
+                    m_2."sessionCurrencyId",
+                    m_2."tenorId"
+                   FROM ("FwdTeamMarketRate" m_2
+                     JOIN "SocketToken" s_1 ON ((s_1."userId" = m_2."userTeamId")))
+                  GROUP BY m_2."sessionId", m_2."sessionCurrencyId", m_2."tenorId") b ON (((m_1.bid = b.bid) AND (m_1."sessionId" = b."sessionId") AND (m_1."sessionCurrencyId" = b."sessionCurrencyId") AND (m_1."tenorId" = b."tenorId"))))
+          GROUP BY m_1."sessionId", m_1."sessionCurrencyId", m_1."tenorId"));
+
+
 
 CREATE OR REPLACE VIEW public."RealForwardRate" AS  SELECT row_number() OVER () AS id,
     dl.id AS "mmkUserRateValueId",
