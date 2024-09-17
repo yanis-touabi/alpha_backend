@@ -159,8 +159,8 @@ const Mutation = extendType({
                 const userPrivilege = {
                   marketId: v.marketId,
                   userTeamId: userTeam.id,
-                  canDirect: v.canDirectAndNegotiate,
-                  canNegotiate: v.canDirectAndNegotiate,
+                  canDirect: v.canDirect,
+                  canNegotiate: v.canNegotiate,
                   canCorporate: v.canCorporate,
                 }
 
@@ -172,6 +172,7 @@ const Mutation = extendType({
                     },
                   },
                   data: {
+                    isPlayer: true,
                     canDirect: userPrivilege.canDirect,
                     canNegotiate: userPrivilege.canNegotiate,
                     canCorporate: userPrivilege.canCorporate,
@@ -249,7 +250,6 @@ const Mutation = extendType({
 
         if (!defaultTeam) {
           return new GraphQLError('cant find the dafault team of the session')
-          return new GraphQLError('cant find the dafault team of the session')
         }
 
         const list_userTeam = await Promise.all(
@@ -275,7 +275,6 @@ const Mutation = extendType({
               })
 
               if (!deleted_userTeam) {
-                return new GraphQLError('unable to delete users')
                 return new GraphQLError('unable to delete users')
               }
 
@@ -324,8 +323,8 @@ const Mutation = extendType({
                 const userPrivilege = {
                   marketId: v.marketId,
                   userTeamId: list_userTeam[index],
-                  canDirect: v.canDirectAndNegotiate,
-                  canNegotiate: v.canDirectAndNegotiate,
+                  canDirect: v.canDirect,
+                  canNegotiate: v.canNegotiate,
                   canCorporate: v.canCorporate,
                 }
 
@@ -341,6 +340,7 @@ const Mutation = extendType({
                     },
                   },
                   data: {
+                    isPlayer: true,
                     canDirect: userPrivilege.canDirect,
                     canNegotiate: userPrivilege.canNegotiate,
                     canCorporate: userPrivilege.canCorporate,
@@ -501,20 +501,31 @@ const Query = extendType({
           },
         })
 
-        // get the default team of the session
-        const team = await context.prisma.team.findUnique({
-          where: {
-            name_sessionId: {
-              name: session.name,
-              sessionId: session.id,
-            },
-          },
-        })
+        // // get the default team of the session
+        // const team = await context.prisma.team.findUnique({
+        //   where: {
+        //     name_sessionId: {
+        //       name: session.name,
+        //       sessionId: session.id,
+        //     },
+        //   },
+        // })
 
-        // get the users that are in the default team inside the session
+        // // get the users that are in the default team inside the session
+        // return await context.prisma.userTeam.findMany({
+        //   where: {
+        //     OR: [{ teamId: team.id }, { teamId: args.teamId }],
+        //   },
+        //   include: {
+        //     team: true,
+        //     user: true,
+        //     userTeamPrivilege: true,
+        //   },
+        // })
+
         return await context.prisma.userTeam.findMany({
           where: {
-            OR: [{ teamId: team.id }, { teamId: args.teamId }],
+            teamId: args.teamId,
           },
           include: {
             team: true,
@@ -705,6 +716,7 @@ const initUserPrivileges = async ({ prisma, userTeamId }) => {
     {
       userTeamId: userTeamId,
       marketId: SPOT_MARKET_ID,
+      isPlayer: false,
       canDirect: false,
       canNegotiate: false,
       canCorporate: false,
@@ -712,6 +724,7 @@ const initUserPrivileges = async ({ prisma, userTeamId }) => {
     {
       userTeamId: userTeamId,
       marketId: FWD_MARKET_ID,
+      isPlayer: false,
       canDirect: false,
       canNegotiate: false,
       canCorporate: false,
@@ -719,6 +732,7 @@ const initUserPrivileges = async ({ prisma, userTeamId }) => {
     {
       userTeamId: userTeamId,
       marketId: MMK_MARKET_ID,
+      isPlayer: false,
       canDirect: false,
       canNegotiate: false,
       canCorporate: false,

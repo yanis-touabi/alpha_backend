@@ -1,3 +1,4 @@
+-- SQLBook: Code
 -- CreateTable
 CREATE TABLE "SuperUser" (
     "id" SERIAL NOT NULL,
@@ -1101,3 +1102,5 @@ ALTER TABLE "DealerCorporateSwap" ADD CONSTRAINT "DealerCorporateSwap_corporateI
 
 -- AddForeignKey
 ALTER TABLE "DealerCorporateSwap" ADD CONSTRAINT "DealerCorporateSwap_dealerId_fkey" FOREIGN KEY ("dealerId") REFERENCES "UserTeam"("id") ON DELETE RESTRICT ON UPDATE CASCADE;
+
+ALTER TABLE "UserTeamPrivilege" ADD COLUMN     "isPlayer" BOOLEAN NOT NULL DEFAULT false;

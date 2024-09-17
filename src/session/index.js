@@ -118,6 +118,18 @@ const Mutation = extendType({
       resolve: async (_, args, context) => {
         // Begin change
         try {
+          console.log(
+            JSON.stringify(
+              args.data,
+              (key, value) => {
+                // Return the value or a simplified version of it
+                return typeof value === 'object' && value !== null
+                  ? value
+                  : value
+              },
+              2,
+            ),
+          )
           const checkSessionCreation = await customSessionValidation(context) // Check for validation errors
           if (checkSessionCreation instanceof GraphQLError) {
             return checkSessionCreation

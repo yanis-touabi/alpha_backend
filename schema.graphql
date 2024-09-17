@@ -914,6 +914,7 @@ type LastUserTeamPrivilege {
   canDirect: Boolean
   canNegotiate: Boolean
   id: Int!
+  isPlayer: Boolean
   marketId: Int
   sessionId: Int
   teamId: Int
@@ -2394,7 +2395,8 @@ input UserCreateInput {
 
 input UserPrivilegesInput {
   canCorporate: Boolean
-  canDirectAndNegotiate: Boolean
+  canDirect: Boolean
+  canNegotiate: Boolean
   marketId: Int!
 }
 
@@ -2444,6 +2446,7 @@ type UserTeamPrivilege {
   canDirect: Boolean
   canNegotiate: Boolean
   id: Int!
+  isPlayer: Boolean
   marketId: Int
   userTeamId: Int
 }

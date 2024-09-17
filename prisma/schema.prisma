@@ -164,6 +164,7 @@ model UserTeamPrivilege {
   id           Int      @id @default(autoincrement())
   marketId     Int
   userTeamId   Int
+  isPlayer     Boolean  @default(false)
   canDirect    Boolean  @default(false)
   canNegotiate Boolean  @default(false)
   canCorporate Boolean  @default(false)
@@ -889,6 +890,7 @@ view LastUserTeamPrivilege {
   userId       Int
   sessionId    Int
   teamName     String
+  isPlayer     Boolean
   canDirect    Boolean
   canNegotiate Boolean
   canCorporate Boolean

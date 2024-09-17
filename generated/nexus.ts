@@ -166,7 +166,8 @@ export interface NexusGenInputs {
   }
   UserPrivilegesInput: { // input type
     canCorporate?: boolean | null; // Boolean
-    canDirectAndNegotiate?: boolean | null; // Boolean
+    canDirect?: boolean | null; // Boolean
+    canNegotiate?: boolean | null; // Boolean
     marketId: number; // Int!
   }
   UserTeamInput: { // input type
@@ -865,6 +866,7 @@ export interface NexusGenObjects {
     canDirect?: boolean | null; // Boolean
     canNegotiate?: boolean | null; // Boolean
     id: number; // Int!
+    isPlayer?: boolean | null; // Boolean
     marketId?: number | null; // Int
     sessionId?: number | null; // Int
     teamId?: number | null; // Int
@@ -1733,6 +1735,7 @@ export interface NexusGenObjects {
     canDirect?: boolean | null; // Boolean
     canNegotiate?: boolean | null; // Boolean
     id: number; // Int!
+    isPlayer?: boolean | null; // Boolean
     marketId?: number | null; // Int
     userTeamId?: number | null; // Int
   }
@@ -2538,6 +2541,7 @@ export interface NexusGenFieldTypes {
     canDirect: boolean | null; // Boolean
     canNegotiate: boolean | null; // Boolean
     id: number; // Int!
+    isPlayer: boolean | null; // Boolean
     marketId: number | null; // Int
     sessionId: number | null; // Int
     teamId: number | null; // Int
@@ -3838,6 +3842,7 @@ export interface NexusGenFieldTypes {
     canDirect: boolean | null; // Boolean
     canNegotiate: boolean | null; // Boolean
     id: number; // Int!
+    isPlayer: boolean | null; // Boolean
     marketId: number | null; // Int
     userTeamId: number | null; // Int
   }
@@ -4626,6 +4631,7 @@ export interface NexusGenFieldTypeNames {
     canDirect: 'Boolean'
     canNegotiate: 'Boolean'
     id: 'Int'
+    isPlayer: 'Boolean'
     marketId: 'Int'
     sessionId: 'Int'
     teamId: 'Int'
@@ -5926,6 +5932,7 @@ export interface NexusGenFieldTypeNames {
     canDirect: 'Boolean'
     canNegotiate: 'Boolean'
     id: 'Int'
+    isPlayer: 'Boolean'
     marketId: 'Int'
     userTeamId: 'Int'
   }
