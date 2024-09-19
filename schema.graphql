@@ -391,6 +391,7 @@ type FwdBlotter {
   market: String
   marketType: Int
   pnlStatic: [Float]
+  price: Float
   recipient: UserTeamDetails
   recipientId: Int
   recipientTeamId: Int
@@ -1396,6 +1397,7 @@ type Mutation {
   addUserFwdRate(buy: Float!, cvDeposit: Float!, cvLoan: Float!, sell: Float!, sessionCurrencyId: Int!, tenorId: Int!, vDeposit: Float!, vLoan: Float!): FwdRate
   addUserMmkRate(currencyId: Int!, deposit: Float!, loan: Float!, tenorId: Int!): MmkRate
   addUserSpotRate(data: RateInput!): SpotMarketRate!
+  banUser(userId: Int!): Boolean
   closeSession(data: CloseSessionRate!, id: Int!): SessionCloseRate!
   createAdmin(data: AdminCreateInput!): UserAdmin!
   createChat(msg: String, recipientId: Int!): Chat!
@@ -1427,6 +1429,7 @@ type Mutation {
   signOutUser: Token
   signOutUserAccount: Token
   signUpUser(data: UserCreateInput!): User
+  unBanUser(userId: Int!): Boolean
   updateSessionConfigLimit(amount: Int, sessionId: Int!): Session
   updateSessionCurrency(baseCurrencyId: Int!, cid: Int!, sid: Int!, value: Float!): SessionRate!
   updateSpread(sid: Int!, value: Int!): Spread!
@@ -2415,20 +2418,33 @@ type UserTeam {
 
 type UserTeamDetails {
   baned: Boolean
+  directForward: [DirectForward!]!
+  directMmk: [DirectMmk!]!
+  directSpot: [DirectSpot!]!
   email: String
   fullname: String
+  fwdBlotter: [FwdBlotter!]!
   id: Int!
   isLoggedIn: Boolean
   login: Boolean
+  mmkBlotter: [MmkBlotter!]!
+  mmkRate: [MmkRate!]!
   name: String
+  negotiateForward: [NegotiateForward!]!
+  negotiateMmk: [NegotiateMmk!]!
+  negotiateSpot: [NegotiateSpot!]!
+  rankSpot: Int!
+  rate: [SpotMarketRate!]!
   role: Boolean
   session: Session
   sessionId: Int
+  spotBlotter: [SpotBlotter!]!
   starting: DateTime
   team: Team
   teamId: Int
   user: User
   userId: Int
+  userSpotRate: [SpotMarketRate!]!
 }
 
 input UserTeamInput {

@@ -1043,6 +1043,7 @@ const FwdBlotter = objectType({
     t.float('bid')
     t.float('ask')
     t.float('amount')
+    t.float('price')
     t.int('recipientId')
     t.int('recipientTeamId')
     t.string('recipientTeamName')

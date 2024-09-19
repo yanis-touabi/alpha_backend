@@ -1609,6 +1609,7 @@ view FwdBlotter {
   tenor             Int
   finished          Boolean
   market            String
+  price             Float
   sessionCurrencyId Int
   currencyId        Int
   baseCurrencyId    Int

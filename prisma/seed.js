@@ -333,6 +333,11 @@ async function main() {
     select: { id: true },
   })
   let allTeams = await prisma.team.findMany({
+    where: {
+      id: {
+        not: 1, // Exclude teamId equal to 1
+      },
+    },
     select: { id: true },
   })
 
@@ -340,6 +345,7 @@ async function main() {
   let userTeamData = []
   let loggedInTeams = new Set()
   let userTeamPairs = new Set() // To track unique userId and teamId combinations
+  let assignedUsers = new Set() // To track users that are already assigned to a team
 
   for (let i = 0; i < 100; i++) {
     let user = faker.helpers.arrayElement(allUsers)
@@ -347,9 +353,10 @@ async function main() {
 
     let pairKey = `${user.id}-${team.id}` // Unique key for the combination
 
-    // Ensure that the user-team pair is unique
-    if (!userTeamPairs.has(pairKey)) {
+    // Ensure the user is not already assigned to any team and the user-team pair is unique
+    if (!userTeamPairs.has(pairKey) && !assignedUsers.has(user.id)) {
       userTeamPairs.add(pairKey)
+      assignedUsers.add(user.id) // Mark user as assigned to a team
 
       // Ensure that the team is not already logged in
       if (!loggedInTeams.has(team.id)) {
@@ -359,7 +366,7 @@ async function main() {
           teamId: team.id,
           isLoggedIn: true,
           login: true,
-          isBanned: faker.datatype.boolean(),
+          isBanned: false,
         })
       } else {
         userTeamData.push({
@@ -367,7 +374,7 @@ async function main() {
           teamId: team.id,
           isLoggedIn: false,
           login: false,
-          isBanned: faker.datatype.boolean(),
+          isBanned: false,
         })
       }
     }

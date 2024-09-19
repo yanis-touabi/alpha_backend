@@ -558,247 +558,6 @@ UNION
 		 	 JOIN "SessionCurrencyView" sc ON (c."sessionCurrencyId" = sc.id) 
           WHERE (t.type = false)) a;
 
-CREATE OR REPLACE VIEW public."FwdBlotter" AS  SELECT t.id,
-    t.type AS action,
-    fr.buy,
-    fr.sell,
-    fr."vDeposit",
-    fr."vLoan",
-    fr."cvDeposit",
-    fr."cvLoan",
-    fr.bid,
-    fr.ask,
-    s.direct AS amount,
-    df."recipientId",
-    us."teamId" AS "recipientTeamId",
-    us."name" AS "recipientTeamName",
-    u1.fullname AS "fullnameRecipient",
-    fr."userTeamId" AS "senderId",
-    uus."teamId" AS "senderTeamId",
-    uus."name" AS "senderTeamName",
-    u2.fullname AS "fullnameSender",
-    fr."tenorId",
-    tn.tenor,
-    true AS finished,
-    'DIRECT'::text AS market,
-	fr."sessionCurrencyId",
-	fr."currencyId",
-	fr."baseCurrencyId",
-	fr."currencyName",
-	fr."baseCurrencyName",
-    t."time",
-    fr."sessionId",
-        CASE
-            WHEN ((h."mmkTransactionDepositId" IS NULL) OR (h."mmkTransactionLoanId" IS NULL) OR (h."spotTransactionId" IS NULL)) THEN false
-            ELSE true
-        END AS "isHedged",
-        CASE
-            WHEN (h."mmkTransactionDepositId" IS NULL) THEN false
-            ELSE true
-        END AS "isDeposit",
-        CASE
-            WHEN (h."mmkTransactionLoanId" IS NULL) THEN false
-            ELSE true
-        END AS "isLoan",
-        CASE
-            WHEN (h."spotTransactionId" IS NULL) THEN false
-            ELSE true
-        END AS "isSpot",
-    h.id AS "hedgedId",
-    df."pnlStatic"
-   FROM ((((((((("DirectForward" df
-     JOIN "FwdTransaction" t ON ((df."transactionId" = t.id)))
-     JOIN "FwdRateView" fr ON ((df."fwdRateId" = fr.id)))
-     JOIN "Tenor" tn ON ((fr."tenorId" = tn.id)))
-     JOIN "UserTeamDetails" us ON ((df."recipientId" = us.id)))
-     JOIN "Session" s ON ((us."sessionId" = s.id)))
-     JOIN "User" u1 ON ((us."userId" = u1.id)))
-     JOIN "UserTeamDetails" uus ON ((fr."userTeamId" = uus.id)))
-     JOIN "User" u2 ON ((uus."userId" = u2.id)))
-     LEFT JOIN "Hedged" h ON ((t.id = h."transactionId")))
-UNION
- SELECT t.id,
-    t.type AS action,
-    nf.buy,
-    nf.sell,
-    nf."vDeposit",
-    nf."vLoan",
-    nf."cvDeposit",
-    nf."cvLoan",
-    forward_formula(nf.buy, nf."vLoan", nf."cvDeposit", (tn.tenor)::double precision) AS bid,
-    forward_formula(nf.sell, nf."vDeposit", nf."cvLoan", (tn.tenor)::double precision) AS ask,
-    nf.amount,
-    nf."recipientId",
-    us."teamId" AS "recipientTeamId",
-    us."name" AS "recipientTeamName",
-    u1.fullname AS "fullnameRecipient",
-    nf."senderId",
-    uus."teamId" AS "senderTeamId",
-    uus."name" AS "senderTeamName",
-    u2.fullname AS "fullnameSender",
-    nf."tenorId",
-    tn.tenor,
-    nf.finished,
-    'NEGOTIATE'::text AS market,
-	nf."sessionCurrencyId",
-	sc."currencyId",
-	sc."baseCurrencyId",
-	sc."currencyName",
-	sc."baseCurrencyName",
-    t."time",
-    us."sessionId",
-        CASE
-            WHEN ((h."mmkTransactionDepositId" IS NULL) OR (h."mmkTransactionLoanId" IS NULL) OR (h."spotTransactionId" IS NULL)) THEN false
-            ELSE true
-        END AS "isHedged",
-        CASE
-            WHEN (h."mmkTransactionDepositId" IS NULL) THEN false
-            ELSE true
-        END AS "isDeposit",
-        CASE
-            WHEN (h."mmkTransactionLoanId" IS NULL) THEN false
-            ELSE true
-        END AS "isLoan",
-        CASE
-            WHEN (h."spotTransactionId" IS NULL) THEN false
-            ELSE true
-        END AS "isSpot",
-    h.id AS "hedgedId",
-    nf."pnlStatic"
-   FROM (((((((("FwdTransaction" t
-     JOIN "NegotiateForward" nf ON ((t.id = nf."transactionId")))
-     JOIN "Tenor" tn ON ((nf."tenorId" = tn.id)))
-     JOIN "SessionCurrencyView" sc ON ((nf."sessionCurrencyId" = sc.id)))
-     JOIN "UserTeamDetails" us ON ((nf."recipientId" = us.id)))
-     JOIN "User" u1 ON ((us."userId" = u1.id)))
-     JOIN "UserTeamDetails" uus ON ((nf."senderId" = uus.id)))
-     JOIN "User" u2 ON ((uus."userId" = u2.id)))
-     LEFT JOIN "Hedged" h ON ((t.id = h."transactionId")))
-  WHERE (t.type IS NOT NULL)
-UNION
- SELECT t.id,
-    t.type AS action,
-        CASE
-            WHEN (t.type IS FALSE) THEN fcb.price
-            ELSE NULL::double precision
-        END AS buy,
-        CASE
-            WHEN (t.type IS TRUE) THEN fcb.price
-            ELSE NULL::double precision
-        END AS sell,
-        CASE
-            WHEN (t.type IS FALSE) THEN fcb.deposit
-            ELSE NULL::double precision
-        END AS "vDeposit",
-        CASE
-            WHEN (t.type IS TRUE) THEN fcb.deposit
-            ELSE NULL::double precision
-        END AS "vLoan",
-        CASE
-            WHEN (t.type IS TRUE) THEN fcb.loan
-            ELSE NULL::double precision
-        END AS "cvDeposit",
-        CASE
-            WHEN (t.type IS FALSE) THEN fcb.loan
-            ELSE NULL::double precision
-        END AS "cvLoan",
-        CASE
-            WHEN (t.type IS TRUE) THEN fcb.price
-            ELSE NULL::double precision
-        END AS bid,
-        CASE
-            WHEN (t.type IS FALSE) THEN fcb.price
-            ELSE NULL::double precision
-        END AS ask,
-    fcb.amount,
-    fcb."dealerId" AS "recipientId",
-    us."teamId" AS "recipientTeamId",
-    us."name" AS "recipientTeamName",
-    u1.fullname AS "fullnameRecipient",
-    '-1'::integer AS "senderId",
-    '-1'::integer AS "senderTeamId",
-    '-1'::text AS "senderTeamName",
-    'Corporate'::text AS "fullnameSender",
-    fcb."tenorId",
-    tn.tenor,
-    fcb.finished,
-    'CORPORATE'::text AS market,
-	fcb."sessionCurrencyId",
-	fcb."currencyId",
-	fcb."baseCurrencyId",
-	fcb."currencyName",
-	fcb."baseCurrencyName",
-    t."time",
-    us."sessionId",
-        CASE
-            WHEN ((h."mmkTransactionDepositId" IS NULL) OR (h."mmkTransactionLoanId" IS NULL) OR (h."spotTransactionId" IS NULL)) THEN false
-            ELSE true
-        END AS "isHedged",
-        CASE
-            WHEN (h."mmkTransactionDepositId" IS NULL) THEN false
-            ELSE true
-        END AS "isDeposit",
-        CASE
-            WHEN (h."mmkTransactionLoanId" IS NULL) THEN false
-            ELSE true
-        END AS "isLoan",
-        CASE
-            WHEN (h."spotTransactionId" IS NULL) THEN false
-            ELSE true
-        END AS "isSpot",
-    h.id AS "hedgedId",
-    fcb."pnlStatic"
-   FROM ((((("FwdTransaction" t
-     JOIN "FwdBestDealers" fcb ON ((t.id = fcb."transactionId")))
-     JOIN "Tenor" tn ON ((fcb."tenorId" = tn.id)))
-     JOIN "UserTeamDetails" us ON ((fcb."dealerId" = us.id)))
-     JOIN "User" u1 ON ((us."userId" = u1.id)))
-     LEFT JOIN "Hedged" h ON ((t.id = h."transactionId")));
-
-CREATE OR REPLACE VIEW public."FwdUserBlotter" AS  SELECT mb.id,
-    us.id AS "usId",
-    mb.market,
-    mb."senderId",
-    mb."senderTeamId",
-    mb."senderTeamName",
-    mb."recipientId",
-    mb."recipientTeamId",
-    mb."recipientTeamName",
-    CASE
-        WHEN mb.action THEN mb.ask
-        ELSE mb.bid
-    END AS price,
-    CASE
-        WHEN (us.id = mb."senderId") THEN (NOT mb.action)
-        ELSE mb.action
-    END AS action,
-    mb.amount,
-	mb."sessionCurrencyId",
-	mb."currencyId",
-	mb."baseCurrencyId",
-	mb."currencyName",
-	mb."baseCurrencyName",
-    mb."tenorId"
-   FROM ("UserTeamDetails" us
-     JOIN "FwdBlotter" mb ON (((us.id = mb."recipientId") OR (us.id = mb."senderId"))));
-
-CREATE OR REPLACE VIEW public."FwdLastSessionRate" AS  SELECT row_number() OVER () AS id,
-    forward_formula(sp.rate, mc1.rate, mc2.rate, (t.tenor)::double precision) AS rate,
-    mc2.rate AS "vRate",
-    mc1.rate AS "cvRate",
-    sp.state,
-    mc1."sessionId",
-    sp."sessionCurrencyId",
-    sp."baseCurrencyId",
-    mc1."currencyId",
-    mc1."tenorId",
-    now() AS date
-   FROM ("MmkLastSessionRate" mc1
-     JOIN "Session" s ON (s.id = mc1."sessionId")
-     JOIN "Tenor" t ON (mc1."tenorId" = t.id))
-     JOIN "SpotLastSessionRate" sp ON ((mc1."currencyId" = sp."currencyId") AND (mc1."sessionId" = sp."sessionId"))
-     JOIN "MmkLastSessionRate" mc2 ON ((mc2."currencyId" = sp."baseCurrencyId") AND (mc1."sessionId" = mc2."sessionId") AND (mc1."tenorId" = mc2."tenorId"));
-
 -- begin change
 CREATE OR REPLACE VIEW "FairValue"
 AS
@@ -863,6 +622,262 @@ AS
              JOIN "MmkBestMarketRate" mmkd ON (((bmr."baseCurrencyId" = mmkd."currencyId") AND (mmkt."sessionId" = mmkd."sessionId") AND (mmkt."tenorId" = mmkd."tenorId"))))
           WHERE ((bmr.type = false) AND (mmkd.type = false) AND (mmkt.type = true))) bid ON (((ask."sessionId" = bid."sessionId") AND (ask."sessionCurrencyId" = bid."sessionCurrencyId") AND (ask."tenorId" = bid."tenorId")))));
 -- end change
+
+CREATE OR REPLACE VIEW public."FwdBlotter" AS  SELECT t.id,
+    t.type AS action,
+    fr.buy,
+    fr.sell,
+    fr."vDeposit",
+    fr."vLoan",
+    fr."cvDeposit",
+    fr."cvLoan",
+    fr.bid,
+    fr.ask,
+    s.direct AS amount,
+    df."recipientId",
+    us."teamId" AS "recipientTeamId",
+    us."name" AS "recipientTeamName",
+    u1.fullname AS "fullnameRecipient",
+    fr."userTeamId" AS "senderId",
+    uus."teamId" AS "senderTeamId",
+    uus."name" AS "senderTeamName",
+    u2.fullname AS "fullnameSender",
+    fr."tenorId",
+    tn.tenor,
+    true AS finished,
+    'DIRECT'::text AS market,
+	fr."sessionCurrencyId",
+	fr."currencyId",
+	fr."baseCurrencyId",
+	fr."currencyName",
+	fr."baseCurrencyName",
+    t."time",
+    fr."sessionId",
+        CASE
+            WHEN (t.type IS TRUE) THEN f.ask
+            ELSE f.bid
+        END AS "price",
+        CASE
+            WHEN ((h."mmkTransactionDepositId" IS NULL) OR (h."mmkTransactionLoanId" IS NULL) OR (h."spotTransactionId" IS NULL)) THEN false
+            ELSE true
+        END AS "isHedged",
+        CASE
+            WHEN (h."mmkTransactionDepositId" IS NULL) THEN false
+            ELSE true
+        END AS "isDeposit",
+        CASE
+            WHEN (h."mmkTransactionLoanId" IS NULL) THEN false
+            ELSE true
+        END AS "isLoan",
+        CASE
+            WHEN (h."spotTransactionId" IS NULL) THEN false
+            ELSE true
+        END AS "isSpot",
+    h.id AS "hedgedId",
+    df."pnlStatic"
+   FROM ((((((((("DirectForward" df
+     JOIN "FwdTransaction" t ON ((df."transactionId" = t.id)))
+     JOIN "FwdRateView" fr ON ((df."fwdRateId" = fr.id)))
+     JOIN "Tenor" tn ON ((fr."tenorId" = tn.id)))
+     JOIN "UserTeamDetails" us ON ((df."recipientId" = us.id)))
+     JOIN "Session" s ON ((us."sessionId" = s.id)))
+     JOIN "User" u1 ON ((us."userId" = u1.id)))
+     JOIN "UserTeamDetails" uus ON ((fr."userTeamId" = uus.id)))
+     JOIN "User" u2 ON ((uus."userId" = u2.id)))
+     JOIN "FairValue" f ON ((fr."sessionCurrencyId" = f."sessionCurrencyId") AND (fr."tenorId"=f."tenorId"))
+     LEFT JOIN "Hedged" h ON ((t.id = h."transactionId")))
+UNION
+ SELECT t.id,
+    t.type AS action,
+    nf.buy,
+    nf.sell,
+    nf."vDeposit",
+    nf."vLoan",
+    nf."cvDeposit",
+    nf."cvLoan",
+    forward_formula(nf.buy, nf."vLoan", nf."cvDeposit", (tn.tenor)::double precision) AS bid,
+    forward_formula(nf.sell, nf."vDeposit", nf."cvLoan", (tn.tenor)::double precision) AS ask,
+    nf.amount,
+    nf."recipientId",
+    us."teamId" AS "recipientTeamId",
+    us."name" AS "recipientTeamName",
+    u1.fullname AS "fullnameRecipient",
+    nf."senderId",
+    uus."teamId" AS "senderTeamId",
+    uus."name" AS "senderTeamName",
+    u2.fullname AS "fullnameSender",
+    nf."tenorId",
+    tn.tenor,
+    nf.finished,
+    'NEGOTIATE'::text AS market,
+	nf."sessionCurrencyId",
+	sc."currencyId",
+	sc."baseCurrencyId",
+	sc."currencyName",
+	sc."baseCurrencyName",
+    t."time",
+    us."sessionId",
+        CASE
+            WHEN (t.type IS TRUE) THEN f.ask
+            ELSE f.bid
+        END AS "price",
+        CASE
+            WHEN ((h."mmkTransactionDepositId" IS NULL) OR (h."mmkTransactionLoanId" IS NULL) OR (h."spotTransactionId" IS NULL)) THEN false
+            ELSE true
+        END AS "isHedged",
+        CASE
+            WHEN (h."mmkTransactionDepositId" IS NULL) THEN false
+            ELSE true
+        END AS "isDeposit",
+        CASE
+            WHEN (h."mmkTransactionLoanId" IS NULL) THEN false
+            ELSE true
+        END AS "isLoan",
+        CASE
+            WHEN (h."spotTransactionId" IS NULL) THEN false
+            ELSE true
+        END AS "isSpot",
+    h.id AS "hedgedId",
+    nf."pnlStatic"
+   FROM (((((((("FwdTransaction" t
+     JOIN "NegotiateForward" nf ON ((t.id = nf."transactionId")))
+     JOIN "Tenor" tn ON ((nf."tenorId" = tn.id)))
+     JOIN "SessionCurrencyView" sc ON ((nf."sessionCurrencyId" = sc.id)))
+     JOIN "UserTeamDetails" us ON ((nf."recipientId" = us.id)))
+     JOIN "User" u1 ON ((us."userId" = u1.id)))
+     JOIN "UserTeamDetails" uus ON ((nf."senderId" = uus.id)))
+     JOIN "User" u2 ON ((uus."userId" = u2.id)))
+     JOIN "FairValue" f ON ((nf."sessionCurrencyId" = f."sessionCurrencyId") AND (nf."tenorId"=f."tenorId"))
+     LEFT JOIN "Hedged" h ON ((t.id = h."transactionId")))
+  WHERE (t.type IS NOT NULL)
+UNION
+ SELECT t.id,
+    t.type AS action,
+        CASE
+            WHEN (t.type IS FALSE) THEN fcb.price
+            ELSE NULL::double precision
+        END AS buy,
+        CASE
+            WHEN (t.type IS TRUE) THEN fcb.price
+            ELSE NULL::double precision
+        END AS sell,
+        CASE
+            WHEN (t.type IS FALSE) THEN fcb.deposit
+            ELSE NULL::double precision
+        END AS "vDeposit",
+        CASE
+            WHEN (t.type IS TRUE) THEN fcb.deposit
+            ELSE NULL::double precision
+        END AS "vLoan",
+        CASE
+            WHEN (t.type IS TRUE) THEN fcb.loan
+            ELSE NULL::double precision
+        END AS "cvDeposit",
+        CASE
+            WHEN (t.type IS FALSE) THEN fcb.loan
+            ELSE NULL::double precision
+        END AS "cvLoan",
+        CASE
+            WHEN (t.type IS TRUE) THEN fcb.price
+            ELSE NULL::double precision
+        END AS bid,
+        CASE
+            WHEN (t.type IS FALSE) THEN fcb.price
+            ELSE NULL::double precision
+        END AS ask,
+    fcb.amount,
+    fcb."dealerId" AS "recipientId",
+    us."teamId" AS "recipientTeamId",
+    us."name" AS "recipientTeamName",
+    u1.fullname AS "fullnameRecipient",
+    '-1'::integer AS "senderId",
+    '-1'::integer AS "senderTeamId",
+    '-1'::text AS "senderTeamName",
+    'Corporate'::text AS "fullnameSender",
+    fcb."tenorId",
+    tn.tenor,
+    fcb.finished,
+    'CORPORATE'::text AS market,
+	fcb."sessionCurrencyId",
+	fcb."currencyId",
+	fcb."baseCurrencyId",
+	fcb."currencyName",
+	fcb."baseCurrencyName",
+    t."time",
+    us."sessionId",
+        CASE
+            WHEN (t.type IS TRUE) THEN f.ask
+            ELSE f.bid
+        END AS "price",
+        CASE
+            WHEN ((h."mmkTransactionDepositId" IS NULL) OR (h."mmkTransactionLoanId" IS NULL) OR (h."spotTransactionId" IS NULL)) THEN false
+            ELSE true
+        END AS "isHedged",
+        CASE
+            WHEN (h."mmkTransactionDepositId" IS NULL) THEN false
+            ELSE true
+        END AS "isDeposit",
+        CASE
+            WHEN (h."mmkTransactionLoanId" IS NULL) THEN false
+            ELSE true
+        END AS "isLoan",
+        CASE
+            WHEN (h."spotTransactionId" IS NULL) THEN false
+            ELSE true
+        END AS "isSpot",
+    h.id AS "hedgedId",
+    fcb."pnlStatic"
+   FROM ((((("FwdTransaction" t
+     JOIN "FwdBestDealers" fcb ON ((t.id = fcb."transactionId")))
+     JOIN "Tenor" tn ON ((fcb."tenorId" = tn.id)))
+     JOIN "UserTeamDetails" us ON ((fcb."dealerId" = us.id)))
+     JOIN "User" u1 ON ((us."userId" = u1.id)))
+     JOIN "FairValue" f ON ((fcb."sessionCurrencyId" = f."sessionCurrencyId") AND (fcb."tenorId"=f."tenorId"))
+     LEFT JOIN "Hedged" h ON ((t.id = h."transactionId")));
+
+CREATE OR REPLACE VIEW public."FwdUserBlotter" AS  SELECT mb.id,
+    us.id AS "usId",
+    mb.market,
+    mb."senderId",
+    mb."senderTeamId",
+    mb."senderTeamName",
+    mb."recipientId",
+    mb."recipientTeamId",
+    mb."recipientTeamName",
+    CASE
+        WHEN mb.action THEN mb.ask
+        ELSE mb.bid
+    END AS price,
+    CASE
+        WHEN (us.id = mb."senderId") THEN (NOT mb.action)
+        ELSE mb.action
+    END AS action,
+    mb.amount,
+	mb."sessionCurrencyId",
+	mb."currencyId",
+	mb."baseCurrencyId",
+	mb."currencyName",
+	mb."baseCurrencyName",
+    mb."tenorId"
+   FROM ("UserTeamDetails" us
+     JOIN "FwdBlotter" mb ON (((us.id = mb."recipientId") OR (us.id = mb."senderId"))));
+
+CREATE OR REPLACE VIEW public."FwdLastSessionRate" AS  SELECT row_number() OVER () AS id,
+    forward_formula(sp.rate, mc1.rate, mc2.rate, (t.tenor)::double precision) AS rate,
+    mc2.rate AS "vRate",
+    mc1.rate AS "cvRate",
+    sp.state,
+    mc1."sessionId",
+    sp."sessionCurrencyId",
+    sp."baseCurrencyId",
+    mc1."currencyId",
+    mc1."tenorId",
+    now() AS date
+   FROM ("MmkLastSessionRate" mc1
+     JOIN "Session" s ON (s.id = mc1."sessionId")
+     JOIN "Tenor" t ON (mc1."tenorId" = t.id))
+     JOIN "SpotLastSessionRate" sp ON ((mc1."currencyId" = sp."currencyId") AND (mc1."sessionId" = sp."sessionId"))
+     JOIN "MmkLastSessionRate" mc2 ON ((mc2."currencyId" = sp."baseCurrencyId") AND (mc1."sessionId" = mc2."sessionId") AND (mc1."tenorId" = mc2."tenorId"));
 
 CREATE OR REPLACE VIEW public."FwdCentralRate" AS  
     SELECT forward_formula(sp.buy, mc1.deposit, mc2.loan, (t.tenor)::double precision) AS bid,

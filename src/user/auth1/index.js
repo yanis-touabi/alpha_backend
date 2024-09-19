@@ -311,6 +311,46 @@ const Mutation = extendType({
       },
     })
 
+    t.field('banUser', {
+      type: 'Boolean',
+      args: {
+        userId: nonNull(intArg()), // User ID argument
+      },
+      resolve: async (_parent, { userId }, context) => {
+        try {
+          const user = await prisma.user.update({
+            where: { id: userId },
+            data: { baned: true }, // Update the user to set `baned` to true
+          })
+
+          return !!user // Return true if the update was successful
+        } catch (error) {
+          console.error('Error banning user:', error)
+          return false // Return false if there was an error
+        }
+      },
+    })
+
+    t.field('unBanUser', {
+      type: 'Boolean',
+      args: {
+        userId: nonNull(intArg()), // User ID argument
+      },
+      resolve: async (_parent, { userId }, context) => {
+        try {
+          const user = await prisma.user.update({
+            where: { id: userId },
+            data: { baned: false }, // Update the user to set `baned` to false
+          })
+
+          return !!user // Return true if the update was successful
+        } catch (error) {
+          console.error('Error unbanning user:', error)
+          return false // Return false if there was an error
+        }
+      },
+    })
+
     /**
      * Sign out a user.
      *
