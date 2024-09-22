@@ -1,14 +1,21 @@
-const { PrismaClient } = require('@prisma/client')
+// const { PrismaClient } = require('@prisma/client')
+const { createContext } = require('../src/context')
 const dayjs = require('dayjs')
 const { faker } = require('@faker-js/faker')
+const { v4: uuidv4 } = require('uuid')
 
-const prisma = new PrismaClient()
+// const prisma = new PrismaClient()
 
 async function main() {
   // control the number of insertion by modifiying those values
   const direct = 500 // 500
   const negotiate = 250 // 250
   const corporate = 250 // 250
+
+  const context = await createContext({})
+
+  // Access the Prisma client from the context
+  const prisma = context.prisma
 
   let value = await prisma.admin.create({
     data: {
@@ -347,7 +354,7 @@ async function main() {
   let userTeamPairs = new Set() // To track unique userId and teamId combinations
   let assignedUsers = new Set() // To track users that are already assigned to a team
 
-  for (let i = 0; i < 100; i++) {
+  for (let i = 0; i < 200; i++) {
     let user = faker.helpers.arrayElement(allUsers)
     let team = faker.helpers.arrayElement(allTeams)
 
@@ -386,6 +393,40 @@ async function main() {
   })
 
   console.log(`Created ${userTeams.count} userTeams`)
+
+  // Get all userTeam entries for the session
+  userTeams = await prisma.userTeam.findMany({
+    where: {
+      team: {
+        sessionId: 1,
+      },
+    },
+  })
+
+  // Create a token and a socketToken for each userTeam
+  for (const userTeam of userTeams) {
+    const refreshToken = uuidv4()
+    const expiresAt = new Date(Date.now() + 7 * 24 * 60 * 60 * 1000) // 7 days from now
+
+    // Create the token
+    await prisma.token.create({
+      data: {
+        userId: userTeam.userId,
+        refreshToken,
+        expiresAt,
+      },
+    })
+
+    // Create the socketToken
+    const socketToken = uuidv4()
+    await prisma.socketToken.create({
+      data: {
+        token: socketToken,
+        sessionId: 1,
+        userId: userTeam.id,
+      },
+    })
+  }
 
   // Get all userTeam IDs
   let userTeamIds = await prisma.userTeam.findMany({

@@ -311,22 +311,77 @@ const Mutation = extendType({
       },
     })
 
+    t.field('adminUpdateUserAccount', {
+      type: 'AuthPayloadV2',
+      args: {
+        data: nonNull(
+          arg({
+            type: 'UserCreateInput',
+          }),
+        ),
+        userId: nonNull(intArg()),
+      },
+      resolve: async (_parent, args, context) => {
+        // const hashedPassword = args.data.pass
+        const hashedPassword = await hash(args.data.pass, 10)
+        // check if the user is connected or not
+        const isConnected = await context.prisma.userTeam.findMany({
+          where: {
+            userId: args.userId,
+            isLoggedIn: true,
+          },
+        })
+        if (isConnected.length > 0) {
+          return new GraphQLError('User is already connected')
+        }
+        const user = await context.prisma.user.update({
+          where: {
+            id: args.userId,
+          },
+          data: {
+            fullname: args.data.fullname,
+            email: args.data.email,
+            pass: hashedPassword,
+            phone: args.data.phone,
+          },
+          include: {
+            userTeam: true,
+          },
+        })
+        // const tokenId = context.req.headers['token-id']
+
+        // await context.prisma.token.delete({
+        //   where: {
+        //     id: tokenId,
+        //   },
+        // })
+
+        return {
+          user,
+        }
+      },
+    })
+
     t.field('banUser', {
       type: 'Boolean',
       args: {
         userId: nonNull(intArg()), // User ID argument
       },
-      resolve: async (_parent, { userId }, context) => {
+      resolve: async (_parent, args, context) => {
         try {
-          const user = await prisma.user.update({
-            where: { id: userId },
+          const user = await context.prisma.user.update({
+            where: { id: args.userId },
             data: { baned: true }, // Update the user to set `baned` to true
+          })
+
+          context.pubsub.publish('UPDATE_USER_STATUS', {
+            data: user,
           })
 
           return !!user // Return true if the update was successful
         } catch (error) {
           console.error('Error banning user:', error)
-          return false // Return false if there was an error
+          return new GraphQLError('Error banning user')
         }
       },
     })
@@ -336,17 +391,56 @@ const Mutation = extendType({
       args: {
         userId: nonNull(intArg()), // User ID argument
       },
-      resolve: async (_parent, { userId }, context) => {
+      resolve: async (_parent, args, context) => {
         try {
-          const user = await prisma.user.update({
-            where: { id: userId },
+          const user = await context.prisma.user.update({
+            where: { id: args.userId },
             data: { baned: false }, // Update the user to set `baned` to false
           })
 
           return !!user // Return true if the update was successful
         } catch (error) {
           console.error('Error unbanning user:', error)
-          return false // Return false if there was an error
+          return new GraphQLError('Error unbanning user')
+        }
+      },
+    })
+
+    t.field('banUserTeam', {
+      type: 'Boolean',
+      args: {
+        userTeamId: nonNull(intArg()), // User ID argument
+      },
+      resolve: async (_parent, args, context) => {
+        try {
+          const user = await context.prisma.userTeam.update({
+            where: { id: args.userTeamId },
+            data: { isbanned: true }, // Update the user to set `baned` to true
+          })
+          return !!user // Return true if the update was successful
+        } catch (error) {
+          console.error('Error banning user:', error)
+          return new GraphQLError('Error banning user')
+        }
+      },
+    })
+
+    t.field('unBanUserTeam', {
+      type: 'Boolean',
+      args: {
+        userTeamId: nonNull(intArg()), // User ID argument
+      },
+      resolve: async (_parent, args, context) => {
+        try {
+          const user = await context.prisma.userTeam.update({
+            where: { id: args.userTeamId },
+            data: { isbanned: false }, // Update the user to set `baned` to false
+          })
+
+          return !!user // Return true if the update was successful
+        } catch (error) {
+          console.error('Error unbanning user:', error)
+          return new GraphQLError('Error unbanning user')
         }
       },
     })

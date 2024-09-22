@@ -1325,6 +1325,31 @@ const Subscription = subscriptionType({
         return payload
       },
     })
+
+    // **************************** TRADER SUBSCRIPTION **************************
+
+    t.field('subscribeTrader', {
+      type: 'User',
+      subscribe: async (payload, args, ctx) => {
+        const userId = getSocketUserId(ctx)
+        // get the userTeam objrect from the userTd
+        const userTeam = await ctx.prisma.userTeam.findFirst({
+          where: {
+            id: userId,
+          },
+        })
+        return pipe(
+          ctx.pubsub.asyncIterator('UPDATE_USER_STATUS'),
+          map((payload) => payload.data),
+          filter((payload) => {
+            return payload.id == userTeam.userId
+          }),
+        )
+      },
+      resolve: (payload) => {
+        return payload
+      },
+    })
   },
 })
 

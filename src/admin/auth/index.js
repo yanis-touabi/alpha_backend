@@ -58,17 +58,25 @@ const Query = extendType({
      * @function
      */
     t.nonNull.list.nonNull.field('allAdmins', {
-      type: 'UserAdmin',
+      type: 'User',
       resolve: async (_, args, context) => {
-        const value = await context.prisma.user.findMany({
-          where: {
-            role: false,
-            admin: {
-              superUser: null,
+        const adminType = getUserType(context)
+        const adminId = getUserId(context)
+
+        if (adminType == 2) {
+          const value = await context.prisma.user.findMany({
+            where: {
+              role: false,
+              admin: {
+                id: {
+                  not: adminId,
+                },
+              },
             },
-          },
-        })
-        return value
+          })
+          return value
+        }
+        return []
       },
     })
   },
@@ -280,24 +288,43 @@ const Mutation = extendType({
       args: {
         data: nonNull(
           arg({
-            type: 'AdminModifyInput',
+            type: 'AdminCreateInput',
           }),
         ),
-        permissionLevel: intArg(),
         sessions: list(intArg()),
         id: nonNull(intArg()),
       },
       resolve: async (_, args, context) => {
-        //
-        // throw "hello"
+        args.data.pass = await hash(args.data.pass, 10)
+        const user_to_update = {
+          fullname: args.data.fullname,
+          email: args.data.email,
+          pass: args.data.pass,
+          phone: args.data.phone,
+        }
+
+        const admin = await context.prisma.admin.findUnique({
+          where: {
+            id: args.id,
+          },
+          include: {
+            user: true,
+          },
+        })
+
+        if (!admin.user) {
+          return new GraphQLError('Admin not found')
+        }
+
         const value = await context.prisma.admin.update({
           where: {
             id: args.id,
           },
           data: {
-            permissionLevel: args.permissionLevel,
+            permissionLevel: args.data.permissionLevel,
+            maxSession: args.data.maxSessions,
             user: {
-              update: args.data,
+              update: user_to_update,
             },
           },
         })
@@ -307,18 +334,74 @@ const Mutation = extendType({
           },
         })
         const data = []
-        args.sessions.map((v, i) => {
-          data.push({
-            sessionId: v,
-            adminId: value.id,
+        if (args.sessions?.length) {
+          args.sessions.map((v, i) => {
+            data.push({
+              sessionId: v,
+              adminId: value.id,
+            })
           })
-        })
-        if (data.length > 0) {
-          await context.prisma.adminSession.createMany({
-            data: data,
-          })
+          if (data.length > 0) {
+            await context.prisma.adminSession.createMany({
+              data: data,
+            })
+          }
         }
         return value
+      },
+    })
+
+    t.field('banAdmin', {
+      type: 'Boolean',
+      args: {
+        adminId: nonNull(intArg()), // User ID argument
+      },
+      resolve: async (_parent, args, context) => {
+        const adminType = getUserType(context)
+        if (adminType == 2) {
+          const { userId } = await context.prisma.admin.findFirst({
+            where: {
+              id: args.admin,
+            },
+          })
+          if (!userId) {
+            return new GraphQLError('User not found')
+          }
+          const user = await context.prisma.user.update({
+            where: { id: userId },
+            data: { baned: true }, // Update the user to set `baned` to true
+          })
+          return !!user // Return true if the update was successful
+        } else {
+          return new GraphQLError('You cant do this action')
+        }
+      },
+    })
+
+    t.field('unBanAdmin', {
+      type: 'Boolean',
+      args: {
+        adminId: nonNull(intArg()), // User ID argument
+      },
+      resolve: async (_parent, args, context) => {
+        const adminType = getUserType(context)
+        if (adminType == 2) {
+          const { userId } = await context.prisma.admin.findFirst({
+            where: {
+              id: args.admin,
+            },
+          })
+          if (!userId) {
+            return new GraphQLError('User not found')
+          }
+          const user = await context.prisma.user.update({
+            where: { id: userId },
+            data: { baned: false }, // Update the user to set `baned` to true
+          })
+          return !!user // Return true if the update was successful
+        } else {
+          return new GraphQLError('You cant do this action')
+        }
       },
     })
   },

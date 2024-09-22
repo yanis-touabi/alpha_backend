@@ -56,7 +56,6 @@ model AdminSession {
   id        Int      @id @default(autoincrement())
   adminId   Int?
   sessionId Int?
-  type      Boolean  @default(false) //View 0 Create 1
   session   Session? @relation(fields: [sessionId], references: [id])
   admin     Admin?   @relation(fields: [adminId], references: [id])
 
@@ -329,7 +328,7 @@ model OffreChat {
 
 model Token {
   id           String   @id @default(uuid())
-  userId       Int
+  userId       Int // this represent the userId
   refreshToken String
   expiresAt    DateTime
   createdAt    DateTime @default(now())
@@ -343,7 +342,7 @@ model SocketToken {
   id        String   @id @default(uuid())
   token     String   @unique
   sessionId Int      @default(0)
-  userId    Int      @unique @default(0)
+  userId    Int      @unique @default(0) // this represent the userTeamId
   time      DateTime @default(now())
 }
 

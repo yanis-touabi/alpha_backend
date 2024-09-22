@@ -42,6 +42,9 @@ const Query = extendType({
      */
     t.list.field('allUsers', {
       type: 'User',
+      args: {
+        sessionId: nonNull(intArg()),
+      },
       resolve: async (_, args, context) => {
         const adminType = getUserType(context)
         const admin = getUserId(context)
@@ -55,7 +58,7 @@ const Query = extendType({
           let data = []
           const session = await context.prisma.session.findUnique({
             where: {
-              id: 1,
+              id: args.sessionId,
             },
             include: {
               team: {

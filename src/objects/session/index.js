@@ -173,8 +173,8 @@ const Admin = objectType({
     t.int('userId')
     t.nonNull.field('user', {
       type: 'User',
-      resolve: (parent, _, context) => {
-        return context.prisma.user.findFirst({
+      resolve: async (parent, _, context) => {
+        return await context.prisma.user.findFirst({
           where: { id: parent.userId },
         })
       },
@@ -182,13 +182,12 @@ const Admin = objectType({
     t.list.field('sessions', {
       type: 'AdminSession',
       resolve: async (parent, _, context) => {
-        return context.prisma.adminSession.findMany({
+        const result = await context.prisma.adminSession.findMany({
           where: {
-            admin: {
-              userId: parent.id,
-            },
+            adminId: parent.id,
           },
         })
+        return result
       },
     })
   },

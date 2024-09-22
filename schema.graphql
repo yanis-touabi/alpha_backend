@@ -1397,7 +1397,10 @@ type Mutation {
   addUserFwdRate(buy: Float!, cvDeposit: Float!, cvLoan: Float!, sell: Float!, sessionCurrencyId: Int!, tenorId: Int!, vDeposit: Float!, vLoan: Float!): FwdRate
   addUserMmkRate(currencyId: Int!, deposit: Float!, loan: Float!, tenorId: Int!): MmkRate
   addUserSpotRate(data: RateInput!): SpotMarketRate!
+  adminUpdateUserAccount(data: UserCreateInput!, userId: Int!): AuthPayloadV2
+  banAdmin(adminId: Int!): Boolean
   banUser(userId: Int!): Boolean
+  banUserTeam(userTeamId: Int!): Boolean
   closeSession(data: CloseSessionRate!, id: Int!): SessionCloseRate!
   createAdmin(data: AdminCreateInput!): UserAdmin!
   createChat(msg: String, recipientId: Int!): Chat!
@@ -1415,7 +1418,7 @@ type Mutation {
   logInUserSession(sessionId: Int!): AuthPayload
   loginAdmin(email: String!, password: String!): AuthAdminPayload
   logoutAdmin: Token
-  modifyAdmin(data: AdminModifyInput!, id: Int!, permissionLevel: Int, sessions: [Int]): Admin
+  modifyAdmin(data: AdminCreateInput!, id: Int!, sessions: [Int]): Admin
   pauseSession(id: Int!): Boolean!
   refrechAdmin: AuthAdminPayload
   refrechUserAccountToken: AuthPayloadV2
@@ -1429,7 +1432,9 @@ type Mutation {
   signOutUser: Token
   signOutUserAccount: Token
   signUpUser(data: UserCreateInput!): User
+  unBanAdmin(adminId: Int!): Boolean
   unBanUser(userId: Int!): Boolean
+  unBanUserTeam(userTeamId: Int!): Boolean
   updateSessionConfigLimit(amount: Int, sessionId: Int!): Session
   updateSessionCurrency(baseCurrencyId: Int!, cid: Int!, sid: Int!, value: Float!): SessionRate!
   updateSpread(sid: Int!, value: Int!): Spread!
@@ -1543,14 +1548,14 @@ type Position {
 
 type Query {
   alfaGraphs: [Graphs!]!
-  allAdmins: [UserAdmin!]!
+  allAdmins: [User!]!
   allCalls(id: Int!, marketId: Int!): [BlotterType!]!
   allOnlineUsers: [UserTeamDetails!]!
   allSessionNews: [News!]!
   allTraders(id: Int!, marketId: Int!): [TraderType!]!
   allTransactions(id: Int!, marketId: Int!): [BlotterType!]!
   allUserSessions: [Session]
-  allUsers: [User]
+  allUsers(sessionId: Int!): [User]
   bestmarketBySession(id: Int, marketId: Int, tenorId: Int): [BestMarketType!]!
   check: UserTeamDetails
   checkIfSessionCurrencyExist(baseCurrencyId: Int!, currencyId: Int!, sessionId: Int!): SessionRate
@@ -2279,6 +2284,7 @@ type Subscription {
 
   """Subscribe to the list of spot user scores for the current user."""
   subscribeSpotUserScore: [SpotUserScore]
+  subscribeTrader: User
   subscribeUserTeamPrivilege: LastUserTeamPrivilege
 }
 

@@ -2976,7 +2976,10 @@ export interface NexusGenFieldTypes {
     addUserFwdRate: NexusGenRootTypes['FwdRate'] | null; // FwdRate
     addUserMmkRate: NexusGenRootTypes['MmkRate'] | null; // MmkRate
     addUserSpotRate: NexusGenRootTypes['SpotMarketRate']; // SpotMarketRate!
+    adminUpdateUserAccount: NexusGenRootTypes['AuthPayloadV2'] | null; // AuthPayloadV2
+    banAdmin: boolean | null; // Boolean
     banUser: boolean | null; // Boolean
+    banUserTeam: boolean | null; // Boolean
     closeSession: NexusGenRootTypes['SessionCloseRate']; // SessionCloseRate!
     createAdmin: NexusGenRootTypes['UserAdmin']; // UserAdmin!
     createChat: NexusGenRootTypes['Chat']; // Chat!
@@ -3008,7 +3011,9 @@ export interface NexusGenFieldTypes {
     signOutUser: NexusGenRootTypes['Token'] | null; // Token
     signOutUserAccount: NexusGenRootTypes['Token'] | null; // Token
     signUpUser: NexusGenRootTypes['User'] | null; // User
+    unBanAdmin: boolean | null; // Boolean
     unBanUser: boolean | null; // Boolean
+    unBanUserTeam: boolean | null; // Boolean
     updateSessionConfigLimit: NexusGenRootTypes['Session'] | null; // Session
     updateSessionCurrency: NexusGenRootTypes['SessionRate']; // SessionRate!
     updateSpread: NexusGenRootTypes['Spread']; // Spread!
@@ -3109,7 +3114,7 @@ export interface NexusGenFieldTypes {
   }
   Query: { // field return type
     alfaGraphs: NexusGenRootTypes['Graphs'][]; // [Graphs!]!
-    allAdmins: NexusGenRootTypes['UserAdmin'][]; // [UserAdmin!]!
+    allAdmins: NexusGenRootTypes['User'][]; // [User!]!
     allCalls: NexusGenRootTypes['BlotterType'][]; // [BlotterType!]!
     allOnlineUsers: NexusGenRootTypes['UserTeamDetails'][]; // [UserTeamDetails!]!
     allSessionNews: NexusGenRootTypes['News'][]; // [News!]!
@@ -3724,6 +3729,7 @@ export interface NexusGenFieldTypes {
     subscribeSpotPrice: NexusGenRootTypes['SpotMarketRate'] | null; // SpotMarketRate
     subscribeSpotRate: NexusGenRootTypes['SpotMarketRate'] | null; // SpotMarketRate
     subscribeSpotUserScore: Array<NexusGenRootTypes['SpotUserScore'] | null> | null; // [SpotUserScore]
+    subscribeTrader: NexusGenRootTypes['User'] | null; // User
     subscribeUserTeamPrivilege: NexusGenRootTypes['LastUserTeamPrivilege'] | null; // LastUserTeamPrivilege
   }
   SuperUser: { // field return type
@@ -5082,7 +5088,10 @@ export interface NexusGenFieldTypeNames {
     addUserFwdRate: 'FwdRate'
     addUserMmkRate: 'MmkRate'
     addUserSpotRate: 'SpotMarketRate'
+    adminUpdateUserAccount: 'AuthPayloadV2'
+    banAdmin: 'Boolean'
     banUser: 'Boolean'
+    banUserTeam: 'Boolean'
     closeSession: 'SessionCloseRate'
     createAdmin: 'UserAdmin'
     createChat: 'Chat'
@@ -5114,7 +5123,9 @@ export interface NexusGenFieldTypeNames {
     signOutUser: 'Token'
     signOutUserAccount: 'Token'
     signUpUser: 'User'
+    unBanAdmin: 'Boolean'
     unBanUser: 'Boolean'
+    unBanUserTeam: 'Boolean'
     updateSessionConfigLimit: 'Session'
     updateSessionCurrency: 'SessionRate'
     updateSpread: 'Spread'
@@ -5215,7 +5226,7 @@ export interface NexusGenFieldTypeNames {
   }
   Query: { // field return type name
     alfaGraphs: 'Graphs'
-    allAdmins: 'UserAdmin'
+    allAdmins: 'User'
     allCalls: 'BlotterType'
     allOnlineUsers: 'UserTeamDetails'
     allSessionNews: 'News'
@@ -5830,6 +5841,7 @@ export interface NexusGenFieldTypeNames {
     subscribeSpotPrice: 'SpotMarketRate'
     subscribeSpotRate: 'SpotMarketRate'
     subscribeSpotUserScore: 'SpotUserScore'
+    subscribeTrader: 'User'
     subscribeUserTeamPrivilege: 'LastUserTeamPrivilege'
   }
   SuperUser: { // field return type name
@@ -6097,8 +6109,18 @@ export interface NexusGenArgTypes {
     addUserSpotRate: { // args
       data: NexusGenInputs['RateInput']; // RateInput!
     }
+    adminUpdateUserAccount: { // args
+      data: NexusGenInputs['UserCreateInput']; // UserCreateInput!
+      userId: number; // Int!
+    }
+    banAdmin: { // args
+      adminId: number; // Int!
+    }
     banUser: { // args
       userId: number; // Int!
+    }
+    banUserTeam: { // args
+      userTeamId: number; // Int!
     }
     closeSession: { // args
       data: NexusGenInputs['CloseSessionRate']; // CloseSessionRate!
@@ -6163,9 +6185,8 @@ export interface NexusGenArgTypes {
       password: string; // String!
     }
     modifyAdmin: { // args
-      data: NexusGenInputs['AdminModifyInput']; // AdminModifyInput!
+      data: NexusGenInputs['AdminCreateInput']; // AdminCreateInput!
       id: number; // Int!
-      permissionLevel?: number | null; // Int
       sessions?: Array<number | null> | null; // [Int]
     }
     pauseSession: { // args
@@ -6204,8 +6225,14 @@ export interface NexusGenArgTypes {
     signUpUser: { // args
       data: NexusGenInputs['UserCreateInput']; // UserCreateInput!
     }
+    unBanAdmin: { // args
+      adminId: number; // Int!
+    }
     unBanUser: { // args
       userId: number; // Int!
+    }
+    unBanUserTeam: { // args
+      userTeamId: number; // Int!
     }
     updateSessionConfigLimit: { // args
       amount?: number | null; // Int
@@ -6247,6 +6274,9 @@ export interface NexusGenArgTypes {
     allTransactions: { // args
       id: number; // Int!
       marketId: number; // Int!
+    }
+    allUsers: { // args
+      sessionId: number; // Int!
     }
     bestmarketBySession: { // args
       id?: number | null; // Int
