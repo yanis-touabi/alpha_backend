@@ -62,7 +62,6 @@ const Query = extendType({
       resolve: async (_, args, context) => {
         const adminType = getUserType(context)
         const adminId = getUserId(context)
-
         if (adminType == 2) {
           const value = await context.prisma.user.findMany({
             where: {
@@ -295,7 +294,20 @@ const Mutation = extendType({
         id: nonNull(intArg()),
       },
       resolve: async (_, args, context) => {
+        console.log(args.data)
+        // check if the give email is unique before processing to the update
+        const checkEmail = isEmailUnique(
+          context.prisma,
+          args.data.email,
+          args.id,
+        )
+
+        if (!checkEmail) {
+          return new GraphQLError('Email already exists')
+        }
+
         args.data.pass = await hash(args.data.pass, 10)
+
         const user_to_update = {
           fullname: args.data.fullname,
           email: args.data.email,
@@ -361,7 +373,7 @@ const Mutation = extendType({
         if (adminType == 2) {
           const { userId } = await context.prisma.admin.findFirst({
             where: {
-              id: args.admin,
+              id: args.adminId,
             },
           })
           if (!userId) {
@@ -388,7 +400,7 @@ const Mutation = extendType({
         if (adminType == 2) {
           const { userId } = await context.prisma.admin.findFirst({
             where: {
-              id: args.admin,
+              id: args.adminId,
             },
           })
           if (!userId) {
@@ -456,6 +468,42 @@ async function handeleAdminSigin(user, prisma, type) {
       user,
     }
   } catch (error) {}
+}
+
+const isEmailUnique = async (prisma, email, adminId = null) => {
+  try {
+    // Search for a user with the same email
+    const existingUser = await prisma.user.findUnique({
+      where: {
+        email: email,
+      },
+    })
+
+    // If a user is found and adminId is provided
+    if (existingUser && adminId) {
+      // Fetch the Admin record based on adminId
+      const admin = await prisma.admin.findUnique({
+        where: {
+          id: adminId,
+        },
+        select: {
+          userId: true, // Only select the userId field to compare
+        },
+      })
+
+      // Check if the existing user's id matches the admin's userId
+      if (existingUser.id !== admin?.userId) {
+        return false // Email is not unique for this admin
+      }
+    } else if (existingUser) {
+      return false // Email is not unique
+    }
+
+    return true // Email is unique
+  } catch (error) {
+    console.error('Error checking email uniqueness:', error)
+    return false
+  }
 }
 
 module.exports = {

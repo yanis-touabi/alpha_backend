@@ -118,18 +118,6 @@ const Mutation = extendType({
       resolve: async (_, args, context) => {
         // Begin change
         try {
-          console.log(
-            JSON.stringify(
-              args.data,
-              (key, value) => {
-                // Return the value or a simplified version of it
-                return typeof value === 'object' && value !== null
-                  ? value
-                  : value
-              },
-              2,
-            ),
-          )
           const checkSessionCreation = await customSessionValidation(context) // Check for validation errors
           if (checkSessionCreation instanceof GraphQLError) {
             return checkSessionCreation
@@ -578,21 +566,23 @@ async function customSessionValidation(context) {
   const adminSessionCount = await context.prisma.adminSession.count({
     where: {
       adminId: adminId,
-      type: true,
+      // type: true,
     },
   })
 
   // check if the admin is a super user
   if (isSuperUser) {
     if (adminSessionCount <= isSuperUser.maxSession) {
-      return { adminId: adminId, type: true }
+      // return { adminId: adminId, type: true }
+      return { adminId: adminId }
     }
   }
 
   // check if the admin is an admin that has permission to create
   if (isAdmin) {
     if (adminSessionCount <= isAdmin.maxSession) {
-      return { adminId: adminId, type: true }
+      // return { adminId: adminId, type: true }
+      return { adminId: adminId }
     }
   }
 

@@ -95,7 +95,7 @@ const AdminSession = objectType({
   name: 'AdminSession',
   definition(t) {
     t.nonNull.int('id')
-    t.nonNull.boolean('type')
+    // t.nonNull.boolean('type')
     t.int('sessionId')
     t.int('adminId')
     t.field('session', {

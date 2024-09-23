@@ -51,7 +51,6 @@ type AdminSession {
   id: Int!
   session: Session
   sessionId: Int
-  type: Boolean!
 }
 
 type AdminSpotTransaction {
@@ -2240,6 +2239,7 @@ type Subscription {
   subscribeAdminCalls(marketId: Int!, sessionId: Int!): BlotterType
   subscribeAdminMarketRate(currencyId: Int!, marketId: Int!, sessionId: Int!, tenorId: Int!): MarketRateType
   subscribeAdminTraders(marketId: Int!, sessionId: Int!): TraderType
+  subscribeBanTrader: User
 
   """Subscribe to the close session event."""
   subscribeCloseSession: SessionCloseRate
@@ -2284,7 +2284,6 @@ type Subscription {
 
   """Subscribe to the list of spot user scores for the current user."""
   subscribeSpotUserScore: [SpotUserScore]
-  subscribeTrader: User
   subscribeUserTeamPrivilege: LastUserTeamPrivilege
 }
 

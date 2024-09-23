@@ -212,7 +212,6 @@ export interface NexusGenObjects {
     adminId?: number | null; // Int
     id: number; // Int!
     sessionId?: number | null; // Int
-    type: boolean; // Boolean!
   }
   AdminSpotTransaction: { // root type
     adminId?: number | null; // Int
@@ -1787,7 +1786,6 @@ export interface NexusGenFieldTypes {
     id: number; // Int!
     session: NexusGenRootTypes['Session'] | null; // Session
     sessionId: number | null; // Int
-    type: boolean; // Boolean!
   }
   AdminSpotTransaction: { // field return type
     admin: NexusGenRootTypes['Admin']; // Admin!
@@ -3695,6 +3693,7 @@ export interface NexusGenFieldTypes {
     subscribeAdminCalls: NexusGenRootTypes['BlotterType'] | null; // BlotterType
     subscribeAdminMarketRate: NexusGenRootTypes['MarketRateType'] | null; // MarketRateType
     subscribeAdminTraders: NexusGenRootTypes['TraderType'] | null; // TraderType
+    subscribeBanTrader: NexusGenRootTypes['User'] | null; // User
     subscribeCloseSession: NexusGenRootTypes['SessionCloseRate'] | null; // SessionCloseRate
     subscribeCrossSessionRate: NexusGenRootTypes['SessionRate'] | null; // SessionRate
     subscribeEditSpread: NexusGenRootTypes['Spread']; // Spread!
@@ -3729,7 +3728,6 @@ export interface NexusGenFieldTypes {
     subscribeSpotPrice: NexusGenRootTypes['SpotMarketRate'] | null; // SpotMarketRate
     subscribeSpotRate: NexusGenRootTypes['SpotMarketRate'] | null; // SpotMarketRate
     subscribeSpotUserScore: Array<NexusGenRootTypes['SpotUserScore'] | null> | null; // [SpotUserScore]
-    subscribeTrader: NexusGenRootTypes['User'] | null; // User
     subscribeUserTeamPrivilege: NexusGenRootTypes['LastUserTeamPrivilege'] | null; // LastUserTeamPrivilege
   }
   SuperUser: { // field return type
@@ -3899,7 +3897,6 @@ export interface NexusGenFieldTypeNames {
     id: 'Int'
     session: 'Session'
     sessionId: 'Int'
-    type: 'Boolean'
   }
   AdminSpotTransaction: { // field return type name
     admin: 'Admin'
@@ -5807,6 +5804,7 @@ export interface NexusGenFieldTypeNames {
     subscribeAdminCalls: 'BlotterType'
     subscribeAdminMarketRate: 'MarketRateType'
     subscribeAdminTraders: 'TraderType'
+    subscribeBanTrader: 'User'
     subscribeCloseSession: 'SessionCloseRate'
     subscribeCrossSessionRate: 'SessionRate'
     subscribeEditSpread: 'Spread'
@@ -5841,7 +5839,6 @@ export interface NexusGenFieldTypeNames {
     subscribeSpotPrice: 'SpotMarketRate'
     subscribeSpotRate: 'SpotMarketRate'
     subscribeSpotUserScore: 'SpotUserScore'
-    subscribeTrader: 'User'
     subscribeUserTeamPrivilege: 'LastUserTeamPrivilege'
   }
   SuperUser: { // field return type name

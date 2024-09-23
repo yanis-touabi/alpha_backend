@@ -1328,7 +1328,7 @@ const Subscription = subscriptionType({
 
     // **************************** TRADER SUBSCRIPTION **************************
 
-    t.field('subscribeTrader', {
+    t.field('subscribeBanTrader', {
       type: 'User',
       subscribe: async (payload, args, ctx) => {
         const userId = getSocketUserId(ctx)
