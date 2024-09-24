@@ -104,7 +104,7 @@ const Mutation = extendType({
           id: 0,
         })
 
-        const delayInMilliseconds = 60000 // 60 seconds
+        const delayInMilliseconds = 20000 // 60 seconds
 
         setTimeout(async () => {
           // Update the "finished" field to true after the delay
@@ -167,8 +167,7 @@ const Mutation = extendType({
             })
 
             context.pubsub.publish('ADMIN_BLOTTER', {
-              data: blotter,
-              marketId: 1,
+              data: { ...blotter, marketType: 1 },
             })
           }
         }, delayInMilliseconds)
@@ -229,7 +228,7 @@ const Mutation = extendType({
           },
         })
         context.pubsub.publish('ADMIN_CALLS', {
-          data: { ...data, marketType: 2 },
+          data: { ...data, marketType: 1 },
         })
 
         if (createdSpot.dealerId == dealerId) {

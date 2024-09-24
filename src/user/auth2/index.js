@@ -43,7 +43,7 @@ const Query = extendType({
     t.list.field('allUsers', {
       type: 'User',
       args: {
-        sessionId: nonNull(intArg()),
+        sessionId: intArg(),
       },
       resolve: async (_, args, context) => {
         const adminType = getUserType(context)
@@ -56,22 +56,40 @@ const Query = extendType({
           })
         } else {
           let data = []
-          const session = await context.prisma.session.findUnique({
-            where: {
-              id: args.sessionId,
-            },
-            include: {
-              team: {
-                include: {
-                  userTeam: {
-                    include: {
-                      user: true,
+          let session = []
+          if (args.sessionId) {
+            session = await context.prisma.session.findUnique({
+              where: {
+                id: args.sessionId,
+              },
+              include: {
+                team: {
+                  include: {
+                    userTeam: {
+                      include: {
+                        user: true,
+                      },
                     },
                   },
                 },
               },
-            },
-          })
+            })
+          } else {
+            session = await context.prisma.session.findMany({
+              select: {
+                team: {
+                  include: {
+                    userTeam: {
+                      include: {
+                        user: true,
+                      },
+                    },
+                  },
+                },
+              },
+            })
+          }
+
           let value = await context.prisma.admin.findUnique({
             where: {
               id: admin,
@@ -98,13 +116,37 @@ const Query = extendType({
           })
           value.sessions.map((v1, i) => {
             v1.session.team.map((v2, i) => {
-              data.push(v2.userTeam.user)
+              v2.userTeam.map((v3, i) => {
+                data.push(v3.user)
+              })
             })
           })
           return data
         }
       },
     })
+
+    // t.list.field('allUsersBySession', {
+    //   type: 'User',
+    //   resolve: async (_, args, context) => {
+    //     const adminType = getUserType(context)
+    //     const admin = getUserId(context)
+    //     if (adminType == 2) {
+    //       // get the admin user list
+    //       const admins = await context.prisma.admin.findMany({
+    //         select: {
+    //           userId: true,
+    //         },
+    //       })
+    //       console.log('admins', admins)
+    //       return context.prisma.user.findMany({
+    //         where: {
+    //           role: true,
+    //         },
+    //       })
+    //     }
+    //   },
+    // })
 
     /**
      * Retrieve all online users.

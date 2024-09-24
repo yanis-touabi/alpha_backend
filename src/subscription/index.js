@@ -1096,6 +1096,8 @@ const Subscription = subscriptionType({
           ctx.pubsub.asyncIterator('ADMIN_CALLS'),
           map((payload) => payload.data),
           filter((payload) => {
+            console.log(payload.sessionId, args.sessionId)
+            console.log(payload.marketType, args.marketId)
             return (
               payload.sessionId == args.sessionId &&
               payload.marketType == args.marketId

@@ -326,8 +326,7 @@ const NegotiateMmkMutation = extendType({
         })
 
         context.pubsub.publish('ADMIN_BLOTTER', {
-          data: MmkBlotter,
-          marketId: 3,
+          data: { ...MmkBlotter, marketType: 3 },
         })
 
         await updateMmkScore({

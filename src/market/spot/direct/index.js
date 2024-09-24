@@ -237,8 +237,7 @@ const SpotMutation = extendType({
         })
 
         context.pubsub.publish('ADMIN_BLOTTER', {
-          data: spotBlotter,
-          marketId: 1,
+          data: { ...spotBlotter, marketType: 1 },
         })
 
         return spotBlotter

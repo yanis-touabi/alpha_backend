@@ -399,8 +399,7 @@ const NegotiateForwardMutation = extendType({
         })
 
         context.pubsub.publish('ADMIN_BLOTTER', {
-          data: fwdBlotter,
-          marketId: 2,
+          data: { ...fwdBlotter, marketType: 2 },
         })
 
         return fwdBlotter

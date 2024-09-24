@@ -354,8 +354,7 @@ const NegotiateSpotMutation = extendType({
         })
 
         context.pubsub.publish('ADMIN_BLOTTER', {
-          data: SpotBlotter,
-          marketId: 1,
+          data: { ...SpotBlotter, marketType: 1 },
         })
 
         return SpotBlotter

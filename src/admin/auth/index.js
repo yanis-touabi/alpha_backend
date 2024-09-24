@@ -290,7 +290,6 @@ const Mutation = extendType({
             type: 'AdminCreateInput',
           }),
         ),
-        sessions: list(intArg()),
         id: nonNull(intArg()),
       },
       resolve: async (_, args, context) => {
@@ -306,7 +305,7 @@ const Mutation = extendType({
           return new GraphQLError('Email already exists')
         }
 
-        args.data.pass = await hash(args.data.pass, 10)
+        // args.data.pass = await hash(args.data.pass, 10)
 
         const user_to_update = {
           fullname: args.data.fullname,
@@ -346,8 +345,9 @@ const Mutation = extendType({
           },
         })
         const data = []
-        if (args.sessions?.length) {
-          args.sessions.map((v, i) => {
+        if (args.data.sessions?.length) {
+          args.data.sessions.map((v, i) => {
+            console.log(v)
             data.push({
               sessionId: v,
               adminId: value.id,

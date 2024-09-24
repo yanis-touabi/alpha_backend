@@ -354,7 +354,7 @@ async function main() {
   let userTeamPairs = new Set() // To track unique userId and teamId combinations
   let assignedUsers = new Set() // To track users that are already assigned to a team
 
-  for (let i = 0; i < 200; i++) {
+  for (let i = 0; i < 250; i++) {
     let user = faker.helpers.arrayElement(allUsers)
     let team = faker.helpers.arrayElement(allTeams)
 
@@ -366,24 +366,13 @@ async function main() {
       assignedUsers.add(user.id) // Mark user as assigned to a team
 
       // Ensure that the team is not already logged in
-      if (!loggedInTeams.has(team.id)) {
-        loggedInTeams.add(team.id)
-        userTeamData.push({
-          userId: user.id,
-          teamId: team.id,
-          isLoggedIn: true,
-          login: true,
-          isBanned: false,
-        })
-      } else {
-        userTeamData.push({
-          userId: user.id,
-          teamId: team.id,
-          isLoggedIn: false,
-          login: false,
-          isBanned: false,
-        })
-      }
+      userTeamData.push({
+        userId: user.id,
+        teamId: team.id,
+        isLoggedIn: true,
+        login: true,
+        isBanned: false,
+      })
     }
   }
 
@@ -476,9 +465,9 @@ async function main() {
         marketId: market.id,
         userTeamId: userTeam.id,
         isPlayer: isPlayer,
-        canDirect: faker.datatype.boolean(),
-        canNegotiate: faker.datatype.boolean(),
-        canCorporate: faker.datatype.boolean(),
+        canDirect: faker.datatype.boolean(0.75),
+        canNegotiate: faker.datatype.boolean(0.75),
+        canCorporate: faker.datatype.boolean(0.75),
       })
     }
   }
@@ -739,7 +728,7 @@ async function main() {
       data: {
         transactionId: spotTransaction.id,
         amount: faker.number.float({ min: 1000, max: 1000000 }),
-        finished: faker.datatype.boolean(),
+        finished: true,
         pnlStatic: [],
       },
     })
@@ -1012,7 +1001,7 @@ async function main() {
       data: {
         transactionId: mmkTransaction.id,
         amount: faker.number.float({ min: 1, max: 100000 }),
-        finished: faker.datatype.boolean(),
+        finished: true,
         tenorId: sessionMmkRate.tenorId,
       },
     })
@@ -1275,7 +1264,7 @@ async function main() {
       data: {
         transactionId: fwdTransaction.id,
         amount: faker.number.float({ min: 1, max: 100000 }),
-        finished: faker.datatype.boolean(),
+        finished: true,
         tenorId: sessionFwdRate.tenorId,
         sessionId: sessionFwdRate.sessionId,
         sessionCurrencyId: fwdRate.sessionCurrencyId,
@@ -1302,6 +1291,39 @@ async function main() {
   console.log(`Created 250 corporate fwd transactions`)
 
   console.log(`Created 1000 fwd transactions`)
+
+  // Retrieve transactions, spotTransactions, and mmkTransactions from the database
+  // const transactions = await prisma.fwdTransaction.findMany()
+  // const spotTransactions = await prisma.directSpot.findMany()
+  // const mmkTransactions = await prisma.directMmk.findMany()
+
+  // const hedgedData = []
+  // const hedgeCount = 70
+  // for (let i = 0; i < hedgeCount; i++) {
+  //   const userTeam = faker.helpers.arrayElement(userTeams)
+  //   const transaction = faker.helpers.arrayElement(transactions)
+  //   const spotTransaction = faker.helpers.arrayElement(spotTransactions)
+  //   const mmkTransactionDeposit = faker.helpers.arrayElement(mmkTransactions)
+  //   const mmkTransactionLoan = faker.helpers.arrayElement(mmkTransactions)
+
+  //   hedgedData.push({
+  //     userTeamId: userTeam.id,
+  //     transactionId: transaction.id,
+  //     spotTransactionId: spotTransaction.id,
+  //     mmkTransactionDepositId: mmkTransactionDeposit.id,
+  //     mmkTransactionLoanId: mmkTransactionLoan.id,
+  //     pnlStatic: [],
+  //   })
+  // }
+
+  // // Insert hedged data
+  // const hedgedRecords = await prisma.hedged.createMany({
+  //   data: hedgedData,
+  // })
+
+  // console.log(`Created ${hedgedRecords.count} fwd hedges`)
+
+  // create hedge transactions
 }
 main().then(() => {})
 

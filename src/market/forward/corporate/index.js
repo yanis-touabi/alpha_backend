@@ -276,8 +276,7 @@ const CorporateMutation = extendType({
             })
 
             context.pubsub.publish('ADMIN_BLOTTER', {
-              data: blotter,
-              marketId: 2,
+              data: { ...blotter, marketType: 2 },
             })
           }
         }, delayInMilliseconds)

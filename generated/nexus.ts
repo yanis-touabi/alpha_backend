@@ -1691,6 +1691,7 @@ export interface NexusGenObjects {
     role?: NexusGenEnums['Role'] | null; // Role
   }
   UserAdmin: { // root type
+    baned?: boolean | null; // Boolean
     created?: NexusGenScalars['DateTime'] | null; // DateTime
     email?: string | null; // String
     fullname?: string | null; // String
@@ -3798,6 +3799,7 @@ export interface NexusGenFieldTypes {
   }
   UserAdmin: { // field return type
     admin: NexusGenRootTypes['Admin'] | null; // Admin
+    baned: boolean | null; // Boolean
     created: NexusGenScalars['DateTime'] | null; // DateTime
     email: string | null; // String
     fullname: string | null; // String
@@ -5909,6 +5911,7 @@ export interface NexusGenFieldTypeNames {
   }
   UserAdmin: { // field return type name
     admin: 'Admin'
+    baned: 'Boolean'
     created: 'DateTime'
     email: 'String'
     fullname: 'String'
@@ -6184,7 +6187,6 @@ export interface NexusGenArgTypes {
     modifyAdmin: { // args
       data: NexusGenInputs['AdminCreateInput']; // AdminCreateInput!
       id: number; // Int!
-      sessions?: Array<number | null> | null; // [Int]
     }
     pauseSession: { // args
       id: number; // Int!
@@ -6273,7 +6275,7 @@ export interface NexusGenArgTypes {
       marketId: number; // Int!
     }
     allUsers: { // args
-      sessionId: number; // Int!
+      sessionId?: number | null; // Int
     }
     bestmarketBySession: { // args
       id?: number | null; // Int

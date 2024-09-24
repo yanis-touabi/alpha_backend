@@ -126,6 +126,7 @@ const UserAdmin = objectType({
     t.string('email')
     t.int('phone')
     t.string('pass')
+    t.boolean('baned')
     t.field('role', { type: 'Role' })
     t.field('created', { type: 'DateTime' })
     t.field('lastLogin', { type: 'DateTime' })

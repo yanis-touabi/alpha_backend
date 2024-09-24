@@ -506,6 +506,10 @@ const Mutation = extendType({
           return new GraphQLError(`No user found for email: ${email}`)
         }
 
+        if (user.baned) {
+          return new GraphQLError('you are baned')
+        }
+
         // check if the user is already logged in
         const token = await context.prisma.token.findFirst({
           where: {

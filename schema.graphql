@@ -1417,7 +1417,7 @@ type Mutation {
   logInUserSession(sessionId: Int!): AuthPayload
   loginAdmin(email: String!, password: String!): AuthAdminPayload
   logoutAdmin: Token
-  modifyAdmin(data: AdminCreateInput!, id: Int!, sessions: [Int]): Admin
+  modifyAdmin(data: AdminCreateInput!, id: Int!): Admin
   pauseSession(id: Int!): Boolean!
   refrechAdmin: AuthAdminPayload
   refrechUserAccountToken: AuthPayloadV2
@@ -1554,7 +1554,7 @@ type Query {
   allTraders(id: Int!, marketId: Int!): [TraderType!]!
   allTransactions(id: Int!, marketId: Int!): [BlotterType!]!
   allUserSessions: [Session]
-  allUsers(sessionId: Int!): [User]
+  allUsers(sessionId: Int): [User]
   bestmarketBySession(id: Int, marketId: Int, tenorId: Int): [BestMarketType!]!
   check: UserTeamDetails
   checkIfSessionCurrencyExist(baseCurrencyId: Int!, currencyId: Int!, sessionId: Int!): SessionRate
@@ -2378,6 +2378,7 @@ type User {
 
 type UserAdmin {
   admin: Admin
+  baned: Boolean
   created: DateTime
   email: String
   fullname: String

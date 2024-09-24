@@ -231,8 +231,7 @@ const CorporateMutation = extendType({
               senderId: blotter.recipientId,
             })
             context.pubsub.publish('ADMIN_BLOTTER', {
-              data: blotter,
-              marketId: 3,
+              data: { ...blotter, marketType: 3 },
             })
             await updateMmkScore({
               prisma: context.prisma,
