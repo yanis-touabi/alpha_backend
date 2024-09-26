@@ -186,7 +186,7 @@ const NegotiateSpotMutation = extendType({
               id: createdNegotiateSpot.recipientId,
             })
           }
-        }, 10000)
+        }, 20000)
 
         return createdNegotiateSpot
       },

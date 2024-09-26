@@ -572,7 +572,7 @@ async function customSessionValidation(context) {
 
   // check if the admin is a super user
   if (isSuperUser) {
-    if (adminSessionCount <= isSuperUser.maxSession) {
+    if (adminSessionCount < isSuperUser.maxSession) {
       // return { adminId: adminId, type: true }
       return { adminId: adminId }
     }
@@ -580,7 +580,7 @@ async function customSessionValidation(context) {
 
   // check if the admin is an admin that has permission to create
   if (isAdmin) {
-    if (adminSessionCount <= isAdmin.maxSession) {
+    if (adminSessionCount < isAdmin.maxSession) {
       // return { adminId: adminId, type: true }
       return { adminId: adminId }
     }

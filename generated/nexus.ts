@@ -168,6 +168,7 @@ export interface NexusGenInputs {
     canCorporate?: boolean | null; // Boolean
     canDirect?: boolean | null; // Boolean
     canNegotiate?: boolean | null; // Boolean
+    isPlayer?: boolean | null; // Boolean
     marketId: number; // Int!
   }
   UserTeamInput: { // input type
@@ -3694,6 +3695,7 @@ export interface NexusGenFieldTypes {
     subscribeAdminCalls: NexusGenRootTypes['BlotterType'] | null; // BlotterType
     subscribeAdminMarketRate: NexusGenRootTypes['MarketRateType'] | null; // MarketRateType
     subscribeAdminTraders: NexusGenRootTypes['TraderType'] | null; // TraderType
+    subscribeBanAdmin: NexusGenRootTypes['User'] | null; // User
     subscribeBanTrader: NexusGenRootTypes['User'] | null; // User
     subscribeCloseSession: NexusGenRootTypes['SessionCloseRate'] | null; // SessionCloseRate
     subscribeCrossSessionRate: NexusGenRootTypes['SessionRate'] | null; // SessionRate
@@ -5806,6 +5808,7 @@ export interface NexusGenFieldTypeNames {
     subscribeAdminCalls: 'BlotterType'
     subscribeAdminMarketRate: 'MarketRateType'
     subscribeAdminTraders: 'TraderType'
+    subscribeBanAdmin: 'User'
     subscribeBanTrader: 'User'
     subscribeCloseSession: 'SessionCloseRate'
     subscribeCrossSessionRate: 'SessionRate'

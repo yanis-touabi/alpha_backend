@@ -12,6 +12,7 @@ const UserPrivilegesInput = inputObjectType({
   name: 'UserPrivilegesInput',
   definition(t) {
     t.nonNull.int('marketId')
+    t.boolean('isPlayer')
     t.boolean('canDirect')
     t.boolean('canNegotiate')
     t.boolean('canCorporate')

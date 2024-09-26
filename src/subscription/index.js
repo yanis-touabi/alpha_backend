@@ -1096,8 +1096,6 @@ const Subscription = subscriptionType({
           ctx.pubsub.asyncIterator('ADMIN_CALLS'),
           map((payload) => payload.data),
           filter((payload) => {
-            console.log(payload.sessionId, args.sessionId)
-            console.log(payload.marketType, args.marketId)
             return (
               payload.sessionId == args.sessionId &&
               payload.marketType == args.marketId
@@ -1345,6 +1343,23 @@ const Subscription = subscriptionType({
           map((payload) => payload.data),
           filter((payload) => {
             return payload.id == userTeam.userId
+          }),
+        )
+      },
+      resolve: (payload) => {
+        return payload
+      },
+    })
+
+    t.field('subscribeBanAdmin', {
+      type: 'User',
+      subscribe: async (payload, args, ctx) => {
+        const userId = getSocketUserId(ctx)
+        return pipe(
+          ctx.pubsub.asyncIterator('UPDATE_ADMIN_STATUS'),
+          map((payload) => payload.data),
+          filter((payload) => {
+            return payload.admin.id == userId
           }),
         )
       },

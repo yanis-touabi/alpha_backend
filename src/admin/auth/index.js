@@ -157,6 +157,9 @@ const Mutation = extendType({
         if (!admin) {
           return new GraphQLError(`No Admin found for email: ${email}`)
         }
+        if (admin.user.baned) {
+          return new GraphQLError(`you are baned`)
+        }
         const passwordValid = password == admin.user.pass
         // const passwordValid = await compare(password, user.user.pass)
         if (!passwordValid) {
@@ -293,7 +296,6 @@ const Mutation = extendType({
         id: nonNull(intArg()),
       },
       resolve: async (_, args, context) => {
-        console.log(args.data)
         // check if the give email is unique before processing to the update
         const checkEmail = isEmailUnique(
           context.prisma,
@@ -347,7 +349,6 @@ const Mutation = extendType({
         const data = []
         if (args.data.sessions?.length) {
           args.data.sessions.map((v, i) => {
-            console.log(v)
             data.push({
               sessionId: v,
               adminId: value.id,
@@ -382,7 +383,13 @@ const Mutation = extendType({
           const user = await context.prisma.user.update({
             where: { id: userId },
             data: { baned: true }, // Update the user to set `baned` to true
+            include: { admin: true },
           })
+
+          context.pubsub.publish('UPDATE_ADMIN_STATUS', {
+            data: user,
+          })
+
           return !!user // Return true if the update was successful
         } else {
           return new GraphQLError('You cant do this action')
@@ -409,7 +416,15 @@ const Mutation = extendType({
           const user = await context.prisma.user.update({
             where: { id: userId },
             data: { baned: false }, // Update the user to set `baned` to true
+            include: {
+              admin: true,
+            },
           })
+
+          context.pubsub.publish('UPDATE_ADMIN_STATUS', {
+            data: user,
+          })
+
           return !!user // Return true if the update was successful
         } else {
           return new GraphQLError('You cant do this action')

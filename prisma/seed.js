@@ -132,6 +132,8 @@ async function main() {
     })
     .then(() => console.log('graphs created'))
 
+  return 0
+
   await prisma.session
     .create({
       data: {

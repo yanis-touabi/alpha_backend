@@ -159,6 +159,7 @@ const Mutation = extendType({
                 const userPrivilege = {
                   marketId: v.marketId,
                   userTeamId: userTeam.id,
+                  isPlayer: v.isPlayer,
                   canDirect: v.canDirect,
                   canNegotiate: v.canNegotiate,
                   canCorporate: v.canCorporate,
@@ -172,7 +173,7 @@ const Mutation = extendType({
                     },
                   },
                   data: {
-                    isPlayer: true,
+                    isPlayer: userPrivilege.isPlayer,
                     canDirect: userPrivilege.canDirect,
                     canNegotiate: userPrivilege.canNegotiate,
                     canCorporate: userPrivilege.canCorporate,
@@ -222,6 +223,7 @@ const Mutation = extendType({
         sessionId: nonNull(intArg()),
       },
       resolve: async (_, args, context) => {
+        args.data.map((v) => {})
         // get the session info from the sessionId
         const session = await context.prisma.session.findUnique({
           where: {
@@ -323,6 +325,7 @@ const Mutation = extendType({
                 const userPrivilege = {
                   marketId: v.marketId,
                   userTeamId: list_userTeam[index],
+                  isPlayer: v.isPlayer,
                   canDirect: v.canDirect,
                   canNegotiate: v.canNegotiate,
                   canCorporate: v.canCorporate,
@@ -340,7 +343,7 @@ const Mutation = extendType({
                     },
                   },
                   data: {
-                    isPlayer: true,
+                    isPlayer: userPrivilege.isPlayer,
                     canDirect: userPrivilege.canDirect,
                     canNegotiate: userPrivilege.canNegotiate,
                     canCorporate: userPrivilege.canCorporate,
@@ -468,7 +471,7 @@ const Query = extendType({
         // get the users that are in the default team inside the session
         const users = await context.prisma.userTeam.findMany({
           where: {
-            teamId: team.id,
+            teamId: team?.id,
           },
           include: {
             user: true,
@@ -570,7 +573,7 @@ const Query = extendType({
           where: {
             AND: [
               { sessionId: args.sessionId },
-              { teamId: { not: defaultTeam.id } },
+              { teamId: { not: defaultTeam?.id } },
             ],
           },
         })

@@ -2239,6 +2239,7 @@ type Subscription {
   subscribeAdminCalls(marketId: Int!, sessionId: Int!): BlotterType
   subscribeAdminMarketRate(currencyId: Int!, marketId: Int!, sessionId: Int!, tenorId: Int!): MarketRateType
   subscribeAdminTraders(marketId: Int!, sessionId: Int!): TraderType
+  subscribeBanAdmin: User
   subscribeBanTrader: User
 
   """Subscribe to the close session event."""
@@ -2406,6 +2407,7 @@ input UserPrivilegesInput {
   canCorporate: Boolean
   canDirect: Boolean
   canNegotiate: Boolean
+  isPlayer: Boolean
   marketId: Int!
 }
 
