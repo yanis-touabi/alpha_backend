@@ -1600,6 +1600,7 @@ const UserTeam = objectType({
     t.boolean('isLoggedIn')
     t.boolean('login')
     t.boolean('isBanned')
+    t.int('sessionId') // can be null
     t.field('date', { type: 'DateTime' })
 
     t.nonNull.field('user', {

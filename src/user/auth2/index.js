@@ -682,12 +682,14 @@ const Mutation = extendType({
         code: nonNull(stringArg()),
       },
       resolve: async (_parent, { session, code }, context) => {
+        // get the user Id
         const userId = getUserIdAuth(context)
 
         if (!userId) {
           return new GraphQLError(`please you should login before this action`)
         }
 
+        // get the sessionId of the credential he put
         const sessionId = await context.prisma.session.findFirst({
           where: {
             name: session,
@@ -785,7 +787,7 @@ const Mutation = extendType({
           })
 
           context.pubsub.publish('SIGN_IN_USER_TEAM', {
-            data: userTeam,
+            data: { ...userTeam, sessionId: sessionId.id },
           })
         } else {
           return new GraphQLError(

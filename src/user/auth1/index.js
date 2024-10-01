@@ -507,7 +507,14 @@ const Mutation = extendType({
         }
 
         if (user.baned) {
-          return new GraphQLError('you are baned')
+          return new GraphQLError('you are banned')
+        }
+
+        // check password
+        const passwordValid = password == user.pass
+        // const passwordValid = await compare(password, user.user.pass)
+        if (!passwordValid) {
+          return new GraphQLError('Invalid password')
         }
 
         // check if the user is already logged in
@@ -519,13 +526,6 @@ const Mutation = extendType({
 
         if (token) {
           return new GraphQLError('user already logged in')
-        }
-
-        // check password
-        const passwordValid = password == user.pass
-        // const passwordValid = await compare(password, user.user.pass)
-        if (!passwordValid) {
-          return new GraphQLError('Invalid password')
         }
 
         const tokenId = await context.req.headers['token-id']

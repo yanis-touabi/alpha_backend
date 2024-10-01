@@ -1712,6 +1712,7 @@ export interface NexusGenObjects {
     isBanned?: boolean | null; // Boolean
     isLoggedIn?: boolean | null; // Boolean
     login?: boolean | null; // Boolean
+    sessionId?: number | null; // Int
     teamId?: number | null; // Int
     userId?: number | null; // Int
   }
@@ -3822,6 +3823,7 @@ export interface NexusGenFieldTypes {
     isBanned: boolean | null; // Boolean
     isLoggedIn: boolean | null; // Boolean
     login: boolean | null; // Boolean
+    sessionId: number | null; // Int
     team: NexusGenRootTypes['Team']; // Team!
     teamId: number | null; // Int
     user: NexusGenRootTypes['User']; // User!
@@ -5935,6 +5937,7 @@ export interface NexusGenFieldTypeNames {
     isBanned: 'Boolean'
     isLoggedIn: 'Boolean'
     login: 'Boolean'
+    sessionId: 'Int'
     team: 'Team'
     teamId: 'Int'
     user: 'User'

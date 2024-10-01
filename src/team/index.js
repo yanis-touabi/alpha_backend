@@ -320,15 +320,24 @@ const Mutation = extendType({
 
         await Promise.all(
           users.map(async (user, index) => {
+            // get the userTeamId
+            let userTeam = await context.prisma.userTeam.findUnique({
+              where: {
+                userId_teamId: {
+                  userId: user.userId,
+                  teamId: args.teamId,
+                },
+              },
+            })
             await Promise.all(
               user.data.map(async (v) => {
                 const userPrivilege = {
                   marketId: v.marketId,
-                  userTeamId: list_userTeam[index],
+                  userTeamId: userTeam.id,
                   isPlayer: v.isPlayer,
-                  canDirect: v.canDirect,
-                  canNegotiate: v.canNegotiate,
-                  canCorporate: v.canCorporate,
+                  canDirect: v.isPlayer ? v.canDirect : false,
+                  canNegotiate: v.isPlayer ? v.canNegotiate : false,
+                  canCorporate: v.isPlayer ? v.canCorporate : false,
                 }
 
                 context.pubsub.publish('UPDATE_USER_PRIVILEGE', {

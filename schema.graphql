@@ -2417,6 +2417,7 @@ type UserTeam {
   isBanned: Boolean
   isLoggedIn: Boolean
   login: Boolean
+  sessionId: Int
   team: Team!
   teamId: Int
   user: User!
