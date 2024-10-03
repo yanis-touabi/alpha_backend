@@ -950,16 +950,35 @@ const Mutation = extendType({
                 })
               }
               if (isBest.length > 0) {
+                isBest = await context.prisma.spotTeamBestMarketRate.findMany({
+                  where: {
+                    sessionId: args.sessionId,
+                  },
+                })
                 context.pubsub.publish('SPOT_BEST_MARKET', {
                   data: isBest,
                 })
               }
               if (isMmkBest.length > 0) {
+                isMmkBest = await context.prisma.mmkTeamBestMarketRate.findMany(
+                  {
+                    where: {
+                      sessionId: args.sessionId,
+                    },
+                  },
+                )
                 context.pubsub.publish('MMK_BEST_MARKET', {
                   data: isMmkBest,
                 })
               }
               if (isFwdBest.length > 0) {
+                isFwdBest = await context.prisma.fwdTeamBestMarketRate.findMany(
+                  {
+                    where: {
+                      sessionId: args.sessionId,
+                    },
+                  },
+                )
                 context.pubsub.publish('FWD_BEST_MARKET', {
                   data: isFwdBest,
                 })

@@ -1,5 +1,7 @@
 // const { PrismaClient } = require('@prisma/client')
 const { createContext } = require('../src/context')
+const { calculateSpotScore } = require('./dummy_functions/updateSpotScore')
+const { initGame } = require('./dummy_functions/initGame')
 const dayjs = require('dayjs')
 const { faker } = require('@faker-js/faker')
 const { v4: uuidv4 } = require('uuid')
@@ -419,28 +421,28 @@ async function main() {
     })
   }
 
-  // Get all userTeam IDs
-  let userTeamIds = await prisma.userTeam.findMany({
-    select: { id: true },
-  })
+  // // Get all userTeam IDs
+  // let userTeamIds = await prisma.userTeam.findMany({
+  //   select: { id: true },
+  // })
 
-  // Generate spotUserScore data
-  let spotUserScoreData = []
-  for (let userTeam of userTeamIds) {
-    for (let sessionCurrencyId of [1, 2]) {
-      spotUserScoreData.push({
-        sessionCurrencyId: sessionCurrencyId,
-        userTeamId: userTeam.id,
-      })
-    }
-  }
+  // // Generate spotUserScore data
+  // let spotUserScoreData = []
+  // for (let userTeam of userTeamIds) {
+  //   for (let sessionCurrencyId of [1, 2]) {
+  //     spotUserScoreData.push({
+  //       sessionCurrencyId: sessionCurrencyId,
+  //       userTeamId: userTeam.id,
+  //     })
+  //   }
+  // }
 
-  // Insert spotUserScore data
-  let spotUserScores = await prisma.spotUserScore.createMany({
-    data: spotUserScoreData,
-  })
+  // // Insert spotUserScore data
+  // let spotUserScores = await prisma.spotUserScore.createMany({
+  //   data: spotUserScoreData,
+  // })
 
-  console.log(`Created ${spotUserScores.count} spotUserScores`)
+  // console.log(`Created ${spotUserScores.count} spotUserScores`)
 
   // Get all market IDs
   let marketIds = await prisma.market.findMany({
@@ -531,6 +533,24 @@ async function main() {
   }
 
   console.log(`Spot Rates Created`)
+
+  // initialize the score for each player
+  // Get all userTeam IDs
+  userTeamIds = await prisma.userTeam.findMany({
+    select: { id: true },
+  })
+
+  for (let userTeam of userTeamIds) {
+    console.log('userTeam', userTeam.id)
+    initGame({
+      prisma: prisma,
+      markets: [1],
+      userTeamId: userTeam.id,
+      sessionId: 1,
+    })
+  }
+
+  console.log('spotUserScore inserted')
 
   // Get all user teams connected to the spot market with the necessary privileges for direct transactions
   const directUserTeams = await prisma.userTeam.findMany({
@@ -896,24 +916,24 @@ async function main() {
     },
   })
 
-  // Generate mmk user score data
-  const mmkUserScoreData = []
-  for (const userTeam of directUserTeams) {
-    for (const currency of currencies) {
-      for (const tenor of tenors) {
-        mmkUserScoreData.push({
-          userTeamId: userTeam.id,
-          currencyId: currency.id,
-          tenorId: tenor.id,
-        })
-      }
-    }
-  }
-  await prisma.mmkUserScore.createMany({
-    data: mmkUserScoreData,
-  })
+  // // Generate mmk user score data
+  // const mmkUserScoreData = []
+  // for (const userTeam of directUserTeams) {
+  //   for (const currency of currencies) {
+  //     for (const tenor of tenors) {
+  //       mmkUserScoreData.push({
+  //         userTeamId: userTeam.id,
+  //         currencyId: currency.id,
+  //         tenorId: tenor.id,
+  //       })
+  //     }
+  //   }
+  // }
+  // await prisma.mmkUserScore.createMany({
+  //   data: mmkUserScoreData,
+  // })
 
-  console.log(`Created ${mmkUserScoreData.length} mmk user scores`)
+  // console.log(`Created ${mmkUserScoreData.length} mmk user scores`)
 
   // Generate 500 direct transactions
   for (let i = 0; i < direct; i++) {
@@ -1100,6 +1120,23 @@ async function main() {
 
   console.log(`Created ${fwdRates.count} fwd rates`)
 
+  // initialize the score for each player
+  // Get all userTeam IDs
+  userTeamIds = await prisma.userTeam.findMany({
+    select: { id: true },
+  })
+
+  for (let userTeam of userTeamIds) {
+    initGame({
+      prisma: prisma,
+      markets: [2],
+      userTeamId: userTeam.id,
+      sessionId: 1,
+    })
+  }
+
+  console.log('FwdUserScore inserted')
+
   // Get all user teams connected to the mmk market with the necessary privileges for direct transactions
   let fwdDirectUserTeams = await prisma.userTeam.findMany({
     where: {
@@ -1157,24 +1194,24 @@ async function main() {
     },
   })
 
-  // Generate fwd user score data
-  const fwdUserScoreData = []
-  for (const userTeam of directUserTeams) {
-    for (const sessionCurrency of fwdCurrencies) {
-      for (const tenor of tenors) {
-        fwdUserScoreData.push({
-          userTeamId: userTeam.id,
-          sessionCurrencyId: sessionCurrency.id,
-          tenorId: tenor.id,
-        })
-      }
-    }
-  }
-  await prisma.fwdUserScore.createMany({
-    data: fwdUserScoreData,
-  })
+  // // Generate fwd user score data
+  // const fwdUserScoreData = []
+  // for (const userTeam of directUserTeams) {
+  //   for (const sessionCurrency of fwdCurrencies) {
+  //     for (const tenor of tenors) {
+  //       fwdUserScoreData.push({
+  //         userTeamId: userTeam.id,
+  //         sessionCurrencyId: sessionCurrency.id,
+  //         tenorId: tenor.id,
+  //       })
+  //     }
+  //   }
+  // }
+  // await prisma.fwdUserScore.createMany({
+  //   data: fwdUserScoreData,
+  // })
 
-  console.log(`Created ${fwdUserScoreData.length} fwd user scores`)
+  // console.log(`Created ${fwdUserScoreData.length} fwd user scores`)
 
   // Generate 500 direct transactions
   for (let i = 0; i < direct; i++) {
@@ -1328,152 +1365,3 @@ async function main() {
   // create hedge transactions
 }
 main().then(() => {})
-
-const calculateSpotScore = async ({
-  prisma,
-  userTeamId,
-  sessionCurrencyId,
-  price,
-  amount,
-  market,
-}) => {
-  const sessionCurrency = await prisma.sessionCurrency.findUnique({
-    where: {
-      id: sessionCurrencyId,
-    },
-    include: {
-      session: true,
-    },
-  })
-
-  const spotRate = await prisma.spotRate.findFirst({
-    where: {
-      userTeamId: userTeamId,
-      sessionCurrencyId: sessionCurrencyId,
-    },
-  })
-
-  const spotUserScore = await prisma.spotUserScore.findUnique({
-    where: {
-      userTeamId_sessionCurrencyId: {
-        userTeamId: userTeamId,
-        sessionCurrencyId: sessionCurrencyId,
-      },
-    },
-  })
-
-  let pnl = 0
-  let avgBuy = spotUserScore.avgBuy
-  let avgSell = spotUserScore.avgSell
-  let buyCount = spotUserScore.buyCount
-  let sellCount = spotUserScore.sellCount
-
-  if (
-    sessionCurrency.baseCurrencyId !== sessionCurrency.session.defaultCurrencyId
-  ) {
-    const sessionCurrency1 = await prisma.sessionCurrency.findUnique({
-      where: {
-        sessionId_currencyId_baseCurrencyId: {
-          sessionId: sessionCurrency.sessionId,
-          baseCurrencyId: sessionCurrency.session.defaultCurrencyId,
-          currencyId: sessionCurrency.currencyId,
-        },
-      },
-    })
-
-    const sessionCurrency2 = await prisma.sessionCurrency.findUnique({
-      where: {
-        sessionId_currencyId_baseCurrencyId: {
-          sessionId: sessionCurrency.sessionId,
-          baseCurrencyId: sessionCurrency.session.defaultCurrencyId,
-          currencyId: sessionCurrency.baseCurrencyId,
-        },
-      },
-    })
-
-    const spotRate1 = await prisma.spotRate.findFirst({
-      where: {
-        userTeamId: userTeamId,
-        sessionCurrencyId: sessionCurrency1.id,
-      },
-    })
-
-    const spotRate2 = await prisma.spotRate.findFirst({
-      where: {
-        userTeamId: userTeamId,
-        sessionCurrencyId: sessionCurrency2.id,
-      },
-    })
-
-    const spotUserScore1 = await prisma.spotUserScore.findUnique({
-      where: {
-        userTeamId_sessionCurrencyId: {
-          userTeamId: userTeamId,
-          sessionCurrencyId: sessionCurrency1.id,
-        },
-      },
-    })
-
-    const spotUserScore2 = await prisma.spotUserScore.findUnique({
-      where: {
-        userTeamId_sessionCurrencyId: {
-          userTeamId: userTeamId,
-          sessionCurrencyId: sessionCurrency2.id,
-        },
-      },
-    })
-
-    if (spotUserScore.amount > 0) {
-      pnl = (spotRate1.sell - avgBuy) * amount
-      avgSell = (avgSell * sellCount + spotRate1.sell) / (sellCount + 1)
-      sellCount += 1
-
-      const pnl2 = (spotRate2.buy - avgSell) * (amount * price)
-      avgBuy = (avgBuy * buyCount + spotRate2.buy) / (buyCount + 1)
-      buyCount += 1
-
-      pnl += pnl2
-    } else {
-      pnl = (avgSell - spotRate1.buy) * amount
-      avgBuy = (avgBuy * buyCount + spotRate1.buy) / (buyCount + 1)
-      buyCount += 1
-
-      const pnl2 = (spotRate2.sell - avgBuy) * (amount * price)
-      avgSell = (avgSell * sellCount + spotRate2.sell) / (sellCount + 1)
-      sellCount += 1
-
-      pnl += pnl2
-    }
-  } else {
-    if (spotUserScore.amount > 0) {
-      pnl = (price - avgBuy) * amount
-      avgSell = (avgSell * sellCount + price) / (sellCount + 1)
-      sellCount += 1
-    } else {
-      pnl = (avgSell - price) * amount
-      avgBuy = (avgBuy * buyCount + price) / (buyCount + 1)
-      buyCount += 1
-    }
-  }
-
-  if (pnl > 0) {
-    pnl = pnl * market
-  }
-
-  await prisma.spotUserScore.update({
-    where: {
-      id: spotUserScore.id,
-    },
-    data: {
-      avgBuy: avgBuy,
-      avgSell: avgSell,
-      buyCount: buyCount,
-      sellCount: sellCount,
-      amount:
-        spotUserScore.amount + (spotUserScore.amount > 0 ? -amount : amount),
-      staticPnl: spotUserScore.staticPnl + pnl,
-    },
-  })
-
-  return pnl
-}

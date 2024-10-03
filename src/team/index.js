@@ -223,7 +223,6 @@ const Mutation = extendType({
         sessionId: nonNull(intArg()),
       },
       resolve: async (_, args, context) => {
-        args.data.map((v) => {})
         // get the session info from the sessionId
         const session = await context.prisma.session.findUnique({
           where: {

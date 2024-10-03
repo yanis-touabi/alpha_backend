@@ -78,6 +78,7 @@ const FwdRateQuery = extendType({
     t.int('loadFwdUserRank', {
       resolve: async (_, args, context) => {
         const userId = getUserId(context)
+
         const item = await context.prisma.fwdRank.findFirst({
           where: {
             userTeamId: userId,
@@ -86,6 +87,7 @@ const FwdRateQuery = extendType({
             rank: true,
           },
         })
+
         return item?.rank ?? 0
       },
     })
@@ -107,6 +109,7 @@ const FwdRateQuery = extendType({
             id: userId,
           },
         })
+
         const item = await context.prisma.fwdTeamRank.findFirst({
           where: {
             teamId: userTeam.teamId,
@@ -115,6 +118,7 @@ const FwdRateQuery = extendType({
             rank: true,
           },
         })
+
         return item?.rank ?? 0
       },
     })

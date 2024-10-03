@@ -132,6 +132,7 @@ CREATE OR REPLACE VIEW public."FwdMarketRate" AS  SELECT m.id,
      JOIN "UserTeamDetails" us ON (m."userTeamId" = us.id)
      JOIN "User" u ON (us."userId" = u.id)
      JOIN "Tenor" t ON (m."tenorId" = t.id)
+     JOIN "SocketToken" st ON (us.id = st."userId")
   WHERE (m.id IN ( SELECT max(m_1.id) AS max
            FROM "FwdRateView" m_1
           GROUP BY m_1."userTeamId", m_1."sessionCurrencyId", m_1."tenorId"));
@@ -167,6 +168,7 @@ CREATE OR REPLACE VIEW public."FwdTeamMarketRate" AS  SELECT m.id,
      JOIN "UserTeamDetails" us ON (m."userTeamId" = us.id)
      JOIN "User" u ON (us."userId" = u.id)
      JOIN "Tenor" t ON (m."tenorId" = t.id)
+     JOIN "SocketToken" st ON (us.id = st."userId")
   WHERE (m.id IN ( SELECT max(m_1.id) AS max
            FROM "FwdRateView" m_1
            JOIN "UserTeam" us_1 ON ((m_1."userTeamId" = us_1.id))
@@ -623,7 +625,8 @@ AS
           WHERE ((bmr.type = false) AND (mmkd.type = false) AND (mmkt.type = true))) bid ON (((ask."sessionId" = bid."sessionId") AND (ask."sessionCurrencyId" = bid."sessionCurrencyId") AND (ask."tenorId" = bid."tenorId")))));
 -- end change
 
-CREATE OR REPLACE VIEW public."FwdBlotter" AS  SELECT t.id,
+CREATE OR REPLACE VIEW "FwdBlotter" AS 
+    SELECT t.id,
     t.type AS action,
     fr.buy,
     fr.sell,
@@ -654,10 +657,6 @@ CREATE OR REPLACE VIEW public."FwdBlotter" AS  SELECT t.id,
     t."time",
     fr."sessionId",
         CASE
-            WHEN (t.type IS TRUE) THEN f.ask
-            ELSE f.bid
-        END AS "price",
-        CASE
             WHEN ((h."mmkTransactionDepositId" IS NULL) OR (h."mmkTransactionLoanId" IS NULL) OR (h."spotTransactionId" IS NULL)) THEN false
             ELSE true
         END AS "isHedged",
@@ -675,17 +674,16 @@ CREATE OR REPLACE VIEW public."FwdBlotter" AS  SELECT t.id,
         END AS "isSpot",
     h.id AS "hedgedId",
     df."pnlStatic"
-   FROM ((((((((("DirectForward" df
-     JOIN "FwdTransaction" t ON ((df."transactionId" = t.id)))
-     JOIN "FwdRateView" fr ON ((df."fwdRateId" = fr.id)))
-     JOIN "Tenor" tn ON ((fr."tenorId" = tn.id)))
-     JOIN "UserTeamDetails" us ON ((df."recipientId" = us.id)))
-     JOIN "Session" s ON ((us."sessionId" = s.id)))
-     JOIN "User" u1 ON ((us."userId" = u1.id)))
-     JOIN "UserTeamDetails" uus ON ((fr."userTeamId" = uus.id)))
-     JOIN "User" u2 ON ((uus."userId" = u2.id)))
-     JOIN "FairValue" f ON ((fr."sessionCurrencyId" = f."sessionCurrencyId") AND (fr."tenorId"=f."tenorId"))
-     LEFT JOIN "Hedged" h ON ((t.id = h."transactionId")))
+   FROM "DirectForward" df
+     JOIN "FwdTransaction" t ON (df."transactionId" = t.id)
+     JOIN "FwdRateView" fr ON (df."fwdRateId" = fr.id)
+     JOIN "Tenor" tn ON (fr."tenorId" = tn.id)
+     JOIN "UserTeamDetails" us ON (df."recipientId" = us.id)
+     JOIN "Session" s ON (us."sessionId" = s.id)
+     JOIN "User" u1 ON (us."userId" = u1.id)
+     JOIN "UserTeamDetails" uus ON (fr."userTeamId" = uus.id)
+     JOIN "User" u2 ON (uus."userId" = u2.id)
+     LEFT JOIN "Hedged" h ON (t.id = h."transactionId")
 UNION
  SELECT t.id,
     t.type AS action,
@@ -718,10 +716,6 @@ UNION
     t."time",
     us."sessionId",
         CASE
-            WHEN (t.type IS TRUE) THEN f.ask
-            ELSE f.bid
-        END AS "price",
-        CASE
             WHEN ((h."mmkTransactionDepositId" IS NULL) OR (h."mmkTransactionLoanId" IS NULL) OR (h."spotTransactionId" IS NULL)) THEN false
             ELSE true
         END AS "isHedged",
@@ -739,16 +733,15 @@ UNION
         END AS "isSpot",
     h.id AS "hedgedId",
     nf."pnlStatic"
-   FROM (((((((("FwdTransaction" t
-     JOIN "NegotiateForward" nf ON ((t.id = nf."transactionId")))
-     JOIN "Tenor" tn ON ((nf."tenorId" = tn.id)))
-     JOIN "SessionCurrencyView" sc ON ((nf."sessionCurrencyId" = sc.id)))
-     JOIN "UserTeamDetails" us ON ((nf."recipientId" = us.id)))
-     JOIN "User" u1 ON ((us."userId" = u1.id)))
-     JOIN "UserTeamDetails" uus ON ((nf."senderId" = uus.id)))
-     JOIN "User" u2 ON ((uus."userId" = u2.id)))
-     JOIN "FairValue" f ON ((nf."sessionCurrencyId" = f."sessionCurrencyId") AND (nf."tenorId"=f."tenorId"))
-     LEFT JOIN "Hedged" h ON ((t.id = h."transactionId")))
+   FROM "FwdTransaction" t
+     JOIN "NegotiateForward" nf ON (t.id = nf."transactionId")
+     JOIN "Tenor" tn ON (nf."tenorId" = tn.id)
+     JOIN "SessionCurrencyView" sc ON (nf."sessionCurrencyId" = sc.id)
+     JOIN "UserTeamDetails" us ON (nf."recipientId" = us.id)
+     JOIN "User" u1 ON (us."userId" = u1.id)
+     JOIN "UserTeamDetails" uus ON (nf."senderId" = uus.id)
+     JOIN "User" u2 ON (uus."userId" = u2.id)
+     LEFT JOIN "Hedged" h ON (t.id = h."transactionId")
   WHERE (t.type IS NOT NULL)
 UNION
  SELECT t.id,
@@ -806,10 +799,6 @@ UNION
     t."time",
     us."sessionId",
         CASE
-            WHEN (t.type IS TRUE) THEN f.ask
-            ELSE f.bid
-        END AS "price",
-        CASE
             WHEN ((h."mmkTransactionDepositId" IS NULL) OR (h."mmkTransactionLoanId" IS NULL) OR (h."spotTransactionId" IS NULL)) THEN false
             ELSE true
         END AS "isHedged",
@@ -827,13 +816,12 @@ UNION
         END AS "isSpot",
     h.id AS "hedgedId",
     fcb."pnlStatic"
-   FROM ((((("FwdTransaction" t
-     JOIN "FwdBestDealers" fcb ON ((t.id = fcb."transactionId")))
-     JOIN "Tenor" tn ON ((fcb."tenorId" = tn.id)))
-     JOIN "UserTeamDetails" us ON ((fcb."dealerId" = us.id)))
-     JOIN "User" u1 ON ((us."userId" = u1.id)))
-     JOIN "FairValue" f ON ((fcb."sessionCurrencyId" = f."sessionCurrencyId") AND (fcb."tenorId"=f."tenorId"))
-     LEFT JOIN "Hedged" h ON ((t.id = h."transactionId")));
+   FROM "FwdTransaction" t
+     JOIN "FwdBestDealers" fcb ON (t.id = fcb."transactionId")
+     JOIN "Tenor" tn ON (fcb."tenorId" = tn.id)
+     JOIN "UserTeamDetails" us ON (fcb."dealerId" = us.id)
+     JOIN "User" u1 ON (us."userId" = u1.id)
+     LEFT JOIN "Hedged" h ON (t.id = h."transactionId");
 
 CREATE OR REPLACE VIEW public."FwdUserBlotter" AS  SELECT mb.id,
     us.id AS "usId",
@@ -1123,9 +1111,11 @@ CREATE OR REPLACE VIEW public."FwdPosition" AS  SELECT row_number() OVER () AS i
            FROM ("FwdUserScore"
              JOIN "UserTeamDetails" ON (("FwdUserScore"."userTeamId" = "UserTeamDetails".id)))
 		  	 JOIN "Session" s ON (s.id="UserTeamDetails"."sessionId")
-		  	 JOIN "SessionCurrencyView" sc ON ("FwdUserScore"."sessionCurrencyId" = sc."id" AND (sc."sessionId"=s.id))) b ON (((a."usId" = b."usId") AND (a."sessionCurrencyId" = b."sessionCurrencyId") AND (a."tenorId" = b."tenorId"))));
+		  	 JOIN "SessionCurrencyView" sc ON ("FwdUserScore"."sessionCurrencyId" = sc."id" AND (sc."sessionId"=s.id))) b ON (((a."usId" = b."usId") AND (a."sessionCurrencyId" = b."sessionCurrencyId") AND (a."tenorId" = b."tenorId"))))
+      JOIN "LastUserTeamPrivilege" lup ON (a."usId"=lup."userTeamId") AND (lup."marketId"=2)
+      WHERE(lup."isPlayer"=TRUE);
+	  
 -- begin change
-
 CREATE OR REPLACE VIEW public."FwdPositionByTeam" AS 
 SELECT 
     row_number() OVER () AS id,

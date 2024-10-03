@@ -1151,7 +1151,10 @@ CREATE OR REPLACE VIEW public."SpotPosition" AS  SELECT row_number() OVER () AS 
            FROM "SpotUserScoreView"
              JOIN "UserTeamDetails" us ON ("SpotUserScoreView"."userTeamId" = us.id)
              JOIN "Session" s ON (s.id = us."sessionId" )
-			 JOIN "SessionCurrencyView" sc ON ("SpotUserScoreView"."sessionCurrencyId" = sc."id" AND s."id"=sc."sessionId")) b ON ((a."usId" = b."usId") AND (a."sessionCurrencyId" = b."sessionCurrencyId")));
+			 JOIN "SessionCurrencyView" sc ON ("SpotUserScoreView"."sessionCurrencyId" = sc."id" AND s."id"=sc."sessionId")) b ON ((a."usId" = b."usId") AND (a."sessionCurrencyId" = b."sessionCurrencyId")))
+		JOIN "LastUserTeamPrivilege" lup ON ((a."usId"=lup."userTeamId") AND (lup."marketId"=1))
+	   	WHERE (lup."isPlayer"=TRUE);
+
 
 CREATE OR REPLACE VIEW public."SpotPositionByTeam" AS 
 SELECT 

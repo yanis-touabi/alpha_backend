@@ -750,7 +750,10 @@ CREATE OR REPLACE VIEW public."MmkPosition" AS  SELECT row_number() OVER () AS i
                    FROM ("MmkUserScore"
                      JOIN "UserTeamDetails" ON (("MmkUserScore"."userTeamId" = "UserTeamDetails".id)))) b ON (((a."usId" = b."usId") AND (a."currencyId" = b."currencyId") AND (a."tenorId" = b."tenorId"))))) m
      JOIN "Session" se ON (m."sessionId" = se.id)
-     LEFT JOIN "SpotCentralRate" s ON (((m."currencyId" = s."currencyId") AND (m."sessionId" = s."sessionId") AND (se."defaultCurrencyId" = s."baseCurrencyId"))));
+     LEFT JOIN "SpotCentralRate" s ON (((m."currencyId" = s."currencyId") AND (m."sessionId" = s."sessionId") AND (se."defaultCurrencyId" = s."baseCurrencyId"))))
+     JOIN "LastUserTeamPrivilege" lup ON ((m."userTeamId"=lup."userTeamId") AND (lup."marketId"=3))
+	   WHERE (lup."isPlayer"=TRUE);
+
 
 CREATE OR REPLACE VIEW public."MmkPositionByTeam" AS 
 SELECT 

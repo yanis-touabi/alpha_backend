@@ -889,7 +889,7 @@ view LastUserTeamPrivilege {
   userId       Int
   sessionId    Int
   teamName     String
-  isPlayer     Boolean
+  isPlayer     Boolean  @default(false)
   canDirect    Boolean
   canNegotiate Boolean
   canCorporate Boolean
