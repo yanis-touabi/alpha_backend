@@ -32,11 +32,16 @@ services:
     volumes:
       - .:/usr/src/app
       - /usr/src/app/node_modules
+    environment:
+      - NODE_ENV=development
+      - DATABASE_URL=postgresql://postgres:root@host.docker.internal:2345/alfa8
+    command: npm start
     ports:
       - '4000:4000'
     # command: npx prisma migrate dev --name dev-mig && npx prisma generate && npx prisma generate --schema=prisma_sqlite/schema.prisma
     depends_on:
       - db
+      - cache
 volumes:
   cache:
   postgres:
