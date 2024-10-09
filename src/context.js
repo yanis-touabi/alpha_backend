@@ -11,8 +11,8 @@ dayjs.extend(timezone)
 dayjs.tz.setDefault('Africa/Algiers')
 
 const options = {
-  host: process.env.REDIS_HOST,
-  port: process.env.REDIS_PORT,
+  host: '127.0.0.1',
+  port: '6379',
   retryStrategy: (times) => {
     // reconnect after
     return Math.min(times * 50, 2000)
@@ -135,33 +135,44 @@ const xprisma = prisma.$extends({
           })
         }
 
-        const subscriptions = []
+        // const subscriptions = []
 
-        if (bestFwdRateBid) {
-          // Publish a message to the "BEST_FWD_RATES_ADDED" channel
-          const value = await prisma.spotTeamBestMarketRate.findFirst({
+        // if (bestFwdRateBid) {
+        //   // Publish a message to the "BEST_FWD_RATES_ADDED" channel
+        //   const value = await prisma.spotTeamBestMarketRate.findFirst({
+        //     where: {
+        //       id: bestFwdRateBid.spotRateId,
+        //       type: true,
+        //     },
+        //   })
+        //   subscriptions.push(value)
+        // }
+
+        // if (bestFwdRateAsk) {
+        //   const value = await prisma.spotTeamBestMarketRate.findFirst({
+        //     where: {
+        //       id: bestFwdRateAsk.spotRateId,
+        //       type: false,
+        //     },
+        //   })
+        //   subscriptions.push(value)
+        // }
+
+        let values = []
+
+        if (bestFwdRateBid || bestFwdRateAsk) {
+          values = await prisma.spotTeamBestMarketRate.findMany({
             where: {
-              id: bestFwdRateBid.spotRateId,
-              type: true,
+              sessionId: userTeam.sessionId,
             },
           })
-          subscriptions.push(value)
+          // subscriptions.push(value)
         }
-
-        if (bestFwdRateAsk) {
-          const value = await prisma.spotTeamBestMarketRate.findFirst({
-            where: {
-              id: bestFwdRateAsk.spotRateId,
-              type: false,
-            },
-          })
-          subscriptions.push(value)
-        }
-        if (subscriptions.length > 0) {
-          pubsub.publish('SPOT_BEST_MARKET', { data: subscriptions })
+        if (values.length > 0) {
+          pubsub.publish('SPOT_BEST_MARKET', { data: values })
 
           pubsub.publish('ADMIN_BEST_MARKET', {
-            data: subscriptions.map((v) => ({ ...v, market: 1 })),
+            data: values.map((v) => ({ ...v, market: 1 })),
           })
 
           const fairValue = await prisma.fairValue.findMany({
@@ -301,37 +312,47 @@ const xprisma = prisma.$extends({
 
         /** BEST FORWARD RATE */
 
-        const subscriptions = []
+        // const subscriptions = []
 
-        if (bestFwdRateBid) {
-          let bestFwdRate = await prisma.fwdTeamBestMarketRate.findUnique({
+        // if (bestFwdRateBid) {
+        //   let bestFwdRate = await prisma.fwdTeamBestMarketRate.findUnique({
+        //     where: {
+        //       id_bestFwdId: {
+        //         id: bestFwdRateBid.fwdRateId,
+        //         bestFwdId: bestFwdRateBid.id,
+        //       },
+        //     },
+        //   })
+        //   if (bestFwdRate) subscriptions.push(bestFwdRate)
+        // }
+
+        // if (bestFwdRateAsk) {
+        //   let bestFwdRate = await prisma.fwdTeamBestMarketRate.findUnique({
+        //     where: {
+        //       id_bestFwdId: {
+        //         id: bestFwdRateAsk.fwdRateId,
+        //         bestFwdId: bestFwdRateAsk.id,
+        //       },
+        //     },
+        //   })
+        //   if (bestFwdRate) subscriptions.push(bestFwdRate)
+        // }
+
+        let values = []
+
+        if (bestFwdRateBid || bestFwdRateAsk) {
+          values = await prisma.fwdTeamBestMarketRate.findMany({
             where: {
-              id_bestFwdId: {
-                id: bestFwdRateBid.fwdRateId,
-                bestFwdId: bestFwdRateBid.id,
-              },
+              sessionId: userTeam.sessionId,
             },
           })
-          if (bestFwdRate) subscriptions.push(bestFwdRate)
         }
 
-        if (bestFwdRateAsk) {
-          let bestFwdRate = await prisma.fwdTeamBestMarketRate.findUnique({
-            where: {
-              id_bestFwdId: {
-                id: bestFwdRateAsk.fwdRateId,
-                bestFwdId: bestFwdRateAsk.id,
-              },
-            },
-          })
-          if (bestFwdRate) subscriptions.push(bestFwdRate)
-        }
-
-        if (subscriptions.length > 0) {
-          pubsub.publish('FWD_BEST_MARKET', { data: subscriptions })
+        if (values.length > 0) {
+          pubsub.publish('FWD_BEST_MARKET', { data: values })
 
           pubsub.publish('ADMIN_BEST_MARKET', {
-            data: subscriptions,
+            data: values,
             marketId: 2,
           })
         }
@@ -908,46 +929,56 @@ const xprisma = prisma.$extends({
             },
           })
         }
-        const subscriptions = []
-        if (bestFwdRateBid) {
-          // Publish a message to the "BEST_FWD_RATES_ADDED" channel
-          const value = await prisma.mmkTeamBestMarketRate.findFirst({
-            where: {
-              id: bestFwdRateBid.mmkRateId,
-              type: true,
-            },
-          })
-          subscriptions.push(value)
-        }
+        // const subscriptions = []
+        // if (bestFwdRateBid) {
+        //   // Publish a message to the "BEST_FWD_RATES_ADDED" channel
+        //   const value = await prisma.mmkTeamBestMarketRate.findFirst({
+        //     where: {
+        //       id: bestFwdRateBid.mmkRateId,
+        //       type: true,
+        //     },
+        //   })
+        //   subscriptions.push(value)
+        // }
 
-        if (bestFwdRateAsk) {
-          const value = await prisma.mmkTeamBestMarketRate.findFirst({
+        // if (bestFwdRateAsk) {
+        //   const value = await prisma.mmkTeamBestMarketRate.findFirst({
+        //     where: {
+        //       id: bestFwdRateAsk.mmkRateId,
+        //       type: false,
+        //     },
+        //   })
+        //   subscriptions.push(value)
+        // }
+
+        let values = []
+
+        if (bestFwdRateBid || bestFwdRateAsk) {
+          values = await prisma.mmkTeamBestMarketRate.findMany({
             where: {
-              id: bestFwdRateAsk.mmkRateId,
-              type: false,
+              sessionId: userTeam.sessionId,
             },
           })
-          subscriptions.push(value)
         }
-        if (subscriptions.length > 0) {
-          pubsub.publish('MMK_BEST_MARKET', { data: subscriptions })
+        if (values.length > 0) {
+          pubsub.publish('MMK_BEST_MARKET', { data: values })
 
           pubsub.publish('ADMIN_BEST_MARKET', {
-            data: subscriptions.map((v) => ({ ...v, market: 3 })),
+            data: values.map((v) => ({ ...v, market: 3 })),
           })
 
-          // update the position, cause the best market impact the dynamic position4
+          // update the position, cause the best market impact the dynamic position
           let mmkPositionByTeam = await prisma.mmkPositionByTeam.findMany({
             where: {
-              currencyId: subscriptions[0].currencyId,
-              tenorId: subscriptions[0].tenorId,
-              sessionId: subscriptions[0].sessionId,
+              currencyId: values[0].currencyId,
+              tenorId: values[0].tenorId,
+              sessionId: values[0].sessionId,
               OR: [
                 {
-                  teamId: subscriptions[0].teamId ? subscriptions[0].teamId : 0,
+                  teamId: values[0].teamId ? values[0].teamId : 0,
                 },
                 {
-                  teamId: subscriptions[1].teamId ? subscriptions[1].teamId : 0,
+                  teamId: values[1].teamId ? values[1].teamId : 0,
                 },
               ],
             },
