@@ -328,6 +328,9 @@ const Query = extendType({
       },
       resolve: async (_, args, context) => {
         const userId = getUserId(context)
+        if (!userId) {
+          return null
+        }
         const userTeam = await context.prisma.userTeam.findUnique({
           where: {
             id: userId,
