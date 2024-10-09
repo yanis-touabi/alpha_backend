@@ -27,7 +27,3 @@ EXPOSE 4000
 CMD ["nodemon", "src/server.js"]
 # CMD ["/bin/sh"]
 # ENTRYPOINT [ "/bin/sh" ]
-
-
-
-

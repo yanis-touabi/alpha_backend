@@ -11,7 +11,8 @@
     "prisma:migrate:deploy": "npx prisma migrate deploy",
     "seed": "node prisma/seed.js",
     "pre-start": "npm run prisma:migrate:deploy && npm run seed",
-    "start": "node src/server.js"
+    "start": "node src/server.js",
+    "restart": "npx prisma migrate reset --force"
   },
   "prettier": {
     "semi": false,

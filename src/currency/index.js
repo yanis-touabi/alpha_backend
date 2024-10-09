@@ -383,12 +383,16 @@ const Query = extendType({
      * @name getCurrency
      * @function
      */
-    t.nonNull.list.nonNull.field('getCurrency', {
+    t.list.field('getCurrency', {
       type: 'Currency',
       args: {
-        sessionId: nonNull(intArg()),
+        sessionId: intArg(),
       },
       resolve: async (_, args, context) => {
+        if (!args.sessionId) {
+          const currencies = await context.prisma.currency.findMany()
+          return currencies
+        }
         // get the session
         const session = await context.prisma.session.findFirst({
           where: {
