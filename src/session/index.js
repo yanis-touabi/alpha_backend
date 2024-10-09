@@ -117,6 +117,17 @@ const Mutation = extendType({
       },
       resolve: async (_, args, context) => {
         // Begin change
+        // get all sessions that already exist
+        const sessions = await context.prisma.session.findMany({
+          select: { name: true },
+        })
+
+        for (const session of sessions) {
+          if (session.name === args.data.name) {
+            throw new GraphQLError('Session name already exists')
+          }
+        }
+
         try {
           const checkSessionCreation = await customSessionValidation(context) // Check for validation errors
           if (checkSessionCreation instanceof GraphQLError) {
