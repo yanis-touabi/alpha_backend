@@ -1564,7 +1564,7 @@ type Query {
   fwdTeamRankBySession(sessionId: Int): [FwdRank]
   fwdTransactionBySession(sessionId: Int): [FwdBlotter]
   fwdUserRankBySession(sessionId: Int): [FwdRank]
-  getCurrency(sessionId: Int!): [Currency!]!
+  getCurrency(sessionId: Int): [Currency]
   getCurrencyBySession(id: Int): [Currency!]!
   getDefaultSessionCrossCurrency(baseCurrencyId: Int!, currencyId: Int!, sessionId: Int!): [SpotLastSessionRate!]!
   getDefaultSessionCurrencies(sessionId: Int!): [SpotLastSessionRate!]!
@@ -1653,6 +1653,7 @@ type Query {
   loadSpotUserScore: [SpotUserScore!]!
   loadTeamFwdPosition: [FwdPosition!]!
   loadTeamFwdPositionByTenor(sessionCurrencyId: Int!, tenorId: Int!): [FwdPosition!]!
+  loadTeamMembers(userTeamId: Int!): [UserTeamDetails!]!
   loadTeamMmkPosition: [MmkPosition!]!
   loadTeamMmkPositionByTenor(currencyId: Int!, tenorId: Int!): MmkPosition!
   loadTeamNegotiateFwd: [NegotiateForward]
@@ -2436,6 +2437,7 @@ type UserTeamDetails {
   id: Int!
   isLoggedIn: Boolean
   login: Boolean
+  marketId: Int
   mmkBlotter: [MmkBlotter!]!
   mmkRate: [MmkRate!]!
   name: String

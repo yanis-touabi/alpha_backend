@@ -12,7 +12,7 @@
     "seed": "node prisma/seed.js",
     "pre-start": "npm run prisma:migrate:deploy && npm run seed",
     "start": "node src/server.js",
-    "restart": "npx prisma migrate reset --force"
+    "restart": "npx prisma migrate reset --force && sleep 3 && npm run dev"
   },
   "prettier": {
     "semi": false,

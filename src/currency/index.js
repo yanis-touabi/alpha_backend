@@ -399,7 +399,7 @@ const Query = extendType({
             id: args.sessionId,
           },
         })
-        const currencies = await context.prisma.currency.findMany()
+        let currencies = await context.prisma.currency.findMany()
 
         // Find the index of the default currency in the currencies array
         const defaultCurrencyIndex = currencies.findIndex(
@@ -411,6 +411,8 @@ const Query = extendType({
           const defaultCurrency = currencies.splice(defaultCurrencyIndex, 1)[0]
           currencies.unshift(defaultCurrency)
         }
+
+        currencies.map((currency, index) => console.log(currency))
 
         return currencies
       },

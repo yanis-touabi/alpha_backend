@@ -21,7 +21,7 @@ const {
   stringifyMessage,
   MessageType,
 } = require('graphql-ws')
-const { writeToLogFile } = require('./utils/types')
+const { writeToLogFile, updateSessionAfterLogout } = require('./utils/types')
 const { getSocketSession } = require('./utils')
 const dayjs = require('dayjs')
 
@@ -143,7 +143,7 @@ useServer(
 )
 
 httpServer.listen(4000, async () => {
-  // setInterval(logout, 4000)
+  setInterval(logout, 4000)
 })
 
 const logout = async () => {
@@ -158,50 +158,72 @@ const logout = async () => {
       time: true,
     },
   })
-  const unseen = await prisma.socketToken.findMany({
-    select: {
-      userId: true,
-      time: true,
+
+  // get the userTeam details for everyone that has the socketToken expired
+  const userTeamDetails = await prisma.userTeamDetails.findMany({
+    where: {
+      id: {
+        in: values.map((v) => v.userId),
+      },
     },
   })
+
+  // const unseen = await prisma.socketToken.findMany({
+  //   select: {
+  //     userId: true,
+  //     time: true,
+  //   },
+  // })
   // console.log(values, dayjs().subtract(10, "s").format())
-  await prisma.userSession.updateMany({
+  await prisma.userTeam.updateMany({
     where: {
-      OR: [
-        {
-          id: {
-            in: values.map((v) => v.userId),
-          },
-        },
-        {
-          NOT: {
-            id: {
-              in: unseen.map((v) => v.userId),
-            },
-          },
-        },
-      ],
+      // OR: [
+      // {
+      id: {
+        in: values.map((v) => v.userId),
+      },
+      // },
+      // {
+      //   NOT: {
+      //     id: {
+      //       in: unseen.map((v) => v.userId),
+      //     },
+      //   },
+      // },
+      // ],
     },
     data: {
       isLoggedIn: false,
     },
   })
-  prisma.socketToken
-    .deleteMany({
-      where: {
-        time: {
-          lt: dayjs().subtract(10, 's').format(),
-        },
-      },
+
+  userTeamDetails.map((v) => {
+    updateSessionAfterLogout({
+      prisma: prisma,
+      pubsub: pubsub,
+      userTeamId: v.id,
+      // userId: v.userId,
+      sessionId: v.sessionId,
     })
-    .then((e) => {
-      // console.log(e)
-      // pubsub.publish("bestmarket");
-      // pubsub.publish("updatemarket");
-      // pubsub.publish("bestmarketsession");
-      // pubsub.publish("admintraders");
-    })
+  })
+
+  // prisma.socketToken
+  //   .deleteMany({
+  //     where: {
+  //       time: {
+  //         lt: dayjs().subtract(7, 's').format(),
+  //       },
+  //     },
+  //   })
+  //   .then((e) => {
+  //     pubsub.publish('BEST_MARKET')
+  //     pubsub.publish('UPDATE_MARKET')
+
+  //     // pubsub.publish('bestmarketsession')
+  //     // pubsub.publish('admintraders')
+  //   })
 }
+
 const IsSubscribed = async ({ userId }) => {
   const value = await prisma.socketToken.findUnique({
     where: {

@@ -257,6 +257,7 @@ const UserTeamDetails = objectType({
     t.boolean('role')
     t.int('teamId')
     t.string('name')
+    t.int('marketId')
     t.boolean('isLoggedIn')
     t.boolean('login')
     t.field('session', {

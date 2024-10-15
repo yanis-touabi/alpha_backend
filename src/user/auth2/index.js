@@ -17,6 +17,7 @@ const {
 } = require('../../auth/jwt')
 const { GraphQLError } = require('graphql')
 const { getSession } = require('../../utils')
+const { updateSessionAfterLogout } = require('../../utils/types')
 const { IBANMock } = require('graphql-scalars')
 const { cp } = require('fs')
 
@@ -409,30 +410,85 @@ const Mutation = extendType({
                     },
                   })
                   .then(async (e) => {
-                    let values0 =
-                      await context.prisma.spotTeamMarketRate.findMany({
+                    let values0 = []
+                    let values1 = []
+                    let values2 = []
+
+                    let isBest
+                    let isBestMmk
+                    let isBestFwd
+
+                    // get the userTeam privilge
+                    const userTeamPrivileges =
+                      await context.prisma.lastUserTeamPrivilege.findMany({
                         where: {
                           userTeamId: userTeam.id,
                         },
                       })
-                    let values1 =
-                      await context.prisma.fwdTeamMarketRate.findMany({
-                        where: {
-                          userTeamId: userTeam.id,
-                        },
-                      })
-                    let values2 =
-                      await context.prisma.mmkTeamMarketRate.findMany({
-                        where: {
-                          userTeamId: userTeam.id,
-                        },
-                      })
-                    let isBest =
-                      await context.prisma.spotTeamBestMarketRate.findMany({
-                        where: {
-                          userTeamId: userTeam.id,
-                        },
-                      })
+
+                    for (const userTeamPrivilege of userTeamPrivileges) {
+                      if (userTeamPrivilege.isPlayer) {
+                        switch (userTeamPrivilege.marketId) {
+                          case 1:
+                            values0 =
+                              await context.prisma.spotTeamMarketRate.findMany({
+                                where: {
+                                  userTeamId: userTeam.id,
+                                },
+                              })
+                            isBest =
+                              await context.prisma.spotTeamBestMarketRate.findFirst(
+                                {
+                                  where: {
+                                    userTeamId: userTeam.id,
+                                  },
+                                },
+                              )
+                            break
+
+                          case 2:
+                            values1 =
+                              await context.prisma.fwdTeamMarketRate.findMany({
+                                where: {
+                                  userTeamId: userTeam.id,
+                                },
+                              })
+                            isBestFwd =
+                              await context.prisma.fwdTeamBestMarketRate.findFirst(
+                                {
+                                  where: {
+                                    userTeamId: userTeam.id,
+                                  },
+                                },
+                              )
+                            break
+
+                          case 3:
+                            values2 =
+                              await context.prisma.mmkTeamMarketRate.findMany({
+                                where: {
+                                  userTeamId: userTeam.id,
+                                },
+                              })
+                            isBestMmk =
+                              await context.prisma.mmkTeamBestMarketRate.findFirst(
+                                {
+                                  where: {
+                                    userTeamId: userTeam.id,
+                                  },
+                                },
+                              )
+                            break
+
+                          default:
+                            console.warn(
+                              `Unexpected marketId: ${userTeamPrivilege.marketId}`,
+                            )
+                            break
+                        }
+                      }
+                    }
+
                     values0.map((v) => {
                       context.pubsub.publish('SPOT_MARKET', {
                         data: { ...v },
@@ -448,10 +504,44 @@ const Mutation = extendType({
                         data: { ...v },
                       })
                     })
-                    if (isBest.length > 0) {
-                      context.pubsub.publish('SPOT_BEST_MARKET', {
-                        data: isBest,
-                      })
+                    if (isBest) {
+                      const value_best =
+                        await context.prisma.spotTeamBestMarketRate.findMany({
+                          where: {
+                            sessionId: session.id,
+                          },
+                        })
+                      if (value_best.length > 0) {
+                        context.pubsub.publish('SPOT_BEST_MARKET', {
+                          data: value_best,
+                        })
+                      }
+                    }
+                    if (isBestMmk) {
+                      const value_best_mmk =
+                        await context.prisma.mmkTeamBestMarketRate.findMany({
+                          where: {
+                            sessionId: session.id,
+                          },
+                        })
+                      if (value_best_mmk.length > 0) {
+                        context.pubsub.publish('MMK_BEST_MARKET', {
+                          data: value_best_mmk,
+                        })
+                      }
+                    }
+                    if (isBestFwd) {
+                      const value_best_fwd =
+                        await context.prisma.fwdTeamBestMarketRate.findMany({
+                          where: {
+                            sessionId: session.id,
+                          },
+                        })
+                      if (value_best_fwd.length > 0) {
+                        context.pubsub.publish('FWD_BEST_MARKET', {
+                          data: value_best_fwd,
+                        })
+                      }
                     }
                   })
                   .catch((e) => {})
@@ -484,7 +574,11 @@ const Mutation = extendType({
       type: 'Token',
       resolve: async (_parent, args, context) => {
         const userId = getUserId(context)
+        const session = getSession(context)
+        const tokenId = context.req.headers['token-id']
+        console.log('token', tokenId)
 
+        // Update the userTeam to mark the user as logged out
         const userTeam = await context.prisma.userTeam.update({
           data: {
             isLoggedIn: false,
@@ -495,171 +589,21 @@ const Mutation = extendType({
           },
         })
 
-        const tokenId = context.req.headers['token-id']
+        // Call the helper function to handle user team privileges, market data, and publishing
+        await updateSessionAfterLogout({
+          prisma: context.prisma,
+          pubsub: context.pubsub,
+          userTeamId: userId,
+          // userId: userTeam.userId,
+          sessionId: session.id,
+        })
 
-        // delete the socketToken
-        // const delete_socketToken = await context.prisma.socketToken.delete({
-        //   where: {
-        //     userId: userId,
-        //   },
-        // })
-
-        // if (!delete_socketToken) {
-        //   throw new Error('Cannot delete socketToken')
-        // }
-
-        let values0 = []
-        let values1 = []
-        let values2 = []
-
-        let isBest
-        let isBestMmk
-        let isBestFwd
-
-        // get the userTeamPrivilege
-        const userTeamPrivileges =
-          await context.prisma.lastUserTeamPrivilege.findMany({
-            where: {
-              userTeamId: userTeam.id,
-            },
-          })
-
-        // Loop over userTeamPrivileges and use a switch case
-        for (const userTeamPrivilege of userTeamPrivileges) {
-          switch (userTeamPrivilege.marketId) {
-            case 1:
-              values0 = await context.prisma.spotTeamMarketRate.findMany({
-                where: {
-                  userTeamId: userId,
-                },
-              })
-              // Check if the user that is going to log out is in the best market in spot
-              isBest = await context.prisma.spotTeamBestMarketRate.findFirst({
-                where: {
-                  userTeamId: userId,
-                },
-              })
-              break
-
-            case 2:
-              values1 = await context.prisma.fwdTeamMarketRate.findMany({
-                where: {
-                  userTeamId: userId,
-                },
-              })
-              // Check if the user that is going to log out is in the best market in fwd
-              isBestFwd = await context.prisma.fwdTeamBestMarketRate.findFirst({
-                where: {
-                  userTeamId: userId,
-                },
-              })
-              break
-
-            case 3:
-              values2 = await context.prisma.mmkTeamMarketRate.findMany({
-                where: {
-                  userTeamId: userId,
-                },
-              })
-              // Check if the user that is going to log out is in the best market in mmk
-              isBestMmk = await context.prisma.mmkTeamBestMarketRate.findFirst({
-                where: {
-                  userTeamId: userId,
-                },
-              })
-              break
-
-            default:
-              // Handle unexpected marketId values if needed
-              console.warn(`Unexpected marketId: ${userTeamPrivilege.marketId}`)
-              break
-          }
-        }
-
-        // delete the socket token
-        context.prisma.socketToken
-          .delete({
-            where: {
-              userId: userId,
-            },
-          })
-          .then((e) => {
-            if (values0) {
-              values0.map((v) => {
-                context.pubsub.publish('SPOT_MARKET', {
-                  data: { ...v, type: true },
-                })
-              })
-            }
-            if (values1) {
-              values1.map((v) => {
-                context.pubsub.publish('FWD_MARKET', {
-                  data: { ...v, type: true },
-                })
-              })
-            }
-            if (values2) {
-              values2.map((v) => {
-                context.pubsub.publish('MMK_MARKET', {
-                  data: { ...v, type: true },
-                })
-              })
-            }
-          })
-          .catch((e) => {})
-
-        // delete the token
-
+        // Delete the user's token
         const value = await context.prisma.token.delete({
           where: {
             id: tokenId,
           },
         })
-
-        // find the current session
-        const session = getSession(context)
-
-        if (isBest) {
-          // get the best market rate from the connected traders in the session
-          const value_best =
-            await context.prisma.spotTeamBestMarketRate.findMany({
-              where: {
-                sessionId: session.id,
-              },
-            })
-
-          if (value_best.length > 0) {
-            context.pubsub.publish('SPOT_BEST_MARKET', { data: value_best })
-          }
-        }
-
-        if (isBestMmk) {
-          // get the best market rate from the connected traders in the session
-          const value_best_mmk =
-            await context.prisma.mmkTeamBestMarketRate.findMany({
-              where: {
-                sessionId: session.id,
-              },
-            })
-
-          if (value_best_mmk.length > 0) {
-            context.pubsub.publish('MMK_BEST_MARKET', { data: value_best_mmk })
-          }
-        }
-
-        if (isBestFwd) {
-          // get the best market rate from the connected traders in the session
-          const value_best_fwd =
-            await context.prisma.fwdTeamBestMarketRate.findMany({
-              where: {
-                sessionId: session.id,
-              },
-            })
-
-          if (value_best_fwd.length > 0) {
-            context.pubsub.publish('FWD_BEST_MARKET', { data: value_best_fwd })
-          }
-        }
 
         return value
       },

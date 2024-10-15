@@ -489,6 +489,7 @@ const Query = extendType({
         return users ? users : []
       },
     })
+
     /**
      * @description Get the user teams in the session.
      * @param {int} sessionId - The ID of the session.
@@ -546,6 +547,7 @@ const Query = extendType({
         })
       },
     })
+
     /**
      * @description Get all the teams in the session.
      * @param {int} sessionId - The ID of the session.
@@ -596,6 +598,52 @@ const Query = extendType({
         })
 
         return teams
+      },
+    })
+
+    t.nonNull.list.nonNull.field('loadTeamMembers', {
+      type: 'UserTeamDetails',
+      args: {
+        userTeamId: nonNull(intArg()),
+      },
+      resolve: async (_, args, context) => {
+        const userTeamDetails = await context.prisma.userTeamDetails.findUnique(
+          {
+            where: {
+              id: args.userTeamId,
+            },
+          },
+        )
+        if (!userTeamDetails) {
+          return new GraphQLError("you don't have team")
+        }
+
+        const teamMembers = await context.prisma.userTeamDetails.findMany({
+          where: {
+            sessionId: userTeamDetails.sessionId,
+            teamId: userTeamDetails.teamId,
+          },
+        })
+
+        const team = await Promise.all(
+          teamMembers.map(async (userTeam) => {
+            const market = await context.prisma.lastUserTeamPrivilege.findFirst(
+              {
+                where: {
+                  userTeamId: userTeam.id,
+                  isPlayer: true,
+                },
+                select: {
+                  marketId: true,
+                },
+              },
+            )
+
+            return { ...userTeam, marketId: market?.marketId }
+          }),
+        )
+
+        return team
       },
     })
   },

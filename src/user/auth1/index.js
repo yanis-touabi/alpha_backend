@@ -136,8 +136,6 @@ const Query = extendType({
             if (fwdPosition) {
               staticPnl = staticPnl + fwdPosition.staticPnl
             }
-
-            staticPnl = staticPnl + 1
           }),
         )
 
@@ -494,6 +492,8 @@ const Mutation = extendType({
         password: nonNull(stringArg()),
       },
       resolve: async (_parent, { email, password }, context) => {
+        console.log('rani hna')
+
         // get the user from the email
         const user = await context.prisma.user.findFirst({
           where: {
@@ -517,6 +517,22 @@ const Mutation = extendType({
           return new GraphQLError('Invalid password')
         }
 
+        // check if the user has a socket token
+        const userTeamDetails = await context.prisma.userTeamDetails.findFirst({
+          where: {
+            userId: user.id,
+            login: true,
+            isLoggedIn: true,
+          },
+        })
+
+        console.log('userTeamDetails', userTeamDetails)
+
+        if (userTeamDetails) {
+          return new GraphQLError('user already logged in')
+        }
+
+        console.log('userId', user.id)
         // check if the user is already logged in
         const token = await context.prisma.token.findFirst({
           where: {
@@ -528,15 +544,23 @@ const Mutation = extendType({
           return new GraphQLError('user already logged in')
         }
 
-        const tokenId = await context.req.headers['token-id']
+        // if (token) {
+        //   await context.prisma.token.delete({
+        //     where: {
+        //       id: token.id,
+        //     },
+        //   })
+        // }
 
-        if (tokenId) {
-          await context.prisma.token.delete({
-            where: {
-              id: tokenId,
-            },
-          })
-        }
+        // const tokenId = await context.req.headers['token-id']
+
+        // if (tokenId) {
+        //   await context.prisma.token.delete({
+        //     where: {
+        //       id: tokenId,
+        //     },
+        //   })
+        // }
 
         // send the user info to save them in the token
         const value = await handeleAccountSignIn(user, context.prisma)

@@ -1046,6 +1046,143 @@ const checkUserTeamPrivilegeCorporate = async ({
   return userPrivilege.canCorporate ? true : false
 }
 
+const updateSessionAfterLogout = async ({
+  prisma,
+  pubsub,
+  userTeamId,
+  // userId,
+  sessionId,
+}) => {
+  let values0 = []
+  let values1 = []
+  let values2 = []
+
+  let isBest
+  let isBestMmk
+  let isBestFwd
+
+  // Fetch userTeamPrivileges
+  const userTeamPrivileges = await prisma.lastUserTeamPrivilege.findMany({
+    where: {
+      userTeamId: userTeamId,
+    },
+  })
+
+  // Loop over userTeamPrivileges
+  for (const userTeamPrivilege of userTeamPrivileges) {
+    if (userTeamPrivilege.isPlayer) {
+      switch (userTeamPrivilege.marketId) {
+        case 1:
+          values0 = await prisma.spotTeamMarketRate.findMany({
+            where: {
+              userTeamId: userTeamId,
+            },
+          })
+          isBest = await prisma.spotTeamBestMarketRate.findFirst({
+            where: {
+              userTeamId: userTeamId,
+            },
+          })
+
+          break
+
+        case 2:
+          values1 = await prisma.fwdTeamMarketRate.findMany({
+            where: {
+              userTeamId: userTeamId,
+            },
+          })
+          isBestFwd = await prisma.fwdTeamBestMarketRate.findFirst({
+            where: {
+              userTeamId: userTeamId,
+            },
+          })
+          break
+
+        case 3:
+          values2 = await prisma.mmkTeamMarketRate.findMany({
+            where: {
+              userTeamId: userTeamId,
+            },
+          })
+          isBestMmk = await prisma.mmkTeamBestMarketRate.findFirst({
+            where: {
+              userTeamId: userTeamId,
+            },
+          })
+          break
+
+        default:
+          console.warn(`Unexpected marketId: ${userTeamPrivilege.marketId}`)
+          break
+      }
+    }
+  }
+
+  // Delete the socket token
+  await prisma.socketToken
+    .delete({
+      where: {
+        userId: userTeamId,
+      },
+    })
+    .then(() => {
+      // Publish market data
+      if (values0.length > 0) {
+        values0.forEach((v) => {
+          pubsub.publish('SPOT_MARKET', { data: { ...v, type: true } })
+        })
+      }
+      if (values1.length > 0) {
+        values1.forEach((v) => {
+          pubsub.publish('FWD_MARKET', { data: { ...v, type: true } })
+        })
+      }
+      if (values2.length > 0) {
+        values2.forEach((v) => {
+          pubsub.publish('MMK_MARKET', { data: { ...v, type: true } })
+        })
+      }
+    })
+    .catch((e) => {
+      throw new Error('Failed to delete socket token')
+    })
+
+  // Handle best market rates
+  if (isBest) {
+    const value_best = await prisma.spotTeamBestMarketRate.findMany({
+      where: {
+        sessionId: sessionId,
+      },
+    })
+    if (value_best.length > 0) {
+      pubsub.publish('SPOT_BEST_MARKET', { data: value_best })
+    }
+  }
+
+  if (isBestMmk) {
+    const value_best_mmk = await prisma.mmkTeamBestMarketRate.findMany({
+      where: {
+        sessionId: sessionId,
+      },
+    })
+    if (value_best_mmk.length > 0) {
+      pubsub.publish('MMK_BEST_MARKET', { data: value_best_mmk })
+    }
+  }
+
+  if (isBestFwd) {
+    const value_best_fwd = await prisma.fwdTeamBestMarketRate.findMany({
+      where: {
+        sessionId: sessionId,
+      },
+    })
+    if (value_best_fwd.length > 0) {
+      pubsub.publish('FWD_BEST_MARKET', { data: value_best_fwd })
+    }
+  }
+}
+
 module.exports = {
   DateTime,
   combineAndUpdateLists,
@@ -1070,4 +1207,6 @@ module.exports = {
   checkUserTeamPrivilegeDirect,
   checkUserTeamPrivilegeNegotiate,
   checkUserTeamPrivilegeCorporate,
+  // logout
+  updateSessionAfterLogout,
 }
