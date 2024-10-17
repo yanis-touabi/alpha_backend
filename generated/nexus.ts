@@ -536,6 +536,7 @@ export interface NexusGenObjects {
     isSpot?: boolean | null; // Boolean
     loan?: number | null; // Float
     market?: string | null; // String
+    pnlStatic?: Array<number | null> | null; // [Float]
     recipientId?: number | null; // Int
     recipientTeamId?: number | null; // Int
     recipientTeamName?: string | null; // String
@@ -2175,6 +2176,7 @@ export interface NexusGenFieldTypes {
     isSpot: boolean | null; // Boolean
     loan: number | null; // Float
     market: string | null; // String
+    pnlStatic: Array<number | null> | null; // [Float]
     recipientId: number | null; // Int
     recipientTeamId: number | null; // Int
     recipientTeamName: string | null; // String
@@ -2993,6 +2995,7 @@ export interface NexusGenFieldTypes {
     createSpotCorporate: NexusGenRootTypes['SpotBestDealers'] | null; // SpotBestDealers
     createTeam: Array<NexusGenRootTypes['UserTeam'] | null>; // [UserTeam]!
     createUserSession: NexusGenRootTypes['UserTeamDetails']; // UserTeamDetails!
+    expiredTokenLogOut: NexusGenRootTypes['Token'] | null; // Token
     heartbreak: boolean | null; // Boolean
     isClosedSession: NexusGenRootTypes['SessionConfig']; // SessionConfig!
     loadSessionById: NexusGenRootTypes['Session'] | null; // Session
@@ -3709,6 +3712,7 @@ export interface NexusGenFieldTypes {
     subscribeFwdCorporate: NexusGenRootTypes['FwdBestDealers'] | null; // FwdBestDealers
     subscribeFwdNegotiate: NexusGenRootTypes['NegotiateForward'] | null; // NegotiateForward
     subscribeFwdPosition: Array<NexusGenRootTypes['FwdPosition'] | null> | null; // [FwdPosition]
+    subscribeFwdPrice: NexusGenRootTypes['FwdRate'] | null; // FwdRate
     subscribeFwdRate: NexusGenRootTypes['FwdMarketRate'] | null; // FwdMarketRate
     subscribeLimitConfig: NexusGenRootTypes['Session'] | null; // Session
     subscribeManyMmkBlotter: Array<NexusGenRootTypes['MmkBlotter'] | null>; // [MmkBlotter]!
@@ -4291,6 +4295,7 @@ export interface NexusGenFieldTypeNames {
     isSpot: 'Boolean'
     loan: 'Float'
     market: 'String'
+    pnlStatic: 'Float'
     recipientId: 'Int'
     recipientTeamId: 'Int'
     recipientTeamName: 'String'
@@ -5109,6 +5114,7 @@ export interface NexusGenFieldTypeNames {
     createSpotCorporate: 'SpotBestDealers'
     createTeam: 'UserTeam'
     createUserSession: 'UserTeamDetails'
+    expiredTokenLogOut: 'Token'
     heartbreak: 'Boolean'
     isClosedSession: 'SessionConfig'
     loadSessionById: 'Session'
@@ -5825,6 +5831,7 @@ export interface NexusGenFieldTypeNames {
     subscribeFwdCorporate: 'FwdBestDealers'
     subscribeFwdNegotiate: 'NegotiateForward'
     subscribeFwdPosition: 'FwdPosition'
+    subscribeFwdPrice: 'FwdRate'
     subscribeFwdRate: 'FwdMarketRate'
     subscribeLimitConfig: 'Session'
     subscribeManyMmkBlotter: 'MmkBlotter'
@@ -6650,6 +6657,9 @@ export interface NexusGenArgTypes {
     }
     subscribeFairValue: { // args
       sessionCurrencyId: number; // Int!
+    }
+    subscribeFwdBestMarketRate: { // args
+      sessionCurrencyId?: number | null; // Int
     }
     subscribeFwdRate: { // args
       sessionCurrencyId: number; // Int!

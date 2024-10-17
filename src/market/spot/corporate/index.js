@@ -272,7 +272,6 @@ const Query = extendType({
           },
         })
         return phoneCalls
-        // console.log(value)
       },
     })
 

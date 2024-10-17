@@ -312,7 +312,7 @@ const Query = extendType({
       type: 'UserTeamDetails',
       resolve: async (_, args, context) => {
         const user = getUser(context)
-        const value = await context.prisma.userTeam.findMany({
+        const value = await context.prisma.userTeamDetails.findMany({
           where: {
             userId: user.id,
           },

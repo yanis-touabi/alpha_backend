@@ -2,6 +2,8 @@ const { extendType, intArg, floatArg, nonNull } = require('nexus')
 const { getUserTeamId, getSession } = require('../../utils/index.js')
 const { GraphQLError } = require('graphql')
 const { getUserId } = require('../../auth/jwt.js')
+const { checkUserTeamPrivilegeDirect } = require('../../utils/types.js')
+const { FWD_MARKET_ID } = require('../../constant/index.js')
 
 /**
  * @namespace FwdRateQuery
@@ -647,6 +649,20 @@ const FwdRateMutation = extendType({
         const userTeamId = getUserTeamId(context)
         const session = getSession(context)
 
+        // check if the user is authorized to change the price
+        const isAuthorize = await checkUserTeamPrivilegeDirect(
+          context.prisma,
+          session.id,
+          userTeamId,
+          FWD_MARKET_ID,
+        )
+
+        if (!isAuthorize) {
+          return new GraphQLError(
+            `You do not have access to change the fwd quotation`,
+          )
+        }
+
         const data = {
           buy: args.buy,
           sell: args.sell,
@@ -669,6 +685,10 @@ const FwdRateMutation = extendType({
           })
 
         context.pubsub.publish('FWD_MARKET', {
+          data: fwdRateInserted,
+        })
+
+        context.pubsub.publish('FWD_PRICE', {
           data: fwdRateInserted,
         })
 

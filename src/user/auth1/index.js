@@ -492,8 +492,6 @@ const Mutation = extendType({
         password: nonNull(stringArg()),
       },
       resolve: async (_parent, { email, password }, context) => {
-        console.log('rani hna')
-
         // get the user from the email
         const user = await context.prisma.user.findFirst({
           where: {
@@ -521,18 +519,18 @@ const Mutation = extendType({
         const userTeamDetails = await context.prisma.userTeamDetails.findFirst({
           where: {
             userId: user.id,
-            login: true,
-            isLoggedIn: true,
+            OR: [{ login: true }, { isLoggedIn: true }],
           },
         })
 
-        console.log('userTeamDetails', userTeamDetails)
-
-        if (userTeamDetails) {
-          return new GraphQLError('user already logged in')
+        if (!userTeamDetails) {
+          return await handeleAccountSignIn(user, context.prisma)
         }
 
-        console.log('userId', user.id)
+        const socketToken = await context.prisma.socketToken.findFirst({
+          where: { userId: userTeamDetails.id },
+        })
+
         // check if the user is already logged in
         const token = await context.prisma.token.findFirst({
           where: {
@@ -540,17 +538,25 @@ const Mutation = extendType({
           },
         })
 
-        if (token) {
+        if (socketToken && token) {
+          // the userTeam is already playing and are in the session
           return new GraphQLError('user already logged in')
         }
 
-        // if (token) {
-        //   await context.prisma.token.delete({
-        //     where: {
-        //       id: token.id,
-        //     },
-        //   })
-        // }
+        if (!socketToken && token) {
+          // update the userTeam and set the login and logout to false
+          await context.prisma.userTeam.update({
+            data: { login: false, isLoggedIn: false },
+            where: { id: userTeamDetails.id },
+          })
+
+          // delete the token so that the user can login again
+          await context.prisma.token.delete({
+            where: {
+              id: token.id,
+            },
+          })
+        }
 
         // const tokenId = await context.req.headers['token-id']
 

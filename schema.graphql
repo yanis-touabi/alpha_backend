@@ -500,6 +500,7 @@ type FwdHedged {
   isSpot: Boolean
   loan: Float
   market: String
+  pnlStatic: [Float]
   recipientId: Int
   recipientTeamId: Int
   recipientTeamName: String
@@ -1411,6 +1412,7 @@ type Mutation {
   createSpotCorporate(amount: Int!, sessionCurrencyId: Int!, sessionId: Int!, type: Boolean!): SpotBestDealers
   createTeam(data: [UserTeamInput], name: String!, sessionId: Int!): [UserTeam]!
   createUserSession(code: String!, id: Int!, session: String!): UserTeamDetails!
+  expiredTokenLogOut: Token
   heartbreak: Boolean
   isClosedSession(id: Int!): SessionConfig!
   loadSessionById: Session
@@ -2248,11 +2250,12 @@ type Subscription {
   subscribeCrossSessionRate: SessionRate
   subscribeEditSpread: Spread!
   subscribeFairValue(sessionCurrencyId: Int!): [FairValue]!
-  subscribeFwdBestMarketRate: [FwdBestMarketRate]!
+  subscribeFwdBestMarketRate(sessionCurrencyId: Int): [FwdBestMarketRate]!
   subscribeFwdBlotter: FwdBlotter
   subscribeFwdCorporate: FwdBestDealers
   subscribeFwdNegotiate: NegotiateForward
   subscribeFwdPosition: [FwdPosition]
+  subscribeFwdPrice: FwdRate
   subscribeFwdRate(sessionCurrencyId: Int!, tenorId: Int!): FwdMarketRate
   subscribeLimitConfig(sessionId: Int!): Session
   subscribeManyMmkBlotter: [MmkBlotter]!

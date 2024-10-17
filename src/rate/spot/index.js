@@ -57,7 +57,9 @@ const Mutation = extendType({
         )
 
         if (!isAuthorize) {
-          return new GraphQLError(`You do not have access to do this action`)
+          return new GraphQLError(
+            `You do not have access to change the spot quotation`,
+          )
         }
 
         let value = await context.prisma.spotRate.create({
@@ -88,10 +90,6 @@ const Mutation = extendType({
         context.pubsub.publish('ADMIN_MARKET_RATE', {
           data: { ...value, market: 1 },
         })
-
-        // context.pubsub.publish('bestmarket')
-        // context.pubsub.publish('admintraders')
-        // context.pubsub.publish('bestmarketsession')
 
         return value
       },

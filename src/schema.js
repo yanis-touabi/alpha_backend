@@ -17,7 +17,7 @@ const Rate = require('./rate')
 const Transaction = require('./transactions')
 const Market = require('./market')
 const Subscription = require('./subscription')
-const { permissions } = require('./auth')
+const { permissions } = require('./auth/index')
 const Chat = require('./chat')
 const Team = require('./team')
 

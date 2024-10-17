@@ -1757,6 +1757,7 @@ const FwdHedged = objectType({
     t.int('hedgedId')
     t.field('time', { type: 'DateTime' })
     t.int('sessionId')
+    t.list.float('pnlStatic')
   },
 })
 

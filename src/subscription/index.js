@@ -465,14 +465,20 @@ const Subscription = subscriptionType({
         const session = getSocketSession(ctx)
         return pipe(
           ctx.pubsub.asyncIterator('MMK_BEST_MARKET'),
-          map((payload) => payload.data),
-          filter((payload) => {
-            return payload[0].sessionId == session.id
+          map((payload) => {
+            // Access payload.data and filter based on session and sessionCurrencyId
+            const filteredValues = payload.data.filter(
+              (item) =>
+                item.sessionId === session.id &&
+                item.currencyId === args.currencyId,
+            )
+            return filteredValues // Return the filtered list
           }),
+          filter((filteredValues) => filteredValues.length > 0),
         )
       },
-      resolve: (payload) => {
-        return payload
+      resolve: (filteredValues) => {
+        return filteredValues
       },
     })
 
@@ -753,6 +759,41 @@ const Subscription = subscriptionType({
     })
 
     /**
+     * Subscribe to the fwd price for a specific session and currency.
+     * @param {int} sessionCurrencyId - The ID of the session currency.
+     * @returns {Promise<SpotMarketRate>} The subscribed spot price.
+     * @memberOf Subscription
+     * @name subscribeFwdPrice
+     * @function
+     */
+    t.field('subscribeFwdPrice', {
+      type: 'FwdRate',
+      subscribe: async (payload, args, ctx) => {
+        const session = getSocketSession(ctx)
+        const userId = getSocketUserId(ctx)
+        // get the userTeam objrect from the userTd
+        const userTeam = await ctx.prisma.userTeam.findFirst({
+          where: {
+            id: userId,
+          },
+        })
+        return pipe(
+          ctx.pubsub.asyncIterator('FWD_PRICE'),
+          map((payload) => payload.data),
+          filter((payload) => {
+            return (
+              payload.sessionId == session.id &&
+              payload.teamId == userTeam.teamId
+            )
+          }),
+        )
+      },
+      resolve: (payload) => {
+        return payload
+      },
+    })
+
+    /**
      * Subscribe to the forward best market rate for a specific session.
      * @returns {Promise<FwdBestMarketRate[]>} The subscribed forward best market rate.
      * @throws {GraphQLError} Throws an error if the user session is invalid.
@@ -762,18 +803,28 @@ const Subscription = subscriptionType({
      */
     t.nonNull.list.field('subscribeFwdBestMarketRate', {
       type: 'FwdBestMarketRate',
+      args: {
+        sessionCurrencyId: intArg(), // Add the sessionCurrencyId argument
+      },
       subscribe: (payload, args, ctx) => {
         const session = getSocketSession(ctx)
         return pipe(
           ctx.pubsub.asyncIterator('FWD_BEST_MARKET'),
-          map((payload) => payload.data),
-          filter((payload) => {
-            return payload[0].sessionId == session.id
+          map((payload) => {
+            // Access payload.data and filter based on session and sessionCurrencyId
+            const filteredValues = payload.data.filter(
+              (item) =>
+                item.sessionId === session.id &&
+                item.sessionCurrencyId === args.sessionCurrencyId,
+            )
+            return filteredValues // Return the filtered list
           }),
+          filter((filteredValues) => filteredValues.length > 0), // Only pass through non-empty lists
         )
       },
-      resolve: (payload) => {
-        return payload
+      resolve: (filteredValues) => {
+        // Return the filtered values here
+        return filteredValues // Send the filtered list to the client
       },
     })
 

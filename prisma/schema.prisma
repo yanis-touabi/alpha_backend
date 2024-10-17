@@ -2051,6 +2051,7 @@ view FwdHedged {
   loan              Float?
   spot              Float?
   hedgedId          Int?
+  pnlStatic         Float[]         
 }
 
 /// ******************************* SWAP VIEWS *******************************///

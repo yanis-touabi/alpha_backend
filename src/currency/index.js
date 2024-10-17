@@ -691,7 +691,6 @@ const Query = extendType({
         id: intArg(),
       },
       resolve: async (_, args, context) => {
-        // console.log("ok")
         const data = await context.prisma.fxSessionCurrency.findMany({
           where: {
             sessionId: args.id,

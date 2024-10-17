@@ -1404,7 +1404,8 @@ CREATE OR REPLACE VIEW public."FwdHedged" AS  SELECT t.id,
             END
             ELSE (0)::double precision
         END AS spot,
-    hd.id AS "hedgedId"
+    hd.id AS "hedgedId",
+    df."pnlStatic" AS "pnlStatic"
    FROM ((((((((("DirectForward" df
      JOIN "FwdTransaction" t ON ((df."transactionId" = t.id)))
      JOIN "FwdRateView" fr ON ((df."fwdRateId" = fr.id)))
@@ -1469,7 +1470,8 @@ UNION
             END
             ELSE NULL::double precision
         END AS spot,
-    hd.id AS "hedgedId"
+    hd.id AS "hedgedId",
+    nf."pnlStatic" AS "pnlStatic"
    FROM (((((((("FwdTransaction" t
      JOIN "NegotiateForward" nf ON ((t.id = nf."transactionId")))
      JOIN "Tenor" tn ON ((nf."tenorId" = tn.id)))
@@ -1558,9 +1560,11 @@ UNION
             END
             ELSE NULL::double precision
         END AS spot,
-    hd.id AS "hedgedId"
-   FROM (((((("FwdTransaction" t
+    hd.id AS "hedgedId",
+    fc."pnlStatic" AS "pnlStatic"
+   FROM ((((((("FwdTransaction" t
      JOIN "FwdBestDealers" fcb ON ((t.id = fcb."transactionId")))
+     JOIN "ForwardCorporate" fc ON ((t.id = fc."transactionId")))
      JOIN "Tenor" tn ON ((fcb."tenorId" = tn.id)))
      JOIN "Currency" c ON ((fcb."currencyId" = c.id)))
      JOIN "UserTeamDetails" us ON ((fcb."dealerId" = us.id)))

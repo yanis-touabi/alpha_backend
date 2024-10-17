@@ -223,7 +223,6 @@ const Query = extendType({
       resolve: (parent, args, context) => {
         const userId = getUserId(context)
 
-        // console.log(userId, "ok")
         IsSubscribed(
           {
             userId: userId,
@@ -308,7 +307,6 @@ const Query = extendType({
             session: true,
           },
         })
-        // console.log(session)
         if (
           dayjs().diff(dayjs(session.session.starting).startOf('d'), 'd') >
           session.session.interval
@@ -504,6 +502,7 @@ const Mutation = extendType({
                         data: { ...v },
                       })
                     })
+
                     if (isBest) {
                       const value_best =
                         await context.prisma.spotTeamBestMarketRate.findMany({
@@ -576,7 +575,6 @@ const Mutation = extendType({
         const userId = getUserId(context)
         const session = getSession(context)
         const tokenId = context.req.headers['token-id']
-        console.log('token', tokenId)
 
         // Update the userTeam to mark the user as logged out
         const userTeam = await context.prisma.userTeam.update({
@@ -1044,6 +1042,99 @@ const Mutation = extendType({
         } catch (error) {
           return new GraphQLError('Somthing wrong please login')
         }
+      },
+    })
+
+    t.field('expiredTokenLogOut', {
+      type: 'Token',
+      resolve: async (_parent, args, context) => {
+        const tokenId = context.req.headers['token-id']
+
+        if (!tokenId) {
+          return new GraphQLError(
+            'Token Not Found, unable to deconnect the user',
+          )
+        }
+
+        const value = await context.prisma.token.findFirst({
+          where: {
+            id: tokenId,
+          },
+        })
+
+        if (!value) {
+          return new GraphQLError(
+            'Token Not Found, unable to deconnect the user',
+          )
+        }
+
+        // find the session where the user is logged in
+        const userTeamDetails = await context.prisma.userTeam.findFirst({
+          where: {
+            userId: token.userId,
+            login: true,
+          },
+        })
+
+        // if not userTeamDetails that means that the user is not logged in inside the session
+        // no need to delete the socket market and update the session
+        // delete the user from the user account page
+        if (!userTeamDetails) {
+          return await context.prisma.token.delete({
+            where: {
+              id: tokenId,
+            },
+          })
+        }
+
+        // that means the user is out of the session without logout
+        if (!userTeamDetails.isLoggedIn) {
+          // Update the userTeam to mark the user as logged out
+          const userTeam = await context.prisma.userTeam.update({
+            data: {
+              login: false,
+            },
+            where: {
+              id: userTeamDetails.id,
+            },
+          })
+
+          return await context.prisma.token.delete({
+            where: {
+              id: tokenId,
+            },
+          })
+        }
+
+        if (userTeamDetails.isLoggedIn) {
+          // if the user is logged in inside the session then delete the socket market and update the session and update the userTeam status
+          // Update the userTeam to mark the user as logged out
+          const userTeam = await context.prisma.userTeam.update({
+            data: {
+              isLoggedIn: false,
+              login: false,
+            },
+            where: {
+              id: userTeamDetails.id,
+            },
+          })
+
+          // Call the helper function to handle user team privileges, market data, and publishing
+          await updateSessionAfterLogout({
+            prisma: context.prisma,
+            pubsub: context.pubsub,
+            userTeamId: userId,
+            sessionId: userTeamDetails.sessionId,
+          })
+
+          return await context.prisma.token.delete({
+            where: {
+              id: tokenId,
+            },
+          })
+        }
+
+        return new GraphQLError('Somthing wrong please login')
       },
     })
   },

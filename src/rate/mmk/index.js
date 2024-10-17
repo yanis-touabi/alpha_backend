@@ -2,6 +2,8 @@ const { extendType, intArg, floatArg, nonNull, list, arg } = require('nexus')
 const { getSession } = require('../../utils/index.js')
 const { GraphQLError } = require('graphql')
 const { getUserId } = require('../../auth/jwt.js')
+const { checkUserTeamPrivilegeDirect } = require('../../utils/types.js')
+const { MMK_MARKET_ID } = require('../../constant/index.js')
 
 /**
  * @namespace mmkRateQuery
@@ -646,6 +648,20 @@ const MmkRateMutation = extendType({
         // get the userTeamId from userData in the context
         const userTeamId = getUserId(context)
         const session = getSession(context)
+
+        // check if the user is authorized to change the price
+        const isAuthorize = await checkUserTeamPrivilegeDirect(
+          context.prisma,
+          session.id,
+          userTeamId,
+          MMK_MARKET_ID,
+        )
+
+        if (!isAuthorize) {
+          return new GraphQLError(
+            `You do not have access to change the mmk quotation`,
+          )
+        }
 
         // create the new mmkUserPosition
         let value = await context.prisma.mmkRate.create({
