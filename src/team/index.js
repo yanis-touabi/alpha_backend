@@ -591,7 +591,7 @@ const Query = extendType({
         })
 
         // get the users that are in the default team inside the session
-        const users = await context.prisma.userTeam.findMany({
+        let users = await context.prisma.userTeam.findMany({
           where: {
             teamId: team?.id,
           },

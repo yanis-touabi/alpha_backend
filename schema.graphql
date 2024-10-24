@@ -81,6 +81,7 @@ type AuthPayload {
   refreshToken: String
   tokenId: String
   user: UserTeamDetails
+  userTeamPrivilege: [UserTeamPrivilege]
 }
 
 type AuthPayloadV2 {

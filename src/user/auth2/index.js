@@ -1215,6 +1215,7 @@ async function handeleSignIn(user, tokenId, prisma) {
       tokenId: token.id,
       accessTokenExpires: getAccessExpiry(),
       user,
+      userTeamPrivilege: user.userTeamPrivilege,
       market: user.session.markets.map((m) => m.market),
     }
   } catch (error) {

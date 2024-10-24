@@ -241,6 +241,7 @@ export interface NexusGenObjects {
     refreshToken?: string | null; // String
     tokenId?: string | null; // String
     user?: NexusGenRootTypes['UserTeamDetails'] | null; // UserTeamDetails
+    userTeamPrivilege?: Array<NexusGenRootTypes['UserTeamPrivilege'] | null> | null; // [UserTeamPrivilege]
   }
   AuthPayloadV2: { // root type
     accessToken?: string | null; // String
@@ -1822,6 +1823,7 @@ export interface NexusGenFieldTypes {
     refreshToken: string | null; // String
     tokenId: string | null; // String
     user: NexusGenRootTypes['UserTeamDetails'] | null; // UserTeamDetails
+    userTeamPrivilege: Array<NexusGenRootTypes['UserTeamPrivilege'] | null> | null; // [UserTeamPrivilege]
   }
   AuthPayloadV2: { // field return type
     accessToken: string | null; // String
@@ -3944,6 +3946,7 @@ export interface NexusGenFieldTypeNames {
     refreshToken: 'String'
     tokenId: 'String'
     user: 'UserTeamDetails'
+    userTeamPrivilege: 'UserTeamPrivilege'
   }
   AuthPayloadV2: { // field return type name
     accessToken: 'String'
