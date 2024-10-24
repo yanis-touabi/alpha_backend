@@ -143,6 +143,10 @@ export interface NexusGenInputs {
     currencyId?: number | null; // Int
     rate?: number | null; // Float
   }
+  SessionTeamInput: { // input type
+    action: string; // String!
+    privilege: boolean; // Boolean!
+  }
   SpotCloseSessionRate: { // input type
     rate?: number | null; // Float
     sessionCurrencyId?: number | null; // Int
@@ -3021,6 +3025,7 @@ export interface NexusGenFieldTypes {
     unBanUserTeam: boolean | null; // Boolean
     updateSessionConfigLimit: NexusGenRootTypes['Session'] | null; // Session
     updateSessionCurrency: NexusGenRootTypes['SessionRate']; // SessionRate!
+    updateSessionTeam: boolean | null; // Boolean
     updateSpread: NexusGenRootTypes['Spread']; // Spread!
     updateTeamStatus: NexusGenRootTypes['Team'] | null; // Team
     updateUserAccount: NexusGenRootTypes['AuthPayloadV2'] | null; // AuthPayloadV2
@@ -3130,6 +3135,7 @@ export interface NexusGenFieldTypes {
     bestmarketBySession: NexusGenRootTypes['BestMarketType'][]; // [BestMarketType!]!
     check: NexusGenRootTypes['UserTeamDetails'] | null; // UserTeamDetails
     checkIfSessionCurrencyExist: NexusGenRootTypes['SessionRate'] | null; // SessionRate
+    checkUsersPrivilege: NexusGenRootTypes['LastUserTeamPrivilege'] | null; // LastUserTeamPrivilege
     fwdBestRateHistoryBySession: Array<NexusGenRootTypes['FwdBestRateHistory'] | null> | null; // [FwdBestRateHistory]
     fwdRateHistoryBySession: Array<NexusGenRootTypes['GeneralFwdQuotation'] | null> | null; // [GeneralFwdQuotation]
     fwdTeamBestRateHistoryBySession: Array<NexusGenRootTypes['FwdBestRateHistory'] | null> | null; // [FwdBestRateHistory]
@@ -3866,6 +3872,7 @@ export interface NexusGenFieldTypes {
     user: NexusGenRootTypes['User'] | null; // User
     userId: number | null; // Int
     userSpotRate: NexusGenRootTypes['SpotMarketRate'][]; // [SpotMarketRate!]!
+    userTeamPrivilege: NexusGenRootTypes['UserTeamPrivilege'] | null; // UserTeamPrivilege
   }
   UserTeamLogin: { // field return type
     id: string; // String!
@@ -5140,6 +5147,7 @@ export interface NexusGenFieldTypeNames {
     unBanUserTeam: 'Boolean'
     updateSessionConfigLimit: 'Session'
     updateSessionCurrency: 'SessionRate'
+    updateSessionTeam: 'Boolean'
     updateSpread: 'Spread'
     updateTeamStatus: 'Team'
     updateUserAccount: 'AuthPayloadV2'
@@ -5249,6 +5257,7 @@ export interface NexusGenFieldTypeNames {
     bestmarketBySession: 'BestMarketType'
     check: 'UserTeamDetails'
     checkIfSessionCurrencyExist: 'SessionRate'
+    checkUsersPrivilege: 'LastUserTeamPrivilege'
     fwdBestRateHistoryBySession: 'FwdBestRateHistory'
     fwdRateHistoryBySession: 'GeneralFwdQuotation'
     fwdTeamBestRateHistoryBySession: 'FwdBestRateHistory'
@@ -5985,6 +5994,7 @@ export interface NexusGenFieldTypeNames {
     user: 'User'
     userId: 'Int'
     userSpotRate: 'SpotMarketRate'
+    userTeamPrivilege: 'UserTeamPrivilege'
   }
   UserTeamLogin: { // field return type name
     id: 'String'
@@ -6261,6 +6271,11 @@ export interface NexusGenArgTypes {
       sid: number; // Int!
       value: number; // Float!
     }
+    updateSessionTeam: { // args
+      data: Array<NexusGenInputs['SessionTeamInput'] | null>; // [SessionTeamInput]!
+      marketId: number; // Int!
+      sessionId: number; // Int!
+    }
     updateSpread: { // args
       sid: number; // Int!
       value: number; // Int!
@@ -6303,6 +6318,10 @@ export interface NexusGenArgTypes {
     checkIfSessionCurrencyExist: { // args
       baseCurrencyId: number; // Int!
       currencyId: number; // Int!
+      sessionId: number; // Int!
+    }
+    checkUsersPrivilege: { // args
+      marketId: number; // Int!
       sessionId: number; // Int!
     }
     fwdBestRateHistoryBySession: { // args

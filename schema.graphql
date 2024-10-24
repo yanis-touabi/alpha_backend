@@ -1438,6 +1438,7 @@ type Mutation {
   unBanUserTeam(userTeamId: Int!): Boolean
   updateSessionConfigLimit(amount: Int, sessionId: Int!): Session
   updateSessionCurrency(baseCurrencyId: Int!, cid: Int!, sid: Int!, value: Float!): SessionRate!
+  updateSessionTeam(data: [SessionTeamInput]!, marketId: Int!, sessionId: Int!): Boolean
   updateSpread(sid: Int!, value: Int!): Spread!
   updateTeamStatus(sessionId: Int!, status: Boolean!, teamId: Int!): Team
   updateUserAccount(data: UserCreateInput!): AuthPayloadV2
@@ -1560,6 +1561,7 @@ type Query {
   bestmarketBySession(id: Int, marketId: Int, tenorId: Int): [BestMarketType!]!
   check: UserTeamDetails
   checkIfSessionCurrencyExist(baseCurrencyId: Int!, currencyId: Int!, sessionId: Int!): SessionRate
+  checkUsersPrivilege(marketId: Int!, sessionId: Int!): LastUserTeamPrivilege
   fwdBestRateHistoryBySession(sessionId: Int): [FwdBestRateHistory]
   fwdRateHistoryBySession(sessionId: Int): [GeneralFwdQuotation]
   fwdTeamBestRateHistoryBySession(sessionId: Int): [FwdBestRateHistory]
@@ -1872,6 +1874,11 @@ input SessionRateInput {
 }
 
 union SessionRates = SessionFwdRate | SessionMmkRate | SessionRate
+
+input SessionTeamInput {
+  action: String!
+  privilege: Boolean!
+}
 
 type SimpleChat {
   chatId: Int
@@ -2459,6 +2466,7 @@ type UserTeamDetails {
   user: User
   userId: Int
   userSpotRate: [SpotMarketRate!]!
+  userTeamPrivilege: UserTeamPrivilege
 }
 
 input UserTeamInput {

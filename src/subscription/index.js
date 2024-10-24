@@ -582,6 +582,14 @@ const Subscription = subscriptionType({
       subscribe: async (payload, args, ctx) => {
         const userId = getSocketUserId(ctx)
         const session = getSocketSession(ctx)
+        const userTeam = await ctx.prisma.userTeam.findFirst({
+          where: {
+            id: userId,
+          },
+          include: {
+            user: true,
+          },
+        })
         const lastUserTeamPrivilege =
           await ctx.prisma.lastUserTeamPrivilege.findFirst({
             where: {

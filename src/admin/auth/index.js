@@ -101,8 +101,6 @@ const Mutation = extendType({
       resolve: async (_parent, args, context) => {
         const userId = getUserId(context)
 
-        //
-        //
         await context.prisma.admin.update({
           data: {
             isAdminLogged: false,
@@ -111,7 +109,9 @@ const Mutation = extendType({
             id: userId,
           },
         })
+
         const tokenId = context.req.headers['token-id']
+
         try {
           const value = await context.prisma.token.delete({
             where: {
@@ -120,7 +120,7 @@ const Mutation = extendType({
           })
           return value
         } catch (e) {
-          return null
+          return new GraphQLError('something went wrong !! please login again')
         }
       },
     })
@@ -193,6 +193,7 @@ const Mutation = extendType({
       resolve: async (_parent, args, context) => {
         try {
           const id = getUserIdRefresh(context)
+
           let admin = await context.prisma.admin.findUnique({
             where: {
               id: id,
@@ -201,11 +202,25 @@ const Mutation = extendType({
               user: true,
             },
           })
+
           const type = await context.prisma.superUser.findUnique({
             where: {
               adminId: admin.id,
             },
           })
+
+          // we have to delete the actual tokenId to create a new one
+          const tokenId = context.req.headers['token-id']
+
+          const deleteActualToken = await context.prisma.token.delete({
+            where: {
+              id: tokenId,
+            },
+          })
+
+          if (!deleteActualToken) {
+            return new GraphQLError('something went wrong, please login again')
+          }
 
           const value = await handeleAdminSigin(
             admin,

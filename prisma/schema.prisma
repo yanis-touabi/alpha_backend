@@ -177,7 +177,7 @@ model UserTeamPrivilege {
 
 model SpotUserScore {
   id                Int              @id @default(autoincrement())
-  avgBuy            Float            @default(0)
+  avgBuy            Float            @default(0) 
   avgSell           Float            @default(0)
   staticPnl         Float            @default(0)
   buyCount          Float            @default(0)

@@ -277,6 +277,14 @@ const UserTeamDetails = objectType({
         })
       },
     })
+    t.field('userTeamPrivilege', {
+      type: 'UserTeamPrivilege',
+      resolve: (parent, _, context) => {
+        return context.prisma.userTeamPrivilege.findFirst({
+          where: { userTeamId: parent.id },
+        })
+      },
+    })
     t.field('team', {
       type: 'Team',
       resolve: (parent, _, context) => {

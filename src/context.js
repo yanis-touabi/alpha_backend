@@ -824,12 +824,44 @@ const xprisma = prisma.$extends({
     mmkRate: {
       async create({ model, operation, args, query }) {
         const result = await query(args)
-
         args = args.data
 
         const userTeam = await prisma.userTeamDetails.findUnique({
           where: { id: args.userTeamId },
         })
+
+        const lastMaxBidId = await prisma.mmkTeamBestMarketRate.findFirst({
+          where: {
+            type: true,
+            sessionId: userTeam.sessionId,
+            currencyId: args.currencyId,
+            tenorId: args.tenorId,
+          },
+          select: {
+            deposit: true,
+            id: true,
+          },
+          orderBy: {
+            id: 'desc',
+          },
+        })
+
+        const lastMinAskId = await prisma.mmkTeamBestMarketRate.findFirst({
+          where: {
+            sessionId: userTeam.sessionId,
+            currencyId: args.currencyId,
+            tenorId: args.tenorId,
+            type: false,
+          },
+          select: {
+            id: true,
+            loan: true,
+          },
+          orderBy: {
+            id: 'asc',
+          },
+        })
+
         let bestFwdRateBid = null
         let bestFwdRateAsk = null
 
@@ -849,27 +881,12 @@ const xprisma = prisma.$extends({
             },
           })
 
-        const lastMaxBidId = await prisma.mmkTeamBestMarketRate.findFirst({
-          where: {
-            type: true,
-            sessionId: userTeam.sessionId,
-            currencyId: args.currencyId,
-            tenorId: args.tenorId,
-          },
-          select: {
-            id: true,
-          },
-          orderBy: {
-            id: 'desc',
-          },
-        })
-
         if (!lastMaxBidId) {
           // Insert a new row into BestFwdRate for max bid
           bestFwdRateBid = await prisma.bestMmkRate.create({
             data: {
               type: true,
-              mmkRateId: result.id,
+              mmkRateId: lastMaxQotationBid.id,
             },
           })
         } else if (lastMaxQotationBid.id != lastMaxBidId.fwdRateId) {
@@ -897,27 +914,12 @@ const xprisma = prisma.$extends({
             },
           })
 
-        const lastMinAskId = await prisma.mmkTeamBestRateHistory.findFirst({
-          where: {
-            sessionId: userTeam.sessionId,
-            currencyId: args.currencyId,
-            tenorId: args.tenorId,
-            type: false,
-          },
-          select: {
-            id: true,
-          },
-          orderBy: {
-            id: 'desc',
-          },
-        })
-
         if (!lastMinAskId) {
           // Insert a new row into BestFwdRate for max bid
           bestFwdRateAsk = await prisma.bestMmkRate.create({
             data: {
               type: false,
-              mmkRateId: result.id,
+              mmkRateId: lastMinQotationAsk.id,
             },
           })
         } else if (lastMinQotationAsk?.id != lastMinAskId.id) {

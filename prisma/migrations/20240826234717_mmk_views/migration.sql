@@ -123,11 +123,12 @@ CREATE OR REPLACE VIEW public."MmkMarketRate" AS  SELECT m.id,
     us."sessionId",
     m."tenorId",
     t.tenor
-   FROM (((("MmkRate" m
+   FROM ((((("MmkRate" m
      JOIN "UserTeamDetails" us ON ((m."userTeamId" = us.id)))
      JOIN "User" u ON ((us."userId" = u.id)))
      JOIN "Currency" c ON ((m."currencyId" = c.id)))
      JOIN "Tenor" t ON ((m."tenorId" = t.id)))
+     JOIN "SocketToken" st ON (us.id = st."userId"))
   WHERE (m.id IN ( SELECT max(m_1.id) AS max
            FROM "MmkRate" m_1
           GROUP BY m_1."userTeamId", m_1."currencyId", m_1."tenorId"));

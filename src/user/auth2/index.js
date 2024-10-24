@@ -503,6 +503,20 @@ const Mutation = extendType({
                       })
                     })
 
+                    // // send the user price
+                    // const userPrice =
+                    //   await context.prisma.spotTeamMarketRate.findMany({
+                    //     where: {
+                    //       teamId: userTeam.teamId,
+                    //     },
+                    //   })
+
+                    // console.log('userPrice', userPrice)
+
+                    // context.pubsub.publish('SPOT_PRICE', {
+                    //   data: userPrice,
+                    // })
+
                     if (isBest) {
                       const value_best =
                         await context.prisma.spotTeamBestMarketRate.findMany({
@@ -630,6 +644,8 @@ const Mutation = extendType({
         if (!userId) {
           return new GraphQLError(`please you should login before this action`)
         }
+
+        session = session.trim()
 
         // get the sessionId of the credential he put
         const sessionId = await context.prisma.session.findFirst({
@@ -798,9 +814,7 @@ const Mutation = extendType({
         }
 
         if (sessionId.name == userTeam?.name) {
-          return new GraphQLError(
-            'you cant log to the session cause you dont have a team yet',
-          )
+          return new GraphQLError('you dont have a team yet')
         }
 
         userTeam = await context.prisma.userTeam.update({
@@ -816,6 +830,7 @@ const Mutation = extendType({
           },
           include: {
             user: true,
+            userTeamPrivilege: true,
           },
         })
 
@@ -1071,7 +1086,7 @@ const Mutation = extendType({
         // find the session where the user is logged in
         const userTeamDetails = await context.prisma.userTeam.findFirst({
           where: {
-            userId: token.userId,
+            userId: value.userId,
             login: true,
           },
         })
@@ -1090,7 +1105,7 @@ const Mutation = extendType({
         // that means the user is out of the session without logout
         if (!userTeamDetails.isLoggedIn) {
           // Update the userTeam to mark the user as logged out
-          const userTeam = await context.prisma.userTeam.update({
+          await context.prisma.userTeam.update({
             data: {
               login: false,
             },
@@ -1109,7 +1124,7 @@ const Mutation = extendType({
         if (userTeamDetails.isLoggedIn) {
           // if the user is logged in inside the session then delete the socket market and update the session and update the userTeam status
           // Update the userTeam to mark the user as logged out
-          const userTeam = await context.prisma.userTeam.update({
+          await context.prisma.userTeam.update({
             data: {
               isLoggedIn: false,
               login: false,
@@ -1119,13 +1134,17 @@ const Mutation = extendType({
             },
           })
 
-          // Call the helper function to handle user team privileges, market data, and publishing
-          await updateSessionAfterLogout({
-            prisma: context.prisma,
-            pubsub: context.pubsub,
-            userTeamId: userId,
-            sessionId: userTeamDetails.sessionId,
-          })
+          try {
+            // Call the helper function to handle user team privileges, market data, and publishing
+            await updateSessionAfterLogout({
+              prisma: context.prisma,
+              pubsub: context.pubsub,
+              userTeamId: userTeamDetails.id,
+              sessionId: userTeamDetails.sessionId,
+            })
+          } catch (error) {
+            console.log('Error updating session after logout:', error)
+          }
 
           return await context.prisma.token.delete({
             where: {

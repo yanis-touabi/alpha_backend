@@ -24,6 +24,8 @@ const {
 const { writeToLogFile, updateSessionAfterLogout } = require('./utils/types')
 const { getSocketSession } = require('./utils')
 const dayjs = require('dayjs')
+const { Graph } = require('./objects/session')
+// const { GraphQLError } = require('graphql')
 
 // const server = makeServer({
 //     schema, context: (req) => {
@@ -147,17 +149,31 @@ httpServer.listen(4000, async () => {
 })
 
 const logout = async () => {
-  const values = await prisma.socketToken.findMany({
-    where: {
-      time: {
-        lt: dayjs().subtract(7, 's').format(),
+  let values = []
+
+  try {
+    values = await prisma.socketToken.findMany({
+      where: {
+        time: {
+          lt: dayjs().subtract(7, 's').format(),
+        },
       },
-    },
-    select: {
-      userId: true,
-      time: true,
-    },
-  })
+      select: {
+        userId: true,
+        time: true,
+      },
+    })
+  } catch (error) {
+    if (error.code === 'p1001') {
+      // console.log("Database connection issue. Retrying")
+      console.error('Database connection issue. Retrying')
+    } else {
+      console.error(
+        'An error occurred while fetching data from the database. please restart in few moments',
+      )
+    }
+    return
+  }
 
   // get the userTeam details for everyone that has the socketToken expired
   const userTeamDetails = await prisma.userTeamDetails.findMany({
@@ -263,4 +279,20 @@ const Logout = async ({ userId }) => {
       // pubsub.publish('admintraders')
       // pubsub.publish('bestmarketsession')
     })
+}
+
+const connectToDatabase = async () => {
+  let connected = false
+  while (!connected) {
+    try {
+      await prisma.$connect()
+      connected = true
+      console.log('Database connection established.')
+    } catch (error) {
+      console.error(
+        'Failed to connect to the database. Retrying in 5 seconds...',
+      )
+      await new Promise((resolve) => setTimeout(resolve, 5000)) // Retry after 5 seconds
+    }
+  }
 }

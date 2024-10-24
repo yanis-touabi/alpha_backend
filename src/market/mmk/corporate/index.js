@@ -197,12 +197,13 @@ const CorporateMutation = extendType({
             id: createdMmkCorporate.id,
           },
         })
+
         context.pubsub.publish('MMK_CORPORATE', {
           data: createdMmk,
           id: 0,
         })
 
-        const delayInMilliseconds = 20000 // 60 seconds
+        const delayInMilliseconds = 60000 // 60 seconds
 
         setTimeout(async () => {
           // Update the "finished" field to true after the delay

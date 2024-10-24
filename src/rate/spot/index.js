@@ -142,11 +142,13 @@ const Query = extendType({
             id: userId,
           },
         })
+
         const value = await context.prisma.spotTeamMarketRate.findMany({
           where: {
             teamId: userTeam.teamId,
           },
         })
+
         return value
       },
     })
