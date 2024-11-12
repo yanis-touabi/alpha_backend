@@ -748,9 +748,7 @@ const Mutation = extendType({
             data: { ...userTeam, sessionId: sessionId.id },
           })
         } else {
-          return new GraphQLError(
-            'you already have a team in this session, please choose another session',
-          )
+          return new GraphQLError('you are already logged in the session')
         }
         return sessionId
       },

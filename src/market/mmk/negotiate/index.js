@@ -187,6 +187,26 @@ const NegotiateMmkMutation = extendType({
                 id: isdealaccepted.id,
               },
             })
+            const delayInMilliseconds = 180000 // 180 seconds
+
+            // hna ndiro une minute, if he don't accept we set the trasaction status to finish
+            setTimeout(async () => {
+              // Update the negotiation with finished: true
+              const updatedNegotiation =
+                await context.prisma.negotiateMmk.update({
+                  where: {
+                    id: newNego.id,
+                  },
+                  data: {
+                    finished: true,
+                  },
+                })
+              context.pubsub.publish('MMK_NEGOTIATE', {
+                data: updatedNegotiation,
+                id: updatedNegotiation.recipientId,
+              })
+            }, delayInMilliseconds)
+
             context.pubsub.publish('MMK_NEGOTIATE', {
               data: newNego,
               id: createdNegotiateMmk.recipientId,
@@ -233,9 +253,12 @@ const NegotiateMmkMutation = extendType({
               ' not found or finished',
           )
         }
+
+        let newNego
+
         if (existingNegotiation.deposit == 0 && existingNegotiation.loan == 0) {
           // Update the negotiation with finished: true
-          const newNego = await context.prisma.negotiateMmk.update({
+          newNego = await context.prisma.negotiateMmk.update({
             where: {
               id: args.id,
             },
@@ -249,11 +272,27 @@ const NegotiateMmkMutation = extendType({
             data: newNego,
             id: newNego.recipientId,
           })
-          return newNego
         }
-        // set a publish function here
+        const delayInMilliseconds = 180000 // 60 seconds
 
-        return existingNegotiation
+        // hna ndiro une minute, if he don't accept we set the trasaction status to finish
+        setTimeout(async () => {
+          // Update the negotiation with finished: true
+          const updatedNegotiation = await context.prisma.negotiateMmk.update({
+            where: {
+              id: args.id,
+            },
+            data: {
+              finished: true,
+            },
+          })
+          context.pubsub.publish('MMK_NEGOTIATE', {
+            data: updatedNegotiation,
+            id: updatedNegotiation.recipientId,
+          })
+        }, delayInMilliseconds)
+
+        return newNego ? newNego : existingNegotiation
       },
     })
 

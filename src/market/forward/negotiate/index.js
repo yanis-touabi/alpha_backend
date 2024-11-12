@@ -196,6 +196,25 @@ const NegotiateForwardMutation = extendType({
                 id: isdealaccepted.id,
               },
             })
+            const delayInMilliseconds = 180000 // 60 seconds
+
+            // hna ndiro une minute, if he don't accept we set the trasaction status to finish
+            setTimeout(async () => {
+              // Update the negotiation with finished: true
+              const updatedNegotiation =
+                await context.prisma.negotiateForward.update({
+                  where: {
+                    id: newNego.id,
+                  },
+                  data: {
+                    finished: true,
+                  },
+                })
+              context.pubsub.publish('FWD_NEGOTIATE', {
+                data: updatedNegotiation,
+                id: updatedNegotiation.recipientId,
+              })
+            }, delayInMilliseconds)
             context.pubsub.publish('FWD_NEGOTIATE', {
               negotiateForwardAdded: newNego,
               id: createdNegotiateForward.recipientId,
@@ -251,6 +270,8 @@ const NegotiateForwardMutation = extendType({
           )
         }
 
+        let newNego
+
         if (
           existingNegotiation.buy == 0 &&
           existingNegotiation.sell == 0 &&
@@ -260,7 +281,7 @@ const NegotiateForwardMutation = extendType({
           existingNegotiation.cvLoan == 0
         ) {
           // Update the negotiation with finished: true
-          const newNego = await context.prisma.negotiateForward.update({
+          newNego = await context.prisma.negotiateForward.update({
             where: {
               id: args.id,
             },
@@ -278,12 +299,29 @@ const NegotiateForwardMutation = extendType({
             data: newNego,
             id: newNego.recipientId,
           })
-          return newNego
         }
 
-        // set a publish function here
+        const delayInMilliseconds = 180000 // 60 seconds
 
-        return existingNegotiation
+        // hna ndiro une minute, if he don't accept we set the trasaction status to finish
+        setTimeout(async () => {
+          // Update the negotiation with finished: true
+          const updatedNegotiation =
+            await context.prisma.negotiateForward.update({
+              where: {
+                id: args.id,
+              },
+              data: {
+                finished: true,
+              },
+            })
+          context.pubsub.publish('FWD_NEGOTIATE', {
+            data: updatedNegotiation,
+            id: updatedNegotiation.recipientId,
+          })
+        }, delayInMilliseconds)
+
+        return newNego ? newNego : existingNegotiation
       },
     })
 

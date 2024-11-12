@@ -68,7 +68,7 @@ const Mutation = extendType({
         })
 
         if (isTeamExist) {
-          return new GraphQLError('team already exist')
+          return new GraphQLError('team already exists')
         }
 
         // create the team
@@ -80,7 +80,7 @@ const Mutation = extendType({
         })
 
         if (!team) {
-          return new GraphQLError('cant create the team')
+          return new GraphQLError('cant create the Team')
         }
 
         // create the user inside the team with their priviliges
@@ -97,7 +97,7 @@ const Mutation = extendType({
         })
 
         if (!defaultTeam) {
-          return new GraphQLError('cant find the dafault team of the session')
+          return new GraphQLError('cant find the dafault Team of the session')
         }
 
         const list_userTeam = await Promise.all(
