@@ -1397,7 +1397,7 @@ type Mutation {
   addSpotDirectTransaction(sessionCurrencyId: Int!, spotRateId: Int!, type: Boolean!): SpotBlotter
   addUserFwdRate(buy: Float!, cvDeposit: Float!, cvLoan: Float!, sell: Float!, sessionCurrencyId: Int!, tenorId: Int!, vDeposit: Float!, vLoan: Float!): FwdRate
   addUserMmkRate(currencyId: Int!, deposit: Float!, loan: Float!, tenorId: Int!): MmkRate
-  addUserSpotRate(data: RateInput!): SpotMarketRate!
+  addUserSpotRate(data: RateInput!): SpotMarketRate
   adminUpdateUserAccount(data: UserCreateInput!, userId: Int!): AuthPayloadV2
   banAdmin(adminId: Int!): Boolean
   banUser(userId: Int!): Boolean
@@ -2358,7 +2358,7 @@ type Tenor {
 type Token {
   createdAt: DateTime
   expiresAt: DateTime
-  id: String!
+  id: String
   refreshToken: String
   updatedAt: DateTime
   userId: Int

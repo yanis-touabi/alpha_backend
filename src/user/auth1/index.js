@@ -19,6 +19,7 @@ const { GraphQLError } = require('graphql')
 const { getSession } = require('../../utils')
 const { IBANMock } = require('graphql-scalars')
 const { stat } = require('fs')
+const { get } = require('http')
 
 const getAccessExpiry = () => dayjs().add(1, 'd').toDate()
 const getRefreshExpiry = () => dayjs().add(30, 'd').toDate()
@@ -460,6 +461,15 @@ const Mutation = extendType({
           return new GraphQLError(
             'Token Not Found, unable to deconnect the user',
           )
+        }
+
+        // get the token with the id=tokenId
+        const token = await context.prisma.token.findFirst({
+          where: { id: tokenId },
+        })
+
+        if (!token) {
+          return {}
         }
 
         const value = await context.prisma.token.delete({

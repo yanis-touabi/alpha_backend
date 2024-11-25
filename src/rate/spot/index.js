@@ -25,7 +25,7 @@ const Mutation = extendType({
      * @name addUserSpotRate
      * @function
      */
-    t.nonNull.field('addUserSpotRate', {
+    t.field('addUserSpotRate', {
       type: 'SpotMarketRate',
       args: {
         data: nonNull(

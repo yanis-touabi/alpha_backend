@@ -1392,7 +1392,7 @@ const AuthAdminPayload = objectType({
 const Token = objectType({
   name: 'Token',
   definition(t) {
-    t.nonNull.string('id')
+    t.string('id')
     t.int('userId')
     t.string('refreshToken')
     t.field('expiresAt', { type: 'DateTime' })

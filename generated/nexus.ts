@@ -1681,7 +1681,7 @@ export interface NexusGenObjects {
   Token: { // root type
     createdAt?: NexusGenScalars['DateTime'] | null; // DateTime
     expiresAt?: NexusGenScalars['DateTime'] | null; // DateTime
-    id: string; // String!
+    id?: string | null; // String
     refreshToken?: string | null; // String
     updatedAt?: NexusGenScalars['DateTime'] | null; // DateTime
     userId?: number | null; // Int
@@ -2985,7 +2985,7 @@ export interface NexusGenFieldTypes {
     addSpotDirectTransaction: NexusGenRootTypes['SpotBlotter'] | null; // SpotBlotter
     addUserFwdRate: NexusGenRootTypes['FwdRate'] | null; // FwdRate
     addUserMmkRate: NexusGenRootTypes['MmkRate'] | null; // MmkRate
-    addUserSpotRate: NexusGenRootTypes['SpotMarketRate']; // SpotMarketRate!
+    addUserSpotRate: NexusGenRootTypes['SpotMarketRate'] | null; // SpotMarketRate
     adminUpdateUserAccount: NexusGenRootTypes['AuthPayloadV2'] | null; // AuthPayloadV2
     banAdmin: boolean | null; // Boolean
     banUser: boolean | null; // Boolean
@@ -3795,7 +3795,7 @@ export interface NexusGenFieldTypes {
   Token: { // field return type
     createdAt: NexusGenScalars['DateTime'] | null; // DateTime
     expiresAt: NexusGenScalars['DateTime'] | null; // DateTime
-    id: string; // String!
+    id: string | null; // String
     refreshToken: string | null; // String
     updatedAt: NexusGenScalars['DateTime'] | null; // DateTime
     userId: number | null; // Int
