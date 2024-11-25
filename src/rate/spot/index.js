@@ -48,19 +48,19 @@ const Mutation = extendType({
           },
         )
 
-        // check if the user has the privilege to change the rate
-        const isAuthorize = await checkUserTeamPrivilegeDirect(
-          context.prisma,
-          session.id,
-          user,
-          SPOT_MARKET_ID,
-        )
+        // // check if the user has the privilege to change the rate
+        // const isAuthorize = await checkUserTeamPrivilegeDirect(
+        //   context.prisma,
+        //   session.id,
+        //   user,
+        //   SPOT_MARKET_ID,
+        // )
 
-        if (!isAuthorize) {
-          return new GraphQLError(
-            `You do not have access to change the spot quotation`,
-          )
-        }
+        // if (!isAuthorize) {
+        //   return new GraphQLError(
+        //     `You do not have access to change the spot quotation`,
+        //   )
+        // }
 
         let value = await context.prisma.spotRate.create({
           data: {

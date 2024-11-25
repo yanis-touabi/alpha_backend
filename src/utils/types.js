@@ -1118,34 +1118,36 @@ const updateSessionAfterLogout = async ({
     }
   }
 
-  // Delete the socket token
-  await prisma.socketToken
-    .delete({
+  try {
+    // Delete the socket token
+    await prisma.socketToken.delete({
       where: {
         userId: userTeamId,
       },
     })
-    .then(() => {
-      // Publish market data
-      if (values0.length > 0) {
-        values0.forEach((v) => {
-          pubsub.publish('SPOT_MARKET', { data: { ...v, type: true } })
-        })
-      }
-      if (values1.length > 0) {
-        values1.forEach((v) => {
-          pubsub.publish('FWD_MARKET', { data: { ...v, type: true } })
-        })
-      }
-      if (values2.length > 0) {
-        values2.forEach((v) => {
-          pubsub.publish('MMK_MARKET', { data: { ...v, type: true } })
-        })
-      }
-    })
-    .catch((e) => {
-      throw new Error('Failed to delete socket token')
-    })
+
+    // Publish market data
+    if (values0.length > 0) {
+      values0.forEach((v) => {
+        pubsub.publish('SPOT_MARKET', { data: { ...v, type: true } })
+      })
+    }
+    if (values1.length > 0) {
+      values1.forEach((v) => {
+        pubsub.publish('FWD_MARKET', { data: { ...v, type: true } })
+      })
+    }
+    if (values2.length > 0) {
+      values2.forEach((v) => {
+        pubsub.publish('MMK_MARKET', { data: { ...v, type: true } })
+      })
+    }
+  } catch (e) {
+    // Log the error for debugging purposes
+    console.error(
+      'Failed to delete socket token or socket token already deleted',
+    )
+  }
 
   // Handle best market rates
   if (isBest) {

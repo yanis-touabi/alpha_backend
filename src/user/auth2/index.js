@@ -601,21 +601,36 @@ const Mutation = extendType({
           },
         })
 
-        // Call the helper function to handle user team privileges, market data, and publishing
-        await updateSessionAfterLogout({
-          prisma: context.prisma,
-          pubsub: context.pubsub,
-          userTeamId: userId,
-          // userId: userTeam.userId,
-          sessionId: session.id,
-        })
+        try {
+          // Call the helper function to handle user team privileges, market data, and publishing
+          await updateSessionAfterLogout({
+            prisma: context.prisma,
+            pubsub: context.pubsub,
+            userTeamId: userId,
+            // userId: userTeam.userId,
+            sessionId: session.id,
+          })
+        } catch (error) {
+          console.error(
+            `Error while updating session for userTeamId ${userId} and sessionId ${session.id}:`,
+            error,
+          )
+        }
 
-        // Delete the user's token
-        const value = await context.prisma.token.delete({
-          where: {
-            id: tokenId,
-          },
-        })
+        let value = {}
+
+        try {
+          // Delete the user's token
+          value = await context.prisma.token.delete({
+            where: {
+              id: tokenId,
+            },
+          })
+          // If the deletion is successful, you can return the value or a success message
+        } catch (error) {
+          // Handle the error, log it, and return an appropriate response
+          console.error('Error deleting token or token already deleted')
+        }
 
         return value
       },

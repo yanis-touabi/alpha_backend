@@ -214,13 +214,17 @@ const logout = async () => {
   })
 
   userTeamDetails.map((v) => {
-    updateSessionAfterLogout({
-      prisma: prisma,
-      pubsub: pubsub,
-      userTeamId: v.id,
-      // userId: v.userId,
-      sessionId: v.sessionId,
-    })
+    try {
+      updateSessionAfterLogout({
+        prisma: prisma,
+        pubsub: pubsub,
+        userTeamId: v.id,
+        // userId: v.userId,
+        sessionId: v.sessionId,
+      })
+    } catch (error) {
+      console.error(`Error updating session for userTeamId ${v.id}:`, error)
+    }
   })
 
   // prisma.socketToken
