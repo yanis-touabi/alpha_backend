@@ -38,8 +38,6 @@ async function main() {
     data: userData,
   })
 
-  console.log(`Created ${users.count} users`)
-
   await prisma.market
     .createMany({
       data: [

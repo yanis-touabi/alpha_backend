@@ -160,6 +160,7 @@ const NegotiateSpotMutation = extendType({
               id: createdNegotiateSpot.id,
             },
           })
+
           if (isdealaccepted.buy == 0 && isdealaccepted.sell == 0) {
             const rate = await context.prisma.spotTeamLastQuotation.findFirst({
               where: {
@@ -181,6 +182,7 @@ const NegotiateSpotMutation = extendType({
                 id: isdealaccepted.id,
               },
             })
+
             const delayInMilliseconds = 180000 // 60 seconds
 
             // hna ndiro une minute, if he don't accept we set the trasaction status to finish

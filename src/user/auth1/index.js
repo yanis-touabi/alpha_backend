@@ -534,6 +534,22 @@ const Mutation = extendType({
         })
 
         if (!userTeamDetails) {
+          // check if the user has a token
+          const token = await context.prisma.token.findFirst({
+            where: {
+              userId: user.id,
+            },
+          })
+
+          if (token){
+            // delete the token so that the user can login again
+            await context.prisma.token.delete({
+              where: {
+                id: token.id,
+              },
+            })
+          }
+
           return await handeleAccountSignIn(user, context.prisma)
         }
 
@@ -567,16 +583,6 @@ const Mutation = extendType({
             },
           })
         }
-
-        // const tokenId = await context.req.headers['token-id']
-
-        // if (tokenId) {
-        //   await context.prisma.token.delete({
-        //     where: {
-        //       id: tokenId,
-        //     },
-        //   })
-        // }
 
         // send the user info to save them in the token
         const value = await handeleAccountSignIn(user, context.prisma)

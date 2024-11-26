@@ -850,7 +850,15 @@ const Mutation = extendType({
           const tokenId = await context.req.headers['token-id']
           userTeam = { ...userTeam, session: sessionId }
 
-          const value = await handeleSignIn(userTeam, tokenId, tx)
+          let value = await handeleSignIn(userTeam, tokenId, tx)
+
+          // Check if the value contains an error
+          if (!value) {
+            console.log('rani hna')
+            throw new GraphQLError(
+              'Something went wrong. Please try logging in again.',
+            )
+          }
 
           await tx.socketToken.create({
             data: {
@@ -1129,6 +1137,33 @@ async function handeleSignIn(user, tokenId, prisma) {
   )
 
   const { accessToken } = getJwtAccessToken(user.id, user, user?.user?.email)
+
+  // Check if the user or tokenId is invalid or any other condition that might cause an error
+  if (!user || !tokenId) {
+    return false
+  }
+
+  // Check if the userTeam record exists
+  const userTeamRecord = await prisma.userTeam.findUnique({
+    where: {
+      id: user.id,
+    },
+  })
+
+  if (!userTeamRecord) {
+    return false
+  }
+
+  // Check if the token record exists
+  const tokenRecord = await prisma.token.findUnique({
+    where: {
+      id: tokenId,
+    },
+  })
+
+  if (!tokenRecord) {
+    return false
+  }
 
   try {
     const value = await prisma.userTeam.update({
