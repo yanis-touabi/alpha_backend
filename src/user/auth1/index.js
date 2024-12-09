@@ -12,7 +12,7 @@ const {
   getUserId,
   REFRECH_SECRET,
   getUserType,
-  getUserIdRefresh,
+  getUserIdRefresh,  
   getUserIdAuth,
 } = require('../../auth/jwt')
 const { GraphQLError } = require('graphql')
@@ -85,6 +85,10 @@ const Query = extendType({
       type: 'Float',
       resolve: async (_, args, context) => {
         const userId = getUserIdAuth(context)
+
+        if(!userId) {
+          return new GraphQLError('login before doing this action')
+        }
 
         // get all the userTeams of the user
         const userTeams = await context.prisma.userTeam.findMany({

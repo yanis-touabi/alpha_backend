@@ -53,7 +53,7 @@ const Query = extendType({
         const session = getSession(context)
         return context.prisma.news.findMany({
           where: {
-            sessionId: session?.sessionId,
+            sessionId: session?.id,
           },
           orderBy: {
             id: 'desc',
