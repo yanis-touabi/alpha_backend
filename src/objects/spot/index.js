@@ -499,7 +499,7 @@ const SpotBestRateHistory = objectType({
 const MarketRate = objectType({
   name: 'SpotMarketRate',
   definition(t) {
-    t.int('id')
+    t.nonNull.int('id')
     t.float('buy')
     t.float('sell')
     t.int('sessionCurrencyId')
@@ -518,6 +518,15 @@ const MarketRate = objectType({
     t.field('lastLogin', { type: 'DateTime' })
     t.string('currencyName')
     t.string('baseCurrencyName')
+
+    t.field('team', {
+      type: 'Team',
+      resolve: (parent, _, context) => {
+        return context.prisma.team.findUnique({
+          where: { id: parent.teamId },
+        })
+      },
+    })
     t.field('currency', {
       type: 'Currency',
       resolve: (parent, _, context) => {

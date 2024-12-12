@@ -178,7 +178,7 @@ model UserTeamPrivilege {
 
 model SpotUserScore {
   id                Int              @id @default(autoincrement())
-  avgBuy            Float            @default(0) 
+  avgBuy            Float            @default(0)
   avgSell           Float            @default(0)
   staticPnl         Float            @default(0)
   buyCount          Float            @default(0)
@@ -941,6 +941,7 @@ view SpotMarketRate {
   currencyName      String
   baseCurrencyName  String
   userTeamId        Int
+  teamId            Int
   userId            Int
   fullname          String
   email             String
@@ -1152,6 +1153,8 @@ view SpotBestMarketRate {
   currencyName      String
   baseCurrencyName  String
   userTeamId        Int
+  teamId            Int
+  teamName          String
   sessionId         Int
   userId            Int
   fullname          String
@@ -1762,6 +1765,7 @@ view FwdMarketRate {
   currencyName      String
   baseCurrencyName  String
   userTeamId        Int
+  teamId            Int
   userId            Int
   email             String
   baned             Boolean
@@ -2052,7 +2056,7 @@ view FwdHedged {
   loan              Float?
   spot              Float?
   hedgedId          Int?
-  pnlStatic         Float[]         
+  pnlStatic         Float[]
 }
 
 /// ******************************* SWAP VIEWS *******************************///

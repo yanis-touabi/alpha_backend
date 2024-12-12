@@ -173,6 +173,13 @@ const NegotiateSpotMutation = extendType({
               },
             })
 
+            if (!rate) {
+              console.error(
+                'No rate found for the given senderId and sessionCurrencyId',
+              )
+              return // Exit early if rate is null or undefined
+            }
+
             const newNego = await context.prisma.negotiateSpot.update({
               data: {
                 sell: rate.sell,

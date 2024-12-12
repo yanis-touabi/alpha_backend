@@ -1559,7 +1559,7 @@ type Query {
   allTransactions(id: Int!, marketId: Int!): [BlotterType!]!
   allUserSessions: [Session]
   allUsers(sessionId: Int): [User]
-  bestmarketBySession(id: Int, marketId: Int, tenorId: Int): [BestMarketType!]!
+  bestmarketBySession(id: Int, marketId: Int!, tenorId: Int): [BestMarketType!]!
   check: UserTeamDetails
   checkIfSessionCurrencyExist(baseCurrencyId: Int!, currencyId: Int!, sessionId: Int!): SessionRate
   checkUsersPrivilege(marketId: Int!, sessionId: Int!): LastUserTeamPrivilege
@@ -1683,7 +1683,7 @@ type Query {
   mmkTeamRankBySession(sessionId: Int): [MmkRank]
   mmkTransactionBySession(sessionId: Int): [MmkBlotter]
   mmkUserRankBySession(sessionId: Int): [MmkRank]
-  rateBySession(currencyId: Int, id: Int, marketId: Int, tenorId: Int): [MarketRateType!]!
+  rateBySession(currencyId: Int, id: Int, marketId: Int!, sessionCurrencyId: Int, tenorId: Int): [MarketRateType!]!
   sessionCheck: UserTeamDetails!
   sessionCurrencies: UserTeamDetails!
   sessionRateByMarketId(id: Int!, marketId: Int!): [SessionRates!]!
@@ -2088,13 +2088,14 @@ type SpotMarketRate {
   currencyId: Int
   currencyName: String
   fullname: String
-  id: Int
+  id: Int!
   lastLogin: DateTime
   market: Int
   name: String
   sell: Float
   sessionCurrencyId: Int
   sessionId: Int
+  team: Team
   teamId: Int
   type: Boolean
   userId: Int
