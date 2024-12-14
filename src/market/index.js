@@ -24,22 +24,24 @@ const Query = extendType({
         type: 'MarketRateType',
         args: {
           id: intArg(),
-          marketId: intArg(),
+          marketId: nonNull(intArg()),
           tenorId: intArg(),
+          sessionCurrencyId: intArg(),
           currencyId: intArg(),
         },
         resolve: async (_, args, context) => {
           switch (args.marketId) {
             case 1: {
-              const value = await context.prisma.spotMarketRate.findMany({
+              const value = await context.prisma.spotTeamMarketRate.findMany({
                 where: {
                   sessionId: args.id,
-                  currencyId: args.currencyId,
+                  sessionCurrencyId: args.sessionCurrencyId,
                 },
                 orderBy: {
                   id: 'desc',
                 },
               })
+              console.log('value', value)
               return value.map((v) => ({
                 ...v,
                 market: 1,
@@ -49,7 +51,7 @@ const Query = extendType({
               const value = await context.prisma.fwdTeamMarketRate.findMany({
                 where: {
                   sessionId: args.id,
-                  currencyId: args.currencyId,
+                  sessionCurrencyId: args.sessionCurrencyId,
                   tenorId: args.tenorId,
                 },
                 orderBy: {
@@ -84,7 +86,7 @@ const Query = extendType({
         args: {
           id: intArg(),
           tenorId: intArg(),
-          marketId: intArg(),
+          marketId: nonNull(intArg()),
         },
         resolve: async (_, args, context) => {
           switch (args.marketId) {

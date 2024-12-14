@@ -512,13 +512,17 @@ const Mutation = objectType({
           list_userTeam.push(userTeam.id)
         })
 
-        // add the new market to the session
-        const new_market = await context.prisma.marketSession.create({
-          data: {
-            sessionId: args.sid,
-            marketId: args.marketId,
-          },
-        })
+        try {
+          // add the new market to the session
+          const new_market = await context.prisma.marketSession.create({
+            data: {
+              sessionId: args.sid,
+              marketId: args.marketId,
+            },
+          })
+        } catch (error) {
+          return new GraphQLError(`Market already created`)
+        }
 
         let value = null
         const list_added_currency = []

@@ -336,8 +336,8 @@ CREATE OR REPLACE VIEW public."SpotTeamBestMarketRate" AS  SELECT bfr."rateId" A
 
 CREATE OR REPLACE VIEW public."SpotTransactionRate" AS  SELECT t.id,
         CASE
-            WHEN (t."bestSpotRateAskId" IS NULL) THEN s.rate
-            ELSE ((ra.buy + rb.sell) / (2)::double precision)
+            WHEN (t."bestSpotRateAskId" IS NULL OR t."bestSpotRateBidId" IS NULL) THEN s.rate
+            ELSE ((COALESCE(ra.buy, 0) + COALESCE(rb.sell, 0)) / 2.0)
         END AS "dynamicRate",
         CASE
             WHEN (t."bestSpotRateAskId" IS NULL) THEN s.rate

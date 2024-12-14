@@ -1523,7 +1523,7 @@ export interface NexusGenObjects {
     currencyId?: number | null; // Int
     currencyName?: string | null; // String
     fullname?: string | null; // String
-    id?: number | null; // Int
+    id: number; // Int!
     lastLogin?: NexusGenScalars['DateTime'] | null; // DateTime
     name?: string | null; // String
     sell?: number | null; // Float
@@ -3566,13 +3566,14 @@ export interface NexusGenFieldTypes {
     currencyId: number | null; // Int
     currencyName: string | null; // String
     fullname: string | null; // String
-    id: number | null; // Int
+    id: number; // Int!
     lastLogin: NexusGenScalars['DateTime'] | null; // DateTime
     market: number | null; // Int
     name: string | null; // String
     sell: number | null; // Float
     sessionCurrencyId: number | null; // Int
     sessionId: number | null; // Int
+    team: NexusGenRootTypes['Team'] | null; // Team
     teamId: number | null; // Int
     type: boolean | null; // Boolean
     userId: number | null; // Int
@@ -5696,6 +5697,7 @@ export interface NexusGenFieldTypeNames {
     sell: 'Float'
     sessionCurrencyId: 'Int'
     sessionId: 'Int'
+    team: 'Team'
     teamId: 'Int'
     type: 'Boolean'
     userId: 'Int'
@@ -6315,7 +6317,7 @@ export interface NexusGenArgTypes {
     }
     bestmarketBySession: { // args
       id?: number | null; // Int
-      marketId?: number | null; // Int
+      marketId: number; // Int!
       tenorId?: number | null; // Int
     }
     checkIfSessionCurrencyExist: { // args
@@ -6604,7 +6606,8 @@ export interface NexusGenArgTypes {
     rateBySession: { // args
       currencyId?: number | null; // Int
       id?: number | null; // Int
-      marketId?: number | null; // Int
+      marketId: number; // Int!
+      sessionCurrencyId?: number | null; // Int
       tenorId?: number | null; // Int
     }
     sessionRateByMarketId: { // args

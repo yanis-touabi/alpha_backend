@@ -854,7 +854,6 @@ const Mutation = extendType({
 
           // Check if the value contains an error
           if (!value) {
-            console.log('rani hna')
             throw new GraphQLError(
               'Something went wrong. Please try logging in again.',
             )

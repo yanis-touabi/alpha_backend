@@ -86,6 +86,10 @@ const SpotMutation = extendType({
         const recipientId = getUserTeamId(context)
         const session = getSession(context)
 
+        if (!recipientId || !session) {
+          return new GraphQLError('invalid Token')
+        }
+
         // Fetch the SessionRate associated with the sessionCurrencyId
         const sessionRate = await context.prisma.spotLastSessionRate.findFirst({
           where: {
@@ -133,6 +137,10 @@ const SpotMutation = extendType({
             id: args.spotRateId,
           },
         })
+
+        if (!spotRate) {
+          return new GraphQLError('SpotRate element not found')
+        }
 
         //TODO if you want to play without limit uncomment this
         // // check spotLimit for the recipientId
@@ -194,6 +202,10 @@ const SpotMutation = extendType({
             id: spotDirectTransaction.transactionId,
           },
         })
+
+        if (!spotBlotter) {
+          return new GraphQLError('something went wrong in the transaction')
+        }
 
         const pnl = await updateSpotScore({
           prisma: context.prisma,
