@@ -192,19 +192,19 @@ const SpotMutation = extendType({
           data: {
             rateId: args.spotRateId,
             recipientId: recipientId,
-            transactionId: transaction.id,
+            transactionId: transaction?.id,
             pnlStatic: [],
           },
         })
 
         let spotBlotter = await context.prisma.spotBlotter.findUnique({
           where: {
-            id: spotDirectTransaction.transactionId,
+            id: spotDirectTransaction?.transactionId,
           },
         })
 
         if (!spotBlotter) {
-          return new GraphQLError('something went wrong in the transaction')
+          return new GraphQLError('something went wrong with the transaction')
         }
 
         const pnl = await updateSpotScore({
@@ -230,7 +230,7 @@ const SpotMutation = extendType({
 
         await context.prisma.directSpot.update({
           where: {
-            id: spotDirectTransaction.id,
+            id: spotDirectTransaction?.id,
           },
           data: {
             pnlStatic: pnl,
@@ -239,7 +239,7 @@ const SpotMutation = extendType({
 
         spotBlotter = await context.prisma.spotBlotter.findUnique({
           where: {
-            id: spotDirectTransaction.transactionId,
+            id: spotDirectTransaction?.transactionId,
           },
         })
 
