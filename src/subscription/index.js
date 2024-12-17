@@ -1112,8 +1112,9 @@ const Subscription = subscriptionType({
       args: {
         sessionId: nonNull(intArg()),
         marketId: nonNull(intArg()),
-        tenorId: nonNull(intArg()),
-        currencyId: nonNull(intArg()),
+        tenorId: intArg(),
+        sessionCurrencyId: intArg(),
+        currencyId: intArg(),
       },
       subscribe: (payload, args, ctx) => {
         return pipe(
@@ -1123,8 +1124,9 @@ const Subscription = subscriptionType({
             return (
               payload.sessionId == args.sessionId &&
               payload.market == args.marketId &&
-              (payload.tenorId == args.tenorId || args.tenorId == 0) &&
-              payload.currencyId == args.currencyId
+              (payload?.tenorId == args.tenorId || args.tenorId == 0) &&
+              (payload?.sessionCurrencyId == args.sessionCurrencyId ||
+                payload?.currencyId == args.currencyId)
             )
           }),
         )

@@ -518,6 +518,7 @@ const MarketRate = objectType({
     t.field('lastLogin', { type: 'DateTime' })
     t.string('currencyName')
     t.string('baseCurrencyName')
+    t.int('position')
 
     t.field('team', {
       type: 'Team',
@@ -1166,7 +1167,7 @@ const SpotUserScore = objectType({
 const SpotUserScoreView = objectType({
   name: 'SpotUserScoreView',
   definition(t) {
-    t.nonNull.int('id')
+    t.int('id')
     t.float('avgBuy')
     t.float('avgSell')
     t.float('staticPnl')
@@ -1174,6 +1175,8 @@ const SpotUserScoreView = objectType({
     t.float('sellCount')
     t.int('amount')
     t.int('currencyId')
+    t.int('sessionCurrencyId')
+    t.int('baseCurrencyId')
     t.int('userTeamId')
 
     t.field('currency', {

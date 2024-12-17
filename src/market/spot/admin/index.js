@@ -130,6 +130,7 @@ const SpotAdminMutation = extendType({
               price: args.price,
               adminId: adminId,
               userRateId: args.spotRateId,
+              pnlStatic: [],
             },
           })
 
@@ -160,14 +161,29 @@ const SpotAdminMutation = extendType({
           market: 1,
         })
 
-        await context.prisma.directSpot.update({
+        await context.prisma.adminSpotTransaction.update({
           where: {
-            id: spotDirectTransaction.id,
+            id: adminSpotTransaction.id,
           },
           data: {
             pnlStatic: pnl,
           },
         })
+
+        spotBlotter = await context.prisma.spotBlotter.findUnique({
+          where: {
+            id: adminSpotTransaction?.transactionId,
+          },
+        })
+
+        context.pubsub.publish('SPOT_BLOTTER', {
+          data: spotBlotter,
+          senderId: spotBlotter.senderId,
+        })
+
+        // context.pubsub.publish('ADMIN_BLOTTER', {
+        //   data: { ...spotBlotter, marketType: 1 },
+        // })
 
         return adminSpotTransaction
       },

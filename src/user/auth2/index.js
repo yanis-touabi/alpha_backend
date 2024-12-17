@@ -388,6 +388,7 @@ const Mutation = extendType({
               ],
             },
           })
+
           if (value === null) {
             context.prisma.socketToken
               .create({
@@ -491,15 +492,24 @@ const Mutation = extendType({
                       context.pubsub.publish('SPOT_MARKET', {
                         data: { ...v },
                       })
+                      context.pubsub.publish('ADMIN_MARKET_RATE', {
+                        data: { ...v, market: 1 },
+                      })
                     })
                     values1.map((v) => {
                       context.pubsub.publish('FWD_MARKET', {
                         data: { ...v },
                       })
+                      context.pubsub.publish('ADMIN_MARKET_RATE', {
+                        data: { ...v, market: 2 },
+                      })
                     })
                     values2.map((v) => {
                       context.pubsub.publish('MMK_MARKET', {
                         data: { ...v },
+                      })
+                      context.pubsub.publish('ADMIN_MARKET_RATE', {
+                        data: { ...v, market: 3 },
                       })
                     })
 
@@ -528,6 +538,12 @@ const Mutation = extendType({
                         context.pubsub.publish('SPOT_BEST_MARKET', {
                           data: value_best,
                         })
+                        context.pubsub.publish('ADMIN_BEST_MARKET', {
+                          data: value_best.map((v) => ({
+                            ...v,
+                            market: 1,
+                          })),
+                        })
                       }
                     }
                     if (isBestMmk) {
@@ -541,6 +557,12 @@ const Mutation = extendType({
                         context.pubsub.publish('MMK_BEST_MARKET', {
                           data: value_best_mmk,
                         })
+                        context.pubsub.publish('ADMIN_BEST_MARKET', {
+                          data: value_best_mmk.map((v) => ({
+                            ...v,
+                            market: 3,
+                          })),
+                        })
                       }
                     }
                     if (isBestFwd) {
@@ -553,6 +575,12 @@ const Mutation = extendType({
                       if (value_best_fwd.length > 0) {
                         context.pubsub.publish('FWD_BEST_MARKET', {
                           data: value_best_fwd,
+                        })
+                        context.pubsub.publish('ADMIN_BEST_MARKET', {
+                          data: value_best_fwd.map((v) => ({
+                            ...v,
+                            market: 2,
+                          })),
                         })
                       }
                     }
@@ -880,28 +908,69 @@ const Mutation = extendType({
           const isBest = await tx.spotTeamBestMarketRate.findMany({
             where: { sessionId: args.sessionId },
           })
+          const isBestMmk = await tx.mmkTeamBestMarketRate.findMany({
+            where: { sessionId: args.sessionId },
+          })
+          const isBestFwd = await tx.fwdTeamBestMarketRate.findMany({
+            where: { sessionId: args.sessionId },
+          })
 
           if (values0.length > 0) {
             values0.forEach((v) => {
               context.pubsub.publish('SPOT_MARKET', { data: { ...v } })
+              context.pubsub.publish('ADMIN_MARKET_RATE', {
+                data: { ...v, market: 1 },
+              })
             })
           }
 
           if (values1.length > 0) {
             values1.forEach((v) => {
               context.pubsub.publish('FWD_MARKET', { data: { ...v } })
+              context.pubsub.publish('ADMIN_MARKET_RATE', {
+                data: { ...v, market: 2 },
+              })
             })
           }
 
           if (values2.length > 0) {
             values2.forEach((v) => {
               context.pubsub.publish('MMK_MARKET', { data: { ...v } })
+              context.pubsub.publish('ADMIN_MARKET_RATE', {
+                data: { ...v, market: 3 },
+              })
             })
           }
 
           if (isBest.length > 0) {
             context.pubsub.publish('SPOT_BEST_MARKET', { data: isBest })
+            context.pubsub.publish('ADMIN_BEST_MARKET', {
+              data: isBest.map((v) => ({ ...v, market: 1 })),
+            })
           }
+
+          if (isBestMmk.length > 0) {
+            context.pubsub.publish('MMK_BEST_MARKET', {
+              data: isBestMmk,
+            })
+            context.pubsub.publish('ADMIN_BEST_MARKET', {
+              data: isBestMmk.map((v) => ({ ...v, market: 3 })),
+            })
+          }
+
+          if (isBestFwd.length > 0) {
+            context.pubsub.publish('FWD_BEST_MARKET', {
+              data: isBestFwd,
+            })
+            context.pubsub.publish('ADMIN_BEST_MARKET', {
+              data: isBestFwd.map((v) => ({
+                ...v,
+                market: 2,
+              })),
+            })
+          }
+
+          //! this function can be optimized by using switch case
 
           return value
         })

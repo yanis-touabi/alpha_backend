@@ -1526,6 +1526,7 @@ export interface NexusGenObjects {
     id: number; // Int!
     lastLogin?: NexusGenScalars['DateTime'] | null; // DateTime
     name?: string | null; // String
+    position?: number | null; // Int
     sell?: number | null; // Float
     sessionCurrencyId?: number | null; // Int
     sessionId?: number | null; // Int
@@ -1624,10 +1625,12 @@ export interface NexusGenObjects {
     amount?: number | null; // Int
     avgBuy?: number | null; // Float
     avgSell?: number | null; // Float
+    baseCurrencyId?: number | null; // Int
     buyCount?: number | null; // Float
     currencyId?: number | null; // Int
-    id: number; // Int!
+    id?: number | null; // Int
     sellCount?: number | null; // Float
+    sessionCurrencyId?: number | null; // Int
     staticPnl?: number | null; // Float
     userTeamId?: number | null; // Int
   }
@@ -3570,6 +3573,7 @@ export interface NexusGenFieldTypes {
     lastLogin: NexusGenScalars['DateTime'] | null; // DateTime
     market: number | null; // Int
     name: string | null; // String
+    position: number | null; // Int
     sell: number | null; // Float
     sessionCurrencyId: number | null; // Int
     sessionId: number | null; // Int
@@ -3685,11 +3689,13 @@ export interface NexusGenFieldTypes {
     amount: number | null; // Int
     avgBuy: number | null; // Float
     avgSell: number | null; // Float
+    baseCurrencyId: number | null; // Int
     buyCount: number | null; // Float
     currency: NexusGenRootTypes['Currency'] | null; // Currency
     currencyId: number | null; // Int
-    id: number; // Int!
+    id: number | null; // Int
     sellCount: number | null; // Float
+    sessionCurrencyId: number | null; // Int
     staticPnl: number | null; // Float
     userTeam: NexusGenRootTypes['UserTeamDetails'] | null; // UserTeamDetails
     userTeamId: number | null; // Int
@@ -5694,6 +5700,7 @@ export interface NexusGenFieldTypeNames {
     lastLogin: 'DateTime'
     market: 'Int'
     name: 'String'
+    position: 'Int'
     sell: 'Float'
     sessionCurrencyId: 'Int'
     sessionId: 'Int'
@@ -5809,11 +5816,13 @@ export interface NexusGenFieldTypeNames {
     amount: 'Int'
     avgBuy: 'Float'
     avgSell: 'Float'
+    baseCurrencyId: 'Int'
     buyCount: 'Float'
     currency: 'Currency'
     currencyId: 'Int'
     id: 'Int'
     sellCount: 'Float'
+    sessionCurrencyId: 'Int'
     staticPnl: 'Float'
     userTeam: 'UserTeamDetails'
     userTeamId: 'Int'
@@ -6671,10 +6680,11 @@ export interface NexusGenArgTypes {
       sessionId: number; // Int!
     }
     subscribeAdminMarketRate: { // args
-      currencyId: number; // Int!
+      currencyId?: number | null; // Int
       marketId: number; // Int!
+      sessionCurrencyId?: number | null; // Int
       sessionId: number; // Int!
-      tenorId: number; // Int!
+      tenorId?: number | null; // Int
     }
     subscribeAdminTraders: { // args
       marketId: number; // Int!

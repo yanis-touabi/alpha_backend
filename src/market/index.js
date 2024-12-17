@@ -41,8 +41,28 @@ const Query = extendType({
                   id: 'desc',
                 },
               })
-              console.log('value', value)
-              return value.map((v) => ({
+
+              // Use Promise.all to resolve all promises created in map
+              const valueWithPosition = await Promise.all(
+                value.map(async (v) => {
+                  const userPosition =
+                    await context.prisma.spotUserScoreView.findFirst({
+                      where: {
+                        userTeamId: v.userTeamId,
+                        sessionCurrencyId: v.sessionCurrencyId,
+                      },
+                    })
+
+                  return {
+                    ...v,
+                    position: userPosition?.amount || 0, // Default to 0 if no position is found
+                  }
+                }),
+              )
+
+              console.log('valueWithPosition', valueWithPosition)
+
+              return valueWithPosition.map((v) => ({
                 ...v,
                 market: 1,
               }))

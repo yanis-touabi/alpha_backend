@@ -74,10 +74,6 @@ export default function () {
   // Choose a random token
   const token = getRandomToken(index)
 
-  console.log('Token: ', token)
-
-  console.log('Variables: ', variables)
-
   const headers = {
     'Content-Type': 'application/json',
     Authorization: token, // Replace with a valid token

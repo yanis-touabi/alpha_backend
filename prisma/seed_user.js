@@ -110,12 +110,6 @@ async function addUsers() {
       phone: 541884120,
     },
     {
-      fullname: 'x',
-      email: 'x@gmail.com',
-      pass: '12345678',
-      phone: 669788086,
-    },
-    {
       fullname: 'triek messaouda',
       email: 'mtriek@esgen.edu.dz',
       pass: 'habathlawa',
@@ -126,12 +120,6 @@ async function addUsers() {
       email: 'zehiramellal@gmail.com',
       pass: 'zahoo2025',
       phone: 552595844,
-    },
-    {
-      fullname: 'z',
-      email: 'z@gmail.com',
-      pass: '12345678',
-      phone: 669788086,
     },
   ]
 

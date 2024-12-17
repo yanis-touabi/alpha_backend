@@ -2092,6 +2092,7 @@ type SpotMarketRate {
   lastLogin: DateTime
   market: Int
   name: String
+  position: Int
   sell: Float
   sessionCurrencyId: Int
   sessionId: Int
@@ -2216,11 +2217,13 @@ type SpotUserScoreView {
   amount: Int
   avgBuy: Float
   avgSell: Float
+  baseCurrencyId: Int
   buyCount: Float
   currency: Currency
   currencyId: Int
-  id: Int!
+  id: Int
   sellCount: Float
+  sessionCurrencyId: Int
   staticPnl: Float
   userTeam: UserTeamDetails
   userTeamId: Int
@@ -2249,7 +2252,7 @@ type Subscription {
   subscribeAdminBestMarket(marketId: Int!, sessionId: Int!, tenorId: Int!): [BestMarketType]
   subscribeAdminBlotter(marketId: Int!, sessionId: Int!): BlotterType
   subscribeAdminCalls(marketId: Int!, sessionId: Int!): BlotterType
-  subscribeAdminMarketRate(currencyId: Int!, marketId: Int!, sessionId: Int!, tenorId: Int!): MarketRateType
+  subscribeAdminMarketRate(currencyId: Int, marketId: Int!, sessionCurrencyId: Int, sessionId: Int!, tenorId: Int): MarketRateType
   subscribeAdminTraders(marketId: Int!, sessionId: Int!): TraderType
   subscribeBanAdmin: User
   subscribeBanTrader: User

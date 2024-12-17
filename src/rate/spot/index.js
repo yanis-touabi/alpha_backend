@@ -701,6 +701,7 @@ const Query = extendType({
             sessionId: args.sessionId,
           },
         })
+        console.log('item', item)
         return item
       },
     })

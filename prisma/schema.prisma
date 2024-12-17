@@ -69,7 +69,7 @@ model Session {
   code              String
   numComp           Int
   startedPos        Float
-  limit             Float
+  limit             Float              @default(0)
   direct            Float
   starting          DateTime           @default(now())
   interval          Int
@@ -464,7 +464,7 @@ model AdminSpotTransaction {
   price         Float
   adminId       Int
   userRateId    Int?
-  pnlStatic     Float?
+  pnlStatic     Float[]
   time          DateTime @default(now())
 
   spotTransaction SpotTransaction? @relation(fields: [transactionId], references: [id])
@@ -1062,15 +1062,17 @@ view SpotCentralRate {
 // end change
 
 view SpotUserScoreView {
-  id         Int   @unique
-  avgBuy     Float
-  avgSell    Float
-  staticPnl  Float
-  buyCount   Float
-  sellCount  Float
-  amount     Int
-  currencyId Int?
-  userTeamId Int?
+  id                Int   @unique
+  avgBuy            Float
+  avgSell           Float
+  staticPnl         Float
+  buyCount          Float
+  sellCount         Float
+  amount            Int
+  sessionCurrencyId Int
+  currencyId        Int?
+  baseCurrencyId    Int
+  userTeamId        Int?
 }
 
 // begin change

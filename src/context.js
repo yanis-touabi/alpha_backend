@@ -351,8 +351,7 @@ const xprisma = prisma.$extends({
         if (values.length > 0) {
           pubsub.publish('FWD_BEST_MARKET', { data: values })
           pubsub.publish('ADMIN_BEST_MARKET', {
-            data: values,
-            marketId: 2,
+            data: values.map((v) => ({ ...v, market: 2 })),
           })
         }
 

@@ -1161,16 +1161,25 @@ const updateSessionAfterLogout = async ({
     if (values0.length > 0) {
       values0.forEach((v) => {
         pubsub.publish('SPOT_MARKET', { data: { ...v, type: true } })
+        pubsub.publish('ADMIN_MARKET_RATE', {
+          data: { ...v, market: 1 },
+        })
       })
     }
     if (values1.length > 0) {
       values1.forEach((v) => {
         pubsub.publish('FWD_MARKET', { data: { ...v, type: true } })
+        pubsub.publish('ADMIN_MARKET_RATE', {
+          data: { ...v, market: 2 },
+        })
       })
     }
     if (values2.length > 0) {
       values2.forEach((v) => {
         pubsub.publish('MMK_MARKET', { data: { ...v, type: true } })
+        pubsub.publish('ADMIN_MARKET_RATE', {
+          data: { ...v, market: 3 },
+        })
       })
     }
   } catch (e) {
@@ -1189,6 +1198,9 @@ const updateSessionAfterLogout = async ({
     })
     if (value_best.length > 0) {
       pubsub.publish('SPOT_BEST_MARKET', { data: value_best })
+      pubsub.publish('ADMIN_BEST_MARKET', {
+        data: value_best.map((v) => ({ ...v, market: 1 })),
+      })
     }
   }
 
@@ -1200,6 +1212,9 @@ const updateSessionAfterLogout = async ({
     })
     if (value_best_mmk.length > 0) {
       pubsub.publish('MMK_BEST_MARKET', { data: value_best_mmk })
+      pubsub.publish('ADMIN_BEST_MARKET', {
+        data: value_best_mmk.map((v) => ({ ...v, market: 3 })),
+      })
     }
   }
 
@@ -1211,6 +1226,9 @@ const updateSessionAfterLogout = async ({
     })
     if (value_best_fwd.length > 0) {
       pubsub.publish('FWD_BEST_MARKET', { data: value_best_fwd })
+      pubsub.publish('ADMIN_BEST_MARKET', {
+        data: value_best_fwd.map((v) => ({ ...v, market: 2 })),
+      })
     }
   }
 }

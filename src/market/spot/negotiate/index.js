@@ -400,7 +400,7 @@ const NegotiateSpotMutation = extendType({
             },
           })
 
-          if (!spotBlotter) {
+          if (!SpotBlotter) {
             throw new GraphQLError(
               `SpotBlotter with id: ${updatedNegotiation.transactionId} not found`,
             )
