@@ -60,8 +60,6 @@ const Query = extendType({
                 }),
               )
 
-              console.log('valueWithPosition', valueWithPosition)
-
               return valueWithPosition.map((v) => ({
                 ...v,
                 market: 1,
@@ -78,7 +76,26 @@ const Query = extendType({
                   id: 'desc',
                 },
               })
-              return value.map((v) => ({
+
+              const valueWithPosition = await Promise.all(
+                value.map(async (v) => {
+                  const userPosition =
+                    await context.prisma.fwdUserScoreView.findFirst({
+                      where: {
+                        userTeamId: v.userTeamId,
+                        sessionCurrencyId: v.sessionCurrencyId,
+                        tenorId: v.tenorId,
+                      },
+                    })
+
+                  return {
+                    ...v,
+                    position: userPosition?.amount || 0,
+                  }
+                }),
+              )
+
+              return valueWithPosition.map((v) => ({
                 ...v,
                 market: 2,
               }))
@@ -95,7 +112,25 @@ const Query = extendType({
             },
           })
 
-          return value.map((v) => ({
+          // Use Promise.all to resolve all promises created in map
+          const valueWithPosition = await Promise.all(
+            value.map(async (v) => {
+              const userPosition = await context.prisma.mmkUserScore.findFirst({
+                where: {
+                  userTeamId: v.userTeamId,
+                  currencyId: v.currencyId,
+                  tenorId: v.tenorId,
+                },
+              })
+
+              return {
+                ...v,
+                position: userPosition?.amount || 0, // Default to 0 if no position is found
+              }
+            }),
+          )
+
+          return valueWithPosition.map((v) => ({
             ...v,
             market: 3,
           }))

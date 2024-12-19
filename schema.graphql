@@ -326,7 +326,7 @@ type FwdBestMarketRate {
   email: String
   fullname: String
   fwdRate: FwdRate
-  id: Int!
+  id: Int
   lastLogin: DateTime
   market: Int
   session: Session
@@ -604,6 +604,7 @@ type FwdRank {
   session: Session
   sessionId: Int
   staticPnl: Float
+  team: Team
   teamId: Int
   userTeam: UserTeamDetails
   userTeamId: Int
@@ -744,6 +745,7 @@ type FwdUserScoreView {
   currency: Currency
   currencyId: Int
   defaultCurrencyId: Int
+  id: Int
   sessionCurrencyId: Int
   staticPnl: Float
   teamId: Int
@@ -1007,7 +1009,7 @@ type MmkBestMarketRate {
   currencyName: String
   deposit: Float
   fullname: String
-  id: Int!
+  id: Int
   loan: Float
   market: Int
   mmkRateId: Int
@@ -1236,6 +1238,7 @@ type MmkRank {
   session: Session
   sessionId: Int
   staticPnl: Float
+  team: Team
   teamId: Int
   userTeam: UserTeamDetails
   userTeamId: Int
@@ -1358,6 +1361,7 @@ type MmkUserBlotter {
 }
 
 type MmkUserScore {
+  amount: Int
   avgDeposit: Float
   avgLoan: Float
   currency: Currency
@@ -1942,7 +1946,7 @@ type SpotBestMarketRate {
   currencyId: Int
   currencyName: String
   fullname: String
-  id: Int!
+  id: Int
   lastLogin: DateTime
   market: Int
   name: String
@@ -2128,6 +2132,7 @@ type SpotRank {
   rank: Int!
   sessionId: Int
   staticPnl: Float
+  team: Team
   teamId: Int
   userTeam: UserTeamDetails
   userTeamId: Int

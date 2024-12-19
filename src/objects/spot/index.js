@@ -519,7 +519,6 @@ const MarketRate = objectType({
     t.string('currencyName')
     t.string('baseCurrencyName')
     t.int('position')
-
     t.field('team', {
       type: 'Team',
       resolve: (parent, _, context) => {
@@ -767,7 +766,7 @@ const SpotTransactionRate = objectType({
 const BestMarketRate = objectType({
   name: 'SpotBestMarketRate',
   definition(t) {
-    t.nonNull.int('id')
+    t.int('id')
     t.float('buy')
     t.float('sell')
     t.int('sessionCurrencyId')
@@ -977,6 +976,14 @@ const SpotRank = objectType({
         }
 
         return userTeamDetails
+      },
+    })
+    t.field('team', {
+      type: 'Team',
+      resolve: (parent, _, context) => {
+        return context.prisma.team.findFirst({
+          where: { id: parent.teamId },
+        })
       },
     })
   },

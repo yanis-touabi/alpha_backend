@@ -394,7 +394,7 @@ export interface NexusGenObjects {
     currencyName?: string | null; // String
     email?: string | null; // String
     fullname?: string | null; // String
-    id: number; // Int!
+    id?: number | null; // Int
     lastLogin?: NexusGenScalars['DateTime'] | null; // DateTime
     market?: number | null; // Int
     sessionCurrencyId?: number | null; // Int
@@ -742,6 +742,7 @@ export interface NexusGenObjects {
     bidCount?: number | null; // Float
     currencyId?: number | null; // Int
     defaultCurrencyId?: number | null; // Int
+    id?: number | null; // Int
     sessionCurrencyId?: number | null; // Int
     staticPnl?: number | null; // Float
     teamId?: number | null; // Int
@@ -936,7 +937,7 @@ export interface NexusGenObjects {
     currencyName?: string | null; // String
     deposit?: number | null; // Float
     fullname?: string | null; // String
-    id: number; // Int!
+    id?: number | null; // Int
     loan?: number | null; // Float
     mmkRateId?: number | null; // Int
     name?: string | null; // String
@@ -1197,6 +1198,7 @@ export interface NexusGenObjects {
     usId?: number | null; // Int
   }
   MmkUserScore: { // root type
+    amount?: number | null; // Int
     avgDeposit?: number | null; // Float
     avgLoan?: number | null; // Float
     currencyId?: number | null; // Int
@@ -1411,7 +1413,7 @@ export interface NexusGenObjects {
     currencyId?: number | null; // Int
     currencyName?: string | null; // String
     fullname?: string | null; // String
-    id: number; // Int!
+    id?: number | null; // Int
     lastLogin?: NexusGenScalars['DateTime'] | null; // DateTime
     name?: string | null; // String
     sell?: number | null; // Float
@@ -2017,7 +2019,7 @@ export interface NexusGenFieldTypes {
     email: string | null; // String
     fullname: string | null; // String
     fwdRate: NexusGenRootTypes['FwdRate'] | null; // FwdRate
-    id: number; // Int!
+    id: number | null; // Int
     lastLogin: NexusGenScalars['DateTime'] | null; // DateTime
     market: number | null; // Int
     session: NexusGenRootTypes['Session'] | null; // Session
@@ -2284,6 +2286,7 @@ export interface NexusGenFieldTypes {
     session: NexusGenRootTypes['Session'] | null; // Session
     sessionId: number | null; // Int
     staticPnl: number | null; // Float
+    team: NexusGenRootTypes['Team'] | null; // Team
     teamId: number | null; // Int
     userTeam: NexusGenRootTypes['UserTeamDetails'] | null; // UserTeamDetails
     userTeamId: number | null; // Int
@@ -2416,6 +2419,7 @@ export interface NexusGenFieldTypes {
     currency: NexusGenRootTypes['Currency'] | null; // Currency
     currencyId: number | null; // Int
     defaultCurrencyId: number | null; // Int
+    id: number | null; // Int
     sessionCurrencyId: number | null; // Int
     staticPnl: number | null; // Float
     teamId: number | null; // Int
@@ -2627,7 +2631,7 @@ export interface NexusGenFieldTypes {
     currencyName: string | null; // String
     deposit: number | null; // Float
     fullname: string | null; // String
-    id: number; // Int!
+    id: number | null; // Int
     loan: number | null; // Float
     market: number | null; // Int
     mmkRateId: number | null; // Int
@@ -2837,6 +2841,7 @@ export interface NexusGenFieldTypes {
     session: NexusGenRootTypes['Session'] | null; // Session
     sessionId: number | null; // Int
     staticPnl: number | null; // Float
+    team: NexusGenRootTypes['Team'] | null; // Team
     teamId: number | null; // Int
     userTeam: NexusGenRootTypes['UserTeamDetails'] | null; // UserTeamDetails
     userTeamId: number | null; // Int
@@ -2950,6 +2955,7 @@ export interface NexusGenFieldTypes {
     usId: number | null; // Int
   }
   MmkUserScore: { // field return type
+    amount: number | null; // Int
     avgDeposit: number | null; // Float
     avgLoan: number | null; // Float
     currency: NexusGenRootTypes['Currency'] | null; // Currency
@@ -3436,7 +3442,7 @@ export interface NexusGenFieldTypes {
     currencyId: number | null; // Int
     currencyName: string | null; // String
     fullname: string | null; // String
-    id: number; // Int!
+    id: number | null; // Int
     lastLogin: NexusGenScalars['DateTime'] | null; // DateTime
     market: number | null; // Int
     name: string | null; // String
@@ -3607,6 +3613,7 @@ export interface NexusGenFieldTypes {
     rank: number; // Int!
     sessionId: number | null; // Int
     staticPnl: number | null; // Float
+    team: NexusGenRootTypes['Team'] | null; // Team
     teamId: number | null; // Int
     userTeam: NexusGenRootTypes['UserTeamDetails'] | null; // UserTeamDetails
     userTeamId: number | null; // Int
@@ -4411,6 +4418,7 @@ export interface NexusGenFieldTypeNames {
     session: 'Session'
     sessionId: 'Int'
     staticPnl: 'Float'
+    team: 'Team'
     teamId: 'Int'
     userTeam: 'UserTeamDetails'
     userTeamId: 'Int'
@@ -4543,6 +4551,7 @@ export interface NexusGenFieldTypeNames {
     currency: 'Currency'
     currencyId: 'Int'
     defaultCurrencyId: 'Int'
+    id: 'Int'
     sessionCurrencyId: 'Int'
     staticPnl: 'Float'
     teamId: 'Int'
@@ -4964,6 +4973,7 @@ export interface NexusGenFieldTypeNames {
     session: 'Session'
     sessionId: 'Int'
     staticPnl: 'Float'
+    team: 'Team'
     teamId: 'Int'
     userTeam: 'UserTeamDetails'
     userTeamId: 'Int'
@@ -5077,6 +5087,7 @@ export interface NexusGenFieldTypeNames {
     usId: 'Int'
   }
   MmkUserScore: { // field return type name
+    amount: 'Int'
     avgDeposit: 'Float'
     avgLoan: 'Float'
     currency: 'Currency'
@@ -5734,6 +5745,7 @@ export interface NexusGenFieldTypeNames {
     rank: 'Int'
     sessionId: 'Int'
     staticPnl: 'Float'
+    team: 'Team'
     teamId: 'Int'
     userTeam: 'UserTeamDetails'
     userTeamId: 'Int'

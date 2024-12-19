@@ -1162,7 +1162,7 @@ const updateSessionAfterLogout = async ({
       values0.forEach((v) => {
         pubsub.publish('SPOT_MARKET', { data: { ...v, type: true } })
         pubsub.publish('ADMIN_MARKET_RATE', {
-          data: { ...v, market: 1 },
+          data: { ...v, market: 1, type: true },
         })
       })
     }
@@ -1170,7 +1170,7 @@ const updateSessionAfterLogout = async ({
       values1.forEach((v) => {
         pubsub.publish('FWD_MARKET', { data: { ...v, type: true } })
         pubsub.publish('ADMIN_MARKET_RATE', {
-          data: { ...v, market: 2 },
+          data: { ...v, market: 2, type: true },
         })
       })
     }
@@ -1178,7 +1178,7 @@ const updateSessionAfterLogout = async ({
       values2.forEach((v) => {
         pubsub.publish('MMK_MARKET', { data: { ...v, type: true } })
         pubsub.publish('ADMIN_MARKET_RATE', {
-          data: { ...v, market: 3 },
+          data: { ...v, market: 3, type: true },
         })
       })
     }
@@ -1200,6 +1200,10 @@ const updateSessionAfterLogout = async ({
       pubsub.publish('SPOT_BEST_MARKET', { data: value_best })
       pubsub.publish('ADMIN_BEST_MARKET', {
         data: value_best.map((v) => ({ ...v, market: 1 })),
+      })
+    } else {
+      pubsub.publish('ADMIN_BEST_MARKET', {
+        data: [{ sessionId: sessionId, market: 1 }],
       })
     }
   }

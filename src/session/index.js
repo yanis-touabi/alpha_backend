@@ -362,12 +362,14 @@ const Mutation = extendType({
       resolve: async (_, args, context) => {
         let sessionRate, sessionMmkRate
         try {
+          // get the session config
           const config = await context.prisma.sessionConfig.findFirst({
             where: {
               sessionId: args.id,
             },
           })
 
+          // update the session config
           const value = await context.prisma.sessionConfig.update({
             data: {
               closed: !config.closed,
