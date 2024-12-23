@@ -12,7 +12,7 @@ const {
   getUserId,
   REFRECH_SECRET,
   getUserType,
-  getUserIdRefresh,  
+  getUserIdRefresh,
   getUserIdAuth,
 } = require('../../auth/jwt')
 const { GraphQLError } = require('graphql')
@@ -86,7 +86,7 @@ const Query = extendType({
       resolve: async (_, args, context) => {
         const userId = getUserIdAuth(context)
 
-        if(!userId) {
+        if (!userId) {
           return new GraphQLError('login before doing this action')
         }
 
@@ -545,7 +545,7 @@ const Mutation = extendType({
             },
           })
 
-          if (token){
+          if (token) {
             // delete the token so that the user can login again
             await context.prisma.token.delete({
               where: {
@@ -554,7 +554,9 @@ const Mutation = extendType({
             })
           }
 
-          return await handeleAccountSignIn(user, context.prisma)
+          const value = await handeleAccountSignIn(user, context.prisma)
+
+          return value
         }
 
         const socketToken = await context.prisma.socketToken.findFirst({
@@ -702,7 +704,7 @@ function getJwtAccessToken(user, email) {
     email: email,
   }
   const accessToken = sign(payload, APP_SECRET, {
-    expiresIn: '1d',
+    expiresIn: '1m',
   })
   return {
     accessToken,

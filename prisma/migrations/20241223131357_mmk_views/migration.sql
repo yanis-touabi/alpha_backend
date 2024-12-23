@@ -692,7 +692,7 @@ CREATE OR REPLACE VIEW public."MmkFullUserDynamicView" AS  SELECT a."userTeamId"
 CREATE OR REPLACE VIEW public."MmkDynamicRate" AS  SELECT fd."usId",
         CASE
             WHEN ((fd.amount > (0)::double precision) AND (fd."avgLoan" > (0)::double precision)) THEN (fd.amount * (sc.deposit - fd."avgLoan"))
-            WHEN ((fd.amount < (0)::double precision) AND (fd."avgDeposit" > (0)::double precision)) THEN (fd.amount * (fd."avgDeposit" - sc.loan))
+            WHEN ((fd.amount < (0)::double precision) AND (fd."avgDeposit" > (0)::double precision)) THEN (abs(fd.amount) * (fd."avgDeposit" - sc.loan))
             ELSE (0)::double precision
         END AS "dynamicPnl",
     sc."sessionId",

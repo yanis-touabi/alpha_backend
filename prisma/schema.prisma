@@ -605,12 +605,13 @@ model MmkCorporateDeal {
 }
 
 model AdminMmkTransaction {
-  id            Int   @id @default(autoincrement())
+  id            Int     @id @default(autoincrement())
   transactionId Int
   amount        Float
   price         Float
   adminId       Int
   userMmkRateId Int?
+  pnlStatic     Float[]
 
   time DateTime @default(now())
 

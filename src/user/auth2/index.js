@@ -21,7 +21,7 @@ const { updateSessionAfterLogout } = require('../../utils/types')
 const { IBANMock } = require('graphql-scalars')
 const { cp } = require('fs')
 
-const getAccessExpiry = () => dayjs().add(1, 'd').toDate()
+const getAccessExpiry = () => dayjs().add(1, 'm').toDate()
 const getRefreshExpiry = () => dayjs().add(30, 'd').toDate()
 
 /**

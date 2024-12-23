@@ -694,18 +694,18 @@ UNION
     u.fullname AS "fullnameSender",
     uu.fullname AS "fullnameRecipient",
     t."time",
-    r.buy,
-    r.sell,
+    d.price AS buy,
+    d.price AS sell,
     t."dynamicRate",
     sc."id" as "sessionCurrencyId",
     sc."currencyName" AS "currency",
     sc."baseCurrencyName" AS "baseCurrency",
     us."sessionId",
-    se.direct AS amount,
+    d.amount AS amount,
     s.rate AS price,
     sc."currencyId",
     sc."baseCurrencyId",
-    ARRAY[]::FLOAT[] AS "pnlStatic"
+    d."pnlStatic" AS "pnlStatic"
    FROM ("SpotTransactionRate" t
      JOIN "AdminSpotTransaction" d ON (t.id = d."transactionId")
      JOIN "SpotRate" r ON (d."userRateId" = r.id)
@@ -991,7 +991,7 @@ CREATE OR REPLACE VIEW public."SpotCentralRate"
 -- GROUP BY sc."currencyId", a."userTeamId";
 
 
-CREATE VIEW "SpotUserScoreView" AS
+CREATE OR REPLACE VIEW "SpotUserScoreView" AS
 SELECT
 	a."avgBuy",
 	a."avgSell",
@@ -1003,13 +1003,14 @@ SELECT
 	sc."currencyId",
 	a."userTeamId",
 	sc."baseCurrencyId",
-	s."defaultCurrencyId"
+	s."defaultCurrencyId",
+    a.id
 FROM "SpotUserScore" a
 JOIN "SessionCurrency" sc ON a."sessionCurrencyId" = sc."id"
 JOIN "Session" s ON sc."sessionId" = s.id
 WHERE sc."baseCurrencyId" = s."defaultCurrencyId"
 UNION
-SELECT 
+SELECT
     (sus2."avgBuy" / sus1."avgSell") AS "avgBuy",
     (sus2."avgSell" / sus1."avgBuy") AS "avgSell",
 	sus."staticPnl",
@@ -1020,7 +1021,8 @@ SELECT
 	sc."currencyId",
     sus."userTeamId",
 	sc."baseCurrencyId",
-	s."defaultCurrencyId"
+	s."defaultCurrencyId",
+    sus.id
 FROM "SpotUserScore" sus
 JOIN "SessionCurrency" sc ON (sus."sessionCurrencyId"=sc.id)
 JOIN "Session" s ON (sc."sessionId"=s.id)
@@ -1086,7 +1088,7 @@ CREATE OR REPLACE VIEW public."SpotDynamicRate" AS
     SELECT fd."usId",
     CASE
         WHEN ((fd.amount > (0)::double precision) AND (fd."avgBuy" > (0)::double precision)) THEN (fd.amount * (sc.sell - fd."avgBuy"))
-        WHEN ((fd.amount < (0)::double precision) AND (fd."avgSell" > (0)::double precision)) THEN (fd.amount * (fd."avgSell" - sc.buy))
+        WHEN ((fd.amount < (0)::double precision) AND (fd."avgSell" > (0)::double precision)) THEN (abs(fd.amount) * (fd."avgSell" - sc.buy))
         ELSE (0)::double precision
     END AS "dynamicPnl",
     sc."sessionId",

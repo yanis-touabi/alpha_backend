@@ -459,12 +459,13 @@ const Query = extendType({
             id: args.sessionId,
           },
         })
-        return context.prisma.spotLastSessionRate.findMany({
+        const value = await context.prisma.spotLastSessionRate.findMany({
           where: {
             sessionId: args.sessionId,
             baseCurrencyId: session.defaultCurrencyId,
           },
         })
+        return value
       },
     })
 

@@ -464,23 +464,19 @@ const Mutation = extendType({
 
           let spotValue, mmkValue
 
-          if (sessionRate) {
-            // get the spot last session rate
-            spotValue = await context.prisma.spotLastSessionRate.findMany({
-              where: {
-                sessionId: args.id,
-              },
-            })
-          }
+          // get the spot last session rate
+          spotValue = await context.prisma.spotLastSessionRate.findMany({
+            where: {
+              sessionId: args.id,
+            },
+          })
 
-          if (sessionMmkRate) {
-            // get the spot last session rate
-            mmkValue = await context.prisma.mmkLastSessionRate.findMany({
-              where: {
-                sessionId: args.id,
-              },
-            })
-          }
+          // get the spot last session rate
+          mmkValue = await context.prisma.mmkLastSessionRate.findMany({
+            where: {
+              sessionId: args.id,
+            },
+          })
 
           // send notification to each trader to tell them that the session has been paused
           let data = {

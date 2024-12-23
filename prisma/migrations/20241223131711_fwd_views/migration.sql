@@ -127,7 +127,8 @@ CREATE OR REPLACE VIEW public."FwdMarketRate" AS  SELECT m.id,
     u.fullname,
     us."sessionId",
     m."tenorId",
-    t.tenor
+    t.tenor,
+    us."teamId"
    FROM "FwdRateView" m
      JOIN "UserTeamDetails" us ON (m."userTeamId" = us.id)
      JOIN "User" u ON (us."userId" = u.id)
@@ -1013,7 +1014,7 @@ CREATE OR REPLACE VIEW public."FwdFullUserDynamicView" AS  SELECT a."userTeamId"
 CREATE OR REPLACE VIEW public."FwdDynamicRate" AS  SELECT fd."usId",
     CASE
         WHEN ((fd.amount > (0)::double precision) AND (fd."avgAsk" > (0)::double precision)) THEN (fd.amount * (sc.bid - fd."avgAsk"))
-        WHEN ((fd.amount < (0)::double precision) AND (fd."avgBid" > (0)::double precision)) THEN (fd.amount * (fd."avgBid" - sc.ask))
+        WHEN ((fd.amount < (0)::double precision) AND (fd."avgBid" > (0)::double precision)) THEN (abs(fd.amount) * (fd."avgBid" - sc.ask))
         ELSE (0)::double precision
     END AS "dynamicPnl",
     sc."sessionId",
