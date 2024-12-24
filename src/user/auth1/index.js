@@ -704,7 +704,7 @@ function getJwtAccessToken(user, email) {
     email: email,
   }
   const accessToken = sign(payload, APP_SECRET, {
-    expiresIn: '1m',
+    expiresIn: '1d',
   })
   return {
     accessToken,

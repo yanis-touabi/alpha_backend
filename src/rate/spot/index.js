@@ -278,7 +278,6 @@ const Query = extendType({
               teamId: userTeam.teamId,
             },
           })
-          console.log(item)
           return item
         }
         return []

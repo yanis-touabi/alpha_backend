@@ -25,7 +25,7 @@ const pubsub = new RedisPubSub({
 })
 
 const sqlite = new PrismaClientSqlite()
-const prisma = new PrismaClient()
+const prisma = new PrismaClient({ log: ['warn', 'error'] })
 
 const xprisma = prisma.$extends({
   query: {

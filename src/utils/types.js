@@ -559,7 +559,7 @@ const updateSpotScore = async ({
         }
       }
     } catch (error) {
-      console.error(`Error processing user with ID ${user.id}:`, error)
+      console.error(`Error processing user with ID :`, error)
       // Optionally, you could continue to the next iteration if one user fails
       continue
     }
