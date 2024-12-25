@@ -412,8 +412,6 @@ const Query = extendType({
           currencies.unshift(defaultCurrency)
         }
 
-        currencies.map((currency, index) => console.log(currency))
-
         return currencies
       },
     })

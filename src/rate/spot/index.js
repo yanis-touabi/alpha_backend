@@ -321,28 +321,90 @@ const Query = extendType({
      * @name loadTeamSpotPositionByCurrency
      * @function
      */
-    t.field('loadTeamSpotPositionByCurrency', {
+    t.nonNull.list.nonNull.field('loadTeamSpotPositionByCurrency', {
       type: 'SpotPosition',
       args: {
         sessionCurrencyId: intArg(),
       },
       resolve: async (_, args, context) => {
         const userId = getUserId(context)
-        if (!userId) {
-          return null
+        const session = getSession(context)
+
+        if (!userId || !session) {
+          return new GraphQLError('invalid Token')
         }
+
         const userTeam = await context.prisma.userTeam.findUnique({
           where: {
             id: userId,
           },
         })
-        const item = await context.prisma.spotPositionByTeam.findFirst({
-          where: {
-            teamId: userTeam.teamId,
-            sessionCurrencyId: args.sessionCurrencyId,
+
+        // check if the sessionCurrencyId sent in the parameter is a cross or not
+        const sessionCurrency = await context.prisma.sessionCurrency.findUnique(
+          {
+            where: {
+              id: args.sessionCurrencyId,
+            },
           },
-        })
-        return item
+        )
+
+        if (sessionCurrency.baseCurrencyId == session.defaultCurrencyId) {
+          const item = await context.prisma.spotPositionByTeam.findFirst({
+            where: {
+              teamId: userTeam.teamId,
+              sessionCurrencyId: args.sessionCurrencyId,
+            },
+          })
+          if (!item) {
+            return []
+          }
+          return [item]
+        } else {
+          // get the sessionCurrencyIds of the cross
+          const sessionCurrencyIds =
+            await context.prisma.sessionCurrency.findMany({
+              where: {
+                OR: [
+                  {
+                    baseCurrencyId: session.defaultCurrencyId,
+                    currencyId: sessionCurrency.baseCurrencyId,
+                    sessionId: session.id,
+                  },
+                  {
+                    baseCurrencyId: session.defaultCurrencyId,
+                    currencyId: sessionCurrency.currencyId,
+                    sessionId: session.id,
+                  },
+                ],
+              },
+            })
+
+          if (!sessionCurrencyIds) {
+            return new GraphQLError('something went wrong')
+          }
+
+          let listSessionCurrencyIds = [args.sessionCurrencyId]
+
+          sessionCurrencyIds.map(async (sessionCurrencyId) => {
+            listSessionCurrencyIds.push(sessionCurrencyId.id)
+          })
+
+          const item = await context.prisma.spotPositionByTeam.findMany({
+            where: {
+              teamId: userTeam.teamId,
+              sessionCurrencyId: {
+                in: listSessionCurrencyIds,
+              },
+            },
+          })
+
+          if (!item) {
+            throw new GraphQLError('Item not found')
+          }
+
+          return item
+        }
       },
     })
 

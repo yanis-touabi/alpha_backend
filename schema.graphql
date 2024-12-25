@@ -1581,10 +1581,12 @@ type Query {
   getFxsessionCurrencies(id: Int): [FxSessionCurrency!]!
   getMarket: [Market!]!
   getMmkSessionCurrencies(id: Int): [MmkSessionCurrency!]!
+  getSessionCount: Int!
   getSessionCrossCurrency(sessionId: Int!): [SpotLastSessionRate!]!
   getSessionCurrency(sessionId: Int!): [SpotLastSessionRate!]!
   getSessionRate(sessionId: Int): [SessionRate!]!
   getTenors: [Tenor!]!
+  getTraderCount: Int!
   getUsersCrossRates(recipienTeamIdtId: Int, senderTeamId: Int, sessionCrossCurrency: Int): [SpotMarketRate!]!
   graphById(gid: Int!, id: Int!): [GraphData!]!
   graphByIdFinal(gid: Int!, id: Int!, sid: Int!): [GraphData!]!
@@ -1669,7 +1671,7 @@ type Query {
   loadTeamNegotiateMmk: [NegotiateMmk]
   loadTeamNegotiateSpot: [NegotiateSpot]
   loadTeamSpotPosition: [SpotPosition!]!
-  loadTeamSpotPositionByCurrency(sessionCurrencyId: Int): SpotPosition
+  loadTeamSpotPositionByCurrency(sessionCurrencyId: Int): [SpotPosition!]!
   loadTeams(sessionId: Int!): [TeamInfo!]!
   loadUserDefaultTeam(sessionId: Int!): [UserTeam!]!
   loadUserFwdPosition: [FwdPosition!]!

@@ -232,6 +232,38 @@ const Query = objectType({
         }
       },
     })
+
+    /**
+     * Retrieves the total number of sessions.
+     * @returns {Promise<number>} The total number of sessions.
+     * @memberOf SessionQueries
+     * @name getSessionCount
+     * @function
+     */
+    t.nonNull.field('getSessionCount', {
+      type: 'Int',
+      resolve: async (_, __, context) => {
+        return context.prisma.session.count()
+      },
+    })
+
+    /**
+     * Retrieves the total number of traders.
+     * @returns {Promise<number>} The total number of traders.
+     * @memberOf SessionQueries
+     * @name getTraderCount
+     * @function
+     */
+    t.nonNull.field('getTraderCount', {
+      type: 'Int',
+      resolve: async (_, __, context) => {
+        return context.prisma.user.count({
+          where: {
+            role: true,
+          },
+        })
+      },
+    })
   },
 })
 

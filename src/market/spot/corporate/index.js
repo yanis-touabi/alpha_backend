@@ -121,7 +121,7 @@ const Mutation = extendType({
             id: 0,
           })
 
-          const delayInMilliseconds = 80000 // 60 seconds
+          const delayInMilliseconds = 20000 // 60 seconds
 
           setTimeout(async () => {
             try {
@@ -337,7 +337,6 @@ const Query = extendType({
           },
         })
         return phoneCalls
-        // console.log(value)
       },
     })
 

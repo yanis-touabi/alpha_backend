@@ -3161,10 +3161,12 @@ export interface NexusGenFieldTypes {
     getFxsessionCurrencies: NexusGenRootTypes['FxSessionCurrency'][]; // [FxSessionCurrency!]!
     getMarket: NexusGenRootTypes['Market'][]; // [Market!]!
     getMmkSessionCurrencies: NexusGenRootTypes['MmkSessionCurrency'][]; // [MmkSessionCurrency!]!
+    getSessionCount: number; // Int!
     getSessionCrossCurrency: NexusGenRootTypes['SpotLastSessionRate'][]; // [SpotLastSessionRate!]!
     getSessionCurrency: NexusGenRootTypes['SpotLastSessionRate'][]; // [SpotLastSessionRate!]!
     getSessionRate: NexusGenRootTypes['SessionRate'][]; // [SessionRate!]!
     getTenors: NexusGenRootTypes['Tenor'][]; // [Tenor!]!
+    getTraderCount: number; // Int!
     getUsersCrossRates: NexusGenRootTypes['SpotMarketRate'][]; // [SpotMarketRate!]!
     graphById: NexusGenRootTypes['GraphData'][]; // [GraphData!]!
     graphByIdFinal: NexusGenRootTypes['GraphData'][]; // [GraphData!]!
@@ -3247,7 +3249,7 @@ export interface NexusGenFieldTypes {
     loadTeamNegotiateMmk: Array<NexusGenRootTypes['NegotiateMmk'] | null> | null; // [NegotiateMmk]
     loadTeamNegotiateSpot: Array<NexusGenRootTypes['NegotiateSpot'] | null> | null; // [NegotiateSpot]
     loadTeamSpotPosition: NexusGenRootTypes['SpotPosition'][]; // [SpotPosition!]!
-    loadTeamSpotPositionByCurrency: NexusGenRootTypes['SpotPosition'] | null; // SpotPosition
+    loadTeamSpotPositionByCurrency: NexusGenRootTypes['SpotPosition'][]; // [SpotPosition!]!
     loadTeams: NexusGenRootTypes['TeamInfo'][]; // [TeamInfo!]!
     loadUserDefaultTeam: NexusGenRootTypes['UserTeam'][]; // [UserTeam!]!
     loadUserFwdPosition: NexusGenRootTypes['FwdPosition'][]; // [FwdPosition!]!
@@ -5293,10 +5295,12 @@ export interface NexusGenFieldTypeNames {
     getFxsessionCurrencies: 'FxSessionCurrency'
     getMarket: 'Market'
     getMmkSessionCurrencies: 'MmkSessionCurrency'
+    getSessionCount: 'Int'
     getSessionCrossCurrency: 'SpotLastSessionRate'
     getSessionCurrency: 'SpotLastSessionRate'
     getSessionRate: 'SessionRate'
     getTenors: 'Tenor'
+    getTraderCount: 'Int'
     getUsersCrossRates: 'SpotMarketRate'
     graphById: 'GraphData'
     graphByIdFinal: 'GraphData'
