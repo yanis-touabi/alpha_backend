@@ -544,9 +544,11 @@ const Mutation = objectType({
           list_userTeam.push(userTeam.id)
         })
 
+        let new_market
+
         try {
           // add the new market to the session
-          const new_market = await context.prisma.marketSession.create({
+          new_market = await context.prisma.marketSession.create({
             data: {
               sessionId: args.sid,
               marketId: args.marketId,

@@ -121,7 +121,7 @@ const Mutation = extendType({
             id: 0,
           })
 
-          const delayInMilliseconds = 20000 // 60 seconds
+          const delayInMilliseconds = 80000 // 60 seconds
 
           setTimeout(async () => {
             try {

@@ -234,6 +234,7 @@ const mmkRateQuery = extendType({
             tenorId: args.tenorId,
           },
         })
+
         return item
       },
     })
@@ -645,85 +646,71 @@ const MmkRateMutation = extendType({
         currencyId: nonNull(intArg()),
       },
       resolve: async (_, args, context) => {
-        // get the userTeamId from userData in the context
-        const userTeamId = getUserId(context)
-        const session = getSession(context)
+        try {
+          // get the userTeamId from userData in the context
+          const userTeamId = getUserId(context)
+          const session = getSession(context)
 
-        // check if the user is authorized to change the price
-        const isAuthorize = await checkUserTeamPrivilegeDirect(
-          context.prisma,
-          session.id,
-          userTeamId,
-          MMK_MARKET_ID,
-        )
+          // check if the user is authorized to change the price
+          const isAuthorize = await checkUserTeamPrivilegeDirect(
+            context.prisma,
+            session.id,
+            userTeamId,
+            MMK_MARKET_ID,
+          )
 
-        if (!isAuthorize) {
+          if (!isAuthorize) {
+            return new GraphQLError(
+              `You do not have access to change the mmk quotation`,
+            )
+          }
+
+          // create the new mmkUserPosition
+          const createdRate = await context.prisma.mmkRate.create({
+            data: {
+              deposit: args.deposit,
+              loan: args.loan,
+              tenorId: args.tenorId,
+              currencyId: args.currencyId,
+              userTeamId: userTeamId,
+            },
+          })
+          const value = await context.prisma.mmkMarketRate.findFirst({
+            where: {
+              id: createdRate.id,
+            },
+          })
+
+          if (!value) {
+            return new GraphQLError(
+              `Failed to retrieve the created MMK market rate`,
+            )
+          }
+
+          context.pubsub.publish('MMK_MARKET', {
+            data: value,
+          })
+
+          context.pubsub.publish('MMK_PRICE', {
+            data: { ...value },
+          })
+
+          // context.pubsub.publish('MMK_PRICE', {
+          //   data: { ...value },
+          // })
+
+          context.pubsub.publish('ADMIN_MARKET_RATE', {
+            data: { ...value, market: 3 },
+          })
+
+          return value
+        } catch (error) {
+          // Log the error for debugging purposes
+          console.error('Error in addUserMmkRate:', error)
           return new GraphQLError(
-            `You do not have access to change the mmk quotation`,
+            'An error occurred while adding the MMK rate. Please try again later.',
           )
         }
-
-        // create the new mmkUserPosition
-        let value = await context.prisma.mmkRate.create({
-          data: {
-            deposit: args.deposit,
-            loan: args.loan,
-            tenorId: args.tenorId,
-            currencyId: args.currencyId,
-            userTeamId: userTeamId,
-          },
-        })
-        value = await context.prisma.mmkMarketRate.findFirst({
-          where: {
-            id: value.id,
-          },
-        })
-        // context.prisma.realForwardRate
-        //   .findFirst({
-        //     where: {
-        //       OR: [
-        //         {
-        //           mmkUserRateCvId: mmkUserRate.id,
-        //         },
-        //         {
-        //           mmkUserRateValueId: mmkUserRate.id,
-        //         },
-        //       ],
-        //     },
-        //     select: {
-        //       mmkUserRateCvId: true,
-        //       mmkUserRateValueId: true,
-        //       rateId: true,
-        //     },
-        //   })
-        //   .then((e) =>
-        //     context.prisma.fwdRate.create({
-        //       data: e,
-        //     }),
-        //   )
-        // context.pubsub.publish('LAST_MMK_USER_RATES', {
-        //   lastMmkUsersRate: mmkUserRate,
-        //   sessionId: session.id,
-        //   currencyId: args.currencyId,
-        //   id: userTeamId,
-        // })
-        context.pubsub.publish('MMK_MARKET', {
-          data: value,
-        })
-
-        context.pubsub.publish('MMK_PRICE', {
-          data: { ...value },
-        })
-
-        // context.pubsub.publish('MMK_PRICE', {
-        //   data: { ...value },
-        // })
-
-        context.pubsub.publish('ADMIN_MARKET_RATE', {
-          data: { ...value, market: 3 },
-        })
-
-        return value
       },
     }),
       /**

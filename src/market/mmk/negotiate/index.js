@@ -89,132 +89,163 @@ const NegotiateMmkMutation = extendType({
         currencyId: nonNull(intArg()),
       },
       resolve: async (_, args, context) => {
-        session = getSession(context)
-        recipientId = getUserTeamId(context)
-        senderId = args.senderId
-
-        const sessionRate = await context.prisma.mmkLastSessionRate.findFirst({
-          where: {
-            currencyId: args.currencyId,
-            sessionId: session.id,
-          },
-        })
-
-        if (!sessionRate) {
-          // Return a new GraphQLError to create a GraphQL error
-          return new GraphQLError('SessionRate element not found')
-        }
-
-        let loan = null
-        let deposit = null
-        const best = await context.prisma.mmkTeamBestMarketRate.findMany({
-          where: {
-            currencyId: args.currencyId,
-            sessionId: session.id,
-            tenorId: args.tenorId,
-          },
-        })
-
-        if (best.length == 2) {
-          if (best[0].type) {
-            loan = best[1]
-            deposit = best[0]
-          } else {
-            loan = best[0]
-            deposit = best[1]
+        try {
+          session = getSession(context)
+          if (!session) {
+            return new GraphQLError('Session not found')
           }
-        } else if (best.length == 1) {
-          if (best[0].type) {
-            deposit = best[0]
-          } else {
-            loan = best[0]
+          recipientId = getUserTeamId(context)
+          if (!recipientId) {
+            return new GraphQLError('Invalid Token')
           }
-        } else {
-          return new GraphQLError('You cant do this transaction')
-        }
+          senderId = args.senderId
 
-        // Create a new Transaction
-        const transaction = await context.prisma.mmkTransaction.create({
-          data: {
-            sessionMmkRateId: sessionRate.id, // Use the sessionRateId obtained from the previous step
-            bestMmkRateLoanId: loan?.bestMmkId,
-            bestMmkRateDepositId: deposit?.bestMmkId,
-          },
-        })
+          const sessionRate = await context.prisma.mmkLastSessionRate.findFirst(
+            {
+              where: {
+                currencyId: args.currencyId,
+                sessionId: session.id,
+              },
+            },
+          )
 
-        // Create a new NegotiateMmk
-        const createdNegotiateMmk = await context.prisma.NegotiateMmk.create({
-          data: {
-            amount: args.amount,
-            recipientId: recipientId,
-            senderId: senderId,
-            tenorId: args.tenorId,
-            transactionId: transaction.id,
-          },
-        })
+          if (!sessionRate) {
+            // Return a new GraphQLError to create a GraphQL error
+            return new GraphQLError('SessionRate element not found')
+          }
 
-        context.pubsub.publish('MMK_NEGOTIATE', {
-          data: createdNegotiateMmk,
-          id: createdNegotiateMmk.senderId,
-        })
-
-        // Introduce a 60-second delay using a Promise
-        setTimeout(async () => {
-          const isdealaccepted = await context.prisma.negotiateMmk.findUnique({
+          let loan = null
+          let deposit = null
+          const best = await context.prisma.mmkTeamBestMarketRate.findMany({
             where: {
-              id: createdNegotiateMmk.id,
+              currencyId: args.currencyId,
+              sessionId: session.id,
+              tenorId: args.tenorId,
             },
           })
-          if (isdealaccepted.loan == 0 && isdealaccepted.deposit == 0) {
-            const rate = await context.prisma.mmkTeamLastQuotation.findFirst({
-              where: {
-                tenorId: args.tenorId,
-                userTeamId: senderId,
-                currencyId: args.currencyId,
-              },
-              select: {
-                deposit: true,
-                loan: true,
-              },
-            })
 
-            const newNego = await context.prisma.negotiateMmk.update({
-              data: {
-                deposit: rate.deposit,
-                loan: rate.loan,
-              },
-              where: {
-                id: isdealaccepted.id,
-              },
-            })
-            const delayInMilliseconds = 180000 // 180 seconds
+          if (best.length == 2) {
+            if (best[0].type) {
+              loan = best[1]
+              deposit = best[0]
+            } else {
+              loan = best[0]
+              deposit = best[1]
+            }
+          } else if (best.length == 1) {
+            if (best[0].type) {
+              deposit = best[0]
+            } else {
+              loan = best[0]
+            }
+          } else {
+            return new GraphQLError('You cant do this transaction')
+          }
 
-            // hna ndiro une minute, if he don't accept we set the trasaction status to finish
-            setTimeout(async () => {
-              // Update the negotiation with finished: true
-              const updatedNegotiation =
-                await context.prisma.negotiateMmk.update({
+          // Create a new Transaction
+          const transaction = await context.prisma.mmkTransaction.create({
+            data: {
+              sessionMmkRateId: sessionRate.id, // Use the sessionRateId obtained from the previous step
+              bestMmkRateLoanId: loan?.bestMmkId,
+              bestMmkRateDepositId: deposit?.bestMmkId,
+            },
+          })
+
+          // Create a new NegotiateMmk
+          const createdNegotiateMmk = await context.prisma.NegotiateMmk.create({
+            data: {
+              amount: args.amount,
+              recipientId: recipientId,
+              senderId: senderId,
+              tenorId: args.tenorId,
+              transactionId: transaction.id,
+            },
+          })
+
+          context.pubsub.publish('MMK_NEGOTIATE', {
+            data: createdNegotiateMmk,
+            id: createdNegotiateMmk.senderId,
+          })
+
+          // Introduce a 60-second delay using a Promise
+          setTimeout(async () => {
+            try {
+              const isdealaccepted =
+                await context.prisma.negotiateMmk.findUnique({
                   where: {
-                    id: newNego.id,
-                  },
-                  data: {
-                    finished: true,
+                    id: createdNegotiateMmk.id,
                   },
                 })
-              context.pubsub.publish('MMK_NEGOTIATE', {
-                data: updatedNegotiation,
-                id: updatedNegotiation.recipientId,
-              })
-            }, delayInMilliseconds)
+              if (isdealaccepted.loan == 0 && isdealaccepted.deposit == 0) {
+                const rate =
+                  await context.prisma.mmkTeamLastQuotation.findFirst({
+                    where: {
+                      tenorId: args.tenorId,
+                      userTeamId: senderId,
+                      currencyId: args.currencyId,
+                    },
+                    select: {
+                      deposit: true,
+                      loan: true,
+                    },
+                  })
 
-            context.pubsub.publish('MMK_NEGOTIATE', {
-              data: newNego,
-              id: createdNegotiateMmk.recipientId,
-            })
-          }
-        }, 60000)
+                if (!rate) {
+                  return new GraphQLError('Rate element not found')
+                }
 
-        return createdNegotiateMmk
+                const newNego = await context.prisma.negotiateMmk.update({
+                  data: {
+                    deposit: rate.deposit,
+                    loan: rate.loan,
+                  },
+                  where: {
+                    id: isdealaccepted.id,
+                  },
+                })
+                const delayInMilliseconds = 180000 // 180 seconds
+
+                // hna ndiro une minute, if he don't accept we set the trasaction status to finish
+                setTimeout(async () => {
+                  try {
+                    // Update the negotiation with finished: true
+                    const updatedNegotiation =
+                      await context.prisma.negotiateMmk.update({
+                        where: {
+                          id: newNego.id,
+                        },
+                        data: {
+                          finished: true,
+                        },
+                      })
+                    context.pubsub.publish('MMK_NEGOTIATE', {
+                      data: updatedNegotiation,
+                      id: updatedNegotiation.recipientId,
+                    })
+                  } catch (error) {
+                    console.error('Error finalizing negotiation:', error)
+                  }
+                }, delayInMilliseconds)
+
+                context.pubsub.publish('MMK_NEGOTIATE', {
+                  data: newNego,
+                  id: createdNegotiateMmk.recipientId,
+                })
+              }
+            } catch (error) {
+              console.error('Error in delayed negotiation handling:', error)
+              return new GraphQLError('Error in delayed negotiation handling')
+            }
+          }, 60000)
+
+          return createdNegotiateMmk
+        } catch (error) {
+          console.error(
+            'Error creating negotiation or transaction failed to pass:',
+            error,
+          )
+          return new GraphQLError('Error creating negotiation or transaction')
+        }
       },
     })
 
@@ -237,62 +268,100 @@ const NegotiateMmkMutation = extendType({
         loan: nonNull(floatArg()),
       },
       resolve: async (_, args, context) => {
-        // Check if the negotiation exists
-        const existingNegotiation =
-          await context.prisma.negotiateMmk.findUnique({
-            where: {
-              id: args.id,
-            },
-          })
+        try {
+          // Validate input arguments
+          if (args.deposit <= 0 || args.loan <= 0) {
+            return new GraphQLError(
+              'Deposit and Loan values must be positive numbers.',
+            )
+          }
 
-        if (!existingNegotiation) {
-          // Return a new GraphQLError to create a GraphQL error
-          return new GraphQLError(
-            'Negotiation element with id: ' +
-              args.id +
-              ' not found or finished',
+          // Check if the negotiation exists
+          const existingNegotiation =
+            await context.prisma.negotiateMmk.findUnique({
+              where: {
+                id: args.id,
+              },
+            })
+
+          if (!existingNegotiation) {
+            // Return a new GraphQLError to create a GraphQL error
+            return new GraphQLError(
+              'Negotiation element with id: ' +
+                args.id +
+                ' not found or finished',
+            )
+          }
+
+          let updatedNegotiation
+
+          if (
+            existingNegotiation.deposit == 0 &&
+            existingNegotiation.loan == 0
+          ) {
+            // Update the negotiation with finished: true
+            updatedNegotiation = await context.prisma.negotiateMmk.update({
+              where: {
+                id: args.id,
+              },
+              data: {
+                deposit: args.deposit,
+                loan: args.loan,
+              },
+            })
+
+            context.pubsub.publish('MMK_NEGOTIATE', {
+              data: updatedNegotiation,
+              id: updatedNegotiation.recipientId,
+            })
+          }
+          const delayInMilliseconds = 180000 // 60 seconds
+
+          // hna ndiro une minute, if he don't accept we set the trasaction status to finish
+          setTimeout(async () => {
+            try {
+              // Check if the negotiation is still pending
+              const stillPendingNegotiation =
+                await context.prisma.negotiateMmk.findUnique({
+                  where: {
+                    id: args.id,
+                  },
+                })
+
+              // If the negotiation is still not finished, update it
+              if (
+                stillPendingNegotiation &&
+                !stillPendingNegotiation.finished
+              ) {
+                // Update the negotiation with finished: true
+                const updatedNegotiation =
+                  await context.prisma.negotiateMmk.update({
+                    where: {
+                      id: args.id,
+                    },
+                    data: {
+                      finished: true,
+                    },
+                  })
+                context.pubsub.publish('MMK_NEGOTIATE', {
+                  data: updatedNegotiation,
+                  id: updatedNegotiation.recipientId,
+                })
+              }
+            } catch (error) {
+              console.error('Error finalizing negotiation:', error)
+              return new GraphQLError('Error finalizing negotiation')
+            }
+          }, delayInMilliseconds)
+
+          return updatedNegotiation ? updatedNegotiation : existingNegotiation
+        } catch (error) {
+          console.error(
+            'Error updating negotiation or transaction failed to pass:',
+            error,
           )
+          return new GraphQLError('Error updating negotiation or transaction')
         }
-
-        let newNego
-
-        if (existingNegotiation.deposit == 0 && existingNegotiation.loan == 0) {
-          // Update the negotiation with finished: true
-          newNego = await context.prisma.negotiateMmk.update({
-            where: {
-              id: args.id,
-            },
-            data: {
-              deposit: args.deposit,
-              loan: args.loan,
-            },
-          })
-
-          context.pubsub.publish('MMK_NEGOTIATE', {
-            data: newNego,
-            id: newNego.recipientId,
-          })
-        }
-        const delayInMilliseconds = 180000 // 60 seconds
-
-        // hna ndiro une minute, if he don't accept we set the trasaction status to finish
-        setTimeout(async () => {
-          // Update the negotiation with finished: true
-          const updatedNegotiation = await context.prisma.negotiateMmk.update({
-            where: {
-              id: args.id,
-            },
-            data: {
-              finished: true,
-            },
-          })
-          context.pubsub.publish('MMK_NEGOTIATE', {
-            data: updatedNegotiation,
-            id: updatedNegotiation.recipientId,
-          })
-        }, delayInMilliseconds)
-
-        return newNego ? newNego : existingNegotiation
       },
     })
 
@@ -311,101 +380,124 @@ const NegotiateMmkMutation = extendType({
         type: nonNull(booleanArg()),
       },
       resolve: async (_, args, context) => {
-        session = getSession(context)
+        try {
+          session = getSession(context)
 
-        // Check if the negotiation exists
-        const existingNegotiation =
-          await context.prisma.negotiateMmk.findUnique({
+          // Check if the negotiation exists
+          const existingNegotiation =
+            await context.prisma.negotiateMmk.findUnique({
+              where: {
+                id: args.id,
+              },
+            })
+
+          if (!existingNegotiation) {
+            // Return a new GraphQLError to create a GraphQL error
+            return new GraphQLError(
+              'Negotiation element with id: ' +
+                args.id +
+                ' not found or finished',
+            )
+          }
+
+          await context.prisma.mmkTransaction.update({
             where: {
-              id: args.id,
+              id: existingNegotiation.transactionId,
+            },
+            data: {
+              type: args.type,
             },
           })
 
-        if (!existingNegotiation) {
-          // Return a new GraphQLError to create a GraphQL error
-          return new GraphQLError(
-            'Negotiation element with id: ' +
-              args.id +
-              ' not found or finished',
-          )
-        }
-
-        await context.prisma.mmkTransaction.update({
-          where: {
-            id: existingNegotiation.transactionId,
-          },
-          data: {
-            type: args.type,
-          },
-        })
-
-        // Update the negotiation with finished: true
-        const updatedNegotiation = await context.prisma.negotiateMmk.update({
-          where: {
-            id: args.id,
-          },
-          data: {
-            finished: true,
-          },
-        })
-
-        const MmkBlotter = await context.prisma.mmkBlotter.findUnique({
-          where: {
-            id: updatedNegotiation.transactionId,
-          },
-        })
-
-        if (!MmkBlotter) {
-          return new GraphQLError('Blotter Mmk Forward does not exist')
-        }
-        // set a publish function here
-        context.pubsub.publish('MMK_BLOTTER', {
-          data: MmkBlotter,
-          senderId: MmkBlotter.senderId,
-        })
-
-        context.pubsub.publish('ADMIN_BLOTTER', {
-          data: { ...MmkBlotter, marketType: 3 },
-        })
-
-        await updateMmkScore({
-          prisma: context.prisma,
-          usersId: [
-            {
-              id: MmkBlotter.senderId,
-              type: !MmkBlotter.action,
-            },
-            {
-              id: MmkBlotter.recipientId,
-              type: MmkBlotter.action,
-            },
-          ],
-          price: MmkBlotter.action ? MmkBlotter.deposit : MmkBlotter.loan,
-          amount: MmkBlotter.amount,
-          currencyId: MmkBlotter.currencyId,
-          tenorId: MmkBlotter.tenorId,
-          market: 0.7,
-        })
-
-        let mmkPositionByTeam = await context.prisma.mmkPositionByTeam.findMany(
-          {
+          // Update the negotiation with finished: true
+          const updatedNegotiation = await context.prisma.negotiateMmk.update({
             where: {
+              id: args.id,
+            },
+            data: {
+              finished: true,
+            },
+          })
+
+          const MmkBlotter = await context.prisma.mmkBlotter.findUnique({
+            where: {
+              id: updatedNegotiation.transactionId,
+            },
+          })
+
+          if (!MmkBlotter) {
+            return new GraphQLError('Blotter Mmk Forward does not exist')
+          }
+
+          try {
+            // set a publish function here
+            context.pubsub.publish('MMK_BLOTTER', {
+              data: MmkBlotter,
+              senderId: MmkBlotter.senderId,
+            })
+
+            context.pubsub.publish('ADMIN_BLOTTER', {
+              data: { ...MmkBlotter, marketType: 3 },
+            })
+          } catch (error) {
+            console.error(
+              'Error updating negotiation or transaction failed to pass:',
+              error,
+            )
+          }
+
+          try {
+            await updateMmkScore({
+              prisma: context.prisma,
+              usersId: [
+                {
+                  id: MmkBlotter.senderId,
+                  type: !MmkBlotter.action,
+                },
+                {
+                  id: MmkBlotter.recipientId,
+                  type: MmkBlotter.action,
+                },
+              ],
+              price: MmkBlotter.action ? MmkBlotter.deposit : MmkBlotter.loan,
+              amount: MmkBlotter.amount,
               currencyId: MmkBlotter.currencyId,
               tenorId: MmkBlotter.tenorId,
-              sessionId: MmkBlotter.sessionId,
-              OR: [
-                { teamId: MmkBlotter.recipientTeamId },
-                { teamId: MmkBlotter.senderTeamId },
-              ],
-            },
-          },
-        )
+              market: 0.7,
+            })
+          } catch (error) {
+            console.error(
+              'Error updating negotiation or transaction failed to pass:',
+              error,
+            )
+          }
 
-        await context.pubsub.publish('MMK_POSITION', {
-          data: mmkPositionByTeam,
-        })
+          try {
+            let mmkPositionByTeam =
+              await context.prisma.mmkPositionByTeam.findMany({
+                where: {
+                  currencyId: MmkBlotter.currencyId,
+                  tenorId: MmkBlotter.tenorId,
+                  sessionId: MmkBlotter.sessionId,
+                  OR: [
+                    { teamId: MmkBlotter.recipientTeamId },
+                    { teamId: MmkBlotter.senderTeamId },
+                  ],
+                },
+              })
+            await context.pubsub.publish('MMK_POSITION', {
+              data: mmkPositionByTeam,
+            })
+          } catch (error) {
+            console.error('Error publishing MMK_POSITION:', error)
+            return new GraphQLError('Error publishing MMK_POSITION')
+          }
 
-        return MmkBlotter
+          return MmkBlotter
+        } catch (error) {
+          console.error('Error in acceptNegotiateMmk resolver:', error)
+          return new GraphQLError('Error in acceptNegotiateMmk resolver')
+        }
       },
     })
   },

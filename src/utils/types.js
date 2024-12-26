@@ -584,59 +584,84 @@ const updateMmkScore = async ({
   amount,
   market,
 }) => {
-  const queries = []
-  for (let i = 0; i < usersId.length; i++) {
-    const user = usersId[i]
-    const data = await prisma.mmkUserScore.findUnique({
-      where: {
-        userTeamId_currencyId_tenorId: {
-          userTeamId: user.id,
-          currencyId: currencyId,
-          tenorId: tenorId,
+  try {
+    const queries = []
+    for (let i = 0; i < usersId.length; i++) {
+      const user = usersId[i]
+      const data = await prisma.mmkUserScore.findUnique({
+        where: {
+          userTeamId_currencyId_tenorId: {
+            userTeamId: user.id,
+            currencyId: currencyId,
+            tenorId: tenorId,
+          },
         },
-      },
-    })
-    if (user.type) {
-      let pnl = (price - data.avgLoan) * amount
-      if (pnl > 0) pnl = pnl * market
-      queries.push(
-        prisma.mmkUserScore.update({
-          where: {
-            id: data.id,
-          },
-          data: {
-            depositCount: {
-              increment: 1,
-            },
-            amount: data.amount - amount,
-            avgDeposit:
-              (data.avgDeposit * data.depositCount + price) /
-              (data.depositCount + 1),
-            staticPnl: data.staticPnl + pnl,
-          },
-        }),
-      )
-    } else {
-      let pnl = (data.avgDeposit - price) * amount
-      if (pnl > 0) pnl = pnl * market
-      queries.push(
-        prisma.mmkUserScore.update({
-          where: {
-            id: data.id,
-          },
-          data: {
-            loanCount: {
-              increment: 1,
-            },
-            amount: data.amount + amount,
-            avgLoan:
-              (data.avgLoan * data.loanCount + price) / (data.loanCount + 1),
-            staticPnl: data.staticPnl + pnl,
-          },
-        }),
-      )
+      })
+      if (!data) {
+        console.warn(
+          `No score data found for user ID: ${user.id}, currencyId: ${currencyId}, tenorId: ${tenorId}`,
+        )
+        continue
+      }
+      try {
+        if (user.type) {
+          let pnl = (price - data.avgLoan) * amount
+          if (pnl > 0) pnl = pnl * market
+          queries.push(
+            prisma.mmkUserScore.update({
+              where: {
+                id: data.id,
+              },
+              data: {
+                depositCount: {
+                  increment: 1,
+                },
+                amount: data.amount - amount,
+                avgDeposit:
+                  (data.avgDeposit * data.depositCount + price) /
+                  (data.depositCount + 1),
+                staticPnl: data.staticPnl + pnl,
+              },
+            }),
+          )
+        } else {
+          let pnl = (data.avgDeposit - price) * amount
+          if (pnl > 0) pnl = pnl * market
+          queries.push(
+            prisma.mmkUserScore.update({
+              where: {
+                id: data.id,
+              },
+              data: {
+                loanCount: {
+                  increment: 1,
+                },
+                amount: data.amount + amount,
+                avgLoan:
+                  (data.avgLoan * data.loanCount + price) /
+                  (data.loanCount + 1),
+                staticPnl: data.staticPnl + pnl,
+              },
+            }),
+          )
+        }
+      } catch (error) {
+        console.error(`Error preparing update query for user ID`, error)
+      }
+
+      // Execute all queries as a transaction
+      if (queries.length > 0) {
+        try {
+          await prisma.$transaction(queries)
+        } catch (transactionError) {
+          console.error('Transaction failed:', transactionError)
+        }
+      } else {
+        console.warn('No queries to execute.')
+      }
     }
-    await prisma.$transaction(queries)
+  } catch (error) {
+    console.error('Unexpected error in updateMmkScore:', error)
   }
 }
 
