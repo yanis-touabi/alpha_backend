@@ -1640,7 +1640,7 @@ export interface NexusGenObjects {
     date?: NexusGenScalars['DateTime'] | null; // DateTime
     id: number; // Int!
     sessionId?: number | null; // Int
-    value?: string | null; // String
+    value?: number | null; // Float
   }
   Subscription: {};
   SuperUser: { // root type
@@ -1729,10 +1729,14 @@ export interface NexusGenObjects {
   }
   UserTeamDetails: { // root type
     baned?: boolean | null; // Boolean
+    canCorporate?: boolean | null; // Boolean
+    canDirect?: boolean | null; // Boolean
+    canNegotiate?: boolean | null; // Boolean
     email?: string | null; // String
     fullname?: string | null; // String
     id: number; // Int!
     isLoggedIn?: boolean | null; // Boolean
+    isPlayer?: boolean | null; // Boolean
     login?: boolean | null; // Boolean
     marketId?: number | null; // Int
     name?: string | null; // String
@@ -3713,7 +3717,7 @@ export interface NexusGenFieldTypes {
     date: NexusGenScalars['DateTime'] | null; // DateTime
     id: number; // Int!
     sessionId: number | null; // Int
-    value: string | null; // String
+    value: number | null; // Float
   }
   Subscription: { // field return type
     subscribeAddMarket: NexusGenRootTypes['MarketSession'] | null; // MarketSession
@@ -3862,6 +3866,9 @@ export interface NexusGenFieldTypes {
   }
   UserTeamDetails: { // field return type
     baned: boolean | null; // Boolean
+    canCorporate: boolean | null; // Boolean
+    canDirect: boolean | null; // Boolean
+    canNegotiate: boolean | null; // Boolean
     directForward: NexusGenRootTypes['DirectForward'][]; // [DirectForward!]!
     directMmk: NexusGenRootTypes['DirectMmk'][]; // [DirectMmk!]!
     directSpot: NexusGenRootTypes['DirectSpot'][]; // [DirectSpot!]!
@@ -3870,6 +3877,7 @@ export interface NexusGenFieldTypes {
     fwdBlotter: NexusGenRootTypes['FwdBlotter'][]; // [FwdBlotter!]!
     id: number; // Int!
     isLoggedIn: boolean | null; // Boolean
+    isPlayer: boolean | null; // Boolean
     login: boolean | null; // Boolean
     marketId: number | null; // Int
     mmkBlotter: NexusGenRootTypes['MmkBlotter'][]; // [MmkBlotter!]!
@@ -5847,7 +5855,7 @@ export interface NexusGenFieldTypeNames {
     date: 'DateTime'
     id: 'Int'
     sessionId: 'Int'
-    value: 'String'
+    value: 'Float'
   }
   Subscription: { // field return type name
     subscribeAddMarket: 'MarketSession'
@@ -5996,6 +6004,9 @@ export interface NexusGenFieldTypeNames {
   }
   UserTeamDetails: { // field return type name
     baned: 'Boolean'
+    canCorporate: 'Boolean'
+    canDirect: 'Boolean'
+    canNegotiate: 'Boolean'
     directForward: 'DirectForward'
     directMmk: 'DirectMmk'
     directSpot: 'DirectSpot'
@@ -6004,6 +6015,7 @@ export interface NexusGenFieldTypeNames {
     fwdBlotter: 'FwdBlotter'
     id: 'Int'
     isLoggedIn: 'Boolean'
+    isPlayer: 'Boolean'
     login: 'Boolean'
     marketId: 'Int'
     mmkBlotter: 'MmkBlotter'
@@ -6308,7 +6320,7 @@ export interface NexusGenArgTypes {
     }
     updateSpread: { // args
       sid: number; // Int!
-      value: number; // Int!
+      value: number; // Float!
     }
     updateTeamStatus: { // args
       sessionId: number; // Int!

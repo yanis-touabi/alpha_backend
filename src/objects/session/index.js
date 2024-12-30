@@ -255,6 +255,11 @@ const UserTeamDetails = objectType({
     t.string('email')
     t.boolean('baned')
     t.boolean('role')
+    t.int('marketId')
+    t.boolean('isPlayer')
+    t.boolean('canDirect')
+    t.boolean('canNegotiate')
+    t.boolean('canCorporate')
     t.int('teamId')
     t.string('name')
     t.int('marketId')
@@ -1133,7 +1138,7 @@ const Spread = objectType({
   name: 'Spread',
   definition(t) {
     t.nonNull.int('id')
-    t.string('value')
+    t.float('value')
     t.int('sessionId')
     t.field('date', { type: 'DateTime' })
   },

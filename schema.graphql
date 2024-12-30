@@ -1444,7 +1444,7 @@ type Mutation {
   updateSessionConfigLimit(amount: Int, sessionId: Int!): Session
   updateSessionCurrency(baseCurrencyId: Int!, cid: Int!, sid: Int!, value: Float!): SessionRate!
   updateSessionTeam(data: [SessionTeamInput]!, marketId: Int!, sessionId: Int!): Boolean
-  updateSpread(sid: Int!, value: Int!): Spread!
+  updateSpread(sid: Int!, value: Float!): Spread!
   updateTeamStatus(sessionId: Int!, status: Boolean!, teamId: Int!): Team
   updateUserAccount(data: UserCreateInput!): AuthPayloadV2
   updateUserTeam(data: [UserTeamInput], sessionId: Int!, teamId: Int!): [UserTeam]!
@@ -2240,7 +2240,7 @@ type Spread {
   date: DateTime
   id: Int!
   sessionId: Int
-  value: String
+  value: Float
 }
 
 input SpreadCreateInput {
@@ -2450,6 +2450,9 @@ type UserTeam {
 
 type UserTeamDetails {
   baned: Boolean
+  canCorporate: Boolean
+  canDirect: Boolean
+  canNegotiate: Boolean
   directForward: [DirectForward!]!
   directMmk: [DirectMmk!]!
   directSpot: [DirectSpot!]!
@@ -2458,6 +2461,7 @@ type UserTeamDetails {
   fwdBlotter: [FwdBlotter!]!
   id: Int!
   isLoggedIn: Boolean
+  isPlayer: Boolean
   login: Boolean
   marketId: Int
   mmkBlotter: [MmkBlotter!]!

@@ -291,7 +291,7 @@ model SessionConfig {
 
 model Spread {
   id        Int      @id @default(autoincrement())
-  value     Int
+  value     Float
   sessionId Int
   date      DateTime @default(now())
   session   Session  @relation(fields: [sessionId], references: [id])
@@ -861,6 +861,32 @@ view UserTeamDetails {
   role         Boolean
   created      DateTime
   lastLogin    DateTime
+  teamId       Int
+  name         String
+  sessionId    Int
+  starting     DateTime
+  isLoggedIn   Boolean
+  login        Boolean
+  isBanned     Boolean
+  creationDate DateTime
+
+  @@unique([sessionId, teamId, userId])
+}
+
+view UserTeamPrivilegeDetails {
+  id           Int      @unique
+  userId       Int
+  fullname     String
+  email        String
+  baned        Boolean
+  role         Boolean
+  created      DateTime
+  lastLogin    DateTime
+  marketId     Int
+  isPlayer     Boolean
+  canDirect    Boolean
+  canNegotiate Boolean
+  canCorporate Boolean
   teamId       Int
   name         String
   sessionId    Int

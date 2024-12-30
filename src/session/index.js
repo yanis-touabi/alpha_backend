@@ -1,5 +1,5 @@
 const { extendType, nonNull, intArg, arg } = require('nexus')
-const { getSession } = require('../utils')
+const { getSession, getUserTeamId } = require('../utils')
 const { GraphQLError } = require('graphql')
 const { getUserId } = require('../auth/jwt')
 ///////////
@@ -369,21 +369,13 @@ const Mutation = extendType({
             },
           })
 
-          // update the session config
-          const value = await context.prisma.sessionConfig.update({
-            data: {
-              closed: !config.closed,
-            },
-            where: {
-              sessionId: args.id,
-            },
-          })
-
           // get the spot close session rate and mmk close session rate from the input data
           const {
             spotCloseSesisonRate: spotCloseSesisonRates,
             mmkCloseSessionRate: mmkCloseSessionRates,
           } = args.data
+
+          let valItem = null
 
           // test if the session has the market spot
           if (spotCloseSesisonRates) {
@@ -399,7 +391,7 @@ const Mutation = extendType({
                 sessionCurrencyId: sessionCurrencyId,
                 rate: spotRateId,
                 sessionId: args.id,
-                state: 1,
+                state: config.closed ? 1 : 2,
               })
             })
 
@@ -407,6 +399,88 @@ const Mutation = extendType({
             sessionRate = await context.prisma.sessionRate.createMany({
               data: dataSpotToInsert,
             })
+
+            // get all the current user that are in the spot market
+            const users =
+              await context.prisma.userTeamPrivilegeDetails.findMany({
+                where: {
+                  marketId: 1,
+                  sessionId: args.id,
+                },
+              })
+
+            let val = []
+
+            if (config.closed) {
+              users.map((user) => {
+                spotCloseSesisonRates.map((spotCloseSessionRate) => {
+                  val.push({
+                    userTeamId: user.id,
+                    buy: spotCloseSessionRate.rate,
+                    sell: spotCloseSessionRate.rate,
+                    sessionCurrencyId: spotCloseSessionRate.sessionCurrencyId,
+                  })
+                })
+              })
+
+              // insert data to user spotRate
+              const newUserSpotRate = await context.prisma.spotRate.createMany({
+                data: val,
+              })
+
+              // update the user score of all the player inside the session
+              let queries = []
+              spotCloseSesisonRates.map((spotCloseSessionRate) => {
+                queries.push(
+                  context.prisma.spotUserScore.updateMany({
+                    data: {
+                      avgBuy: spotCloseSessionRate.rate,
+                      avgSell: spotCloseSessionRate.rate,
+                      buyCount: 0,
+                      sellCount: 0,
+                    },
+                    where: {
+                      userTeamId: {
+                        in: users.map((user) => user.id),
+                      },
+                      sessionCurrencyId: spotCloseSessionRate.sessionCurrencyId,
+                    },
+                  }),
+                )
+              })
+
+              // update the session config state
+              const [value] = await context.prisma.$transaction([
+                context.prisma.sessionConfig.update({
+                  data: {
+                    closed: !config.closed,
+                  },
+                  where: {
+                    sessionId: args.id,
+                  },
+                }),
+                ...queries,
+              ])
+
+              valItem = value
+            } else {
+              // update the session config state
+              const [value] = await context.prisma.$transaction([
+                context.prisma.sessionConfig.update({
+                  data: {
+                    closed: !config.closed,
+                  },
+                  where: {
+                    sessionId: args.id,
+                  },
+                }),
+              ])
+
+              valItem = value
+            }
+
+            if (config.closed) {
+            }
           }
 
           if (mmkCloseSessionRates) {
@@ -480,7 +554,7 @@ const Mutation = extendType({
 
           // send notification to each trader to tell them that the session has been paused
           let data = {
-            closed: value.closed,
+            closed: valItem.closed,
             sessionRate: spotValue ? spotValue : [],
             sessionMmkRate: mmkValue ? mmkValue : [],
           }
@@ -492,6 +566,7 @@ const Mutation = extendType({
 
           return data
         } catch (e) {
+          console.log('e', e)
           return new GraphQLError('something Wrong please try again')
         }
       },

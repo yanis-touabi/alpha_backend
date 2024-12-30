@@ -69,6 +69,36 @@ CREATE OR REPLACE VIEW public."UserTeamDetails" AS
 	JOIN "Session" s ON t."sessionId"=s.id
 	JOIN "User" u ON ut."userId"=u.id;
 
+CREATE OR REPLACE VIEW public."UserTeamPrivilegeDetails" AS
+    SELECT 
+        ut.id,
+        t.name,
+        t."sessionId",
+        s."starting",
+        ut."userId",
+        ut."teamId",
+        ut."isLoggedIn",
+        ut."login",
+        ut."isBanned",
+        ut."creationDate",
+        u."fullname",
+        u."email",
+        u."baned",
+        u."role",
+        u."created",
+        u."lastLogin",
+        utp."marketId",
+        utp."canDirect",
+        utp."canNegotiate",
+        utp."canCorporate",
+        utp."isPlayer"
+    FROM "UserTeam" ut
+    JOIN "Team" t ON ut."teamId" = t.id
+    JOIN "Session" s ON t."sessionId" = s.id
+    JOIN "User" u ON ut."userId" = u.id
+    JOIN "UserTeamPrivilege" utp ON ut.id = utp."userTeamId"
+    WHERE utp."isPlayer" = True ;
+
 CREATE OR REPLACE VIEW public."LastUserTeamPrivilege" AS
     SELECT
         utp.id,
