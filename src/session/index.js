@@ -428,26 +428,26 @@ const Mutation = extendType({
                 data: val,
               })
 
-              // update the user score of all the player inside the session
-              let queries = []
-              spotCloseSesisonRates.map((spotCloseSessionRate) => {
-                queries.push(
-                  context.prisma.spotUserScore.updateMany({
-                    data: {
-                      avgBuy: spotCloseSessionRate.rate,
-                      avgSell: spotCloseSessionRate.rate,
-                      buyCount: 0,
-                      sellCount: 0,
-                    },
-                    where: {
-                      userTeamId: {
-                        in: users.map((user) => user.id),
-                      },
-                      sessionCurrencyId: spotCloseSessionRate.sessionCurrencyId,
-                    },
-                  }),
-                )
-              })
+              // // update the user score of all the player inside the session
+              // let queries = []
+              // spotCloseSesisonRates.map((spotCloseSessionRate) => {
+              //   queries.push(
+              //     context.prisma.spotUserScore.updateMany({
+              //       data: {
+              //         avgBuy: spotCloseSessionRate.rate,
+              //         avgSell: spotCloseSessionRate.rate,
+              //         buyCount: 0,
+              //         sellCount: 0,
+              //       },
+              //       where: {
+              //         userTeamId: {
+              //           in: users.map((user) => user.id),
+              //         },
+              //         sessionCurrencyId: spotCloseSessionRate.sessionCurrencyId,
+              //       },
+              //     }),
+              //   )
+              // })
 
               // update the session config state
               const [value] = await context.prisma.$transaction([
@@ -459,7 +459,7 @@ const Mutation = extendType({
                     sessionId: args.id,
                   },
                 }),
-                ...queries,
+                // ...queries,
               ])
 
               valItem = value
@@ -477,9 +477,6 @@ const Mutation = extendType({
               ])
 
               valItem = value
-            }
-
-            if (config.closed) {
             }
           }
 
