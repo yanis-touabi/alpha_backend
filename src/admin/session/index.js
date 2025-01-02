@@ -565,7 +565,7 @@ const Mutation = objectType({
           const currencyId = data[i].currencyId
           const baseCurrencyId = session.defaultCurrencyId
           const spotRate = data[i].spotRate
-          const mmkRate = data[i].mmkRate
+          const mmkRate = da1ta[i].mmkRate
           let sessionCurrency = null
 
           // get the sessionCurrency

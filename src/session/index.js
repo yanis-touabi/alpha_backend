@@ -448,35 +448,6 @@ const Mutation = extendType({
               //     }),
               //   )
               // })
-
-              // update the session config state
-              const [value] = await context.prisma.$transaction([
-                context.prisma.sessionConfig.update({
-                  data: {
-                    closed: !config.closed,
-                  },
-                  where: {
-                    sessionId: args.id,
-                  },
-                }),
-                // ...queries,
-              ])
-
-              valItem = value
-            } else {
-              // update the session config state
-              const [value] = await context.prisma.$transaction([
-                context.prisma.sessionConfig.update({
-                  data: {
-                    closed: !config.closed,
-                  },
-                  where: {
-                    sessionId: args.id,
-                  },
-                }),
-              ])
-
-              valItem = value
             }
           }
 
@@ -487,6 +458,7 @@ const Mutation = extendType({
                 tenor: 'asc',
               },
             })
+            const periods = [...tenors]
             const first_tenor = tenors.shift()
             const last_tenor = tenors.pop()
             // loop over the mmk session rate
@@ -528,10 +500,61 @@ const Mutation = extendType({
             })
 
             // insert data to session Mmk Rate
-            sessionMmkRate = await context.prisma.sessionMmkRate.createMany({
+            await context.prisma.sessionMmkRate.createMany({
               data: dataMmkToInsert,
             })
+
+            const users =
+              await context.prisma.userTeamPrivilegeDetails.findMany({
+                where: {
+                  marketId: 3,
+                  sessionId: args.id,
+                },
+              })
+
+            let val = []
+
+            if (config.closed) {
+              mmkCloseSessionRates.map(async (mmkCloseSessionRate) => {
+                const lastSessionMmkRate =
+                  await context.prisma.mmkLastSessionRate.findMany({
+                    where: {
+                      currencyId: mmkCloseSessionRate.currencyId,
+                      sessionId: args.id,
+                    },
+                    orderBy: {
+                      tenorId: 'asc',
+                    },
+                  })
+
+                users.map((user) => {
+                  periods.map((period, i) => {
+                    val.push({
+                      userTeamId: user.id,
+                      loan: lastSessionMmkRate[i].rate,
+                      deposit: lastSessionMmkRate[i].rate,
+                      tenorId: period.id,
+                      currencyId: mmkCloseSessionRate.currencyId,
+                    })
+                  })
+                })
+
+                // insert data to user spotRate
+                const newUserMmkRate = await context.prisma.mmkRate.createMany({
+                  data: val,
+                })
+              })
+            }
           }
+
+          const value = await context.prisma.sessionConfig.update({
+            data: {
+              closed: !config.closed,
+            },
+            where: {
+              sessionId: args.id,
+            },
+          })
 
           let spotValue, mmkValue
 
@@ -551,7 +574,7 @@ const Mutation = extendType({
 
           // send notification to each trader to tell them that the session has been paused
           let data = {
-            closed: valItem.closed,
+            closed: value.closed,
             sessionRate: spotValue ? spotValue : [],
             sessionMmkRate: mmkValue ? mmkValue : [],
           }
