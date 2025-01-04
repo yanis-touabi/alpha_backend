@@ -439,6 +439,11 @@ const updateSpotScore = async ({
         continue
       }
 
+      if (shouldInsert && !data2) {
+        console.warn(`Data2 not found for user: ${user.id}, skipping.`)
+        continue
+      }
+
       // PNL calculation and updating scores
       if (user.type) {
         let pnl = shouldInsert
@@ -682,177 +687,131 @@ const updateFwdScore = async ({
   var sender_pnl = 0
   var list_pnl = [recipient_pnl, sender_pnl]
   for (let i = 0; i < usersId.length; i++) {
-    const user = usersId[i]
-    let sessionCurrency1 = null
-    let sessionCurrency2 = null
-    let fwdRate1 = null
-    let fwdRate2 = null
-    let data1 = null
-    let data2 = null
-    let shouldInsert = false
-
-    sessionCurrency = await prisma.sessionCurrency.findUnique({
-      where: {
-        id: sessionCurrencyId,
-      },
-    })
-
-    if (sessionCurrency.baseCurrencyId !== defaultCurrencyId) {
-      sessionCurrency1 = await prisma.sessionCurrency.findUnique({
-        where: {
-          sessionId_currencyId_baseCurrencyId: {
-            sessionId: sessionCurrency.sessionId,
-            baseCurrencyId: defaultCurrencyId,
-            currencyId: sessionCurrency.currencyId,
-          },
-        },
-      })
-
-      sessionCurrency2 = await prisma.sessionCurrency.findUnique({
-        where: {
-          sessionId_currencyId_baseCurrencyId: {
-            sessionId: sessionCurrency.sessionId,
-            baseCurrencyId: defaultCurrencyId,
-            currencyId: sessionCurrency.baseCurrencyId,
-          },
-        },
-      })
-
-      fwdRate1 = await prisma.fwdTeamMarketRate.findFirst({
-        where: {
-          sessionCurrencyId: sessionCurrency1.id,
-          userTeamId: user.id == senderId ? recipientId : senderId,
-          tenorId: tenorId,
-        },
-      })
-
-      fwdRate2 = await prisma.fwdTeamMarketRate.findFirst({
-        where: {
-          sessionCurrencyId: sessionCurrency2.id,
-          userTeamId: user.id == senderId ? recipientId : senderId,
-          tenorId: tenorId,
-        },
-      })
-
-      shouldInsert = true
-    }
-
-    if (shouldInsert) {
-      data1 = await prisma.fwdUserScore.findUnique({
-        where: {
-          userTeamId_sessionCurrencyId_tenorId: {
-            userTeamId: user.id,
-            sessionCurrencyId: sessionCurrency1.id,
-            tenorId: tenorId,
-          },
-        },
-      })
-      data2 = await prisma.fwdUserScore.findUnique({
-        where: {
-          userTeamId_sessionCurrencyId_tenorId: {
-            userTeamId: user.id,
-            sessionCurrencyId: sessionCurrency2?.id,
-            tenorId: tenorId,
-          },
-        },
-      })
-    } else {
-      data1 = await prisma.fwdUserScore.findUnique({
-        where: {
-          userTeamId_sessionCurrencyId_tenorId: {
-            userTeamId: user.id,
-            sessionCurrencyId: sessionCurrency.id,
-            tenorId: tenorId,
-          },
-        },
-      })
-    }
-    if (user.type) {
-      let pnl = shouldInsert
-        ? (fwdRate1.bid - data1.avgAsk) * amount
-        : (price - data1.avgAsk) * amount
-      if (pnl > 0) pnl = pnl * market
-      if (user.id == recipientId) {
-        list_pnl[0] = list_pnl[0] + pnl
-      } else {
-        list_pnl[1] = list_pnl[1] + pnl
+    try {
+      const user = usersId[i]
+      if (!user) {
+        console.warn(`User at index ${i} is undefined or null, skipping.`)
+        continue
       }
-      queries.push(
-        prisma.fwdUserScore.update({
-          where: {
-            id: data1.id,
-          },
-          data: {
-            bidCount: {
-              increment: 1,
-            },
-            amount: data1.amount - amount,
-            avgBid: shouldInsert
-              ? (data1.avgBid * data1.bidCount + fwdRate1.bid) /
-                (data1.bidCount + 1)
-              : (data1.avgBid * data1.bidCount + price) / (data1.bidCount + 1),
-            staticPnl: data1?.staticPnl + pnl,
-          },
-        }),
-      )
-      if (data2 && shouldInsert) {
-        let pnl = (data2.avgBid - fwdRate2.ask) * (amount * price)
-        if (pnl > 0) pnl = pnl * market
-        if (user.id == recipientId) {
-          list_pnl[0] = list_pnl[0] + pnl
-        } else {
-          list_pnl[1] = list_pnl[1] + pnl
-        }
-        queries.push(
-          prisma.fwdUserScore.update({
-            where: {
-              id: data2.id,
-            },
-            data: {
-              askCount: {
-                increment: 1,
-              },
-              amount: data2.amount + amount,
-              avgAsk: shouldInsert
-                ? (data2.avgAsk * data2.askCount + fwdRate2.ask) /
-                  (data2.askCount + 1)
-                : (data2.avgAsk * data2.askCount + price) /
-                  (data2.askCount + 1),
-              staticPnl: data2?.staticPnl + pnl,
-            },
-          }),
+      let sessionCurrency1 = null
+      let sessionCurrency2 = null
+      let fwdRate1 = null
+      let fwdRate2 = null
+      let data1 = null
+      let data2 = null
+      let shouldInsert = false
+
+      // Validate sessionCurrencyId
+      if (!sessionCurrencyId) {
+        console.warn('sessionCurrencyId is undefined, skipping user:', user.id)
+        continue
+      }
+
+      sessionCurrency = await prisma.sessionCurrency.findUnique({
+        where: {
+          id: sessionCurrencyId,
+        },
+      })
+
+      if (!sessionCurrency) {
+        console.warn(
+          `Session currency not found for ID: ${sessionCurrencyId}, skipping user: ${user.id}`,
         )
+        continue
       }
-    } else {
-      let pnl = shouldInsert
-        ? (data1.avgBid - fwdRate1.ask) * amount
-        : (data1.avgBid - price) * amount
-      if (pnl > 0) pnl = pnl * market
-      if (user.id == recipientId) {
-        list_pnl[0] = list_pnl[0] + pnl
-      } else {
-        list_pnl[1] = list_pnl[1] + pnl
-      }
-      queries.push(
-        prisma.fwdUserScore.update({
+
+      if (sessionCurrency.baseCurrencyId !== defaultCurrencyId) {
+        sessionCurrency1 = await prisma.sessionCurrency.findUnique({
           where: {
-            id: data1.id,
-          },
-          data: {
-            askCount: {
-              increment: 1,
+            sessionId_currencyId_baseCurrencyId: {
+              sessionId: sessionCurrency.sessionId,
+              baseCurrencyId: defaultCurrencyId,
+              currencyId: sessionCurrency.currencyId,
             },
-            amount: data1.amount + amount,
-            avgAsk: shouldInsert
-              ? (data1.avgAsk * data1.askCount + fwdRate1.ask) /
-                (data1.askCount + 1)
-              : (data1.avgAsk * data1.askCount + price) / (data1.askCount + 1),
-            staticPnl: parseFloat((data1?.staticPnl ?? 0) + pnl),
           },
-        }),
-      )
-      if (data2 && shouldInsert) {
-        let pnl = (fwdRate2.bid - data2.avgAsk) * (amount * price)
+        })
+
+        sessionCurrency2 = await prisma.sessionCurrency.findUnique({
+          where: {
+            sessionId_currencyId_baseCurrencyId: {
+              sessionId: sessionCurrency.sessionId,
+              baseCurrencyId: defaultCurrencyId,
+              currencyId: sessionCurrency.baseCurrencyId,
+            },
+          },
+        })
+
+        if (!sessionCurrency1 || !sessionCurrency2) {
+          console.warn(
+            `Cross session currencies not found for user: ${user.id}, skipping.`,
+          )
+          continue
+        }
+
+        fwdRate1 = await prisma.fwdTeamMarketRate.findFirst({
+          where: {
+            sessionCurrencyId: sessionCurrency1.id,
+            userTeamId: user.id == senderId ? recipientId : senderId,
+            tenorId: tenorId,
+          },
+        })
+
+        fwdRate2 = await prisma.fwdTeamMarketRate.findFirst({
+          where: {
+            sessionCurrencyId: sessionCurrency2.id,
+            userTeamId: user.id == senderId ? recipientId : senderId,
+            tenorId: tenorId,
+          },
+        })
+
+        shouldInsert = true
+      }
+
+      if (shouldInsert) {
+        data1 = await prisma.fwdUserScore.findUnique({
+          where: {
+            userTeamId_sessionCurrencyId_tenorId: {
+              userTeamId: user.id,
+              sessionCurrencyId: sessionCurrency1.id,
+              tenorId: tenorId,
+            },
+          },
+        })
+        data2 = await prisma.fwdUserScore.findUnique({
+          where: {
+            userTeamId_sessionCurrencyId_tenorId: {
+              userTeamId: user.id,
+              sessionCurrencyId: sessionCurrency2?.id,
+              tenorId: tenorId,
+            },
+          },
+        })
+      } else {
+        data1 = await prisma.fwdUserScore.findUnique({
+          where: {
+            userTeamId_sessionCurrencyId_tenorId: {
+              userTeamId: user.id,
+              sessionCurrencyId: sessionCurrency.id,
+              tenorId: tenorId,
+            },
+          },
+        })
+      }
+
+      if (!data1) {
+        console.warn(`Data1 not found for user: ${user.id}, skipping.`)
+        continue
+      }
+
+      if (shouldInsert && !data2) {
+        console.warn(`Data2 not found for user: ${user.id}, skipping.`)
+        continue
+      }
+
+      if (user.type) {
+        let pnl = shouldInsert
+          ? ((fwdRate1?.bid ?? 0) - (data1?.avgAsk ?? 0)) * amount
+          : (price - (data1?.avgAsk ?? 0)) * amount
         if (pnl > 0) pnl = pnl * market
         if (user.id == recipientId) {
           list_pnl[0] = list_pnl[0] + pnl
@@ -862,24 +821,124 @@ const updateFwdScore = async ({
         queries.push(
           prisma.fwdUserScore.update({
             where: {
-              id: data2.id,
+              id: data1.id,
             },
             data: {
               bidCount: {
                 increment: 1,
               },
-              amount: data2.amount - amount,
-              avgBid:
-                (data2.avgBid * data2.bidCount + fwdRate2.bid) /
-                (data2.bidCount + 1),
-              staticPnl: data2?.staticPnl + pnl,
+              amount: data1.amount - amount,
+              avgBid: shouldInsert
+                ? ((data1?.avgBid ?? 0) * (data1?.bidCount ?? 0) +
+                    (fwdRate1?.bid ?? 0)) /
+                  ((data1?.bidCount ?? 0) + 1)
+                : ((data1?.avgBid ?? 0) * (data1?.bidCount ?? 0) + price) /
+                  ((data1?.bidCount ?? 0) + 1),
+              staticPnl: (data1?.staticPnl ?? 0) + pnl,
             },
           }),
         )
+        if (data2 && shouldInsert) {
+          let pnl =
+            ((data2?.avgBid ?? 0) - (fwdRate2?.ask ?? 0)) * (amount * price)
+          if (pnl > 0) pnl = pnl * market
+          if (user.id == recipientId) {
+            list_pnl[0] = list_pnl[0] + pnl
+          } else {
+            list_pnl[1] = list_pnl[1] + pnl
+          }
+          queries.push(
+            prisma.fwdUserScore.update({
+              where: {
+                id: data2.id,
+              },
+              data: {
+                askCount: {
+                  increment: 1,
+                },
+                amount: data2.amount + amount,
+                avgAsk: shouldInsert
+                  ? ((data2?.avgAsk ?? 0) * (data2?.askCount ?? 0) +
+                      (fwdRate2?.ask ?? 0)) /
+                    ((data2?.askCount ?? 0) + 1)
+                  : ((data2?.avgAsk ?? 0) * (data2?.askCount ?? 0) + price) /
+                    ((data2?.askCount ?? 0) + 1),
+                staticPnl: (data2?.staticPnl ?? 0) + pnl,
+              },
+            }),
+          )
+        }
+      } else {
+        let pnl = shouldInsert
+          ? ((data1?.avgBid ?? 0) - (fwdRate1?.ask ?? 0)) * amount
+          : ((data1?.avgBid ?? 0) - price) * amount
+        if (pnl > 0) pnl = pnl * market
+        if (user.id == recipientId) {
+          list_pnl[0] = list_pnl[0] + pnl
+        } else {
+          list_pnl[1] = list_pnl[1] + pnl
+        }
+        queries.push(
+          prisma.fwdUserScore.update({
+            where: {
+              id: data1.id,
+            },
+            data: {
+              askCount: {
+                increment: 1,
+              },
+              amount: data1.amount + amount,
+              avgAsk: shouldInsert
+                ? ((data1?.avgAsk ?? 0) * (data1?.askCount ?? 0) +
+                    (fwdRate1?.ask ?? 0)) /
+                  ((data1?.askCount ?? 0) + 1)
+                : ((data1?.avgAsk ?? 0) * (data1?.askCount ?? 0) + price) /
+                  ((data1?.askCount ?? 0) + 1),
+              staticPnl: parseFloat((data1?.staticPnl ?? 0) + pnl),
+            },
+          }),
+        )
+        if (data2 && shouldInsert) {
+          let pnl =
+            ((fwdRate2?.bid ?? 0) - (data2?.avgAsk ?? 0)) * (amount * price)
+          if (pnl > 0) pnl = pnl * market
+          if (user.id == recipientId) {
+            list_pnl[0] = list_pnl[0] + pnl
+          } else {
+            list_pnl[1] = list_pnl[1] + pnl
+          }
+          queries.push(
+            prisma.fwdUserScore.update({
+              where: {
+                id: data2.id,
+              },
+              data: {
+                bidCount: {
+                  increment: 1,
+                },
+                amount: data2?.amount - amount,
+                avgBid:
+                  ((data2?.avgBid ?? 0) * (data2?.bidCount ?? 0) +
+                    (fwdRate2?.bid ?? 0)) /
+                  (data2.bidCount + 1),
+                staticPnl: data2?.staticPnl + pnl,
+              },
+            }),
+          )
+        }
       }
+    } catch (error) {
+      console.error('Error in updateFwdUserScore:', error)
+      // Optionally, you could continue to the next iteration if one user fails
+      continue
     }
   }
-  await prisma.$transaction(queries)
+
+  try {
+    await prisma.$transaction(queries)
+  } catch (error) {
+    console.error('Error in executing database transaction:', error)
+  }
   return list_pnl
 }
 
@@ -889,88 +948,102 @@ const updateUsersGame = async ({
   marketId,
   sessionCurrencyId = null,
 }) => {
-  const userTeamIds = (
-    await prisma.userTeamDetails.findMany({
-      where: {
-        sessionId: sessionId,
-      },
-    })
-  ).map((v) => v.id)
-  const data = []
-  if (marketId == 1) {
-    const rate = await prisma.spotLastSessionRate.findMany({
-      where: {
-        sessionId: sessionId,
-        sessionCurrencyId: sessionCurrencyId,
-      },
-    })
-    let item = []
-    userTeamIds.map((userTeamId) => {
-      rate.map((v, i) => {
-        item.push({
-          avgBuy: v.rate,
-          avgSell: v.rate,
-          sessionCurrencyId: v.sessionCurrencyId,
-          userTeamId: userTeamId,
+  try {
+    const userTeamIds = (
+      await prisma.userTeamDetails.findMany({
+        where: {
+          sessionId: sessionId,
+        },
+      })
+    ).map((v) => v.id)
+    const data = []
+    if (marketId == 1) {
+      const rate = await prisma.spotLastSessionRate.findMany({
+        where: {
+          sessionId: sessionId,
+          sessionCurrencyId: sessionCurrencyId,
+        },
+      })
+      let item = []
+      userTeamIds.map((userTeamId) => {
+        rate.map((v, i) => {
+          item.push({
+            avgBuy: v.rate,
+            avgSell: v.rate,
+            sessionCurrencyId: v.sessionCurrencyId,
+            userTeamId: userTeamId,
+          })
         })
       })
-    })
-    data.push(
-      prisma.spotUserScore.createMany({
-        data: item,
-      }),
-    )
-  } else if (marketId == 2) {
-    const rate = await prisma.fwdLastSessionRate.findMany({
-      where: {
-        sessionId: sessionId,
-        sessionCurrencyId: sessionCurrencyId,
-      },
-    })
-    let item = []
-    userTeamIds.map((userTeamId) => {
-      rate.map((v, i) => {
-        item.push({
-          avgAsk: v.rate,
-          avgBid: v.rate,
-          sessionCurrencyId: v.sessionCurrencyId,
-          userTeamId: userTeamId,
-          tenorId: v.tenorId,
+      data.push(
+        prisma.spotUserScore.createMany({
+          data: item,
+        }),
+      )
+    } else if (marketId == 2) {
+      const rate = await prisma.fwdLastSessionRate.findMany({
+        where: {
+          sessionId: sessionId,
+          sessionCurrencyId: sessionCurrencyId,
+        },
+      })
+      let item = []
+      userTeamIds.map((userTeamId) => {
+        rate.map((v, i) => {
+          item.push({
+            avgAsk: v.rate,
+            avgBid: v.rate,
+            sessionCurrencyId: v.sessionCurrencyId,
+            userTeamId: userTeamId,
+            tenorId: v.tenorId,
+          })
         })
       })
-    })
-    data.push(
-      prisma.fwdUserScore.createMany({
-        data: item,
-      }),
-    )
-  } else if (marketId == 3) {
-    const rate = await prisma.mmkLastSessionRate.findMany({
-      where: {
-        sessionId: sessionId,
-        currencyId: currencyId,
-      },
-    })
-    let item = []
-    userTeamIds.map((userTeamId) => {
-      rate.map((v, i) => {
-        item.push({
-          avgLoan: v.rate,
-          avgDeposit: v.rate,
-          currencyId: v.currencyId,
-          userTeamId: userTeamId,
-          tenorId: v.tenorId,
+      data.push(
+        prisma.fwdUserScore.createMany({
+          data: item,
+        }),
+      )
+    } else if (marketId == 3) {
+      const rate = await prisma.mmkLastSessionRate.findMany({
+        where: {
+          sessionId: sessionId,
+          currencyId: currencyId,
+        },
+      })
+      let item = []
+      userTeamIds.map((userTeamId) => {
+        rate.map((v, i) => {
+          item.push({
+            avgLoan: v.rate,
+            avgDeposit: v.rate,
+            currencyId: v.currencyId,
+            userTeamId: userTeamId,
+            tenorId: v.tenorId,
+          })
         })
       })
-    })
-    data.push(
-      prisma.mmkUserScore.createMany({
-        data: item,
-      }),
+      data.push(
+        prisma.mmkUserScore.createMany({
+          data: item,
+        }),
+      )
+    }
+    if (data.length > 0) {
+      try {
+        await prisma.$transaction(data)
+      } catch (error) {
+        console.error(
+          'Error in executing database transaction for inserting user score in updateUsersGame:',
+          error,
+        )
+      }
+    }
+  } catch (error) {
+    console.error(
+      'Error in executing database transaction for inserting user score in updateUsersGame:',
+      error,
     )
-  }
-  if (data.length > 0) {
-    await prisma.$transaction(data)
   }
 }
 const forward_formula = ({ spot, quote, base, days }) => {

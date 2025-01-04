@@ -531,7 +531,7 @@ const Mutation = extendType({
 
         for (const userTeam of userTeams) {
           if (userTeam.isLoggedIn) {
-            throw new GraphQLError(
+            return new GraphQLError(
               'Cannot delete the team because there is a user that is already logged in.',
             )
           }
@@ -791,7 +791,7 @@ const Query = extendType({
           })
 
         if (lastUserTeamPrivilege.length === 0) {
-          throw new GraphQLError(
+          return new GraphQLError(
             'No privileges found for the given session and market',
           )
         }

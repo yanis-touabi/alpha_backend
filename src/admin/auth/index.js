@@ -99,20 +99,20 @@ const Mutation = extendType({
     t.field('logoutAdmin', {
       type: 'Token',
       resolve: async (_parent, args, context) => {
-        const userId = getUserId(context)
-
-        await context.prisma.admin.update({
-          data: {
-            isAdminLogged: false,
-          },
-          where: {
-            id: userId,
-          },
-        })
-
-        const tokenId = context.req.headers['token-id']
-
         try {
+          const userId = getUserId(context)
+
+          await context.prisma.admin.update({
+            data: {
+              isAdminLogged: false,
+            },
+            where: {
+              id: userId,
+            },
+          })
+
+          const tokenId = context.req.headers['token-id']
+
           const value = await context.prisma.token.delete({
             where: {
               id: tokenId,
@@ -120,7 +120,15 @@ const Mutation = extendType({
           })
           return value
         } catch (e) {
-          return new GraphQLError('something went wrong !! please login again')
+          console.error('Error in logoutAdmin resolver:', error)
+
+          // Return a more specific error message based on the error type
+          if (error.code === 'P2025') {
+            // Prisma error code for "Record not found"
+            return new GraphQLError('Token not found. Please login again.')
+          } else {
+            return new GraphQLError('Something went wrong. Please login again.')
+          }
         }
       },
     })
@@ -141,43 +149,50 @@ const Mutation = extendType({
         password: nonNull(stringArg()),
       },
       resolve: async (_parent, { email, password }, context) => {
-        //
-
-        const admin = await context.prisma.admin.findFirst({
-          where: {
-            user: {
-              email: email,
-              role: false,
+        try {
+          const admin = await context.prisma.admin.findFirst({
+            where: {
+              user: {
+                email: email,
+                role: false,
+              },
             },
-          },
-          include: {
-            user: true,
-          },
-        })
-        if (!admin) {
-          return new GraphQLError(`No Admin found for email: ${email}`)
-        }
-        if (admin.user.baned) {
-          return new GraphQLError(`you are baned`)
-        }
-        const passwordValid = password == admin.user.pass
-        // const passwordValid = await compare(password, user.user.pass)
-        if (!passwordValid) {
-          return new GraphQLError('Invalid password')
-        }
+            include: {
+              user: true,
+            },
+          })
+          if (!admin) {
+            return new GraphQLError(`No Admin found for email: ${email}`)
+          }
+          if (admin.user.baned) {
+            return new GraphQLError(`you are baned`)
+          }
+          const passwordValid = password == admin.user.pass
+          // const passwordValid = await compare(password, user.user.pass)
+          if (!passwordValid) {
+            return new GraphQLError('Invalid password')
+          }
 
-        const type = await context.prisma.superUser.findUnique({
-          where: {
-            adminId: admin.id,
-          },
-        })
+          const type = await context.prisma.superUser.findUnique({
+            where: {
+              adminId: admin.id,
+            },
+          })
 
-        const value = await handeleAdminSigin(
-          admin,
-          context.prisma,
-          type ? 2 : 1,
-        )
-        return value
+          const value = await handeleAdminSigin(
+            admin,
+            context.prisma,
+            type ? 2 : 1,
+          )
+          return value
+        } catch (error) {
+          console.error('Error in loginAdmin resolver:', error)
+
+          // Return a generic error message to the client
+          return new GraphQLError(
+            'An unexpected error occurred. Please try again.',
+          )
+        }
       },
     })
 
@@ -252,40 +267,45 @@ const Mutation = extendType({
         ),
       },
       resolve: async (_, args, context) => {
-        const admin = await context.prisma.user.create({
-          data: {
-            fullname: args.data.fullname,
-            email: args.data.email,
-            pass: args.data.pass,
-            phone: args.data.phone,
-            role: false,
-            admin: {
-              create: {
-                permissionLevel: args.data.permissionLevel,
-                maxSession: args.data.maxSessions,
+        try {
+          const admin = await context.prisma.user.create({
+            data: {
+              fullname: args.data.fullname,
+              email: args.data.email,
+              pass: args.data.pass,
+              phone: args.data.phone,
+              role: false,
+              admin: {
+                create: {
+                  permissionLevel: args.data.permissionLevel,
+                  maxSession: args.data.maxSessions,
+                },
               },
             },
-          },
-          include: {
-            admin: true, // Include the admin relation in the result
-          },
-        })
-
-        const data = []
-
-        for (const sessionId of args.data.sessions) {
-          data.push({
-            sessionId: sessionId,
-            adminId: admin.admin.id,
+            include: {
+              admin: true, // Include the admin relation in the result
+            },
           })
-        }
 
-        if (data.length > 0) {
-          await context.prisma.adminSession.createMany({
-            data: data,
-          })
+          const data = []
+
+          for (const sessionId of args.data.sessions) {
+            data.push({
+              sessionId: sessionId,
+              adminId: admin.admin.id,
+            })
+          }
+
+          if (data.length > 0) {
+            await context.prisma.adminSession.createMany({
+              data: data,
+            })
+          }
+          return admin
+        } catch (error) {
+          console.error('Error in createAdmin resolver:', error)
+          return new GraphQLError('Something went wrong, please try again.')
         }
-        return admin
       },
     })
 
@@ -311,71 +331,77 @@ const Mutation = extendType({
         id: nonNull(intArg()),
       },
       resolve: async (_, args, context) => {
-        // check if the give email is unique before processing to the update
-        const checkEmail = isEmailUnique(
-          context.prisma,
-          args.data.email,
-          args.id,
-        )
+        try {
+          // check if the give email is unique before processing to the update
+          const checkEmail = isEmailUnique(
+            context.prisma,
+            args.data.email,
+            args.id,
+          )
 
-        if (!checkEmail) {
-          return new GraphQLError('Email already exists')
-        }
-
-        // args.data.pass = await hash(args.data.pass, 10)
-
-        const user_to_update = {
-          fullname: args.data.fullname,
-          email: args.data.email,
-          pass: args.data.pass,
-          phone: args.data.phone,
-        }
-
-        const admin = await context.prisma.admin.findUnique({
-          where: {
-            id: args.id,
-          },
-          include: {
-            user: true,
-          },
-        })
-
-        if (!admin.user) {
-          return new GraphQLError('Admin not found')
-        }
-
-        const value = await context.prisma.admin.update({
-          where: {
-            id: args.id,
-          },
-          data: {
-            permissionLevel: args.data.permissionLevel,
-            maxSession: args.data.maxSessions,
-            user: {
-              update: user_to_update,
-            },
-          },
-        })
-        await context.prisma.adminSession.deleteMany({
-          where: {
-            adminId: args.id,
-          },
-        })
-        const data = []
-        if (args.data.sessions?.length) {
-          args.data.sessions.map((v, i) => {
-            data.push({
-              sessionId: v,
-              adminId: value.id,
-            })
-          })
-          if (data.length > 0) {
-            await context.prisma.adminSession.createMany({
-              data: data,
-            })
+          if (!checkEmail) {
+            return new GraphQLError('Email already exists')
           }
+
+          // args.data.pass = await hash(args.data.pass, 10)
+
+          const user_to_update = {
+            fullname: args.data.fullname,
+            email: args.data.email,
+            pass: args.data.pass,
+            phone: args.data.phone,
+          }
+
+          const admin = await context.prisma.admin.findUnique({
+            where: {
+              id: args.id,
+            },
+            include: {
+              user: true,
+            },
+          })
+
+          if (!admin.user) {
+            return new GraphQLError('Admin not found')
+          }
+
+          const value = await context.prisma.admin.update({
+            where: {
+              id: args.id,
+            },
+            data: {
+              permissionLevel: args.data.permissionLevel,
+              maxSession: args.data.maxSessions,
+              user: {
+                update: user_to_update,
+              },
+            },
+          })
+          await context.prisma.adminSession.deleteMany({
+            where: {
+              adminId: args.id,
+            },
+          })
+          const data = []
+          if (args.data.sessions?.length) {
+            args.data.sessions.map((v, i) => {
+              data.push({
+                sessionId: v,
+                adminId: value.id,
+              })
+            })
+            if (data.length > 0) {
+              await context.prisma.adminSession.createMany({
+                data: data,
+              })
+            }
+          }
+          return value
+        } catch (error) {
+          return new GraphQLError(
+            'something went wrong, refresh the page please',
+          )
         }
-        return value
       },
     })
 
@@ -497,7 +523,9 @@ async function handeleAdminSigin(user, prisma, type) {
       accessTokenExpires: getAccessExpiry(),
       user,
     }
-  } catch (error) {}
+  } catch (error) {
+    console.error('Error in handeleAdminSigin:', error)
+  }
 }
 
 const isEmailUnique = async (prisma, email, adminId = null) => {

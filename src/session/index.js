@@ -124,7 +124,7 @@ const Mutation = extendType({
 
         for (const session of sessions) {
           if (session.name === args.data.name) {
-            throw new GraphQLError('Session name already exists')
+            return new GraphQLError('Session name already exists')
           }
         }
 

@@ -146,7 +146,7 @@ const CorporateMutation = extendType({
           )
 
           if (!sessionRate) {
-            throw new GraphQLError(
+            return new GraphQLError(
               'Session rate not found. Please check the provided inputs.',
             )
           }
@@ -208,7 +208,7 @@ const CorporateMutation = extendType({
           })
 
           if (!createdMmk) {
-            throw new GraphQLError(
+            return new GraphQLError(
               'Failed to fetch the created MMK corporate record.',
             )
           }

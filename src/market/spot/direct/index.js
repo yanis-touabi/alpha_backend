@@ -27,30 +27,36 @@ const DirectSpotQuery = extendType({
         action: booleanArg(),
       },
       resolve: async (_, args, context) => {
-        // get the userTeamId of the user
-        const userTeamId = getUserTeamId(context)
-        if (!userTeamId) {
-          return new GraphQLError('invalid Token')
+        try {
+          // get the userTeamId of the user
+          const userTeamId = getUserTeamId(context)
+          if (!userTeamId) {
+            return new GraphQLError('invalid Token')
+          }
+
+          const loadDirectBlotterSpot =
+            await context.prisma.spotBlotter.findMany({
+              where: {
+                OR: [
+                  {
+                    senderId: userTeamId,
+                  },
+                  {
+                    recipientId: userTeamId,
+                  },
+                ],
+                market: 'DIRECT',
+                action: args.action,
+              },
+            })
+
+          return loadDirectBlotterSpot
+        } catch (error) {
+          console.error('Error in loadSpotUserDirect:', error)
+          return new GraphQLError(
+            'Error in loading your spot direct transactions',
+          )
         }
-
-        const loadDirectBlotterSpot = await context.prisma.spotBlotter.findMany(
-          {
-            where: {
-              OR: [
-                {
-                  senderId: userTeamId,
-                },
-                {
-                  recipientId: userTeamId,
-                },
-              ],
-              market: 'DIRECT',
-              action: args.action,
-            },
-          },
-        )
-
-        return loadDirectBlotterSpot
       },
     })
   },

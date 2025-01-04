@@ -23,38 +23,43 @@ const NegotiateMmkQuery = extendType({
     t.list.field('loadTeamNegotiateMmk', {
       type: 'NegotiateMmk',
       resolve: async (_, args, context) => {
-        // get the userSeesionId of the user
-        const userTeamId = getUserTeamId(context)
-        if (!userTeamId) {
-          return new GraphQLError('invalid Token')
+        try {
+          // get the userSeesionId of the user
+          const userTeamId = getUserTeamId(context)
+          if (!userTeamId) {
+            return new GraphQLError('invalid Token')
+          }
+
+          const userTeam = await context.prisma.userTeam.findUnique({
+            where: {
+              id: userTeamId,
+            },
+          })
+
+          loadNegotiateMmk = await context.prisma.teamNegotiateMmk.findMany({
+            where: {
+              OR: [
+                {
+                  senderTeamId: userTeam.teamId,
+                  deposit: 0,
+                  loan: 0,
+                },
+                {
+                  recipientTeamId: userTeam.teamId,
+                },
+              ],
+              finished: false,
+            },
+            orderBy: {
+              id: 'desc',
+            },
+          })
+
+          return loadNegotiateMmk
+        } catch (error) {
+          console.error('Error in loadTeamNegotiateMmk:', error)
+          throw new GraphQLError('error in loading negotiate mmk')
         }
-
-        const userTeam = await context.prisma.userTeam.findUnique({
-          where: {
-            id: userTeamId,
-          },
-        })
-
-        loadNegotiateMmk = await context.prisma.teamNegotiateMmk.findMany({
-          where: {
-            OR: [
-              {
-                senderTeamId: userTeam.teamId,
-                deposit: 0,
-                loan: 0,
-              },
-              {
-                recipientTeamId: userTeam.teamId,
-              },
-            ],
-            finished: false,
-          },
-          orderBy: {
-            id: 'desc',
-          },
-        })
-
-        return loadNegotiateMmk
       },
     })
   },

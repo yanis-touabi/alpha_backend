@@ -41,7 +41,7 @@ const Mutation = extendType({
           })
 
           if (!session) {
-            throw new GraphQLError('Invalid session ID.')
+            return new GraphQLError('Invalid session ID.')
           }
 
           // Create a new Transaction
@@ -54,7 +54,7 @@ const Mutation = extendType({
             })
 
           if (!sessionRate) {
-            throw new GraphQLError(
+            return new GraphQLError(
               'Session rate not found for the given currency and session.',
             )
           }
@@ -113,7 +113,7 @@ const Mutation = extendType({
           })
 
           if (!createdSpot) {
-            throw new GraphQLError('Spot corporate creation failed.')
+            return new GraphQLError('Spot corporate creation failed.')
           }
 
           context.pubsub.publish('SPOT_CORPORATE', {
@@ -198,7 +198,7 @@ const Mutation = extendType({
           return createdSpotCorporate
         } catch (error) {
           console.error('Error in createSpotCorporate:', error)
-          throw new GraphQLError(
+          return new GraphQLError(
             'Failed to create SpotCorporate. ' +
               (error.message || 'Unknown error.'),
           )
@@ -279,7 +279,7 @@ const Mutation = extendType({
           return createdSpot
         } catch (error) {
           console.error('Error in addSpotCorporateDeal:', error.message)
-          throw new GraphQLError(
+          return new GraphQLError(
             error.message || 'An unexpected error occurred',
           )
         }
@@ -329,14 +329,19 @@ const Query = extendType({
     t.nonNull.list.nonNull.field('loadSpotCalls', {
       type: 'SpotBestDealers',
       resolve: async (_, args, context) => {
-        const session = getSession(context)
-        const phoneCalls = await context.prisma.spotBestDealers.findMany({
-          where: {
-            sessionId: session.id,
-            finished: false,
-          },
-        })
-        return phoneCalls
+        try {
+          const session = getSession(context)
+          const phoneCalls = await context.prisma.spotBestDealers.findMany({
+            where: {
+              sessionId: session.id,
+              finished: false,
+            },
+          })
+          return phoneCalls
+        } catch (error) {
+          console.error('Error in loadSpotCalls:', error)
+          return new GraphQLError('error in loading the calls')
+        }
       },
     })
 
@@ -350,14 +355,19 @@ const Query = extendType({
     t.nonNull.list.nonNull.field('loadSpotUserCorporate', {
       type: 'SpotBlotter',
       resolve: async (_, args, context) => {
-        const userTeamId = getUserId(context)
-        const value = await context.prisma.spotBlotter.findMany({
-          where: {
-            market: 'CORPORATE',
-            recipientId: userTeamId,
-          },
-        })
-        return value
+        try {
+          const userTeamId = getUserId(context)
+          const value = await context.prisma.spotBlotter.findMany({
+            where: {
+              market: 'CORPORATE',
+              recipientId: userTeamId,
+            },
+          })
+          return value
+        } catch (error) {
+          console.error('Error in loadSpotUserCorporate:', error)
+          return new GraphQLError('error in loading your corporate deals')
+        }
       },
     })
   },

@@ -26,28 +26,37 @@ const DirectMmkQuery = extendType({
         action: booleanArg(),
       },
       resolve: async (_, args, context) => {
-        // get the userSeesionId of the user
-        const userTeamId = getUserTeamId(context)
-        if (!userTeamId) {
-          return new GraphQLError('invalid Token')
+        try {
+          // get the userSeesionId of the user
+          const userTeamId = getUserTeamId(context)
+          if (!userTeamId) {
+            return new GraphQLError('invalid Token')
+          }
+
+          const loadDirectBlotterMmk = await context.prisma.mmkBlotter.findMany(
+            {
+              where: {
+                OR: [
+                  {
+                    senderId: userTeamId,
+                  },
+                  {
+                    recipientId: userTeamId,
+                  },
+                ],
+                market: 'DIRECT',
+                action: args.action,
+              },
+            },
+          )
+
+          return loadDirectBlotterMmk
+        } catch (error) {
+          console.error('Error in loadMmkUserDirect:', error)
+          return new GraphQLError(
+            'Error in loading your direct MMK transactions',
+          )
         }
-
-        const loadDirectBlotterMmk = await context.prisma.mmkBlotter.findMany({
-          where: {
-            OR: [
-              {
-                senderId: userTeamId,
-              },
-              {
-                recipientId: userTeamId,
-              },
-            ],
-            market: 'DIRECT',
-            action: args.action,
-          },
-        })
-
-        return loadDirectBlotterMmk
       },
     })
   },
@@ -155,7 +164,7 @@ const MmkMutation = extendType({
           })
 
           if (!mmkBlotter) {
-            throw new GraphQLError('MMK blotter not found')
+            return new GraphQLError('MMK blotter not found')
           }
 
           context.pubsub.publish('MMK_BLOTTER', {

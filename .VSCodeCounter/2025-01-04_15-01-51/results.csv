@@ -1,0 +1,140 @@
+"filename", "language", "Markdown", "JSON", "Docker", "YAML", "JavaScript", "TypeScript", "MS SQL", "Properties", "JSON with Comments", "Ignore", "Log", "comment", "blank", "total"
+"/home/finnalfa/Documents/yanisDev/alfa_server_version/final_back_alfa_deploy/.dockerignore", "Ignore", 0, 0, 0, 0, 0, 0, 0, 0, 0, 2, 0, 0, 0, 2
+"/home/finnalfa/Documents/yanisDev/alfa_server_version/final_back_alfa_deploy/.env", "Properties", 0, 0, 0, 0, 0, 0, 0, 3, 0, 0, 0, 3, 0, 6
+"/home/finnalfa/Documents/yanisDev/alfa_server_version/final_back_alfa_deploy/Dockerfile", "Docker", 0, 0, 12, 0, 0, 0, 0, 0, 0, 0, 0, 9, 8, 29
+"/home/finnalfa/Documents/yanisDev/alfa_server_version/final_back_alfa_deploy/README.md", "Markdown", 473, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 125, 598
+"/home/finnalfa/Documents/yanisDev/alfa_server_version/final_back_alfa_deploy/app.yaml", "YAML", 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1
+"/home/finnalfa/Documents/yanisDev/alfa_server_version/final_back_alfa_deploy/babel.config.json", "JSON with Comments", 0, 0, 0, 0, 0, 0, 0, 0, 5, 0, 0, 0, 0, 5
+"/home/finnalfa/Documents/yanisDev/alfa_server_version/final_back_alfa_deploy/docker-compose.yml", "YAML", 0, 0, 0, 43, 0, 0, 0, 0, 0, 0, 0, 1, 4, 48
+"/home/finnalfa/Documents/yanisDev/alfa_server_version/final_back_alfa_deploy/generated/nexus.ts", "TypeScript", 0, 0, 0, 0, 0, 6785, 0, 0, 0, 0, 0, 10, 29, 6824
+"/home/finnalfa/Documents/yanisDev/alfa_server_version/final_back_alfa_deploy/jsdoc.json", "JSON", 0, 11, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 12
+"/home/finnalfa/Documents/yanisDev/alfa_server_version/final_back_alfa_deploy/logfile.log", "Log", 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 1, 2
+"/home/finnalfa/Documents/yanisDev/alfa_server_version/final_back_alfa_deploy/package.json", "JSON", 0, 76, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 76
+"/home/finnalfa/Documents/yanisDev/alfa_server_version/final_back_alfa_deploy/pnpm-lock.yaml", "YAML", 0, 0, 0, 3790, 0, 0, 0, 0, 0, 0, 0, 0, 1140, 4930
+"/home/finnalfa/Documents/yanisDev/alfa_server_version/final_back_alfa_deploy/prisma/dummy_data.js", "JavaScript", 0, 0, 0, 0, 108, 0, 0, 0, 0, 0, 0, 192, 26, 326
+"/home/finnalfa/Documents/yanisDev/alfa_server_version/final_back_alfa_deploy/prisma/dummy_functions/initGame.js", "JavaScript", 0, 0, 0, 0, 76, 0, 0, 0, 0, 0, 0, 25, 3, 104
+"/home/finnalfa/Documents/yanisDev/alfa_server_version/final_back_alfa_deploy/prisma/dummy_functions/spot/index.js", "JavaScript", 0, 0, 0, 0, 132, 0, 0, 0, 0, 0, 0, 0, 19, 151
+"/home/finnalfa/Documents/yanisDev/alfa_server_version/final_back_alfa_deploy/prisma/dummy_functions/updateFwdScore.js", "JavaScript", 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1
+"/home/finnalfa/Documents/yanisDev/alfa_server_version/final_back_alfa_deploy/prisma/dummy_functions/updateMmkScore.js", "JavaScript", 0, 0, 0, 0, 60, 0, 0, 0, 0, 0, 0, 0, 8, 68
+"/home/finnalfa/Documents/yanisDev/alfa_server_version/final_back_alfa_deploy/prisma/dummy_functions/updateSpotScore.js", "JavaScript", 0, 0, 0, 0, 132, 0, 0, 0, 0, 0, 0, 0, 19, 151
+"/home/finnalfa/Documents/yanisDev/alfa_server_version/final_back_alfa_deploy/prisma/migrations/20241223131116_/migration.sql", "MS SQL", 0, 0, 0, 0, 0, 0, 656, 0, 0, 0, 0, 196, 254, 1106
+"/home/finnalfa/Documents/yanisDev/alfa_server_version/final_back_alfa_deploy/prisma/migrations/20241223131141_spot_views/migration.sql", "MS SQL", 0, 0, 0, 0, 0, 0, 1146, 0, 0, 0, 0, 70, 52, 1268
+"/home/finnalfa/Documents/yanisDev/alfa_server_version/final_back_alfa_deploy/prisma/migrations/20241223131357_mmk_views/migration.sql", "MS SQL", 0, 0, 0, 0, 0, 0, 897, 0, 0, 0, 0, 21, 44, 962
+"/home/finnalfa/Documents/yanisDev/alfa_server_version/final_back_alfa_deploy/prisma/migrations/20241223131711_fwd_views/migration.sql", "MS SQL", 0, 0, 0, 0, 0, 0, 1442, 0, 0, 0, 0, 84, 47, 1573
+"/home/finnalfa/Documents/yanisDev/alfa_server_version/final_back_alfa_deploy/prisma/migrations/20241224075941_fix_cross_spot_user_score_view/migration.sql", "MS SQL", 0, 0, 0, 0, 0, 0, 46, 0, 0, 0, 0, 1, 0, 47
+"/home/finnalfa/Documents/yanisDev/alfa_server_version/final_back_alfa_deploy/prisma/migrations/20241229144505_fix_spread/migration.sql", "MS SQL", 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 1, 3
+"/home/finnalfa/Documents/yanisDev/alfa_server_version/final_back_alfa_deploy/prisma/seed.js", "JavaScript", 0, 0, 0, 0, 1065, 0, 0, 0, 0, 0, 0, 156, 147, 1368
+"/home/finnalfa/Documents/yanisDev/alfa_server_version/final_back_alfa_deploy/prisma/seed_team.js", "JavaScript", 0, 0, 0, 0, 98, 0, 0, 0, 0, 0, 0, 1, 7, 106
+"/home/finnalfa/Documents/yanisDev/alfa_server_version/final_back_alfa_deploy/prisma/seed_user.js", "JavaScript", 0, 0, 0, 0, 132, 0, 0, 0, 0, 0, 0, 1, 7, 140
+"/home/finnalfa/Documents/yanisDev/alfa_server_version/final_back_alfa_deploy/prisma_sqlite/client/default.d.ts", "TypeScript", 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 1
+"/home/finnalfa/Documents/yanisDev/alfa_server_version/final_back_alfa_deploy/prisma_sqlite/client/default.js", "JavaScript", 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 1
+"/home/finnalfa/Documents/yanisDev/alfa_server_version/final_back_alfa_deploy/prisma_sqlite/client/edge.d.ts", "TypeScript", 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 1
+"/home/finnalfa/Documents/yanisDev/alfa_server_version/final_back_alfa_deploy/prisma_sqlite/client/edge.js", "JavaScript", 0, 0, 0, 0, 130, 0, 0, 0, 0, 0, 0, 19, 24, 173
+"/home/finnalfa/Documents/yanisDev/alfa_server_version/final_back_alfa_deploy/prisma_sqlite/client/index-browser.js", "JavaScript", 0, 0, 0, 0, 124, 0, 0, 0, 0, 0, 0, 19, 23, 166
+"/home/finnalfa/Documents/yanisDev/alfa_server_version/final_back_alfa_deploy/prisma_sqlite/client/index.d.ts", "TypeScript", 0, 0, 0, 0, 0, 1056, 0, 0, 0, 0, 0, 863, 254, 2173
+"/home/finnalfa/Documents/yanisDev/alfa_server_version/final_back_alfa_deploy/prisma_sqlite/client/index.js", "JavaScript", 0, 0, 0, 0, 146, 0, 0, 0, 0, 0, 0, 21, 29, 196
+"/home/finnalfa/Documents/yanisDev/alfa_server_version/final_back_alfa_deploy/prisma_sqlite/client/package.json", "JSON", 0, 84, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 84
+"/home/finnalfa/Documents/yanisDev/alfa_server_version/final_back_alfa_deploy/prisma_sqlite/client/runtime/edge-esm.js", "JavaScript", 0, 0, 0, 0, 25, 0, 0, 0, 0, 0, 0, 1, 7, 33
+"/home/finnalfa/Documents/yanisDev/alfa_server_version/final_back_alfa_deploy/prisma_sqlite/client/runtime/edge.js", "JavaScript", 0, 0, 0, 0, 25, 0, 0, 0, 0, 0, 0, 1, 7, 33
+"/home/finnalfa/Documents/yanisDev/alfa_server_version/final_back_alfa_deploy/prisma_sqlite/client/runtime/index-browser.d.ts", "TypeScript", 0, 0, 0, 0, 0, 260, 0, 0, 0, 0, 0, 20, 86, 366
+"/home/finnalfa/Documents/yanisDev/alfa_server_version/final_back_alfa_deploy/prisma_sqlite/client/runtime/index-browser.js", "JavaScript", 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 12, 1, 14
+"/home/finnalfa/Documents/yanisDev/alfa_server_version/final_back_alfa_deploy/prisma_sqlite/client/runtime/index.d.ts", "TypeScript", 0, 0, 0, 0, 0, 1631, 0, 0, 0, 0, 0, 371, 301, 2303
+"/home/finnalfa/Documents/yanisDev/alfa_server_version/final_back_alfa_deploy/prisma_sqlite/client/runtime/library.d.ts", "TypeScript", 0, 0, 0, 0, 0, 2108, 0, 0, 0, 0, 0, 760, 385, 3253
+"/home/finnalfa/Documents/yanisDev/alfa_server_version/final_back_alfa_deploy/prisma_sqlite/client/runtime/library.js", "JavaScript", 0, 0, 0, 0, 102, 0, 0, 0, 0, 0, 0, 14, 29, 145
+"/home/finnalfa/Documents/yanisDev/alfa_server_version/final_back_alfa_deploy/prisma_sqlite/client/runtime/react-native.js", "JavaScript", 0, 0, 0, 0, 64, 0, 0, 0, 0, 0, 0, 3, 15, 82
+"/home/finnalfa/Documents/yanisDev/alfa_server_version/final_back_alfa_deploy/prisma_sqlite/client/runtime/wasm.js", "JavaScript", 0, 0, 0, 0, 26, 0, 0, 0, 0, 0, 0, 1, 7, 34
+"/home/finnalfa/Documents/yanisDev/alfa_server_version/final_back_alfa_deploy/prisma_sqlite/client/wasm.d.ts", "TypeScript", 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 1
+"/home/finnalfa/Documents/yanisDev/alfa_server_version/final_back_alfa_deploy/prisma_sqlite/client/wasm.js", "JavaScript", 0, 0, 0, 0, 124, 0, 0, 0, 0, 0, 0, 19, 23, 166
+"/home/finnalfa/Documents/yanisDev/alfa_server_version/final_back_alfa_deploy/prisma_sqlite/migrations/20230407114434_/migration.sql", "MS SQL", 0, 0, 0, 0, 0, 0, 9, 0, 0, 0, 0, 1, 1, 11
+"/home/finnalfa/Documents/yanisDev/alfa_server_version/final_back_alfa_deploy/prisma_sqlite/migrations/20230430153035_init/migration.sql", "MS SQL", 0, 0, 0, 0, 0, 0, 12, 0, 0, 0, 0, 11, 1, 24
+"/home/finnalfa/Documents/yanisDev/alfa_server_version/final_back_alfa_deploy/prisma_sqlite/migrations/20230502094214_final/migration.sql", "MS SQL", 0, 0, 0, 0, 0, 0, 12, 0, 0, 0, 0, 7, 1, 20
+"/home/finnalfa/Documents/yanisDev/alfa_server_version/final_back_alfa_deploy/prisma_sqlite/migrations/20230508135229_nex/migration.sql", "MS SQL", 0, 0, 0, 0, 0, 0, 6, 0, 0, 0, 0, 1, 1, 8
+"/home/finnalfa/Documents/yanisDev/alfa_server_version/final_back_alfa_deploy/prisma_sqlite/migrations/20230514121454_init/migration.sql", "MS SQL", 0, 0, 0, 0, 0, 0, 15, 0, 0, 0, 0, 10, 2, 27
+"/home/finnalfa/Documents/yanisDev/alfa_server_version/final_back_alfa_deploy/src/admin/auth/index.js", "JavaScript", 0, 0, 0, 0, 443, 0, 0, 0, 0, 0, 0, 82, 46, 571
+"/home/finnalfa/Documents/yanisDev/alfa_server_version/final_back_alfa_deploy/src/admin/session/index.js", "JavaScript", 0, 0, 0, 0, 645, 0, 0, 0, 0, 0, 0, 116, 70, 831
+"/home/finnalfa/Documents/yanisDev/alfa_server_version/final_back_alfa_deploy/src/auth/index.js", "JavaScript", 0, 0, 0, 0, 178, 0, 0, 0, 0, 0, 0, 243, 19, 440
+"/home/finnalfa/Documents/yanisDev/alfa_server_version/final_back_alfa_deploy/src/auth/jwt.js", "JavaScript", 0, 0, 0, 0, 100, 0, 0, 0, 0, 0, 0, 27, 13, 140
+"/home/finnalfa/Documents/yanisDev/alfa_server_version/final_back_alfa_deploy/src/chat/index.js", "JavaScript", 0, 0, 0, 0, 2, 0, 0, 0, 0, 0, 0, 0, 3, 5
+"/home/finnalfa/Documents/yanisDev/alfa_server_version/final_back_alfa_deploy/src/chat/offre.js", "JavaScript", 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1
+"/home/finnalfa/Documents/yanisDev/alfa_server_version/final_back_alfa_deploy/src/chat/simple.js", "JavaScript", 0, 0, 0, 0, 65, 0, 0, 0, 0, 0, 0, 0, 4, 69
+"/home/finnalfa/Documents/yanisDev/alfa_server_version/final_back_alfa_deploy/src/constant/index.js", "JavaScript", 0, 0, 0, 0, 20, 0, 0, 0, 0, 0, 0, 1, 3, 24
+"/home/finnalfa/Documents/yanisDev/alfa_server_version/final_back_alfa_deploy/src/context.js", "JavaScript", 0, 0, 0, 0, 862, 0, 0, 0, 0, 0, 0, 155, 70, 1087
+"/home/finnalfa/Documents/yanisDev/alfa_server_version/final_back_alfa_deploy/src/context/bestMarket/fwd/index.js", "JavaScript", 0, 0, 0, 0, 134, 0, 0, 0, 0, 0, 0, 3, 18, 155
+"/home/finnalfa/Documents/yanisDev/alfa_server_version/final_back_alfa_deploy/src/context/bestMarket/mmk/index.js", "JavaScript", 0, 0, 0, 0, 153, 0, 0, 0, 0, 0, 0, 47, 19, 219
+"/home/finnalfa/Documents/yanisDev/alfa_server_version/final_back_alfa_deploy/src/context/bestMarket/spot/index.js", "JavaScript", 0, 0, 0, 0, 134, 0, 0, 0, 0, 0, 0, 13, 18, 165
+"/home/finnalfa/Documents/yanisDev/alfa_server_version/final_back_alfa_deploy/src/context/days/index.js", "JavaScript", 0, 0, 0, 0, 7, 0, 0, 0, 0, 0, 0, 1, 3, 11
+"/home/finnalfa/Documents/yanisDev/alfa_server_version/final_back_alfa_deploy/src/context/index.js", "JavaScript", 0, 0, 0, 0, 29, 0, 0, 0, 0, 0, 0, 1, 4, 34
+"/home/finnalfa/Documents/yanisDev/alfa_server_version/final_back_alfa_deploy/src/context/prisma/index.js", "JavaScript", 0, 0, 0, 0, 7, 0, 0, 0, 0, 0, 0, 0, 3, 10
+"/home/finnalfa/Documents/yanisDev/alfa_server_version/final_back_alfa_deploy/src/context/pubsub/index.js", "JavaScript", 0, 0, 0, 0, 12, 0, 0, 0, 0, 0, 0, 1, 4, 17
+"/home/finnalfa/Documents/yanisDev/alfa_server_version/final_back_alfa_deploy/src/context/socketToken/index.js", "JavaScript", 0, 0, 0, 0, 164, 0, 0, 0, 0, 0, 0, 0, 2, 166
+"/home/finnalfa/Documents/yanisDev/alfa_server_version/final_back_alfa_deploy/src/currency/index.js", "JavaScript", 0, 0, 0, 0, 562, 0, 0, 0, 0, 0, 0, 170, 65, 797
+"/home/finnalfa/Documents/yanisDev/alfa_server_version/final_back_alfa_deploy/src/generated/nexus.ts", "TypeScript", 0, 0, 0, 0, 0, 1522, 0, 0, 0, 0, 0, 10, 29, 1561
+"/home/finnalfa/Documents/yanisDev/alfa_server_version/final_back_alfa_deploy/src/graph/index.js", "JavaScript", 0, 0, 0, 0, 720, 0, 0, 0, 0, 0, 0, 91, 46, 857
+"/home/finnalfa/Documents/yanisDev/alfa_server_version/final_back_alfa_deploy/src/input/admin/index.js", "JavaScript", 0, 0, 0, 0, 37, 0, 0, 0, 0, 0, 0, 64, 12, 113
+"/home/finnalfa/Documents/yanisDev/alfa_server_version/final_back_alfa_deploy/src/input/fwd/index.js", "JavaScript", 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1
+"/home/finnalfa/Documents/yanisDev/alfa_server_version/final_back_alfa_deploy/src/input/hedge/index.js", "JavaScript", 0, 0, 0, 0, 21, 0, 0, 0, 0, 0, 0, 12, 4, 37
+"/home/finnalfa/Documents/yanisDev/alfa_server_version/final_back_alfa_deploy/src/input/index.js", "JavaScript", 0, 0, 0, 0, 18, 0, 0, 0, 0, 0, 0, 0, 2, 20
+"/home/finnalfa/Documents/yanisDev/alfa_server_version/final_back_alfa_deploy/src/input/mmk/index.js", "JavaScript", 0, 0, 0, 0, 13, 0, 0, 0, 0, 0, 0, 7, 3, 23
+"/home/finnalfa/Documents/yanisDev/alfa_server_version/final_back_alfa_deploy/src/input/session/index.js", "JavaScript", 0, 0, 0, 0, 387, 0, 0, 0, 0, 0, 0, 228, 56, 671
+"/home/finnalfa/Documents/yanisDev/alfa_server_version/final_back_alfa_deploy/src/input/spot/index.js", "JavaScript", 0, 0, 0, 0, 10, 0, 0, 0, 0, 0, 0, 9, 3, 22
+"/home/finnalfa/Documents/yanisDev/alfa_server_version/final_back_alfa_deploy/src/input/team/index.js", "JavaScript", 0, 0, 0, 0, 30, 0, 0, 0, 0, 0, 0, 12, 6, 48
+"/home/finnalfa/Documents/yanisDev/alfa_server_version/final_back_alfa_deploy/src/input/user/index.js", "JavaScript", 0, 0, 0, 0, 13, 0, 0, 0, 0, 0, 0, 9, 2, 24
+"/home/finnalfa/Documents/yanisDev/alfa_server_version/final_back_alfa_deploy/src/market/forward/corporate/index.js", "JavaScript", 0, 0, 0, 0, 269, 0, 0, 0, 0, 0, 0, 62, 33, 364
+"/home/finnalfa/Documents/yanisDev/alfa_server_version/final_back_alfa_deploy/src/market/forward/direct/index.js", "JavaScript", 0, 0, 0, 0, 208, 0, 0, 0, 0, 0, 0, 51, 25, 284
+"/home/finnalfa/Documents/yanisDev/alfa_server_version/final_back_alfa_deploy/src/market/forward/index.js", "JavaScript", 0, 0, 0, 0, 4, 0, 0, 0, 0, 0, 0, 0, 5, 9
+"/home/finnalfa/Documents/yanisDev/alfa_server_version/final_back_alfa_deploy/src/market/forward/negotiate/index.js", "JavaScript", 0, 0, 0, 0, 389, 0, 0, 0, 0, 0, 0, 65, 41, 495
+"/home/finnalfa/Documents/yanisDev/alfa_server_version/final_back_alfa_deploy/src/market/hedge/index.js", "JavaScript", 0, 0, 0, 0, 563, 0, 0, 0, 0, 0, 0, 116, 67, 746
+"/home/finnalfa/Documents/yanisDev/alfa_server_version/final_back_alfa_deploy/src/market/index.js", "JavaScript", 0, 0, 0, 0, 399, 0, 0, 0, 0, 0, 0, 3, 14, 416
+"/home/finnalfa/Documents/yanisDev/alfa_server_version/final_back_alfa_deploy/src/market/mmk/admin/index.js", "JavaScript", 0, 0, 0, 0, 93, 0, 0, 0, 0, 0, 0, 41, 16, 150
+"/home/finnalfa/Documents/yanisDev/alfa_server_version/final_back_alfa_deploy/src/market/mmk/corporate/index.js", "JavaScript", 0, 0, 0, 0, 301, 0, 0, 0, 0, 0, 0, 65, 36, 402
+"/home/finnalfa/Documents/yanisDev/alfa_server_version/final_back_alfa_deploy/src/market/mmk/direct/index.js", "JavaScript", 0, 0, 0, 0, 177, 0, 0, 0, 0, 0, 0, 34, 23, 234
+"/home/finnalfa/Documents/yanisDev/alfa_server_version/final_back_alfa_deploy/src/market/mmk/index.js", "JavaScript", 0, 0, 0, 0, 5, 0, 0, 0, 0, 0, 0, 0, 2, 7
+"/home/finnalfa/Documents/yanisDev/alfa_server_version/final_back_alfa_deploy/src/market/mmk/negotiate/index.js", "JavaScript", 0, 0, 0, 0, 406, 0, 0, 0, 0, 0, 0, 66, 43, 515
+"/home/finnalfa/Documents/yanisDev/alfa_server_version/final_back_alfa_deploy/src/market/spot/admin/index.js", "JavaScript", 0, 0, 0, 0, 129, 0, 0, 0, 0, 0, 0, 44, 24, 197
+"/home/finnalfa/Documents/yanisDev/alfa_server_version/final_back_alfa_deploy/src/market/spot/corporate/index.js", "JavaScript", 0, 0, 0, 0, 284, 0, 0, 0, 0, 0, 0, 58, 35, 377
+"/home/finnalfa/Documents/yanisDev/alfa_server_version/final_back_alfa_deploy/src/market/spot/direct/index.js", "JavaScript", 0, 0, 0, 0, 177, 0, 0, 0, 0, 0, 0, 63, 31, 271
+"/home/finnalfa/Documents/yanisDev/alfa_server_version/final_back_alfa_deploy/src/market/spot/index.js", "JavaScript", 0, 0, 0, 0, 5, 0, 0, 0, 0, 0, 0, 0, 2, 7
+"/home/finnalfa/Documents/yanisDev/alfa_server_version/final_back_alfa_deploy/src/market/spot/negotiate/index.js", "JavaScript", 0, 0, 0, 0, 371, 0, 0, 0, 0, 0, 0, 63, 44, 478
+"/home/finnalfa/Documents/yanisDev/alfa_server_version/final_back_alfa_deploy/src/market/swap/corporate/index.js", "JavaScript", 0, 0, 0, 0, 190, 0, 0, 0, 0, 0, 0, 48, 26, 264
+"/home/finnalfa/Documents/yanisDev/alfa_server_version/final_back_alfa_deploy/src/market/swap/direct/index.js", "JavaScript", 0, 0, 0, 0, 132, 0, 0, 0, 0, 0, 0, 46, 23, 201
+"/home/finnalfa/Documents/yanisDev/alfa_server_version/final_back_alfa_deploy/src/market/swap/index.js", "JavaScript", 0, 0, 0, 0, 4, 0, 0, 0, 0, 0, 0, 0, 7, 11
+"/home/finnalfa/Documents/yanisDev/alfa_server_version/final_back_alfa_deploy/src/market/swap/negotiate/index.js", "JavaScript", 0, 0, 0, 0, 218, 0, 0, 0, 0, 0, 0, 48, 28, 294
+"/home/finnalfa/Documents/yanisDev/alfa_server_version/final_back_alfa_deploy/src/news/index.js", "JavaScript", 0, 0, 0, 0, 45, 0, 0, 0, 0, 0, 0, 19, 5, 69
+"/home/finnalfa/Documents/yanisDev/alfa_server_version/final_back_alfa_deploy/src/objects/fwd/index.js", "JavaScript", 0, 0, 0, 0, 1279, 0, 0, 0, 0, 0, 0, 511, 73, 1863
+"/home/finnalfa/Documents/yanisDev/alfa_server_version/final_back_alfa_deploy/src/objects/hedged/index.js", "JavaScript", 0, 0, 0, 0, 59, 0, 0, 0, 0, 0, 0, 32, 5, 96
+"/home/finnalfa/Documents/yanisDev/alfa_server_version/final_back_alfa_deploy/src/objects/index.js", "JavaScript", 0, 0, 0, 0, 13, 0, 0, 0, 0, 0, 0, 1, 2, 16
+"/home/finnalfa/Documents/yanisDev/alfa_server_version/final_back_alfa_deploy/src/objects/mmk/index.js", "JavaScript", 0, 0, 0, 0, 1148, 0, 0, 0, 0, 0, 0, 462, 94, 1704
+"/home/finnalfa/Documents/yanisDev/alfa_server_version/final_back_alfa_deploy/src/objects/session/index.js", "JavaScript", 0, 0, 0, 0, 1276, 0, 0, 0, 0, 0, 0, 443, 62, 1781
+"/home/finnalfa/Documents/yanisDev/alfa_server_version/final_back_alfa_deploy/src/objects/spot/index.js", "JavaScript", 0, 0, 0, 0, 926, 0, 0, 0, 0, 0, 0, 375, 37, 1338
+"/home/finnalfa/Documents/yanisDev/alfa_server_version/final_back_alfa_deploy/src/objects/swap/index.js", "JavaScript", 0, 0, 0, 0, 204, 0, 0, 0, 0, 0, 0, 94, 24, 322
+"/home/finnalfa/Documents/yanisDev/alfa_server_version/final_back_alfa_deploy/src/rate/forward/index.js", "JavaScript", 0, 0, 0, 0, 450, 0, 0, 0, 0, 0, 0, 234, 51, 735
+"/home/finnalfa/Documents/yanisDev/alfa_server_version/final_back_alfa_deploy/src/rate/index.js", "JavaScript", 0, 0, 0, 0, 8, 0, 0, 0, 0, 0, 0, 0, 2, 10
+"/home/finnalfa/Documents/yanisDev/alfa_server_version/final_back_alfa_deploy/src/rate/mmk/index.js", "JavaScript", 0, 0, 0, 0, 491, 0, 0, 0, 0, 0, 0, 220, 48, 759
+"/home/finnalfa/Documents/yanisDev/alfa_server_version/final_back_alfa_deploy/src/rate/spot/index.js", "JavaScript", 0, 0, 0, 0, 687, 0, 0, 0, 0, 0, 0, 240, 82, 1009
+"/home/finnalfa/Documents/yanisDev/alfa_server_version/final_back_alfa_deploy/src/schema.js", "JavaScript", 0, 0, 0, 0, 61, 0, 0, 0, 0, 0, 0, 1, 2, 64
+"/home/finnalfa/Documents/yanisDev/alfa_server_version/final_back_alfa_deploy/src/server.js", "JavaScript", 0, 0, 0, 0, 174, 0, 0, 0, 0, 0, 0, 106, 23, 303
+"/home/finnalfa/Documents/yanisDev/alfa_server_version/final_back_alfa_deploy/src/session/index.js", "JavaScript", 0, 0, 0, 0, 497, 0, 0, 0, 0, 0, 0, 143, 61, 701
+"/home/finnalfa/Documents/yanisDev/alfa_server_version/final_back_alfa_deploy/src/spread/index.js", "JavaScript", 0, 0, 0, 0, 26, 0, 0, 0, 0, 0, 0, 13, 4, 43
+"/home/finnalfa/Documents/yanisDev/alfa_server_version/final_back_alfa_deploy/src/subscription/index.js", "JavaScript", 0, 0, 0, 0, 977, 0, 0, 0, 0, 0, 0, 395, 65, 1437
+"/home/finnalfa/Documents/yanisDev/alfa_server_version/final_back_alfa_deploy/src/subscription/index2.js", "JavaScript", 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 700, 35, 735
+"/home/finnalfa/Documents/yanisDev/alfa_server_version/final_back_alfa_deploy/src/team/index.js", "JavaScript", 0, 0, 0, 0, 720, 0, 0, 0, 0, 0, 0, 173, 86, 979
+"/home/finnalfa/Documents/yanisDev/alfa_server_version/final_back_alfa_deploy/src/transactions/index.js", "JavaScript", 0, 0, 0, 0, 156, 0, 0, 0, 0, 0, 0, 38, 8, 202
+"/home/finnalfa/Documents/yanisDev/alfa_server_version/final_back_alfa_deploy/src/upload/index.js", "JavaScript", 0, 0, 0, 0, 25, 0, 0, 0, 0, 0, 0, 3, 3, 31
+"/home/finnalfa/Documents/yanisDev/alfa_server_version/final_back_alfa_deploy/src/user/auth1/index.js", "JavaScript", 0, 0, 0, 0, 472, 0, 0, 0, 0, 0, 0, 179, 88, 739
+"/home/finnalfa/Documents/yanisDev/alfa_server_version/final_back_alfa_deploy/src/user/auth2/index.js", "JavaScript", 0, 0, 0, 0, 1009, 0, 0, 0, 0, 0, 0, 230, 115, 1354
+"/home/finnalfa/Documents/yanisDev/alfa_server_version/final_back_alfa_deploy/src/user/session/index.js", "JavaScript", 0, 0, 0, 0, 285, 0, 0, 0, 0, 0, 0, 69, 15, 369
+"/home/finnalfa/Documents/yanisDev/alfa_server_version/final_back_alfa_deploy/src/utils/index.js", "JavaScript", 0, 0, 0, 0, 70, 0, 0, 0, 0, 0, 0, 4, 10, 84
+"/home/finnalfa/Documents/yanisDev/alfa_server_version/final_back_alfa_deploy/src/utils/types.js", "JavaScript", 0, 0, 0, 0, 1231, 0, 0, 0, 0, 0, 0, 47, 87, 1365
+"/home/finnalfa/Documents/yanisDev/alfa_server_version/final_back_alfa_deploy/tests/fwd/addFwdDirectTransaction.js", "JavaScript", 0, 0, 0, 0, 65, 0, 0, 0, 0, 0, 0, 7, 17, 89
+"/home/finnalfa/Documents/yanisDev/alfa_server_version/final_back_alfa_deploy/tests/fwd/addNegotiateFwd.js", "JavaScript", 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1
+"/home/finnalfa/Documents/yanisDev/alfa_server_version/final_back_alfa_deploy/tests/fwd/addUserFwdRate.js", "JavaScript", 0, 0, 0, 0, 82, 0, 0, 0, 0, 0, 0, 9, 15, 106
+"/home/finnalfa/Documents/yanisDev/alfa_server_version/final_back_alfa_deploy/tests/fwd/createFwdCorporate.js", "JavaScript", 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1
+"/home/finnalfa/Documents/yanisDev/alfa_server_version/final_back_alfa_deploy/tests/mmk/addMmkDirectTransaction.js", "JavaScript", 0, 0, 0, 0, 87, 0, 0, 0, 0, 0, 0, 7, 17, 111
+"/home/finnalfa/Documents/yanisDev/alfa_server_version/final_back_alfa_deploy/tests/mmk/addNegociateMmk.js", "JavaScript", 0, 0, 0, 0, 71, 0, 0, 0, 0, 0, 0, 7, 18, 96
+"/home/finnalfa/Documents/yanisDev/alfa_server_version/final_back_alfa_deploy/tests/mmk/addUserMmkRate.js", "JavaScript", 0, 0, 0, 0, 72, 0, 0, 0, 0, 0, 0, 8, 15, 95
+"/home/finnalfa/Documents/yanisDev/alfa_server_version/final_back_alfa_deploy/tests/mmk/createMmkCorporate.js", "JavaScript", 0, 0, 0, 0, 66, 0, 0, 0, 0, 0, 0, 10, 18, 94
+"/home/finnalfa/Documents/yanisDev/alfa_server_version/final_back_alfa_deploy/tests/spot/addNegotiateSpot.js", "JavaScript", 0, 0, 0, 0, 62, 0, 0, 0, 0, 0, 0, 11, 18, 91
+"/home/finnalfa/Documents/yanisDev/alfa_server_version/final_back_alfa_deploy/tests/spot/addSpotDirectTransaction.js", "JavaScript", 0, 0, 0, 0, 54, 0, 0, 0, 0, 0, 0, 8, 13, 75
+"/home/finnalfa/Documents/yanisDev/alfa_server_version/final_back_alfa_deploy/tests/spot/addUserSpotRate.js", "JavaScript", 0, 0, 0, 0, 60, 0, 0, 0, 0, 0, 0, 8, 13, 81
+"/home/finnalfa/Documents/yanisDev/alfa_server_version/final_back_alfa_deploy/tests/spot/createSpotCorporate.js", "JavaScript", 0, 0, 0, 0, 59, 0, 0, 0, 0, 0, 0, 10, 16, 85
+"Total", "-", 473, 171, 12, 3834, 24628, 13365, 4242, 3, 5, 2, 1, 9917, 5443, 62096

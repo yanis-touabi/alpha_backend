@@ -400,7 +400,7 @@ const Query = extendType({
           })
 
           if (!item) {
-            throw new GraphQLError('Item not found')
+            return new GraphQLError('Item not found')
           }
 
           return item

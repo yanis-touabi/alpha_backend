@@ -24,38 +24,45 @@ const NegotiateSpotQuery = extendType({
     t.list.field('loadTeamNegotiateSpot', {
       type: 'NegotiateSpot',
       resolve: async (_, args, context) => {
-        // get the userSeesionId of the user
-        const userTeamId = getUserTeamId(context)
-        if (!userTeamId) {
-          return new GraphQLError('invalid Token')
+        try {
+          // get the userSeesionId of the user
+          const userTeamId = getUserTeamId(context)
+          if (!userTeamId) {
+            return new GraphQLError('invalid Token')
+          }
+
+          const userTeam = await context.prisma.userTeam.findUnique({
+            where: {
+              id: userTeamId,
+            },
+          })
+
+          loadNegotiateSpot = await context.prisma.teamNegotiateSpot.findMany({
+            where: {
+              OR: [
+                {
+                  senderTeamId: userTeam.teamId,
+                  sell: 0,
+                  buy: 0,
+                },
+                {
+                  recipientTeamId: userTeam.teamId,
+                },
+              ],
+              finished: false,
+            },
+            orderBy: {
+              id: 'desc',
+            },
+          })
+
+          return loadNegotiateSpot
+        } catch (error) {
+          console.log('Error in loadTeamNegotiateSpot:', error)
+          return new GraphQLError(
+            'Error in loading your negotiate spot transactions',
+          )
         }
-
-        const userTeam = await context.prisma.userTeam.findUnique({
-          where: {
-            id: userTeamId,
-          },
-        })
-
-        loadNegotiateSpot = await context.prisma.teamNegotiateSpot.findMany({
-          where: {
-            OR: [
-              {
-                senderTeamId: userTeam.teamId,
-                sell: 0,
-                buy: 0,
-              },
-              {
-                recipientTeamId: userTeam.teamId,
-              },
-            ],
-            finished: false,
-          },
-          orderBy: {
-            id: 'desc',
-          },
-        })
-
-        return loadNegotiateSpot
       },
     })
   },
@@ -401,7 +408,7 @@ const NegotiateSpotMutation = extendType({
           })
 
           if (!SpotBlotter) {
-            throw new GraphQLError(
+            return new GraphQLError(
               `SpotBlotter with id: ${updatedNegotiation.transactionId} not found`,
             )
           }
@@ -455,7 +462,7 @@ const NegotiateSpotMutation = extendType({
           return SpotBlotter
         } catch (error) {
           console.error('Error in acceptNegotiateSpot resolver:', error)
-          throw new GraphQLError(
+          return new GraphQLError(
             'An error occurred while accepting the negotiation, please try again',
           )
         }
