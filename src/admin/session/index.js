@@ -118,6 +118,8 @@ const Query = objectType({
               sessionId: args.sessionId,
             },
           })
+        } else {
+          return new GraphQLError('You are not allowed to do that')
         }
       },
     })
@@ -139,6 +141,9 @@ const Query = objectType({
       },
       resolve: async (_, args, context) => {
         const userType = getUserType(context)
+        if (!userType) {
+          return new GraphQLError('Unauthorized, please login again')
+        }
         const session = await context.prisma.session.findUnique({
           where: {
             id: args.sessionId,
@@ -223,6 +228,9 @@ const Query = objectType({
       },
       resolve: async (_, args, context) => {
         const userType = getUserType(context)
+        if (!userType) {
+          return new GraphQLError('Unauthorized, please login again')
+        }
         if (userType == 2) {
           return context.prisma.session.findUnique({
             where: {
@@ -294,6 +302,10 @@ const Mutation = objectType({
         try {
           let data = args.data.map((obj) => ({ ...obj }))
           const userId = getUserId(context)
+
+          if (!userId) {
+            return new GraphQLError('User not found')
+          }
 
           // get the session info from the sessionId
           const session = await context.prisma.session.findUnique({

@@ -823,6 +823,14 @@ export interface NexusGenObjects {
     userId?: number | null; // Int
     userTeamId?: number | null; // Int
   }
+  GlobalRank: { // root type
+    dynamicPnl?: number | null; // Float
+    globalRank: number; // Int!
+    position?: number | null; // Float
+    sessionId?: number | null; // Int
+    staticPnl?: number | null; // Float
+    teamId?: number | null; // Int
+  }
   Graph: { // root type
     graphsId?: number | null; // Int
     id: number; // Int!
@@ -2509,6 +2517,14 @@ export interface NexusGenFieldTypes {
     userId: number | null; // Int
     userTeamId: number | null; // Int
   }
+  GlobalRank: { // field return type
+    dynamicPnl: number | null; // Float
+    globalRank: number; // Int!
+    position: number | null; // Float
+    sessionId: number | null; // Int
+    staticPnl: number | null; // Float
+    teamId: number | null; // Int
+  }
   Graph: { // field return type
     data: NexusGenRootTypes['Graphs']; // Graphs!
     graph: NexusGenRootTypes['GraphItem']; // GraphItem!
@@ -3197,6 +3213,7 @@ export interface NexusGenFieldTypes {
     loadFwdUserRank: number | null; // Int
     loadFwdUserRate: NexusGenRootTypes['FwdMarketRate'][]; // [FwdMarketRate!]!
     loadFwdUserRateById: NexusGenRootTypes['FwdMarketRate'][]; // [FwdMarketRate!]!
+    loadGlobalSessionRank: number | null; // Int
     loadGraphNewValues: NexusGenRootTypes['GraphData'][]; // [GraphData!]!
     loadHedge: Array<NexusGenRootTypes['FwdBlotter'] | null> | null; // [FwdBlotter]
     loadLastUserTeamPrivilege: Array<NexusGenRootTypes['LastUserTeamPrivilege'] | null> | null; // [LastUserTeamPrivilege]
@@ -3749,7 +3766,7 @@ export interface NexusGenFieldTypes {
     subscribeMmkBlotter: NexusGenRootTypes['MmkBlotter'] | null; // MmkBlotter
     subscribeMmkCorporate: NexusGenRootTypes['MmkBestDealers'] | null; // MmkBestDealers
     subscribeMmkNegotiate: NexusGenRootTypes['NegotiateMmk'] | null; // NegotiateMmk
-    subscribeMmkPosition: Array<NexusGenRootTypes['MmkPosition'] | null> | null; // [MmkPosition]
+    subscribeMmkPosition: NexusGenRootTypes['MmkPosition'] | null; // MmkPosition
     subscribeMmkPrice: NexusGenRootTypes['MmkMarketRate'] | null; // MmkMarketRate
     subscribeMmkRate: NexusGenRootTypes['MmkMarketRate'] | null; // MmkMarketRate
     subscribeNews: NexusGenRootTypes['News'] | null; // News
@@ -4647,6 +4664,14 @@ export interface NexusGenFieldTypeNames {
     userId: 'Int'
     userTeamId: 'Int'
   }
+  GlobalRank: { // field return type name
+    dynamicPnl: 'Float'
+    globalRank: 'Int'
+    position: 'Float'
+    sessionId: 'Int'
+    staticPnl: 'Float'
+    teamId: 'Int'
+  }
   Graph: { // field return type name
     data: 'Graphs'
     graph: 'GraphItem'
@@ -5335,6 +5360,7 @@ export interface NexusGenFieldTypeNames {
     loadFwdUserRank: 'Int'
     loadFwdUserRate: 'FwdMarketRate'
     loadFwdUserRateById: 'FwdMarketRate'
+    loadGlobalSessionRank: 'Int'
     loadGraphNewValues: 'GraphData'
     loadHedge: 'FwdBlotter'
     loadLastUserTeamPrivilege: 'LastUserTeamPrivilege'

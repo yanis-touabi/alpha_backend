@@ -142,6 +142,9 @@ function combineAndUpdateLists(list1, list2) {
 
 const updateRank = async (context, payload) => {
   const userId = getUserId(context)
+  if (!userId) {
+    return new GraphQLError('Unauthorized, please login again')
+  }
   const { sessionId } = await context.prisma.userSession.findUnique({
     where: {
       id: userId,

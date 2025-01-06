@@ -27,6 +27,9 @@ const FwdRateQuery = extendType({
       },
       resolve: async (_, args, context) => {
         const userId = getUserId(context)
+        if (!userId) {
+          return new GraphQLError('Unauthorized, please login again')
+        }
         return await context.prisma.fwdMarketRate.findMany({
           where: {
             userTeamId: userId,
@@ -52,6 +55,9 @@ const FwdRateQuery = extendType({
       },
       resolve: async (_, args, context) => {
         const userId = getUserId(context)
+        if (!userId) {
+          return new GraphQLError('Unauthorized, please login again')
+        }
         // get the userTeam element so we can extract the teamId
         const userTeam = await context.prisma.userTeam.findUnique({
           where: {
@@ -81,6 +87,10 @@ const FwdRateQuery = extendType({
       resolve: async (_, args, context) => {
         const userId = getUserId(context)
 
+        if (!userId) {
+          return new GraphQLError('Unauthorized, please login again')
+        }
+
         const item = await context.prisma.fwdRank.findFirst({
           where: {
             userTeamId: userId,
@@ -105,6 +115,10 @@ const FwdRateQuery = extendType({
       description: 'Load Fwd team rank.',
       resolve: async (_, args, context) => {
         const userId = getUserId(context)
+
+        if (!userId) {
+          return new GraphQLError('Unauthorized, please login again')
+        }
         // get the userTeam element so we can extract the teamId
         const userTeam = await context.prisma.userTeam.findUnique({
           where: {
@@ -135,6 +149,9 @@ const FwdRateQuery = extendType({
       type: 'FwdPosition',
       resolve: async (_, args, context) => {
         const userId = getUserId(context)
+        if (!userId) {
+          return new GraphQLError('Unauthorized, please login again')
+        }
         const item = await context.prisma.fwdPosition.findMany({
           where: {
             userTeamId: userId,
@@ -159,6 +176,9 @@ const FwdRateQuery = extendType({
       type: 'FwdPosition',
       resolve: async (_, args, context) => {
         const userId = getUserId(context)
+        if (!userId) {
+          return new GraphQLError('Unauthorized, please login again')
+        }
         const userTeam = await context.prisma.userTeam.findUnique({
           where: {
             id: userId,
@@ -194,6 +214,9 @@ const FwdRateQuery = extendType({
       },
       resolve: async (_, args, context) => {
         const userId = getUserId(context)
+        if (!userId) {
+          return new GraphQLError('Unauthorized, please login again')
+        }
         const item = await context.prisma.fwdPosition.findMany({
           where: {
             userTeamId: userId,
@@ -223,6 +246,9 @@ const FwdRateQuery = extendType({
       },
       resolve: async (_, args, context) => {
         const userId = getUserId(context)
+        if (!userId) {
+          return new GraphQLError('User not found')
+        }
         const userTeam = await context.prisma.userTeam.findUnique({
           where: {
             id: userId,
@@ -318,6 +344,9 @@ const FwdRateQuery = extendType({
       resolve: async (_, args, context) => {
         const userId = getUserId(context)
         const session = getSession(context)
+        if (!userId || !session) {
+          return new GraphQLError('Unauthorized, please login again ')
+        }
         const value = await context.prisma.fwdMarketRate.findMany({
           where: {
             sessionCurrencyId: args.sessionCurrencyId,
@@ -351,6 +380,10 @@ const FwdRateQuery = extendType({
       resolve: async (_, args, context) => {
         const userId = getUserId(context)
         const session = getSession(context)
+
+        if (!userId || !session) {
+          return new GraphQLError('Unauthorized, please login again ')
+        }
 
         const userTeam = await context.prisma.userTeam.findUnique({
           where: {

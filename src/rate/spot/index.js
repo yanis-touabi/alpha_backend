@@ -115,6 +115,9 @@ const Query = extendType({
       type: 'SpotMarketRate',
       resolve: async (_, args, context) => {
         const userId = getUserId(context)
+        if (!userId) {
+          return new GraphQLError('Unauthorized, please login again')
+        }
         const value = await context.prisma.spotMarketRate.findMany({
           where: {
             userTeamId: userId,
@@ -136,6 +139,9 @@ const Query = extendType({
       type: 'SpotMarketRate',
       resolve: async (_, args, context) => {
         const userId = getUserId(context)
+        if (!userId) {
+          return new GraphQLError('Unauthorized, please login again')
+        }
         // get the userTeam element so we can extract the teamId
         const userTeam = await context.prisma.userTeam.findUnique({
           where: {
@@ -164,6 +170,9 @@ const Query = extendType({
     t.int('loadSpotUserRank', {
       resolve: async (_, args, context) => {
         const userId = getUserId(context)
+        if (!userId) {
+          return new GraphQLError('Unauthorized, please login again')
+        }
         const item = await context.prisma.spotRank.findFirst({
           where: {
             userTeamId: userId,
@@ -186,6 +195,9 @@ const Query = extendType({
     t.int('loadSpotTeamRank', {
       resolve: async (_, args, context) => {
         const userId = getUserId(context)
+        if (!userId) {
+          return new GraphQLError('Unauthorized, please login again')
+        }
         // get the userTeam element so we can extract the teamId
         const userTeam = await context.prisma.userTeam.findUnique({
           where: {
@@ -301,6 +313,9 @@ const Query = extendType({
       },
       resolve: async (_, args, context) => {
         const userId = getUserId(context)
+        if (!userId) {
+          return new GraphQLError('Unauthorized, please login again')
+        }
         const item = await context.prisma.spotPosition.findFirst({
           where: {
             userTeamId: userId,
@@ -331,7 +346,7 @@ const Query = extendType({
         const session = getSession(context)
 
         if (!userId || !session) {
-          return new GraphQLError('invalid Token')
+          return new GraphQLError('Unauthorized, please login again')
         }
 
         const userTeam = await context.prisma.userTeam.findUnique({
@@ -489,6 +504,9 @@ const Query = extendType({
       resolve: async (_, args, context) => {
         const userId = getUserId(context)
         const session = getSession(context)
+        if (!userId || !session) {
+          return new GraphQLError('Unauthorized, please login again')
+        }
         const value = await context.prisma.SpotMarketRate.findMany({
           where: {
             sessionId: session.id,
@@ -519,6 +537,10 @@ const Query = extendType({
       resolve: async (_, args, context) => {
         const userId = getUserId(context)
         const session = getSession(context)
+
+        if (!userId || !session) {
+          return new GraphQLError('Unauthorized, please login again')
+        }
 
         const userTeam = await context.prisma.userTeam.findUnique({
           where: {

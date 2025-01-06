@@ -308,37 +308,42 @@ const Query = extendType({
       resolve: async (_, args, context) => {
         switch (args.marketId) {
           case 1: {
-            const value = await context.prisma.userTeamDetails.findMany({
-              where: {
-                sessionId: args.id,
-              },
-              orderBy: {
-                id: 'desc',
-              },
-            })
+            const value =
+              await context.prisma.userTeamPrivilegeDetails.findMany({
+                where: {
+                  sessionId: args.id,
+                  marketId: 1,
+                },
+                orderBy: {
+                  id: 'desc',
+                },
+              })
             return value.map((v) => ({
               ...v,
               type: 1,
             }))
           }
           case 2: {
-            const value = await context.prisma.userTeamDetails.findMany({
-              where: {
-                sessionId: args.id,
-              },
-              orderBy: {
-                id: 'desc',
-              },
-            })
+            const value =
+              await context.prisma.userTeamPrivilegeDetails.findMany({
+                where: {
+                  sessionId: args.id,
+                  marketId: 2,
+                },
+                orderBy: {
+                  id: 'desc',
+                },
+              })
             return value.map((v) => ({
               ...v,
               type: 2,
             }))
           }
         }
-        const value = await context.prisma.userTeamDetails.findMany({
+        const value = await context.prisma.userTeamPrivilegeDetails.findMany({
           where: {
             sessionId: args.id,
+            marketId: 3,
           },
           orderBy: {
             id: 'desc',

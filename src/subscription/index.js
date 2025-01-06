@@ -621,17 +621,27 @@ const Subscription = subscriptionType({
      * @name subscribeMmkPosition
      * @function
      */
-    t.list.field('subscribeMmkPosition', {
+    t.field('subscribeMmkPosition', {
       type: 'MmkPosition',
-      subscribe: (payload, args, ctx) => {
+      subscribe: async (payload, args, ctx) => {
         const session = getSocketSession(ctx)
+        const userId = getSocketUserId(ctx)
+        // get the userTeam objrect from the userTd
+        const userTeam = await ctx.prisma.userTeam.findFirst({
+          where: {
+            id: userId,
+          },
+        })
         return pipe(
           ctx.pubsub.asyncIterator('MMK_POSITION'),
           map((payload) => {
             return payload.data
           }),
           filter((payload) => {
-            return payload && payload[0]?.sessionId == session.id
+            return (
+              payload.sessionId == session.id &&
+              payload.teamId == userTeam.teamId
+            )
           }),
         )
       },

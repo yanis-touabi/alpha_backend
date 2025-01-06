@@ -37,6 +37,9 @@ const Query = extendType({
       resolve: async (parent, args, context) => {
         const userId = getUserId(context)
         const userType = getUserType(context)
+        if (!userId || !userType) {
+          return new GraphQLError('Unauthorized, please login again')
+        }
         const value = await context.prisma.user.findFirst({
           where: {
             admin: {
@@ -62,6 +65,9 @@ const Query = extendType({
       resolve: async (_, args, context) => {
         const adminType = getUserType(context)
         const adminId = getUserId(context)
+        if (!adminType || !adminId) {
+          return new GraphQLError('Unauthorized, please login again')
+        }
         if (adminType == 2) {
           const value = await context.prisma.user.findMany({
             where: {
@@ -101,6 +107,10 @@ const Mutation = extendType({
       resolve: async (_parent, args, context) => {
         try {
           const userId = getUserId(context)
+
+          if (!userId) {
+            return new GraphQLError('Unauthorized, please login again')
+          }
 
           await context.prisma.admin.update({
             data: {

@@ -968,24 +968,18 @@ const xprisma = prisma.$extends({
           })
 
           // update the position, cause the best market impact the dynamic position
-          let mmkPositionByTeam = await prisma.mmkPositionByTeam.findMany({
+          let mmkPositionByTeams = await prisma.mmkPositionByTeam.findMany({
             where: {
-              currencyId: values[0].currencyId,
-              tenorId: values[0].tenorId,
-              sessionId: values[0].sessionId,
-              OR: [
-                {
-                  teamId: values[0].teamId ? values[0].teamId : 0,
-                },
-                {
-                  teamId: values[1].teamId ? values[1].teamId : 0,
-                },
-              ],
+              sessionId: args.sessionId,
+              currencyId: args.currencyId,
+              tenorId: args.tenorId,
             },
           })
 
-          pubsub.publish('MMK_POSITION', {
-            data: mmkPositionByTeam,
+          mmkPositionByTeams.map((mmkPositionByTeam) => {
+            pubsub.publish('MMK_POSITION', {
+              data: mmkPositionByTeam,
+            })
           })
 
           const fairValue = await prisma.fairValue.findFirst({

@@ -125,6 +125,9 @@ const Query = extendType({
       },
       resolve: async (_, args, context) => {
         const userId = getUserId(context)
+        if (!userId) {
+          return new GraphQLError('Unauthorized, please login again')
+        }
         switch (args.marketId) {
           case 1: {
             const value = await context.prisma.spotBlotter.findMany({
@@ -225,6 +228,9 @@ const Query = extendType({
       },
       resolve: async (_, args, context) => {
         const userId = getUserId(context)
+        if (!userId) {
+          return new GraphQLError('Unauthorized, please login again')
+        }
         switch (args.marketId) {
           case 1: {
             const value = await context.prisma.spotBlotter.findMany({

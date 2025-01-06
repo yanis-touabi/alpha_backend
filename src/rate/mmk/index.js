@@ -27,6 +27,9 @@ const mmkRateQuery = extendType({
       },
       resolve: async (_, args, context) => {
         const userId = getUserId(context)
+        if (!userId) {
+          return new GraphQLError('Unauthorized, please login again')
+        }
         return context.prisma.mmkMarketRate.findMany({
           where: {
             userTeamId: userId,
@@ -51,6 +54,10 @@ const mmkRateQuery = extendType({
       },
       resolve: async (_, args, context) => {
         const userId = getUserId(context)
+
+        if (!userId) {
+          return new GraphQLError('Unauthorized, please login again')
+        }
         // get the userTeam element so we can extract the teamId
         const userTeam = await context.prisma.userTeam.findUnique({
           where: {
@@ -78,6 +85,9 @@ const mmkRateQuery = extendType({
     t.int('loadMmkUserRank', {
       resolve: async (_, args, context) => {
         const userId = getUserId(context)
+        if (!userId) {
+          return new GraphQLError('Unauthorized, please login again')
+        }
         const item = await context.prisma.mmkRank.findFirst({
           where: {
             userTeamId: userId,
@@ -100,6 +110,9 @@ const mmkRateQuery = extendType({
     t.int('loadMmkTeamRank', {
       resolve: async (_, args, context) => {
         const userId = getUserId(context)
+        if (!userId) {
+          return new GraphQLError('Unauthorized, please login again')
+        }
         // get the userTeam element so we can extract the teamId
         const userTeam = await context.prisma.userTeam.findUnique({
           where: {
@@ -129,6 +142,9 @@ const mmkRateQuery = extendType({
       type: 'MmkPosition',
       resolve: async (_, args, context) => {
         const userId = getUserId(context)
+        if (!userId) {
+          return new GraphQLError('Unauthorized, please login again')
+        }
         const item = await context.prisma.mmkPosition.findMany({
           where: {
             userTeamId: userId,
@@ -153,23 +169,23 @@ const mmkRateQuery = extendType({
       type: 'MmkPosition',
       resolve: async (_, args, context) => {
         const userId = getUserId(context)
-        if (userId) {
-          const userTeam = await context.prisma.userTeam.findUnique({
-            where: {
-              id: userId,
-            },
-          })
-          const item = await context.prisma.mmkPositionByTeam.findMany({
-            where: {
-              teamId: userTeam.teamId,
-            },
-            orderBy: {
-              tenorId: 'asc',
-            },
-          })
-          return item
+        if (!userId) {
+          return new GraphQLError('Unauthorized, please login again')
         }
-        return []
+        const userTeam = await context.prisma.userTeam.findUnique({
+          where: {
+            id: userId,
+          },
+        })
+        const item = await context.prisma.mmkPositionByTeam.findMany({
+          where: {
+            teamId: userTeam.teamId,
+          },
+          orderBy: {
+            tenorId: 'asc',
+          },
+        })
+        return item
       },
     })
     // end change
@@ -192,6 +208,9 @@ const mmkRateQuery = extendType({
       },
       resolve: async (_, args, context) => {
         const userId = getUserId(context)
+        if (!userId) {
+          return new GraphQLError('Unauthorized, please login again')
+        }
         const item = await context.prisma.mmkPosition.findFirst({
           where: {
             userTeamId: userId,
@@ -222,6 +241,9 @@ const mmkRateQuery = extendType({
       },
       resolve: async (_, args, context) => {
         const userId = getUserId(context)
+        if (!userId) {
+          return new GraphQLError('Unauthorized, please login again')
+        }
         const userTeam = await context.prisma.userTeam.findUnique({
           where: {
             id: userId,
@@ -317,6 +339,9 @@ const mmkRateQuery = extendType({
       resolve: async (_, args, context) => {
         const userId = getUserId(context)
         const session = getSession(context)
+        if (!userId || !session) {
+          return new GraphQLError('Unauthorized, please login again')
+        }
         const value = await context.prisma.mmkMarketRate.findMany({
           where: {
             currencyId: args.currencyId,
@@ -351,6 +376,10 @@ const mmkRateQuery = extendType({
       resolve: async (_, args, context) => {
         const userId = getUserId(context)
         const session = getSession(context)
+
+        if (!userId || !session) {
+          return new GraphQLError('Unauthorized, please login again')
+        }
 
         const userTeam = await context.prisma.userTeam.findUnique({
           where: {
@@ -694,10 +723,6 @@ const MmkRateMutation = extendType({
           context.pubsub.publish('MMK_PRICE', {
             data: { ...value },
           })
-
-          // context.pubsub.publish('MMK_PRICE', {
-          //   data: { ...value },
-          // })
 
           context.pubsub.publish('ADMIN_MARKET_RATE', {
             data: { ...value, market: 3 },

@@ -42,6 +42,10 @@ const Mutation = extendType({
           const { sid, data } = args
           const userId = getUserId(context)
 
+          if (!userId) {
+            return new GraphQLError('User not found')
+          }
+
           if (data.length === 0) {
             return new GraphQLError(
               'You must provide at least one exchange rate.',

@@ -899,6 +899,17 @@ view UserTeamPrivilegeDetails {
   @@unique([sessionId, teamId, userId])
 }
 
+view globalrank {
+  globalRank Int
+  sessionId  Int
+  teamId     Int
+  dynamicPnl Float
+  staticPnl  Float
+  position   Float
+
+  @@unique([sessionId, teamId])
+}
+
 /// ******************************* SPOT VIEWS *******************************///
 
 view sessionCurrencyView {

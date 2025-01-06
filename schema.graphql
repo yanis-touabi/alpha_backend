@@ -836,6 +836,15 @@ type GeneralSpotQuotation {
   userTeamId: Int
 }
 
+type GlobalRank {
+  dynamicPnl: Float
+  globalRank: Int!
+  position: Float
+  sessionId: Int
+  staticPnl: Float
+  teamId: Int
+}
+
 type Graph {
   data: Graphs!
   graph: GraphItem!
@@ -1615,6 +1624,7 @@ type Query {
   loadFwdUserRank: Int
   loadFwdUserRate(sessionCurrencyId: Int): [FwdMarketRate!]!
   loadFwdUserRateById(userTeamId: Int): [FwdMarketRate!]!
+  loadGlobalSessionRank: Int
   loadGraphNewValues(gid: Int!, id: Int!, skip: Int!): [GraphData!]!
   loadHedge: [FwdBlotter]
   loadLastUserTeamPrivilege(userTeamId: Int): [LastUserTeamPrivilege]
@@ -2283,7 +2293,7 @@ type Subscription {
   subscribeMmkBlotter: MmkBlotter
   subscribeMmkCorporate: MmkBestDealers
   subscribeMmkNegotiate: NegotiateMmk
-  subscribeMmkPosition: [MmkPosition]
+  subscribeMmkPosition: MmkPosition
   subscribeMmkPrice: MmkMarketRate
   subscribeMmkRate(currencyId: Int!, tenorId: Int!): MmkMarketRate
   subscribeNews: News

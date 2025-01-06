@@ -509,7 +509,6 @@ const Mutation = extendType({
      * @param {Object} args - Input arguments for signing in a user.
      * @param {string} args.email - The user's email.
      * @param {string} args.password - The user's password.
-     * @param {string} args.session - The session name.
      * @param {string} args.code - The session code.
      * @returns {AuthPayloadV2} - The signed-in user's information.
      * @memberOf UserAuth1Mutation

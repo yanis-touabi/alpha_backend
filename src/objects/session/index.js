@@ -1724,6 +1724,18 @@ const SessionCurrencyView = objectType({
   },
 })
 
+const GlobalRank = objectType({
+  name: 'GlobalRank',
+  definition(t) {
+    t.nonNull.int('globalRank')
+    t.int('sessionId')
+    t.int('teamId')
+    t.float('dynamicPnl')
+    t.float('staticPnl')
+    t.float('position')
+  },
+})
+
 module.exports = {
   SuperUser,
   User,
@@ -1777,4 +1789,5 @@ module.exports = {
   UserTeamPrivilege,
   LastUserTeamPrivilege,
   SessionCurrencyView,
+  GlobalRank,
 }

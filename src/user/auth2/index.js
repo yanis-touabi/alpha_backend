@@ -162,6 +162,10 @@ const Query = extendType({
       resolve: async (_, args, context) => {
         const userId = getUserId(context)
 
+        if (!userId) {
+          return new GraphQLError('Unauthorized, please login again')
+        }
+
         const data = await context.prisma.userTeamDetails.findUnique({
           where: {
             id: userId,
@@ -198,7 +202,7 @@ const Query = extendType({
       resolve: async (parent, args, context) => {
         const userId = getUserId(context)
         if (!userId) {
-          return new GraphQLError('invalid or expired token')
+          return new GraphQLError('Unauthorized, please login again')
         }
         const user = await context.prisma.userTeamDetails.findFirst({
           where: {
@@ -222,6 +226,9 @@ const Query = extendType({
       type: 'UserTeamDetails',
       resolve: (parent, args, context) => {
         const userId = getUserId(context)
+        if (!userId) {
+          return new GraphQLError('Unauthorized, please login again')
+        }
 
         IsSubscribed(
           {
@@ -298,6 +305,9 @@ const Query = extendType({
       type: 'UserTeamDetails',
       resolve: async (parent, args, context) => {
         const userId = getUserId(context)
+        if (!userId) {
+          return new GraphQLError('Unauthorized, please login again')
+        }
         const session = await context.prisma.userTeamDetails.findUnique({
           where: {
             id: userId,
@@ -644,6 +654,11 @@ const Mutation = extendType({
         const userId = getUserId(context)
         const session = getSession(context)
         const tokenId = context.req.headers['token-id']
+        let value = {}
+
+        if (!userId || !session) {
+          return new GraphQLError('Unauthorized, please login again')
+        }
 
         // verify the userId, session and tokenId
 
@@ -673,8 +688,6 @@ const Mutation = extendType({
             error,
           )
         }
-
-        let value = {}
 
         try {
           // Delete the user's token
