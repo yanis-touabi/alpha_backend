@@ -1,5 +1,5 @@
 const { rule, shield, allow, and, or, deny, not } = require('graphql-shield')
-const { getSessionId } = require('./jwt')
+const { getSession } = require('../utils/index')
 const { getUserId } = require('../utils/index')
 
 // Begin change
@@ -75,7 +75,7 @@ const rules = {
   isSessionOwner: rule({ cache: 'contextual' })(
     async (parent, args, context) => {
       const userId = getUserId(context)
-      const session = getSessionId(context)
+      const session = getSession(context)
 
       const isAdmin = await context.prisma.admin.findUnique({
         where: {
@@ -126,12 +126,12 @@ const rules = {
   isAuthenticatedUser: rule({ cache: 'contextual' })(
     async (_parent, _args, context) => {
       const userId = getUserId(context)
-      const sessionId = getSessionId(context)
+      const session = getSession(context)
       const userTeam = await context.prisma.userTeamDetails.findFirst({
         where: {
           userId: userId,
-          sessionId: sessionId,
-          isBaned: false,
+          sessionId: session.id,
+          isBanned: false,
         },
       })
       return userTeam ? true : false
@@ -186,10 +186,10 @@ const rules = {
    */
   isSessionPauseOrClose: rule({ cache: 'contextual' })(
     async (_parent, _args, context) => {
-      const sessionId = getSessionId(context)
+      const session = getSession(context)
       const sessionConfig = await context.prisma.sessionConfig.findFirst({
         where: {
-          sessionId: sessionId,
+          sessionId: session.id,
         },
       })
       if (sessionConfig.pause || sessionConfig.close) {
@@ -202,25 +202,25 @@ const rules = {
 }
 
 const permissions = shield({
-  // // User table fields restrictions
-  // User: {
-  //   id: or(rules.isUser),
-  //   fullname: or(rules.isUser),
-  //   email: or(rules.isUser),
-  //   phone: or(rules.isUser),
-  //   pass: deny,
-  //   role: or(rules.isUser),
-  //   created: or(rules.isUser),
-  //   lastLogin: or(rules.isUser),
-  //   userTeam: or(rules.isAuthenticatedUser),
-  // },
-  // // Admin table fields restrictions
-  // Admin: {
-  //   id: or(rules.isAdmin, rules.isSuperUser),
-  //   isAdminLogged: or(rules.isAdmin, rules.isSuperUser),
-  //   permissionLevel: or(rules.isAdmin, rules.isSuperUser),
-  //   userId: or(rules.isAdmin, rules.isSuperUser),
-  // },
+  // User table fields restrictions
+  User: {
+    id: or(rules.isUser),
+    fullname: or(rules.isUser),
+    email: or(rules.isUser),
+    phone: or(rules.isUser),
+    pass: deny,
+    role: or(rules.isUser),
+    created: or(rules.isUser),
+    lastLogin: or(rules.isUser),
+    userTeam: or(rules.isAuthenticatedUser),
+  },
+  // Admin table fields restrictions
+  Admin: {
+    id: or(rules.isAdmin, rules.isSuperUser),
+    isAdminLogged: or(rules.isAdmin, rules.isSuperUser),
+    permissionLevel: or(rules.isAdmin, rules.isSuperUser),
+    userId: or(rules.isAdmin, rules.isSuperUser),
+  },
   // // User Admin tbale fields restrictions
   // UserAdmin: {
   //   id: or(rules.isAdmin, rules.isSuperUser),
