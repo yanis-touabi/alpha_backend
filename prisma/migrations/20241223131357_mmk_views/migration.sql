@@ -719,7 +719,8 @@ CREATE OR REPLACE VIEW public."MmkPosition" AS  SELECT row_number() OVER () AS i
     m."avgDeposit",
     (m."staticPnl" * ((COALESCE(s.sell, (1)::double precision) + COALESCE(s.buy, (1)::double precision)) / (2)::double precision)) AS "realStaticPnl",
     (m."dynamicPnl" * ((COALESCE(s.sell, (1)::double precision) + COALESCE(s.buy, (1)::double precision)) / (2)::double precision)) AS "realDynamicPnl",
-    (m."position" * ((COALESCE(s.sell, (1)::double precision) + COALESCE(s.buy, (1)::double precision)) / (2)::double precision)) AS "realPosition"
+    (m."position" * ((COALESCE(s.sell, (1)::double precision) + COALESCE(s.buy, (1)::double precision)) / (2)::double precision)) AS "realPosition",
+    t."tenor"
    FROM (( SELECT row_number() OVER () AS id,
             a."usId" AS "userTeamId",
             a."dynamicPnl",
@@ -751,6 +752,7 @@ CREATE OR REPLACE VIEW public."MmkPosition" AS  SELECT row_number() OVER () AS i
                    FROM ("MmkUserScore"
                      JOIN "UserTeamDetails" ON (("MmkUserScore"."userTeamId" = "UserTeamDetails".id)))) b ON (((a."usId" = b."usId") AND (a."currencyId" = b."currencyId") AND (a."tenorId" = b."tenorId"))))) m
      JOIN "Session" se ON (m."sessionId" = se.id)
+     JOIN "Tenor" t ON (m."tenorId" = t.id)
      LEFT JOIN "SpotCentralRate" s ON (((m."currencyId" = s."currencyId") AND (m."sessionId" = s."sessionId") AND (se."defaultCurrencyId" = s."baseCurrencyId"))))
      JOIN "LastUserTeamPrivilege" lup ON ((m."userTeamId"=lup."userTeamId") AND (lup."marketId"=3))
 	   WHERE (lup."isPlayer"=TRUE);
@@ -771,16 +773,18 @@ SELECT
     AVG(mp."avgDeposit") AS "avgDeposit",
     AVG(mp."realStaticPnl") AS "realStaticPnl",
     AVG(mp."realDynamicPnl") AS "realDynamicPnl",
-    AVG(mp."realPosition") As "realPosition"
+    AVG(mp."realPosition") As "realPosition",
+    mp."tenor"
 FROM 
     "MmkPosition" mp
 GROUP BY 
     mp."sessionId",
     mp."teamId",
     mp."tenorId",
+    mp."tenor",
     mp."name",
     mp."currencyId";
-
+  
 -- rank by userTeam id
 CREATE OR REPLACE VIEW public."MmkRank" AS  SELECT row_number() OVER (PARTITION BY a."sessionId" ORDER BY (b."staticPnl" + a."dynamicPnl") DESC) AS rank,
     a."usId" AS "userTeamId",

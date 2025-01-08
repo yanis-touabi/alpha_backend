@@ -217,8 +217,11 @@ const Mutation = extendType({
       type: 'AuthAdminPayload',
       resolve: async (_parent, args, context) => {
         try {
-          const id = getUserIdRefresh(context)
-
+          try {
+            const id = getUserIdRefresh(context)
+          } catch (error) {
+            console.log('error', error)
+          }
           let admin = await context.prisma.admin.findUnique({
             where: {
               id: id,

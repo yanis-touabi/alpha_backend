@@ -1,6 +1,6 @@
 const { rule, shield, allow, and, or, deny, not } = require('graphql-shield')
-const { getSession } = require('../utils/index')
-const { getUserId } = require('../utils/index')
+const { getSession, getUserId } = require('../utils/index')
+const { getUserIdAuth } = require('../auth/jwt')
 
 // Begin change
 
@@ -203,24 +203,24 @@ const rules = {
 
 const permissions = shield({
   // User table fields restrictions
-  User: {
-    id: or(rules.isUser),
-    fullname: or(rules.isUser),
-    email: or(rules.isUser),
-    phone: or(rules.isUser),
-    pass: deny,
-    role: or(rules.isUser),
-    created: or(rules.isUser),
-    lastLogin: or(rules.isUser),
-    userTeam: or(rules.isAuthenticatedUser),
-  },
-  // Admin table fields restrictions
-  Admin: {
-    id: or(rules.isAdmin, rules.isSuperUser),
-    isAdminLogged: or(rules.isAdmin, rules.isSuperUser),
-    permissionLevel: or(rules.isAdmin, rules.isSuperUser),
-    userId: or(rules.isAdmin, rules.isSuperUser),
-  },
+  // User: {
+  //   id: or(rules.isUser),
+  //   fullname: or(rules.isUser),
+  //   email: or(rules.isUser),
+  //   phone: or(rules.isUser),
+  //   pass: deny,
+  //   role: or(rules.isUser),
+  //   created: or(rules.isUser),
+  //   lastLogin: or(rules.isUser),
+  //   userTeam: or(rules.isAuthenticatedUser),
+  // },
+  // // Admin table fields restrictions
+  // Admin: {
+  //   id: or(rules.isAdmin, rules.isSuperUser),
+  //   isAdminLogged: or(rules.isAdmin, rules.isSuperUser),
+  //   permissionLevel: or(rules.isAdmin, rules.isSuperUser),
+  //   userId: or(rules.isAdmin, rules.isSuperUser),
+  // },
   // // User Admin tbale fields restrictions
   // UserAdmin: {
   //   id: or(rules.isAdmin, rules.isSuperUser),
@@ -366,7 +366,9 @@ const permissions = shield({
     ),
     // Admin
     meAdmin: rules.isAdmin,
-    loadUserDefaultTeam: rules.isAdmin,
+    loadUserDefaultTeam: or(rules.isSuperUser, rules.isSessionOwner),
+    getDefaultSessionCurrencies: rules.isUser,
+    getSessionCrossCurrency: rules.isUser,
     // loadUserTeams: rules.isAdmin,
     loadTeams: rules.isAdmin,
     allAdmins: rules.isSuperUser,
@@ -376,11 +378,11 @@ const permissions = shield({
     // session
     sessionCheck: allow,
     rateBySession: or(rules.isSessionOwner, rules.isSuperUser),
+    loadSession: or(rules.isSessionOwner, rules.isSuperUser),
     // userSession
     usersBySession: or(rules.isSessionOwner, rules.isSuperUser),
     // SessionCurrencies: or(rules.isSessionOwner, rules.isSuperUser),
     // user
-    allUsers: rules.isAdmin,
     me: and(or(rules.isUser, rules.isAdmin), not(rules.isBanned)),
     usersById: rules.isSuperUser,
     // Calls
@@ -389,24 +391,31 @@ const permissions = shield({
     allTransactions: or(rules.isSessionOwner, rules.isSuperUser),
   },
   Mutation: {
-    '*': or(and(rules.isAuthenticatedUser, not(rules.isBanned)), rules.isAdmin),
+    '*': allow,
     // Admin
-    loginAdmin: allow,
     logoutAdmin: rules.isAdmin,
     refrechAdmin: rules.isAdmin,
-    CreateAdmin: rules.isSuperUser,
+    createAdmin: rules.isSuperUser,
     modifyAdmin: rules.isSuperUser,
     createTeam: rules.isAdmin,
     updateUserTeam: rules.isAdmin,
     updateTeamStatus: rules.isSuperUser,
+    adminUpdateUserAccount: or(rules.isSessionOwner, rules.isSuperUser),
+    banUser: or(rules.isSessionOwner, rules.isSuperUser),
+    unBanUser: or(rules.isSessionOwner, rules.isSuperUser),
+    banUserTeam: or(rules.isSessionOwner, rules.isSuperUser),
+    unBanUserTeam: or(rules.isSessionOwner, rules.isSuperUser),
     // Session
     addSession: or(rules.isAdminCreate, rules.isSuperUser),
     addSessionCurrency: or(rules.isSessionOwner, rules.isSuperUser),
+    updateSessionCurrency: or(rules.isSessionOwner, rules.isSuperUser),
+    createCurrency: or(rules.isSessionOwner, rules.isSuperUser),
     addSessionMmkRate: or(rules.isSessionOwner, rules.isSuperUser),
     addSessionRate: or(rules.isSessionOwner, rules.isSuperUser),
     pauseSession: or(rules.isSessionOwner, rules.isSuperUser),
+    loadSessionById: or(rules.isSessionOwner, rules.isSuperUser),
+    isClosedSession: or(rules.isSessionOwner, rules.isSuperUser),
     closeSession: or(rules.isSessionOwner, rules.isSuperUser),
-    loadSessions: rules.superUser,
     // News
     createNews: or(rules.isSessionOwner, rules.isSuperUser),
     // Spead
@@ -417,16 +426,13 @@ const permissions = shield({
     // Currency
     createCurrency: or(rules.isSessionOwner, rules.isSuperUser),
     // User
-    signInUser: allow,
-    signInUserCheck: allow,
-    signOutUser: allow,
-    signUpUser: allow,
-    refrechUserToken: allow,
-    updateUser: rules.isUser,
-    // userSession
-    // createUserSession: rules.isUser,
+    updateUserAccount: rules.isAuthenticatedUser,
+    signOutUserAccount: rules.isAuthenticatedUserAccount,
+    signOutUser: rules.isAuthenticatedUser,
+    logInUserSession: rules.isAuthenticatedUserAccount,
+    addSpotDirectTransaction: rules.isAuthenticatedUser,
     // Forward Corporate
-    createForwardCorporate: or(rules.isSessionOwner, rules.isSuperUser),
+    // createForwardCorporate: or(rules.isSessionOwner, rules.isSuperUser),
     // spot Corporate
     createSpotCorporate: or(rules.isSessionOwner, rules.isSuperUser),
     // Mmk Corporate

@@ -1111,6 +1111,7 @@ export interface NexusGenObjects {
     sessionId?: number | null; // Int
     staticPnl?: number | null; // Float
     teamId?: number | null; // Int
+    tenor?: number | null; // Int
     tenorId?: number | null; // Int
     userTeamId?: number | null; // Int
   }
@@ -2850,7 +2851,7 @@ export interface NexusGenFieldTypes {
     sessionId: number | null; // Int
     staticPnl: number | null; // Float
     teamId: number | null; // Int
-    tenor: NexusGenRootTypes['Tenor'] | null; // Tenor
+    tenor: number | null; // Int
     tenorId: number | null; // Int
     userTeamId: number | null; // Int
   }
@@ -4997,7 +4998,7 @@ export interface NexusGenFieldTypeNames {
     sessionId: 'Int'
     staticPnl: 'Float'
     teamId: 'Int'
-    tenor: 'Tenor'
+    tenor: 'Int'
     tenorId: 'Int'
     userTeamId: 'Int'
   }

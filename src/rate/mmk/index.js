@@ -185,6 +185,7 @@ const mmkRateQuery = extendType({
             tenorId: 'asc',
           },
         })
+
         return item
       },
     })

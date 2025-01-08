@@ -1358,14 +1358,7 @@ const MmkPosition = objectType({
     t.int('teamId')
     t.string('name')
     t.int('tenorId')
-    t.field('tenor', {
-      type: 'Tenor',
-      resolve: (parent, _, context) => {
-        return context.prisma.tenor.findUnique({
-          where: { id: parent.tenorId },
-        })
-      },
-    })
+    t.int('tenor')
     t.float('staticPnl')
     t.float('dynamicPnl')
     t.float('position')

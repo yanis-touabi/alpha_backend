@@ -899,7 +899,7 @@ view UserTeamPrivilegeDetails {
   @@unique([sessionId, teamId, userId])
 }
 
-view globalrank {
+view globalRank {
   globalRank Int
   sessionId  Int
   teamId     Int
@@ -2463,6 +2463,7 @@ view MmkPosition {
   teamId         Int
   name           String
   tenorId        Int
+  tenor          Int
   sessionId      Int
   staticPnl      Float
   dynamicPnl     Float
@@ -2482,6 +2483,7 @@ view MmkPositionByTeam {
   currencyId     Int
   sessionId      Int
   tenorId        Int
+  tenor          Int
   staticPnl      Float
   dynamicPnl     Float
   position       Float

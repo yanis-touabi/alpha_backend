@@ -89,17 +89,16 @@ const Query = extendType({
     })
     t.int('loadGlobalSessionRank', {
       resolve: async (_, args, context) => {
-        // const userId = getUserId(context)
-        // // get the userTeam element so we can extract the teamId
-        // const userTeam = await context.prisma.userTeam.findUnique({
-        //   where: {
-        //     id: userId,
-        //   },
-        // })
-        const item = await context.prisma.globalrank.findFirst({
+        const userId = getUserId(context)
+        // get the userTeam element so we can extract the teamId
+        const userTeam = await context.prisma.userTeam.findUnique({
           where: {
-            // teamId: userTeam.teamId,
-            teamId: 2,
+            id: userId,
+          },
+        })
+        const item = await context.prisma.globalRank.findFirst({
+          where: {
+            teamId: userTeam.teamId,
           },
           select: {
             globalRank: true,

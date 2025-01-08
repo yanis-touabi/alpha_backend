@@ -1235,7 +1235,7 @@ type MmkPosition {
   sessionId: Int
   staticPnl: Float
   teamId: Int
-  tenor: Tenor
+  tenor: Int
   tenorId: Int
   userTeamId: Int
 }
