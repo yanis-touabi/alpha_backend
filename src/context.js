@@ -982,15 +982,18 @@ const xprisma = prisma.$extends({
             })
           })
 
-          const fairValue = await prisma.fairValue.findFirst({
+          const fairValue = await prisma.fairValue.findMany({
             where: {
               tenorId: args.tenorId,
               sessionId: userTeam.sessionId,
-              currencyId: args.currencyId,
+              OR: [
+                { baseCurrencyId: args.currencyId },
+                { currencyId: args.currencyId },
+              ],
             },
           })
 
-          pubsub.publish('FAIR_VALUE', { data: [fairValue] })
+          pubsub.publish('FAIR_VALUE', { data: fairValue })
         }
 
         /** BEST FORWARD RATE */

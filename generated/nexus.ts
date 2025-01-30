@@ -3031,6 +3031,8 @@ export interface NexusGenFieldTypes {
     createSpotCorporate: NexusGenRootTypes['SpotBestDealers'] | null; // SpotBestDealers
     createTeam: Array<NexusGenRootTypes['UserTeam'] | null>; // [UserTeam]!
     createUserSession: NexusGenRootTypes['UserTeamDetails']; // UserTeamDetails!
+    deleteTeam: NexusGenRootTypes['Team']; // Team!
+    deleteUserTeam: NexusGenRootTypes['UserTeam']; // UserTeam!
     expiredTokenLogOut: NexusGenRootTypes['Token'] | null; // Token
     heartbreak: boolean | null; // Boolean
     isClosedSession: NexusGenRootTypes['SessionConfig']; // SessionConfig!
@@ -5178,6 +5180,8 @@ export interface NexusGenFieldTypeNames {
     createSpotCorporate: 'SpotBestDealers'
     createTeam: 'UserTeam'
     createUserSession: 'UserTeamDetails'
+    deleteTeam: 'Team'
+    deleteUserTeam: 'UserTeam'
     expiredTokenLogOut: 'Token'
     heartbreak: 'Boolean'
     isClosedSession: 'SessionConfig'
@@ -6270,6 +6274,13 @@ export interface NexusGenArgTypes {
       code: string; // String!
       id: number; // Int!
       session: string; // String!
+    }
+    deleteTeam: { // args
+      sessionId: number; // Int!
+      teamId: number; // Int!
+    }
+    deleteUserTeam: { // args
+      userTeamId: number; // Int!
     }
     isClosedSession: { // args
       id: number; // Int!

@@ -564,6 +564,12 @@ const Mutation = extendType({
                                 market: 1,
                               })),
                             })
+                            const fairValue = await prisma.fairValue.findMany({
+                              where: {
+                                sessionId: session.id,
+                              },
+                            })
+                            pubsub.publish('FAIR_VALUE', { data: fairValue })
                           }
                         }
                         if (isBestMmk) {
@@ -585,6 +591,12 @@ const Mutation = extendType({
                                 market: 3,
                               })),
                             })
+                            const fairValue = await prisma.fairValue.findMany({
+                              where: {
+                                sessionId: session.id,
+                              },
+                            })
+                            pubsub.publish('FAIR_VALUE', { data: fairValue })
                           }
                         }
                         if (isBestFwd) {

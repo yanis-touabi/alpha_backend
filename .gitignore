@@ -40,6 +40,7 @@ prisma/migrations6
 prisma/migrations7
 prisma/migrations8
 prisma/migrations9
+prisma/migrations10
 
 
 # jsdoc ./src -r -d ./docs --> command to generate the documentation

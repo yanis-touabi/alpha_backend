@@ -2251,7 +2251,6 @@ view MmkTeamBestMarketRate {
   userTeamId Int
   type       Boolean
   currency   String
-  fullname   String
   tenor      Int
 
   // Add a unique constraint for bestFwdRateHistoryId and fwdRateId

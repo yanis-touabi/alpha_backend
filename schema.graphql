@@ -1426,6 +1426,8 @@ type Mutation {
   createSpotCorporate(amount: Int!, sessionCurrencyId: Int!, sessionId: Int!, type: Boolean!): SpotBestDealers
   createTeam(data: [UserTeamInput], name: String!, sessionId: Int!): [UserTeam]!
   createUserSession(code: String!, id: Int!, session: String!): UserTeamDetails!
+  deleteTeam(sessionId: Int!, teamId: Int!): Team!
+  deleteUserTeam(userTeamId: Int!): UserTeam!
   expiredTokenLogOut: Token
   heartbreak: Boolean
   isClosedSession(id: Int!): SessionConfig!

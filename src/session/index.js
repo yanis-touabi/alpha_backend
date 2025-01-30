@@ -431,7 +431,7 @@ const Mutation = extendType({
 
             let val = []
 
-            if (config.closed) {
+            if (users && config.closed) {
               users.map((user) => {
                 spotCloseSesisonRates.map((spotCloseSessionRate) => {
                   val.push({
@@ -495,6 +495,7 @@ const Mutation = extendType({
                 sessionId: args.id,
                 state: 1,
                 tenorId: first_tenor.id,
+                state: config.closed ? 1 : 2,
               })
 
               tenors.map((tenor, i) => {
@@ -507,6 +508,7 @@ const Mutation = extendType({
                   sessionId: args.id,
                   state: 1,
                   tenorId: tenor.id,
+                  state: config.closed ? 1 : 2,
                 })
               })
 
@@ -516,6 +518,7 @@ const Mutation = extendType({
                 sessionId: args.id,
                 state: 1,
                 tenorId: last_tenor.id,
+                state: config.closed ? 1 : 2,
               })
             })
 
@@ -532,10 +535,9 @@ const Mutation = extendType({
                 },
               })
 
-            let val = []
-
-            if (config.closed) {
+            if (users && config.closed) {
               mmkCloseSessionRates.map(async (mmkCloseSessionRate) => {
+                let val = []
                 const lastSessionMmkRate =
                   await context.prisma.mmkLastSessionRate.findMany({
                     where: {
@@ -546,7 +548,6 @@ const Mutation = extendType({
                       tenorId: 'asc',
                     },
                   })
-
                 users.map((user) => {
                   periods.map((period, i) => {
                     val.push({
@@ -563,6 +564,15 @@ const Mutation = extendType({
                 const newUserMmkRate = await context.prisma.mmkRate.createMany({
                   data: val,
                 })
+
+                // context.pubsub.publish('MMK_BEST_MARKET', {
+                //   data: [
+                //     {
+                //       sessionId: args.id,
+                //       currencyId: mmkCloseSessionRate.currencyId,
+                //     },
+                //   ],
+                // })
               })
             }
           }
@@ -652,6 +662,175 @@ const Mutation = extendType({
             },
           })
           .sessionConfig()
+      },
+    })
+
+    t.nonNull.field('deleteUserTeam', {
+      type: 'UserTeam',
+      args: {
+        userTeamId: nonNull(intArg()),
+      },
+      resolve: async (_, args, context) => {
+        const userTeamId = args.userTeamId
+
+        // delete the userTeam
+        const userTeam = await context.prisma.userTeam.findUnique({
+          where: {
+            id: userTeamId,
+          },
+        })
+
+        if (!userTeam) {
+          return new GraphQLError('userTeam not found')
+        }
+
+        // check if the user had already played in the session
+
+        // check if he is a spot player
+        const hasSpotRate = await context.prisma.spotRate.findFirst({
+          where: {
+            userTeamId: userTeamId,
+          },
+        })
+
+        if (hasSpotRate) {
+          return new GraphQLError('user had already played in the session')
+        }
+
+        const hasSpotTransaction = await context.prisma.spotBlotter.findFirst({
+          where: {
+            OR: [{ senderId: userTeamId }, { recipientId: userTeamId }],
+          },
+        })
+
+        if (hasSpotTransaction) {
+          return new GraphQLError('user had already played in the session')
+        }
+
+        // check if he is a mmk player
+        const hasMmkRate = await context.prisma.mmkRate.findFirst({
+          where: {
+            userTeamId: userTeamId,
+          },
+        })
+
+        if (hasMmkRate) {
+          return new GraphQLError('user had already played in the session')
+        }
+
+        const hasMmkTransaction = await context.prisma.mmkBlotter.findFirst({
+          where: {
+            OR: [{ senderId: userTeamId }, { recipientId: userTeamId }],
+          },
+        })
+
+        if (hasMmkTransaction) {
+          return new GraphQLError('user had already played in the session')
+        }
+
+        // check if the user is a fwd player
+        const hasFwdRate = await context.prisma.fwdRate.findFirst({
+          where: {
+            userTeamId: userTeamId,
+          },
+        })
+
+        if (hasFwdRate) {
+          return new GraphQLError('user had already played in the session')
+        }
+
+        const hasFwdTransaction = await context.prisma.fwdBlotter.findFirst({
+          where: {
+            OR: [{ senderId: userTeamId }, { recipientId: userTeamId }],
+          },
+        })
+
+        if (hasFwdTransaction) {
+          return new GraphQLError('user had already played in the session')
+        }
+
+        //delete the userScore in everyMarket
+
+        // delete the spot score for the user in the team
+        await context.prisma.spotUserScore.deleteMany({
+          where: {
+            userTeamId: userTeamId,
+          },
+        })
+
+        // delete the mmk score for the user in the team
+        await context.prisma.mmkUserScore.deleteMany({
+          where: {
+            userTeamId: userTeamId,
+          },
+        })
+
+        // delete the fwd score for the user in the team
+        await context.prisma.fwdUserScore.deleteMany({
+          where: {
+            userTeamId: userTeamId,
+          },
+        })
+
+        // delete the userTeam privilege
+        await context.prisma.userTeamPrivilege.deleteMany({
+          where: {
+            userTeamId: userTeamId,
+          },
+        })
+
+        // delete the userTeam
+        await context.prisma.userTeam.delete({
+          where: {
+            id: userTeamId,
+          },
+        })
+
+        return userTeam
+      },
+    })
+
+    t.nonNull.field('deleteTeam', {
+      type: 'Team',
+      args: {
+        sessionId: nonNull(intArg()),
+        teamId: nonNull(intArg()),
+      },
+      resolve: async (_, args, context) => {
+        const teamId = args.teamId
+        const sessionId = args.sessionId
+
+        // verify if the team exist in the userTeam table
+        const userTeam = await context.prisma.userTeam.findFirst({
+          where: {
+            teamId: teamId,
+          },
+        })
+
+        if (userTeam) {
+          return new GraphQLError('team has users and cant be deleted')
+        }
+
+        // if the team has no user then we could delete it from the team table
+
+        // check if the team exist in the team table
+        const team = await context.prisma.team.findUnique({
+          where: {
+            id: teamId,
+          },
+        })
+
+        if (!team) {
+          return new GraphQLError('team not found')
+        }
+
+        await context.prisma.team.delete({
+          where: {
+            id: teamId,
+          },
+        })
+
+        return team
       },
     })
   },

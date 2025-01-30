@@ -942,9 +942,10 @@ const Subscription = subscriptionType({
           ctx.pubsub.asyncIterator('FAIR_VALUE'),
           map((payload) => payload.data),
           filter((payload) => {
+            if (payload.length == 0) return false
             return (
-              payload[0].sessionId == session.id &&
-              args.sessionCurrencyId == payload[0].sessionCurrencyId
+              payload[0]?.sessionId == session.id &&
+              payload[0]?.sessionCurrencyId == args.sessionCurrencyId
             )
           }),
         )

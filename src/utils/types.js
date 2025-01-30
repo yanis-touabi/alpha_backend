@@ -1302,6 +1302,12 @@ const updateSessionAfterLogout = async ({
       pubsub.publish('ADMIN_BEST_MARKET', {
         data: value_best.map((v) => ({ ...v, market: 1 })),
       })
+      const fairValue = await prisma.fairValue.findMany({
+        where: {
+          sessionId: sessionId,
+        },
+      })
+      pubsub.publish('FAIR_VALUE', { data: fairValue })
     } else {
       pubsub.publish('ADMIN_BEST_MARKET', {
         data: [{ sessionId: sessionId, market: 1 }],
@@ -1320,6 +1326,12 @@ const updateSessionAfterLogout = async ({
       pubsub.publish('ADMIN_BEST_MARKET', {
         data: value_best_mmk.map((v) => ({ ...v, market: 3 })),
       })
+      const fairValue = await prisma.fairValue.findMany({
+        where: {
+          sessionId: sessionId,
+        },
+      })
+      pubsub.publish('FAIR_VALUE', { data: fairValue })
     }
   }
 

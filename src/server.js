@@ -145,7 +145,7 @@ useServer(
 )
 
 httpServer.listen(4000, async () => {
-  setInterval(logout, 4000)
+  setInterval(logout, 12000)
 })
 
 const logout = async () => {
@@ -155,7 +155,7 @@ const logout = async () => {
     values = await prisma.socketToken.findMany({
       where: {
         time: {
-          lt: dayjs().subtract(7, 's').format(),
+          lt: dayjs().subtract(15, 's').format(),
         },
       },
       select: {

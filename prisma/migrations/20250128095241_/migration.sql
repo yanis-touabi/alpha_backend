@@ -225,7 +225,7 @@ CREATE TABLE "SessionConfig" (
 -- CreateTable
 CREATE TABLE "Spread" (
     "id" SERIAL NOT NULL,
-    "value" INTEGER NOT NULL,
+    "value" DOUBLE PRECISION NOT NULL,
     "sessionId" INTEGER NOT NULL,
     "date" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
 

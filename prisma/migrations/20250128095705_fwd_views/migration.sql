@@ -1155,7 +1155,9 @@ CREATE OR REPLACE VIEW public."FwdRank" AS  SELECT row_number() OVER (PARTITION 
     a."dynamicPnl",
     b."staticPnl",
     a."sessionId",
-    (b."staticPnl" + a."dynamicPnl") AS "position"
+    (b."staticPnl" + a."dynamicPnl") AS "position",
+    b."marketId",
+    b."isPlayer"
    FROM (( SELECT "FwdDynamicRate"."usId",
             sum("FwdDynamicRate"."dynamicPnl") AS "dynamicPnl",
             "FwdDynamicRate"."sessionId"
@@ -1163,10 +1165,13 @@ CREATE OR REPLACE VIEW public."FwdRank" AS  SELECT row_number() OVER (PARTITION 
           GROUP BY "FwdDynamicRate"."usId", "FwdDynamicRate"."sessionId") a
      JOIN ( SELECT "FwdUserScoreView"."userTeamId" AS "usId",
             sum("FwdUserScoreView"."staticPnl") AS "staticPnl",
-            "UserTeamDetails"."sessionId"
+            "UserTeamPrivilegeDetails"."sessionId",
+            "UserTeamPrivilegeDetails"."marketId",
+            "UserTeamPrivilegeDetails"."isPlayer"
            FROM ("FwdUserScoreView"
-             JOIN "UserTeamDetails" ON (("FwdUserScoreView"."userTeamId" = "UserTeamDetails".id)))
-          GROUP BY "FwdUserScoreView"."userTeamId", "UserTeamDetails"."sessionId") b ON ((a."usId" = b."usId")));
+             JOIN "UserTeamPrivilegeDetails" ON (("FwdUserScoreView"."userTeamId" = "UserTeamPrivilegeDetails".id)))
+          GROUP BY "FwdUserScoreView"."userTeamId", "UserTeamPrivilegeDetails"."sessionId", "UserTeamPrivilegeDetails"."marketId", "UserTeamPrivilegeDetails"."isPlayer") b ON ((a."usId" = b."usId")))
+    WHERE (b."marketId" = 2 AND b."isPlayer" = TRUE);
 
 -- rank by team id
 CREATE OR REPLACE VIEW public."FwdTeamRank" AS  SELECT row_number() OVER (PARTITION BY a."sessionId" ORDER BY (b."staticPnl" + a."dynamicPnl") DESC) AS rank,
