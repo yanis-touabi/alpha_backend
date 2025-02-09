@@ -25,13 +25,6 @@ const { writeToLogFile, updateSessionAfterLogout } = require('./utils/types')
 const { getSocketSession } = require('./utils')
 const dayjs = require('dayjs')
 const { Graph } = require('./objects/session')
-// const { GraphQLError } = require('graphql')
-
-// const server = makeServer({
-//     schema, context: (req) => {
-//         return createContext(req)
-//     },
-// });
 
 const yoga = createYoga({
   schema,
@@ -59,61 +52,6 @@ useServer(
     connectionInitWaitTimeout: 10000,
     execute: (args) => args.rootValue.execute(args),
     subscribe: (args) => args.rootValue.subscribe(args),
-    // onConnect: async (ctx) => {
-    //   const id = getSocketUserId(ctx)
-    //   const session = getSocketSession(ctx)
-    //   console.log('session', session)
-    //   const test = await IsSubscribed({ userId: id })
-    //   if (test) {
-    //     const value = await prisma.socketToken.findUnique({
-    //       where: {
-    //         userId: id ?? 0,
-    //       },
-    //     })
-    //     if (!value) {
-    //       prisma.socketToken
-    //         .create({
-    //           data: {
-    //             token: ctx.connectionParams.authentication,
-    //             sessionId: session.id,
-    //             userId: id,
-    //           },
-    //         })
-    //         .then(() => {
-    //           prisma.userSession
-    //             .update({
-    //               data: {
-    //                 isLoggedIn: true,
-    //               },
-    //               where: {
-    //                 id: id,
-    //               },
-    //             })
-    //             .then(() => {
-    //               // pubsub.publish('bestmarket')
-    //               // pubsub.publish('updatemarket')
-    //               // pubsub.publish('bestmarketsession')
-    //               // pubsub.publish('admintraders')
-
-    //               // we use all the subscriptions that we need to implement the first alfa paga
-    //               pubsub.publish('SPOT_BEST_MARKET')
-    //               pubsub.publish('SPOT_MARKET')
-    //               // pubsub.publish('bestmarketsession')
-    //               // pubsub.publish('admintraders')
-    //             })
-    //         })
-    //     }
-    //   } else {
-    //     await prisma.socketToken.update({
-    //       where: {
-    //         userId: id,
-    //       },
-    //       data: {
-    //         time: dayjs().format(),
-    //       },
-    //     })
-    //   }
-    // },
     onSubscribe: async (ctx, msg) => {
       const { schema, execute, subscribe, contextFactory, parse, validate } =
         yoga.getEnveloped({
