@@ -1251,6 +1251,18 @@ const updateSessionAfterLogout = async ({
   }
 
   try {
+    const record_to_delete = await prisma.socketToken.findFirst({
+      where: {
+        userId: userTeamId,
+      },
+    })
+
+    if (!record_to_delete) {
+      return new GraphQLError(
+        'Record to delete not found, user already logged out',
+      )
+    }
+
     // Delete the socket token
     await prisma.socketToken.delete({
       where: {
