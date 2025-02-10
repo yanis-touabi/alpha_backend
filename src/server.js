@@ -113,14 +113,20 @@ const logout = async () => {
     return
   }
 
-  // get the userTeam details for everyone that has the socketToken expired
-  const userTeamDetails = await prisma.userTeamDetails.findMany({
-    where: {
-      id: {
-        in: values.map((v) => v.userId),
+  let userTeamDetails = []
+
+  try {
+    userTeamDetails = await prisma.userTeamDetails.findMany({
+      where: {
+        id: {
+          in: values.map((v) => v.userId),
+        },
       },
-    },
-  })
+    })
+  } catch (error) {
+    console.error('An error occurred while fetching userTeamDetails:', error)
+    return // Exit the function or handle the error as needed
+  }
 
   // const unseen = await prisma.socketToken.findMany({
   //   select: {

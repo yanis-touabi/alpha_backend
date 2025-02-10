@@ -37,9 +37,9 @@ async function main() {
 
   let userData = []
 
-  for (let i = 0; i < 26; i++) {
-    let fullname = String.fromCharCode(97 + i) // 'a' to 'z'
-    let email = `${fullname}@gmail.com`
+  for (let i = 1; i <= 20; i++) {
+    let fullname = `Trader${('0' + i).slice(-2)}` // 'Trader01' to 'Trader20'
+    let email = `t${fullname.slice(1)}@gmail.com`
 
     userData.push({
       fullname: fullname,
