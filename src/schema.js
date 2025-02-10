@@ -20,6 +20,7 @@ const Subscription = require('./subscription')
 const { permissions } = require('./auth/index')
 const Chat = require('./chat')
 const Team = require('./team')
+const timingMiddleware = require('./timingMiddelware/timer') // Import middleware
 
 const schemaWithoutPermissions = makeSchema({
   types: [
@@ -57,8 +58,10 @@ const schemaWithoutPermissions = makeSchema({
     ],
   },
 })
-const schema = applyMiddleware(schemaWithoutPermissions, permissions)
+// const schema = applyMiddleware(schemaWithoutPermissions, permissions)
+// const schema = applyMiddleware(schemaWithoutPermissions, timingMiddleware)
+const schema = applyMiddleware(schemaWithoutPermissions)
 module.exports = {
-  schema: schemaWithoutPermissions,
-  // schema: schema,
+  // schema: schemaWithoutPermissions,
+  schema: schema,
 }

@@ -3,6 +3,7 @@ const Forward = require('./forward')
 const Hedged = require('./hedge')
 const Swap = require('./swap')
 const Mmk = require('./mmk')
+const { GraphQLError } = require('graphql')
 const { extendType, objectType, intArg, unionType, nonNull } = require('nexus')
 
 const Query = extendType({
@@ -24,12 +25,15 @@ const Query = extendType({
         type: 'MarketRateType',
         args: {
           id: intArg(),
-          marketId: nonNull(intArg()),
+          marketId: intArg(),
           tenorId: intArg(),
           sessionCurrencyId: intArg(),
           currencyId: intArg(),
         },
         resolve: async (_, args, context) => {
+          if (![1, 2, 3].includes(args.marketId)) {
+            return new GraphQLError('you must provide the marketId')
+          }
           switch (args.marketId) {
             case 1: {
               const value = await context.prisma.spotTeamMarketRate.findMany({
@@ -100,40 +104,43 @@ const Query = extendType({
                 market: 2,
               }))
             }
-          }
-          const value = await context.prisma.mmkTeamMarketRate.findMany({
-            where: {
-              sessionId: args.id,
-              currencyId: args.currencyId,
-              tenorId: args.tenorId,
-            },
-            orderBy: {
-              id: 'desc',
-            },
-          })
-
-          // Use Promise.all to resolve all promises created in map
-          const valueWithPosition = await Promise.all(
-            value.map(async (v) => {
-              const userPosition = await context.prisma.mmkUserScore.findFirst({
+            case 3: {
+              const value = await context.prisma.mmkTeamMarketRate.findMany({
                 where: {
-                  userTeamId: v.userTeamId,
-                  currencyId: v.currencyId,
-                  tenorId: v.tenorId,
+                  sessionId: args.id,
+                  currencyId: args.currencyId,
+                  tenorId: args.tenorId,
+                },
+                orderBy: {
+                  id: 'desc',
                 },
               })
 
-              return {
-                ...v,
-                position: userPosition?.amount || 0, // Default to 0 if no position is found
-              }
-            }),
-          )
+              // Use Promise.all to resolve all promises created in map
+              const valueWithPosition = await Promise.all(
+                value.map(async (v) => {
+                  const userPosition =
+                    await context.prisma.mmkUserScore.findFirst({
+                      where: {
+                        userTeamId: v.userTeamId,
+                        currencyId: v.currencyId,
+                        tenorId: v.tenorId,
+                      },
+                    })
 
-          return valueWithPosition.map((v) => ({
-            ...v,
-            market: 3,
-          }))
+                  return {
+                    ...v,
+                    position: userPosition?.amount || 0, // Default to 0 if no position is found
+                  }
+                }),
+              )
+
+              return valueWithPosition.map((v) => ({
+                ...v,
+                market: 3,
+              }))
+            }
+          }
         },
       }),
       t.nonNull.list.nonNull.field('bestmarketBySession', {
