@@ -1284,6 +1284,8 @@ export interface NexusGenObjects {
     date?: NexusGenScalars['DateTime'] | null; // DateTime
     detail?: string | null; // String
     id: number; // Int!
+    is_publish?: boolean | null; // Boolean
+    sessionId?: number | null; // Int
   }
   OffreChat: { // root type
     amount?: number | null; // Int
@@ -3017,6 +3019,7 @@ export interface NexusGenFieldTypes {
     addUserMmkRate: NexusGenRootTypes['MmkRate'] | null; // MmkRate
     addUserSpotRate: NexusGenRootTypes['SpotMarketRate'] | null; // SpotMarketRate
     adminUpdateUserAccount: NexusGenRootTypes['AuthPayloadV2'] | null; // AuthPayloadV2
+    autoGenerateTeam: boolean; // Boolean!
     banAdmin: boolean | null; // Boolean
     banUser: boolean | null; // Boolean
     banUserTeam: boolean | null; // Boolean
@@ -3028,6 +3031,7 @@ export interface NexusGenFieldTypes {
     createGraph: NexusGenRootTypes['Graph']; // Graph!
     createMmkCorporate: NexusGenRootTypes['MmkBestDealers'] | null; // MmkBestDealers
     createNews: NexusGenRootTypes['News']; // News!
+    createScheduledNews: NexusGenRootTypes['News']; // News!
     createSpotCorporate: NexusGenRootTypes['SpotBestDealers'] | null; // SpotBestDealers
     createTeam: Array<NexusGenRootTypes['UserTeam'] | null>; // [UserTeam]!
     createUserSession: NexusGenRootTypes['UserTeamDetails']; // UserTeamDetails!
@@ -3142,6 +3146,8 @@ export interface NexusGenFieldTypes {
     date: NexusGenScalars['DateTime'] | null; // DateTime
     detail: string | null; // String
     id: number; // Int!
+    is_publish: boolean | null; // Boolean
+    sessionId: number | null; // Int
   }
   OffreChat: { // field return type
     amount: number | null; // Int
@@ -3161,6 +3167,7 @@ export interface NexusGenFieldTypes {
     allAdmins: NexusGenRootTypes['User'][]; // [User!]!
     allCalls: NexusGenRootTypes['BlotterType'][]; // [BlotterType!]!
     allOnlineUsers: NexusGenRootTypes['UserTeamDetails'][]; // [UserTeamDetails!]!
+    allScheduledSessionNews: NexusGenRootTypes['News'][]; // [News!]!
     allSessionNews: NexusGenRootTypes['News'][]; // [News!]!
     allTraders: NexusGenRootTypes['TraderType'][]; // [TraderType!]!
     allTransactions: NexusGenRootTypes['BlotterType'][]; // [BlotterType!]!
@@ -3169,7 +3176,9 @@ export interface NexusGenFieldTypes {
     bestmarketBySession: NexusGenRootTypes['BestMarketType'][]; // [BestMarketType!]!
     check: NexusGenRootTypes['UserTeamDetails'] | null; // UserTeamDetails
     checkIfSessionCurrencyExist: NexusGenRootTypes['SessionRate'] | null; // SessionRate
+    checkNews: Array<NexusGenRootTypes['News'] | null> | null; // [News]
     checkUsersPrivilege: NexusGenRootTypes['LastUserTeamPrivilege'] | null; // LastUserTeamPrivilege
+    deleteScheduledNews: Array<NexusGenRootTypes['News'] | null> | null; // [News]
     fwdBestRateHistoryBySession: Array<NexusGenRootTypes['FwdBestRateHistory'] | null> | null; // [FwdBestRateHistory]
     fwdRateHistoryBySession: Array<NexusGenRootTypes['GeneralFwdQuotation'] | null> | null; // [GeneralFwdQuotation]
     fwdTeamBestRateHistoryBySession: Array<NexusGenRootTypes['FwdBestRateHistory'] | null> | null; // [FwdBestRateHistory]
@@ -3291,6 +3300,7 @@ export interface NexusGenFieldTypes {
     mmkTeamRankBySession: Array<NexusGenRootTypes['MmkRank'] | null> | null; // [MmkRank]
     mmkTransactionBySession: Array<NexusGenRootTypes['MmkBlotter'] | null> | null; // [MmkBlotter]
     mmkUserRankBySession: Array<NexusGenRootTypes['MmkRank'] | null> | null; // [MmkRank]
+    playedCalls: number; // Int!
     rateBySession: NexusGenRootTypes['MarketRateType'][]; // [MarketRateType!]!
     sessionCheck: NexusGenRootTypes['UserTeamDetails']; // UserTeamDetails!
     sessionCurrencies: NexusGenRootTypes['UserTeamDetails']; // UserTeamDetails!
@@ -5166,6 +5176,7 @@ export interface NexusGenFieldTypeNames {
     addUserMmkRate: 'MmkRate'
     addUserSpotRate: 'SpotMarketRate'
     adminUpdateUserAccount: 'AuthPayloadV2'
+    autoGenerateTeam: 'Boolean'
     banAdmin: 'Boolean'
     banUser: 'Boolean'
     banUserTeam: 'Boolean'
@@ -5177,6 +5188,7 @@ export interface NexusGenFieldTypeNames {
     createGraph: 'Graph'
     createMmkCorporate: 'MmkBestDealers'
     createNews: 'News'
+    createScheduledNews: 'News'
     createSpotCorporate: 'SpotBestDealers'
     createTeam: 'UserTeam'
     createUserSession: 'UserTeamDetails'
@@ -5291,6 +5303,8 @@ export interface NexusGenFieldTypeNames {
     date: 'DateTime'
     detail: 'String'
     id: 'Int'
+    is_publish: 'Boolean'
+    sessionId: 'Int'
   }
   OffreChat: { // field return type name
     amount: 'Int'
@@ -5310,6 +5324,7 @@ export interface NexusGenFieldTypeNames {
     allAdmins: 'User'
     allCalls: 'BlotterType'
     allOnlineUsers: 'UserTeamDetails'
+    allScheduledSessionNews: 'News'
     allSessionNews: 'News'
     allTraders: 'TraderType'
     allTransactions: 'BlotterType'
@@ -5318,7 +5333,9 @@ export interface NexusGenFieldTypeNames {
     bestmarketBySession: 'BestMarketType'
     check: 'UserTeamDetails'
     checkIfSessionCurrencyExist: 'SessionRate'
+    checkNews: 'News'
     checkUsersPrivilege: 'LastUserTeamPrivilege'
+    deleteScheduledNews: 'News'
     fwdBestRateHistoryBySession: 'FwdBestRateHistory'
     fwdRateHistoryBySession: 'GeneralFwdQuotation'
     fwdTeamBestRateHistoryBySession: 'FwdBestRateHistory'
@@ -5440,6 +5457,7 @@ export interface NexusGenFieldTypeNames {
     mmkTeamRankBySession: 'MmkRank'
     mmkTransactionBySession: 'MmkBlotter'
     mmkUserRankBySession: 'MmkRank'
+    playedCalls: 'Int'
     rateBySession: 'MarketRateType'
     sessionCheck: 'UserTeamDetails'
     sessionCurrencies: 'UserTeamDetails'
@@ -6214,6 +6232,11 @@ export interface NexusGenArgTypes {
       data: NexusGenInputs['UserCreateInput']; // UserCreateInput!
       userId: number; // Int!
     }
+    autoGenerateTeam: { // args
+      nbrTeam: number; // Int!
+      nbrUser: number; // Int!
+      sessionId: number; // Int!
+    }
     banAdmin: { // args
       adminId: number; // Int!
     }
@@ -6256,6 +6279,11 @@ export interface NexusGenArgTypes {
       type: boolean; // Boolean!
     }
     createNews: { // args
+      name: string; // String!
+      sid: number; // Int!
+    }
+    createScheduledNews: { // args
+      date: NexusGenScalars['DateTime']; // DateTime!
       name: string; // String!
       sid: number; // Int!
     }
@@ -6400,9 +6428,15 @@ export interface NexusGenArgTypes {
       currencyId: number; // Int!
       sessionId: number; // Int!
     }
+    checkNews: { // args
+      sessionId: number; // Int!
+    }
     checkUsersPrivilege: { // args
       marketId: number; // Int!
       sessionId: number; // Int!
+    }
+    deleteScheduledNews: { // args
+      id: number; // Int!
     }
     fwdBestRateHistoryBySession: { // args
       sessionId?: number | null; // Int
@@ -6678,10 +6712,13 @@ export interface NexusGenArgTypes {
     mmkUserRankBySession: { // args
       sessionId?: number | null; // Int
     }
+    playedCalls: { // args
+      sessionId: number; // Int!
+    }
     rateBySession: { // args
       currencyId?: number | null; // Int
       id?: number | null; // Int
-      marketId: number; // Int!
+      marketId?: number | null; // Int
       sessionCurrencyId?: number | null; // Int
       tenorId?: number | null; // Int
     }

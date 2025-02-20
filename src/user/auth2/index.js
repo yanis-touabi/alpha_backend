@@ -402,6 +402,7 @@ const Mutation = extendType({
 
             if (value === null) {
               try {
+                //! a revoir
                 context.prisma.socketToken
                   .create({
                     data: {
@@ -941,6 +942,7 @@ const Mutation = extendType({
             )
           }
 
+          //! a revoir
           await tx.socketToken.create({
             data: {
               token: value.accessToken,

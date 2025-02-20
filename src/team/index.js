@@ -975,4 +975,4 @@ const initUserPrivileges = async ({ prisma, userTeamId }) => {
   })
 }
 
-module.exports = { Mutation, Query }
+module.exports = { Mutation, Query, initGame }

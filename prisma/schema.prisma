@@ -193,11 +193,12 @@ model SpotUserScore {
 }
 
 model News {
-  id        Int      @id @default(autoincrement())
-  detail    String
-  date      DateTime @default(now())
-  sessionId Int?
-  session   Session? @relation(fields: [sessionId], references: [id])
+  id         Int      @id @default(autoincrement())
+  detail     String
+  date       DateTime @default(now())
+  sessionId  Int?
+  is_publish Boolean  @default(true)
+  session    Session? @relation(fields: [sessionId], references: [id])
 }
 
 model Graphs {

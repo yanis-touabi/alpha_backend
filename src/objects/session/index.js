@@ -1123,6 +1123,8 @@ const News = objectType({
   definition(t) {
     t.nonNull.int('id')
     t.string('detail')
+    t.int('sessionId')
+    t.boolean('is_publish')
     t.field('date', { type: 'DateTime' })
   },
 })

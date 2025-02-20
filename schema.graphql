@@ -1412,6 +1412,7 @@ type Mutation {
   addUserMmkRate(currencyId: Int!, deposit: Float!, loan: Float!, tenorId: Int!): MmkRate
   addUserSpotRate(data: RateInput!): SpotMarketRate
   adminUpdateUserAccount(data: UserCreateInput!, userId: Int!): AuthPayloadV2
+  autoGenerateTeam(nbrTeam: Int!, nbrUser: Int!, sessionId: Int!): Boolean!
   banAdmin(adminId: Int!): Boolean
   banUser(userId: Int!): Boolean
   banUserTeam(userTeamId: Int!): Boolean
@@ -1423,6 +1424,7 @@ type Mutation {
   createGraph(gid: Int!, sid: Int!): Graph!
   createMmkCorporate(amount: Int!, currencyId: Int!, sessionId: Int!, tenorId: Int!, type: Boolean!): MmkBestDealers
   createNews(name: String!, sid: Int!): News!
+  createScheduledNews(date: DateTime!, name: String!, sid: Int!): News!
   createSpotCorporate(amount: Int!, sessionCurrencyId: Int!, sessionId: Int!, type: Boolean!): SpotBestDealers
   createTeam(data: [UserTeamInput], name: String!, sessionId: Int!): [UserTeam]!
   createUserSession(code: String!, id: Int!, session: String!): UserTeamDetails!
@@ -1542,6 +1544,8 @@ type News {
   date: DateTime
   detail: String
   id: Int!
+  is_publish: Boolean
+  sessionId: Int
 }
 
 input NewsCreateInput {
@@ -1569,6 +1573,7 @@ type Query {
   allAdmins: [User!]!
   allCalls(id: Int!, marketId: Int!): [BlotterType!]!
   allOnlineUsers: [UserTeamDetails!]!
+  allScheduledSessionNews: [News!]!
   allSessionNews: [News!]!
   allTraders(id: Int!, marketId: Int!): [TraderType!]!
   allTransactions(id: Int!, marketId: Int!): [BlotterType!]!
@@ -1577,7 +1582,9 @@ type Query {
   bestmarketBySession(id: Int, marketId: Int!, tenorId: Int): [BestMarketType!]!
   check: UserTeamDetails
   checkIfSessionCurrencyExist(baseCurrencyId: Int!, currencyId: Int!, sessionId: Int!): SessionRate
+  checkNews(sessionId: Int!): [News]
   checkUsersPrivilege(marketId: Int!, sessionId: Int!): LastUserTeamPrivilege
+  deleteScheduledNews(id: Int!): [News]
   fwdBestRateHistoryBySession(sessionId: Int): [FwdBestRateHistory]
   fwdRateHistoryBySession(sessionId: Int): [GeneralFwdQuotation]
   fwdTeamBestRateHistoryBySession(sessionId: Int): [FwdBestRateHistory]
@@ -1701,7 +1708,8 @@ type Query {
   mmkTeamRankBySession(sessionId: Int): [MmkRank]
   mmkTransactionBySession(sessionId: Int): [MmkBlotter]
   mmkUserRankBySession(sessionId: Int): [MmkRank]
-  rateBySession(currencyId: Int, id: Int, marketId: Int!, sessionCurrencyId: Int, tenorId: Int): [MarketRateType!]!
+  playedCalls(sessionId: Int!): Int!
+  rateBySession(currencyId: Int, id: Int, marketId: Int, sessionCurrencyId: Int, tenorId: Int): [MarketRateType!]!
   sessionCheck: UserTeamDetails!
   sessionCurrencies: UserTeamDetails!
   sessionRateByMarketId(id: Int!, marketId: Int!): [SessionRates!]!

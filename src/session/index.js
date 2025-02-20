@@ -2,6 +2,13 @@ const { extendType, nonNull, intArg, arg } = require('nexus')
 const { getSession, getUserTeamId } = require('../utils')
 const { GraphQLError } = require('graphql')
 const { getUserId } = require('../auth/jwt')
+const { addTeams } = require('../../prisma/seed_team')
+const {
+  SPOT_MARKET_ID,
+  MMK_MARKET_ID,
+  FWD_MARKET_ID,
+} = require('../constant/index.js')
+const { initGame } = require('../team/index.js')
 ///////////
 /**
  * @namespace SessionQuery
@@ -831,6 +838,221 @@ const Mutation = extendType({
         })
 
         return team
+      },
+    })
+
+    //! this function need optimization and generalization
+    t.nonNull.field('autoGenerateTeam', {
+      type: 'Boolean',
+      args: {
+        sessionId: nonNull(intArg()),
+        nbrUser: nonNull(intArg()),
+        nbrTeam: nonNull(intArg()),
+      },
+      resolve: async (_, args, context) => {
+        // get the current session information
+        const session = await context.prisma.session.findUnique({
+          where: {
+            id: args.sessionId,
+          },
+        })
+
+        // get the default team and delete the users from it
+        const defaultTeam = await context.prisma.team.findUnique({
+          where: {
+            name_sessionId: {
+              name: session.name,
+              sessionId: session.id,
+            },
+          },
+        })
+
+        // check if the session has already teams or not
+        const sessionHasTeam = await context.prisma.userTeamDetails.findFirst({
+          where: {
+            sessionId: args.sessionId,
+            teamId: { not: defaultTeam.id },
+          },
+        })
+
+        if (sessionHasTeam) {
+          return new GraphQLError('cannot generate teams')
+        }
+
+        for (let i = 1; i <= args.nbrUser; i++) {
+          let fullname = `Trader${('0' + i).slice(-2)}` // 'Trader01' to 'Trader20'
+          let email = `t${fullname.slice(1)}@gmail.com`
+
+          await context.prisma.user.upsert({
+            where: { email: email },
+            update: {}, // No update needed if the user already exists
+            create: {
+              fullname: fullname,
+              email: email,
+              pass: '12345678',
+              phone: 669788086,
+              role: true,
+            },
+          })
+        }
+
+        // create the teams included the default team
+        await addTeams(args.sessionId, args.nbrTeam)
+
+        // get the existing userTeamDetails
+        const userTeamDetails = await context.prisma.userTeamDetails.findMany({
+          where: {
+            sessionId: args.sessionId,
+          },
+        })
+
+        // Get all user and team IDs
+        let allUsers = await context.prisma.user.findMany({
+          where: {
+            fullname: { startsWith: 'Trader' },
+            role: true,
+            AND: {
+              id: {
+                notIn: userTeamDetails.map((v) => v.userId),
+              },
+            },
+          },
+          select: { id: true },
+          take: args.nbrUser,
+        })
+        let allTeams = await context.prisma.team.findMany({
+          where: {
+            AND: [
+              {
+                sessionId: args.sessionId,
+              },
+              {
+                name: {
+                  not: session.name, // Exclude team name equal to session name
+                },
+              },
+              {
+                id: {
+                  notIn: userTeamDetails.map((v) => v.teamId),
+                },
+              },
+            ],
+          },
+          select: { id: true },
+          take: args.nbrTeam,
+        })
+
+        // Ensure we have enough teams for users or vice versa
+        let minCount = Math.min(allUsers.length, allTeams.length)
+
+        // Generate userTeam data
+        let userTeamData = []
+
+        for (let i = 0; i < minCount; i++) {
+          const existingUserTeam = await context.prisma.userTeam.findUnique({
+            where: {
+              userId_teamId: {
+                teamId: allTeams[i].id,
+                userId: allUsers[i].id,
+              },
+            },
+          })
+          if (existingUserTeam) {
+            const deletedUserTeam = await context.prisma.userTeam.delete({
+              where: {
+                userId_teamId: {
+                  teamId: allTeams[i].id,
+                  userId: allUsers[i].id,
+                },
+              },
+            })
+            if (!deletedUserTeam) {
+              return new GraphQLError('Error deleting userTeam')
+            }
+          }
+
+          userTeamData.push({
+            userId: allUsers[i].id,
+            teamId: allTeams[i].id,
+            isLoggedIn: false,
+            login: false,
+            isBanned: false,
+          })
+        }
+
+        // Insert userTeam data
+        let userTeams = await context.prisma.userTeam.createMany({
+          data: userTeamData,
+        })
+
+        // Get all userTeam IDs
+        const userTeamIds = await context.prisma.userTeam.findMany({
+          where: {
+            team: {
+              sessionId: args.sessionId,
+            },
+            NOT: {
+              userTeamPrivilege: {
+                some: {}, // Ensures there is no privilege associated
+              },
+            },
+          },
+          select: { id: true },
+        })
+
+        let userTeamPrivilegeData = []
+        for (let userTeam of userTeamIds) {
+          userTeamPrivilegeData.push(
+            {
+              marketId: SPOT_MARKET_ID,
+              userTeamId: userTeam.id,
+              isPlayer: true,
+              canDirect: true,
+              canNegotiate: true,
+              canCorporate: true,
+            },
+            {
+              marketId: MMK_MARKET_ID,
+              userTeamId: userTeam.id,
+              isPlayer: false,
+              canDirect: false,
+              canNegotiate: false,
+              canCorporate: false,
+            },
+            {
+              marketId: FWD_MARKET_ID,
+              userTeamId: userTeam.id,
+              isPlayer: false,
+              canDirect: false,
+              canNegotiate: false,
+              canCorporate: false,
+            },
+          )
+        }
+
+        // Insert userTeamPrivilege data
+        await context.prisma.userTeamPrivilege.createMany({
+          data: userTeamPrivilegeData,
+        })
+
+        // Get all userTeam entries for the session
+        userTeams = await context.prisma.userTeamDetails.findMany({
+          where: {
+            sessionId: args.sessionId,
+          },
+        })
+
+        for (let userTeam of userTeams) {
+          // init userTeam Score
+          await initGame({
+            prisma: context.prisma,
+            markets: [{ id: SPOT_MARKET_ID }],
+            userTeamId: userTeam.id,
+            sessionId: args.sessionId,
+          })
+        }
+
+        return true
       },
     })
   },

@@ -1,97 +1,115 @@
 const { createContext } = require('../src/context')
+const { faker } = require('@faker-js/faker')
 
-async function addTeams() {
+async function addTeams(sessionId, nbrTeam) {
   const context = await createContext({})
 
   // Access the Prisma client from the context
   const prisma = context.prisma
 
-  const teamsData = [
+  let teamsData = [
     {
       name: 'BNA',
-      sessionId: 1,
+      sessionId: sessionId,
     },
     {
       name: 'CPA',
-      sessionId: 1,
+      sessionId: sessionId,
     },
     {
       name: 'BEA',
-      sessionId: 1,
+      sessionId: sessionId,
     },
     {
       name: 'BDL',
-      sessionId: 1,
+      sessionId: sessionId,
     },
     {
       name: 'SGA DZ',
-      sessionId: 1,
+      sessionId: sessionId,
     },
     {
       name: 'BNP PARIBAS',
-      sessionId: 1,
+      sessionId: sessionId,
     },
     {
       name: 'CITY BANK',
-      sessionId: 1,
+      sessionId: sessionId,
     },
     {
       name: 'AGB',
-      sessionId: 1,
+      sessionId: sessionId,
     },
     {
       name: 'ABC BANK',
-      sessionId: 1,
+      sessionId: sessionId,
     },
     {
       name: 'NATIXIS',
-      sessionId: 1,
-    },
-    {
-      name: 'CAART',
-      sessionId: 1,
+      sessionId: sessionId,
     },
     {
       name: 'BADR',
-      sessionId: 1,
-    },
-    {
-      name: 'CCR',
-      sessionId: 1,
-    },
-    {
-      name: 'CAAR',
-      sessionId: 1,
-    },
-    {
-      name: 'CNMA',
-      sessionId: 1,
-    },
-    {
-      name: 'SAA',
-      sessionId: 1,
+      sessionId: sessionId,
     },
     {
       name: 'US Bank',
-      sessionId: 1,
+      sessionId: sessionId,
     },
     {
       name: 'PNC',
-      sessionId: 1,
+      sessionId: sessionId,
     },
     {
       name: 'CITIC',
-      sessionId: 1,
+      sessionId: sessionId,
     },
     {
       name: 'HSBC',
-      sessionId: 1,
+      sessionId: sessionId,
+    },
+    {
+      name: 'SALAM Bank',
+      sessionId: sessionId,
+    },
+    {
+      name: 'CNEP',
+      sessionId: sessionId,
+    },
+    {
+      name: 'BARAKA',
+      sessionId: sessionId,
+    },
+    {
+      name: 'TRUST',
+      sessionId: sessionId,
+    },
+    {
+      name: 'FransaBank',
+      sessionId: sessionId,
+    },
+    {
+      name: 'Arabe Bank',
+      sessionId: sessionId,
     },
   ]
 
+  if (teamsData.length > nbrTeam) {
+    teamsData = teamsData.slice(0, nbrTeam) // Keep only the first `nbrTeam` elements
+  } else {
+    while (nbrTeam > teamsData.length) {
+      teamsData.push({
+        name: faker.company.name(), // Generates a random company name
+        sessionId: sessionId,
+      })
+    }
+  }
+
   for (const team of teamsData) {
-    await prisma.team.create({
-      data: team,
+    await prisma.team.upsert({
+      where: { name_sessionId: { name: team.name, sessionId: team.sessionId } }, // Ensure you have a unique constraint on (name, sessionId)
+      update: {}, // No update needed, we only insert if it doesn't exist
+      create: team,
     })
   }
 
@@ -99,7 +117,11 @@ async function addTeams() {
   await prisma.$disconnect()
 }
 
-addTeams().catch((error) => {
-  console.error('Error inserting data:', error)
-  prisma.$disconnect()
-})
+module.exports = {
+  addTeams,
+}
+
+// addTeams().catch((error) => {
+//   console.error('Error inserting data:', error)
+//   prisma.$disconnect()
+// })
