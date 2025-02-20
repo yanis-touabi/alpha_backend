@@ -900,9 +900,12 @@ const Mutation = extendType({
         await addTeams(args.sessionId, args.nbrTeam)
 
         // get the existing userTeamDetails
-        const userTeamDetails = await context.prisma.userTeamDetails.findMany({
+        const userTeamDetails = await context.prisma.userTeam.findMany({
           where: {
-            sessionId: args.sessionId,
+            AND: [
+              { team: { sessionId: args.sessionId } },
+              { team: { name: { not: session.name } } },
+            ],
           },
         })
 
@@ -920,6 +923,7 @@ const Mutation = extendType({
           select: { id: true },
           take: args.nbrUser,
         })
+        console.log('allUsers', allUsers)
         let allTeams = await context.prisma.team.findMany({
           where: {
             AND: [
@@ -942,6 +946,16 @@ const Mutation = extendType({
           take: args.nbrTeam,
         })
 
+        // get the default session Team
+        let defaultSessionTeam = await context.prisma.team.findUnique({
+          where: {
+            name_sessionId: {
+              name: session.name,
+              sessionId: session.id,
+            },
+          },
+        })
+
         // Ensure we have enough teams for users or vice versa
         let minCount = Math.min(allUsers.length, allTeams.length)
 
@@ -949,25 +963,27 @@ const Mutation = extendType({
         let userTeamData = []
 
         for (let i = 0; i < minCount; i++) {
-          const existingUserTeam = await context.prisma.userTeam.findUnique({
-            where: {
-              userId_teamId: {
-                teamId: allTeams[i].id,
-                userId: allUsers[i].id,
-              },
-            },
-          })
-          if (existingUserTeam) {
-            const deletedUserTeam = await context.prisma.userTeam.delete({
+          if (defaultSessionTeam) {
+            const existingUserTeam = await context.prisma.userTeam.findUnique({
               where: {
                 userId_teamId: {
-                  teamId: allTeams[i].id,
+                  teamId: defaultSessionTeam.id,
                   userId: allUsers[i].id,
                 },
               },
             })
-            if (!deletedUserTeam) {
-              return new GraphQLError('Error deleting userTeam')
+            if (existingUserTeam) {
+              const deletedUserTeam = await context.prisma.userTeam.delete({
+                where: {
+                  userId_teamId: {
+                    teamId: defaultSessionTeam.id,
+                    userId: allUsers[i].id,
+                  },
+                },
+              })
+              if (!deletedUserTeam) {
+                return new GraphQLError('Error deleting userTeam')
+              }
             }
           }
 
