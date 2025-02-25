@@ -683,6 +683,10 @@ const Query = extendType({
           },
         })
 
+        if (!session) {
+          return new GraphQLError('Session not found')
+        }
+
         // get the default of the session
         const defaultTeam = await context.prisma.team.findUnique({
           where: {
@@ -693,6 +697,10 @@ const Query = extendType({
           },
         })
 
+        if (!defaultTeam) {
+          return new GraphQLError('Default team not found')
+        }
+
         const teams = await context.prisma.teamInfo.findMany({
           where: {
             AND: [
@@ -702,14 +710,14 @@ const Query = extendType({
           },
         })
 
-        const marketSession = await context.prisma.marketSession.findMany({
-          where: {
-            sessionId: session.id,
-          },
-          include: {
-            market: true,
-          },
-        })
+        // const marketSession = await context.prisma.marketSession.findMany({
+        //   where: {
+        //     sessionId: session.id,
+        //   },
+        //   include: {
+        //     market: true,
+        //   },
+        // })
 
         return teams
       },

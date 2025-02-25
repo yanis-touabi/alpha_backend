@@ -841,7 +841,7 @@ const Mutation = extendType({
       },
     })
 
-    //! this function need optimization and generalization
+    //! this function can be optimized and generalized for other markets
     t.nonNull.field('autoGenerateTeam', {
       type: 'Boolean',
       args: {
@@ -923,7 +923,6 @@ const Mutation = extendType({
           select: { id: true },
           take: args.nbrUser,
         })
-        console.log('allUsers', allUsers)
         let allTeams = await context.prisma.team.findMany({
           where: {
             AND: [
@@ -1069,6 +1068,67 @@ const Mutation = extendType({
         }
 
         return true
+      },
+    })
+
+    // function that delete a session
+    t.nonNull.field('deleteSession', {
+      type: 'Session',
+      args: {
+        sessionId: nonNull(intArg()),
+      },
+      resolve: async (_, args, context) => {
+        // get the adminId
+        const adminId = getUserId(context)
+
+        // check if the userId is a superUser
+        const isSuperUser = await context.prisma.superUser.findFirst({
+          where: {
+            adminId: adminId,
+          },
+        })
+
+        // check if the userId is the session owner
+        const isSessionOwner = await context.prisma.adminSession.findUnique({
+          where: {
+            adminId_sessionId: {
+              adminId: adminId,
+              sessionId: args.sessionId,
+            },
+          },
+        })
+
+        if (isSuperUser || isSessionOwner) {
+          // first check if no user is inside a session
+          const userInsideSession =
+            await context.prisma.userTeamDetails.findMany({
+              where: {
+                sessionId: args.sessionId,
+                login: true,
+              },
+            })
+
+          if (userInsideSession.length > 0) {
+            return new GraphQLError('there are users inside the session')
+          }
+
+          // if no user found, delete the session
+          const deletedSession = await context.prisma.session.delete({
+            where: {
+              id: args.sessionId,
+            },
+          })
+
+          if (!deletedSession) {
+            return new GraphQLError('Error deleting session')
+          }
+
+          return deletedSession
+        } else {
+          return new GraphQLError(
+            'You dont have privileges to delete a session',
+          )
+        }
       },
     })
   },

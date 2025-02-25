@@ -40,9 +40,19 @@ const Mutation = extendType({
       args: {
         name: nonNull(stringArg()),
         sid: nonNull(intArg()),
-        date: nonNull(arg({ type: 'DateTime' })),
+        date: nonNull(stringArg()),
       },
       resolve: async (_, { name, sid, date }, { prisma }) => {
+        // Convert date string to JavaScript Date object
+        const parsedDate = new Date(date)
+
+        // Validate the parsed date
+        if (isNaN(parsedDate.getTime())) {
+          throw new GraphQLError(
+            'Invalid date format. Please provide a valid ISO date string.',
+          )
+        }
+
         // Get the current date and time
         const currentDate = new Date()
 
@@ -125,6 +135,8 @@ const Query = extendType({
           },
         })
 
+        console.log('newsToUpdate', newsToUpdate)
+
         if (newsToUpdate.length === 0) {
           return [] // No news to update
         }
@@ -145,6 +157,8 @@ const Query = extendType({
             id: { in: newsToUpdate.map((news) => news.id) },
           },
         })
+
+        console.log('updatedNews', updatedNews)
 
         // Step 4: Publish the updated news
         for (news in updatedNews) {

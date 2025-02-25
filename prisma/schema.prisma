@@ -16,7 +16,7 @@ model SuperUser {
   maxSession Int  @default(0)
   adminId    Int?
 
-  admin Admin? @relation(fields: [adminId], references: [id])
+  admin Admin? @relation(fields: [adminId], references: [id], onDelete: Cascade)
 
   @@unique([adminId])
 }
@@ -43,7 +43,7 @@ model Admin {
   maxSession      Int     @default(0)
   userId          Int?
 
-  user                 User?                  @relation(fields: [userId], references: [id])
+  user                 User?                  @relation(fields: [userId], references: [id], onDelete: Cascade)
   sessions             AdminSession[]
   superUser            SuperUser?
   AdminSpotTransaction AdminSpotTransaction[]
@@ -57,7 +57,7 @@ model AdminSession {
   adminId   Int?
   type      Boolean  @default(false) //View 0 Create 1
   sessionId Int?
-  session   Session? @relation(fields: [sessionId], references: [id])
+  session   Session? @relation(fields: [sessionId], references: [id], onDelete: Cascade)
   admin     Admin?   @relation(fields: [adminId], references: [id])
 
   @@unique([adminId, sessionId])
@@ -102,7 +102,7 @@ model MarketSession {
   sessionId Int
   marketId  Int
 
-  session Session @relation(fields: [sessionId], references: [id])
+  session Session @relation(fields: [sessionId], references: [id], onDelete: Cascade)
   market  Market  @relation(fields: [marketId], references: [id])
 
   @@unique([sessionId, marketId])
@@ -115,7 +115,7 @@ model Team {
   status    Boolean  @default(true)
   created   DateTime @default(now())
 
-  session  Session    @relation(fields: [sessionId], references: [id])
+  session  Session    @relation(fields: [sessionId], references: [id], onDelete: Cascade)
   userTeam UserTeam[]
 
   @@unique([name, sessionId])
@@ -130,8 +130,8 @@ model UserTeam {
   isBanned     Boolean  @default(false)
   creationDate DateTime @default(now())
 
-  user User @relation(fields: [userId], references: [id])
-  team Team @relation(fields: [teamId], references: [id])
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  team Team @relation(fields: [teamId], references: [id], onDelete: Cascade)
 
   userTeamPrivilege         UserTeamPrivilege[]
   chatRecipient             Chat[]
@@ -170,7 +170,7 @@ model UserTeamPrivilege {
   canCorporate Boolean  @default(false)
   created      DateTime @default(now())
 
-  market   Market   @relation(fields: [marketId], references: [id])
+  market   Market   @relation(fields: [marketId], references: [id], onDelete: Cascade)
   userTeam UserTeam @relation(fields: [userTeamId], references: [id], onDelete: Cascade)
 
   @@unique([marketId, userTeamId])
@@ -186,8 +186,8 @@ model SpotUserScore {
   amount            Int              @default(0)
   sessionCurrencyId Int?
   userTeamId        Int?
-  userTeam          UserTeam?        @relation(fields: [userTeamId], references: [id])
-  sessionCurrency   SessionCurrency? @relation(fields: [sessionCurrencyId], references: [id])
+  userTeam          UserTeam?        @relation(fields: [userTeamId], references: [id], onDelete: Cascade)
+  sessionCurrency   SessionCurrency? @relation(fields: [sessionCurrencyId], references: [id], onDelete: Cascade)
 
   @@unique([userTeamId, sessionCurrencyId])
 }
@@ -198,7 +198,7 @@ model News {
   date       DateTime @default(now())
   sessionId  Int?
   is_publish Boolean  @default(true)
-  session    Session? @relation(fields: [sessionId], references: [id])
+  session    Session? @relation(fields: [sessionId], references: [id], onDelete: Cascade)
 }
 
 model Graphs {
@@ -212,8 +212,8 @@ model Graph {
   graphsId  Int?
   sessionId Int?
 
-  session         Session?          @relation(fields: [sessionId], references: [id])
-  graphs          Graphs?           @relation(fields: [graphsId], references: [id])
+  session         Session?          @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+  graphs          Graphs?           @relation(fields: [graphsId], references: [id], onDelete: Cascade)
   GraphCheckPoint GraphCheckPoint[]
 }
 
@@ -225,7 +225,7 @@ model GraphCheckPoint {
   gid     Int      @default(0)
   graphId Int?
 
-  graph Graph? @relation(fields: [graphId], references: [id])
+  graph Graph? @relation(fields: [graphId], references: [id], onDelete: Cascade)
 }
 
 model FullCheckPoint {
@@ -254,9 +254,9 @@ model SessionCurrency {
   baseCurrencyId Int
   sessionId      Int
 
-  currency     Currency? @relation("currency", fields: [currencyId], references: [id])
-  baseCurrency Currency? @relation("baseCurrency", fields: [baseCurrencyId], references: [id])
-  session      Session?  @relation(fields: [sessionId], references: [id])
+  currency     Currency? @relation("currency", fields: [currencyId], references: [id], onDelete: Cascade)
+  baseCurrency Currency? @relation("baseCurrency", fields: [baseCurrencyId], references: [id], onDelete: Cascade)
+  session      Session?  @relation(fields: [sessionId], references: [id], onDelete: Cascade)
 
   rate             SpotRate[]
   sessionRate      SessionRate[]
@@ -277,8 +277,8 @@ model SessionRate {
   sessionCurrencyId Int?
   date              DateTime          @default(now())
   transactions      SpotTransaction[]
-  session           Session?          @relation(fields: [sessionId], references: [id])
-  sessionCurrency   SessionCurrency?  @relation(fields: [sessionCurrencyId], references: [id])
+  session           Session?          @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+  sessionCurrency   SessionCurrency?  @relation(fields: [sessionCurrencyId], references: [id], onDelete: Cascade)
 }
 
 model SessionConfig {
@@ -287,7 +287,7 @@ model SessionConfig {
   closed        Boolean @default(false)
   sessionId     Int     @unique
   playWithLimit Boolean @default(true)
-  session       Session @relation(fields: [sessionId], references: [id])
+  session       Session @relation(fields: [sessionId], references: [id], onDelete: Cascade)
 }
 
 model Spread {
@@ -295,7 +295,7 @@ model Spread {
   value     Float
   sessionId Int
   date      DateTime @default(now())
-  session   Session  @relation(fields: [sessionId], references: [id])
+  session   Session  @relation(fields: [sessionId], references: [id], onDelete: Cascade)
 }
 
 model Chat {
@@ -303,8 +303,8 @@ model Chat {
   senderId    Int?
   recipientId Int?
   date        DateTime    @default(now())
-  recipient   UserTeam?   @relation(fields: [recipientId], references: [id])
-  sender      UserTeam?   @relation("sender", fields: [senderId], references: [id])
+  recipient   UserTeam?   @relation(fields: [recipientId], references: [id], onDelete: Cascade)
+  sender      UserTeam?   @relation("sender", fields: [senderId], references: [id], onDelete: Cascade)
   offre       OffreChat?
   chat        SimpleChat?
 }
@@ -374,8 +374,8 @@ model SpotRate {
   userTeamId           Int?
   date                 DateTime               @default(now())
   deal                 DirectSpot[]
-  sessionCurrency      SessionCurrency?       @relation(fields: [sessionCurrencyId], references: [id])
-  userTeam             UserTeam?              @relation(fields: [userTeamId], references: [id])
+  sessionCurrency      SessionCurrency?       @relation(fields: [sessionCurrencyId], references: [id], onDelete: Cascade)
+  userTeam             UserTeam?              @relation(fields: [userTeamId], references: [id], onDelete: Cascade)
   bestSpotRate         BestSpotRate[]
   adminSpotTransaction AdminSpotTransaction[]
 }
@@ -393,9 +393,9 @@ model SpotTransaction {
   negotiateSpot NegotiateSpot?
   offreChat     OffreChat?
 
-  sessionRate          SessionRate?           @relation(fields: [sessionRateId], references: [id])
-  bestSpotAskRate      BestSpotRate?          @relation("ask", fields: [bestSpotRateAskId], references: [id])
-  bestSpotBidRate      BestSpotRate?          @relation("bid", fields: [bestSpotRateBidId], references: [id])
+  sessionRate          SessionRate?           @relation(fields: [sessionRateId], references: [id], onDelete: Cascade)
+  bestSpotAskRate      BestSpotRate?          @relation("ask", fields: [bestSpotRateAskId], references: [id], onDelete: Cascade)
+  bestSpotBidRate      BestSpotRate?          @relation("bid", fields: [bestSpotRateBidId], references: [id], onDelete: Cascade)
   hedged               Hedged[]
   adminSpotTransaction AdminSpotTransaction[]
 }
@@ -406,9 +406,9 @@ model DirectSpot {
   recipientId   Int?
   rateId        Int?
   pnlStatic     Float[]
-  rate          SpotRate?        @relation(fields: [rateId], references: [id])
-  recipient     UserTeam?        @relation(fields: [recipientId], references: [id])
-  transaction   SpotTransaction? @relation(fields: [transactionId], references: [id])
+  rate          SpotRate?        @relation(fields: [rateId], references: [id], onDelete: Cascade)
+  recipient     UserTeam?        @relation(fields: [recipientId], references: [id], onDelete: Cascade)
+  transaction   SpotTransaction? @relation(fields: [transactionId], references: [id], onDelete: Cascade)
 }
 
 model NegotiateSpot {
@@ -422,9 +422,9 @@ model NegotiateSpot {
   senderId      Int?
   transactionId Int?             @unique
   pnlStatic     Float[]
-  recipient     UserTeam?        @relation(fields: [recipientId], references: [id])
-  sender        UserTeam?        @relation("negotiate", fields: [senderId], references: [id])
-  transaction   SpotTransaction? @relation(fields: [transactionId], references: [id])
+  recipient     UserTeam?        @relation(fields: [recipientId], references: [id], onDelete: Cascade)
+  sender        UserTeam?        @relation("negotiate", fields: [senderId], references: [id], onDelete: Cascade)
+  transaction   SpotTransaction? @relation(fields: [transactionId], references: [id], onDelete: Cascade)
 }
 
 model SpotCorporate {
@@ -434,7 +434,7 @@ model SpotCorporate {
   transactionId Int?    @unique
   pnlStatic     Float[]
 
-  transaction    SpotTransaction?    @relation(fields: [transactionId], references: [id])
+  transaction    SpotTransaction?    @relation(fields: [transactionId], references: [id], onDelete: Cascade)
   corporateDeals SpotCorporateDeal[]
 }
 
@@ -443,8 +443,8 @@ model SpotCorporateDeal {
   price       Float
   dealerId    Int?
   corporateId Int?
-  corporate   SpotCorporate? @relation(fields: [corporateId], references: [id])
-  dealer      UserTeam?      @relation(fields: [dealerId], references: [id])
+  corporate   SpotCorporate? @relation(fields: [corporateId], references: [id], onDelete: Cascade)
+  dealer      UserTeam?      @relation(fields: [dealerId], references: [id], onDelete: Cascade)
 }
 
 model BestSpotRate {
@@ -452,7 +452,7 @@ model BestSpotRate {
   type       Boolean
   spotRateId Int
 
-  rate            SpotRate?         @relation(fields: [spotRateId], references: [id])
+  rate            SpotRate?         @relation(fields: [spotRateId], references: [id], onDelete: Cascade)
   transactiosnAsk SpotTransaction[] @relation("ask")
   transactionsBid SpotTransaction[] @relation("bid")
 }
@@ -468,9 +468,9 @@ model AdminSpotTransaction {
   pnlStatic     Float[]
   time          DateTime @default(now())
 
-  spotTransaction SpotTransaction? @relation(fields: [transactionId], references: [id])
-  spotUserRate    SpotRate?        @relation(fields: [userRateId], references: [id])
-  admin           Admin?           @relation(fields: [adminId], references: [id])
+  spotTransaction SpotTransaction? @relation(fields: [transactionId], references: [id], onDelete: Cascade)
+  spotUserRate    SpotRate?        @relation(fields: [userRateId], references: [id], onDelete: Cascade)
+  admin           Admin?           @relation(fields: [adminId], references: [id], onDelete: Cascade)
 }
 
 //******************************** BEGIN MMK ************************//
@@ -483,9 +483,9 @@ model MmkUserScore {
   loanCount    Float     @default(0)
   depositCount Float     @default(0)
   amount       Int       @default(0)
-  userTeam     UserTeam? @relation(fields: [userTeamId], references: [id])
+  userTeam     UserTeam? @relation(fields: [userTeamId], references: [id], onDelete: Cascade)
   userTeamId   Int?
-  currency     Currency? @relation(fields: [currencyId], references: [id])
+  currency     Currency? @relation(fields: [currencyId], references: [id], onDelete: Cascade)
   currencyId   Int?
   tenorId      Int?
   tenor        Tenor?    @relation(fields: [tenorId], references: [id])

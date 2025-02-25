@@ -1424,10 +1424,11 @@ type Mutation {
   createGraph(gid: Int!, sid: Int!): Graph!
   createMmkCorporate(amount: Int!, currencyId: Int!, sessionId: Int!, tenorId: Int!, type: Boolean!): MmkBestDealers
   createNews(name: String!, sid: Int!): News!
-  createScheduledNews(date: DateTime!, name: String!, sid: Int!): News!
+  createScheduledNews(date: String!, name: String!, sid: Int!): News!
   createSpotCorporate(amount: Int!, sessionCurrencyId: Int!, sessionId: Int!, type: Boolean!): SpotBestDealers
   createTeam(data: [UserTeamInput], name: String!, sessionId: Int!): [UserTeam]!
   createUserSession(code: String!, id: Int!, session: String!): UserTeamDetails!
+  deleteSession(sessionId: Int!): Session!
   deleteTeam(sessionId: Int!, teamId: Int!): Team!
   deleteUserTeam(userTeamId: Int!): UserTeam!
   expiredTokenLogOut: Token
