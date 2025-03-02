@@ -771,7 +771,7 @@ const FwdLastQuotation = objectType({
 const FwdBestMarketRate = objectType({
   name: 'FwdBestMarketRate',
   definition(t) {
-    t.nonNull.int('id')
+    t.int('id')
     t.int('bestFwdId')
     t.float('bid')
     t.float('ask')
@@ -1343,7 +1343,14 @@ const FwdRank = objectType({
     t.int('sessionId')
     t.float('position')
     t.int('teamId')
-
+    t.field('team', {
+      type: 'Team',
+      resolve: (parent, _, context) => {
+        return context.prisma.team.findFirst({
+          where: { id: parent.teamId },
+        })
+      },
+    })
     t.field('userTeam', {
       type: 'UserTeamDetails',
       resolve: (parent, _, context) => {
@@ -1621,6 +1628,7 @@ const FwdRealBestMarket = objectType({
 const FwdUserScoreView = objectType({
   name: 'FwdUserScoreView',
   definition(t) {
+    t.int('id')
     t.float('avgAsk')
     t.float('avgBid')
     t.float('staticPnl')
@@ -1757,6 +1765,7 @@ const FwdHedged = objectType({
     t.int('hedgedId')
     t.field('time', { type: 'DateTime' })
     t.int('sessionId')
+    t.list.float('pnlStatic')
   },
 })
 

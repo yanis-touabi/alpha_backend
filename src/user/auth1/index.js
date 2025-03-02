@@ -19,6 +19,7 @@ const { GraphQLError } = require('graphql')
 const { getSession } = require('../../utils')
 const { IBANMock } = require('graphql-scalars')
 const { stat } = require('fs')
+const { get } = require('http')
 
 const getAccessExpiry = () => dayjs().add(1, 'd').toDate()
 const getRefreshExpiry = () => dayjs().add(30, 'd').toDate()
@@ -85,6 +86,10 @@ const Query = extendType({
       resolve: async (_, args, context) => {
         const userId = getUserIdAuth(context)
 
+        if (!userId) {
+          return new GraphQLError('login before doing this action')
+        }
+
         // get all the userTeams of the user
         const userTeams = await context.prisma.userTeam.findMany({
           where: {
@@ -136,8 +141,6 @@ const Query = extendType({
             if (fwdPosition) {
               staticPnl = staticPnl + fwdPosition.staticPnl
             }
-
-            staticPnl = staticPnl + 1
           }),
         )
 
@@ -275,38 +278,47 @@ const Mutation = extendType({
         ),
       },
       resolve: async (_parent, args, context) => {
-        const id = getUserId(context)
-        const hashedPassword = args.data.pass
-        // const hashedPassword = await hash(args.data.pass, 10)
-        const { userId } = await context.prisma.userTeam.findUnique({
-          where: {
-            id: id,
-          },
-        })
-        const user = await context.prisma.user.update({
-          where: {
-            id: userId,
-          },
-          data: {
-            fullname: args.data.fullname,
-            email: args.data.email,
-            pass: hashedPassword,
-            phone: args.data.phone,
-          },
-          include: {
-            userTeam: true,
-          },
-        })
-        const tokenId = context.req.headers['token-id']
+        try {
+          const id = getUserId(context)
+          if (!id) {
+            return new GraphQLError(
+              `please you should login before this action`,
+            )
+          }
+          const hashedPassword = args.data.pass
+          // const hashedPassword = await hash(args.data.pass, 10)
+          const { userId } = await context.prisma.userTeam.findUnique({
+            where: {
+              id: id,
+            },
+          })
+          const user = await context.prisma.user.update({
+            where: {
+              id: userId,
+            },
+            data: {
+              fullname: args.data.fullname,
+              email: args.data.email,
+              pass: hashedPassword,
+              phone: args.data.phone,
+            },
+            include: {
+              userTeam: true,
+            },
+          })
+          const tokenId = context.req.headers['token-id']
 
-        await context.prisma.token.delete({
-          where: {
-            id: tokenId,
-          },
-        })
+          await context.prisma.token.delete({
+            where: {
+              id: tokenId,
+            },
+          })
 
-        return {
-          user,
+          return {
+            user,
+          }
+        } catch (e) {
+          return new GraphQLError(`something went wrong while updating a user`)
         }
       },
     })
@@ -322,42 +334,46 @@ const Mutation = extendType({
         userId: nonNull(intArg()),
       },
       resolve: async (_parent, args, context) => {
-        // const hashedPassword = args.data.pass
-        const hashedPassword = await hash(args.data.pass, 10)
-        // check if the user is connected or not
-        const isConnected = await context.prisma.userTeam.findMany({
-          where: {
-            userId: args.userId,
-            isLoggedIn: true,
-          },
-        })
-        if (isConnected.length > 0) {
-          return new GraphQLError('User is already connected')
-        }
-        const user = await context.prisma.user.update({
-          where: {
-            id: args.userId,
-          },
-          data: {
-            fullname: args.data.fullname,
-            email: args.data.email,
-            pass: hashedPassword,
-            phone: args.data.phone,
-          },
-          include: {
-            userTeam: true,
-          },
-        })
-        // const tokenId = context.req.headers['token-id']
+        try {
+          // const hashedPassword = args.data.pass
+          const hashedPassword = await hash(args.data.pass, 10)
+          // check if the user is connected or not
+          const isConnected = await context.prisma.userTeam.findMany({
+            where: {
+              userId: args.userId,
+              isLoggedIn: true,
+            },
+          })
+          if (isConnected.length > 0) {
+            return new GraphQLError('User is already connected')
+          }
+          const user = await context.prisma.user.update({
+            where: {
+              id: args.userId,
+            },
+            data: {
+              fullname: args.data.fullname,
+              email: args.data.email,
+              pass: hashedPassword,
+              phone: args.data.phone,
+            },
+            include: {
+              userTeam: true,
+            },
+          })
+          // const tokenId = context.req.headers['token-id']
 
-        // await context.prisma.token.delete({
-        //   where: {
-        //     id: tokenId,
-        //   },
-        // })
+          // await context.prisma.token.delete({
+          //   where: {
+          //     id: tokenId,
+          //   },
+          // })
 
-        return {
-          user,
+          return {
+            user,
+          }
+        } catch (e) {
+          return new GraphQLError(`something went wrong while updating a user`)
         }
       },
     })
@@ -456,21 +472,34 @@ const Mutation = extendType({
     t.field('signOutUserAccount', {
       type: 'Token',
       resolve: async (_parent, args, context) => {
-        const tokenId = context.req.headers['token-id']
+        try {
+          const tokenId = context.req.headers['token-id']
 
-        if (!tokenId) {
-          return new GraphQLError(
-            'Token Not Found, unable to deconnect the user',
-          )
+          if (!tokenId) {
+            return new GraphQLError(
+              'Token Not Found, unable to deconnect the user',
+            )
+          }
+
+          // get the token with the id=tokenId
+          const token = await context.prisma.token.findFirst({
+            where: { id: tokenId },
+          })
+
+          if (!token) {
+            return {}
+          }
+
+          const value = await context.prisma.token.delete({
+            where: {
+              id: tokenId,
+            },
+          })
+
+          return value
+        } catch (e) {
+          console.log('something went wrong while signing out the user')
         }
-
-        const value = await context.prisma.token.delete({
-          where: {
-            id: tokenId,
-          },
-        })
-
-        return value
       },
     })
 
@@ -480,7 +509,6 @@ const Mutation = extendType({
      * @param {Object} args - Input arguments for signing in a user.
      * @param {string} args.email - The user's email.
      * @param {string} args.password - The user's password.
-     * @param {string} args.session - The session name.
      * @param {string} args.code - The session code.
      * @returns {AuthPayloadV2} - The signed-in user's information.
      * @memberOf UserAuth1Mutation
@@ -494,54 +522,100 @@ const Mutation = extendType({
         password: nonNull(stringArg()),
       },
       resolve: async (_parent, { email, password }, context) => {
-        // get the user from the email
-        const user = await context.prisma.user.findFirst({
-          where: {
-            email: email,
-            role: true,
-          },
-        })
-
-        if (!user) {
-          return new GraphQLError(`No user found for email: ${email}`)
-        }
-
-        if (user.baned) {
-          return new GraphQLError('you are banned')
-        }
-
-        // check password
-        const passwordValid = password == user.pass
-        // const passwordValid = await compare(password, user.user.pass)
-        if (!passwordValid) {
-          return new GraphQLError('Invalid password')
-        }
-
-        // check if the user is already logged in
-        const token = await context.prisma.token.findFirst({
-          where: {
-            userId: user.id,
-          },
-        })
-
-        if (token) {
-          return new GraphQLError('user already logged in')
-        }
-
-        const tokenId = await context.req.headers['token-id']
-
-        if (tokenId) {
-          await context.prisma.token.delete({
+        try {
+          // get the user from the email
+          const user = await context.prisma.user.findFirst({
             where: {
-              id: tokenId,
+              email: email,
+              role: true,
             },
           })
+
+          if (!user) {
+            return new GraphQLError(`No user found for email: ${email}`)
+          }
+
+          if (user.baned) {
+            return new GraphQLError('you are banned')
+          }
+
+          // check password
+          const passwordValid = password == user.pass
+          // const passwordValid = await compare(password, user.user.pass)
+          if (!passwordValid) {
+            return new GraphQLError('Invalid password')
+          }
+
+          // check if the user has a socket token
+          const userTeamDetails =
+            await context.prisma.userTeamDetails.findFirst({
+              where: {
+                userId: user.id,
+                OR: [{ login: true }, { isLoggedIn: true }],
+              },
+            })
+
+          if (!userTeamDetails) {
+            // check if the user has a token
+            const token = await context.prisma.token.findFirst({
+              where: {
+                userId: user.id,
+              },
+            })
+
+            if (token) {
+              // delete the token so that the user can login again
+              await context.prisma.token.delete({
+                where: {
+                  id: token.id,
+                },
+              })
+            }
+
+            const value = await handeleAccountSignIn(user, context.prisma)
+
+            return value
+          }
+
+          const socketToken = await context.prisma.socketToken.findFirst({
+            where: { userId: userTeamDetails.id },
+          })
+
+          // check if the user is already logged in
+          const token = await context.prisma.token.findFirst({
+            where: {
+              userId: user.id,
+            },
+          })
+
+          if (socketToken && token) {
+            // the userTeam is already playing and are in the session
+            return new GraphQLError('user already logged in')
+          }
+
+          if (!socketToken && token) {
+            // update the userTeam and set the login and logout to false
+            await context.prisma.userTeam.update({
+              data: { login: false, isLoggedIn: false },
+              where: { id: userTeamDetails.id },
+            })
+
+            // delete the token so that the user can login again
+            await context.prisma.token.delete({
+              where: {
+                id: token.id,
+              },
+            })
+          }
+
+          // send the user info to save them in the token
+          const value = await handeleAccountSignIn(user, context.prisma)
+
+          return value
+        } catch (e) {
+          console.log('something went wrong while signing the user')
+          return new GraphQLError('something went wrong while signing the user')
         }
-
-        // send the user info to save them in the token
-        const value = await handeleAccountSignIn(user, context.prisma)
-
-        return value
       },
     })
 

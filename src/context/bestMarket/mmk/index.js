@@ -164,7 +164,7 @@ module.exports = {
           },
         })
 
-        pubsub.publish('FAIR_VALUE', { data: [fairValue] })
+        pubsub.publish('FAIR_VALUE', { data: fairValue })
       }
 
       /** BEST FORWARD RATE */

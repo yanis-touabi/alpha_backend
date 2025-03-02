@@ -32,7 +32,16 @@ const UserTeamInput = inputObjectType({
   },
 })
 
+const SessionTeamInput = inputObjectType({
+  name: 'SessionTeamInput',
+  definition(t) {
+    t.nonNull.string('action')
+    t.nonNull.boolean('privilege')
+  },
+})
+
 module.exports = {
   UserPrivilegesInput,
   UserTeamInput,
+  SessionTeamInput,
 }

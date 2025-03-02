@@ -1,6 +1,7 @@
 const { intArg, booleanArg, extendType, nonNull, floatArg } = require('nexus')
 const { getUserId } = require('../../../utils/index.js')
 const { GraphQLError } = require('graphql')
+const { updateSpotScore } = require('../../../utils/types.js')
 
 /**
  * @namespace DirectSpotQuery
@@ -106,6 +107,8 @@ const SpotAdminMutation = extendType({
           } else {
             buy = best[0]
           }
+        } else {
+          return new GraphQLError('You cant do this transaction')
         }
 
         // Create a new Transaction
@@ -127,8 +130,60 @@ const SpotAdminMutation = extendType({
               price: args.price,
               adminId: adminId,
               userRateId: args.spotRateId,
+              pnlStatic: [],
             },
           })
+
+        let spotBlotter = await context.prisma.spotBlotter.findUnique({
+          where: {
+            id: adminSpotTransaction.transactionId,
+          },
+        })
+
+        if (!spotBlotter) {
+          return new GraphQLError('something went wrong in the transaction')
+        }
+
+        const pnl = await updateSpotScore({
+          prisma: context.prisma,
+          usersId: [
+            {
+              id: spotBlotter.senderId,
+              type: !spotBlotter.action,
+            },
+          ],
+          recipientId: spotBlotter.recipientId,
+          senderId: spotBlotter.senderId,
+          price: spotBlotter.action ? spotBlotter.sell : spotBlotter.buy,
+          amount: spotBlotter.amount,
+          sessionCurrencyId: spotBlotter.sessionCurrencyId,
+          defaultCurrencyId: session.defaultCurrencyId,
+          market: 1,
+        })
+
+        await context.prisma.adminSpotTransaction.update({
+          where: {
+            id: adminSpotTransaction.id,
+          },
+          data: {
+            pnlStatic: pnl,
+          },
+        })
+
+        spotBlotter = await context.prisma.spotBlotter.findUnique({
+          where: {
+            id: adminSpotTransaction?.transactionId,
+          },
+        })
+
+        context.pubsub.publish('SPOT_BLOTTER', {
+          data: spotBlotter,
+          senderId: spotBlotter.senderId,
+        })
+
+        // context.pubsub.publish('ADMIN_BLOTTER', {
+        //   data: { ...spotBlotter, marketType: 1 },
+        // })
 
         return adminSpotTransaction
       },

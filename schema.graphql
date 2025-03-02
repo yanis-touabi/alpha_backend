@@ -81,6 +81,7 @@ type AuthPayload {
   refreshToken: String
   tokenId: String
   user: UserTeamDetails
+  userTeamPrivilege: [UserTeamPrivilege]
 }
 
 type AuthPayloadV2 {
@@ -325,7 +326,7 @@ type FwdBestMarketRate {
   email: String
   fullname: String
   fwdRate: FwdRate
-  id: Int!
+  id: Int
   lastLogin: DateTime
   market: Int
   session: Session
@@ -500,6 +501,7 @@ type FwdHedged {
   isSpot: Boolean
   loan: Float
   market: String
+  pnlStatic: [Float]
   recipientId: Int
   recipientTeamId: Int
   recipientTeamName: String
@@ -602,6 +604,7 @@ type FwdRank {
   session: Session
   sessionId: Int
   staticPnl: Float
+  team: Team
   teamId: Int
   userTeam: UserTeamDetails
   userTeamId: Int
@@ -742,6 +745,7 @@ type FwdUserScoreView {
   currency: Currency
   currencyId: Int
   defaultCurrencyId: Int
+  id: Int
   sessionCurrencyId: Int
   staticPnl: Float
   teamId: Int
@@ -830,6 +834,15 @@ type GeneralSpotQuotation {
   teamId: Int
   userId: Int
   userTeamId: Int
+}
+
+type GlobalRank {
+  dynamicPnl: Float
+  globalRank: Int!
+  position: Float
+  sessionId: Int
+  staticPnl: Float
+  teamId: Int
 }
 
 type Graph {
@@ -1005,7 +1018,7 @@ type MmkBestMarketRate {
   currencyName: String
   deposit: Float
   fullname: String
-  id: Int!
+  id: Int
   loan: Float
   market: Int
   mmkRateId: Int
@@ -1222,7 +1235,7 @@ type MmkPosition {
   sessionId: Int
   staticPnl: Float
   teamId: Int
-  tenor: Tenor
+  tenor: Int
   tenorId: Int
   userTeamId: Int
 }
@@ -1234,6 +1247,7 @@ type MmkRank {
   session: Session
   sessionId: Int
   staticPnl: Float
+  team: Team
   teamId: Int
   userTeam: UserTeamDetails
   userTeamId: Int
@@ -1356,6 +1370,7 @@ type MmkUserBlotter {
 }
 
 type MmkUserScore {
+  amount: Int
   avgDeposit: Float
   avgLoan: Float
   currency: Currency
@@ -1395,8 +1410,9 @@ type Mutation {
   addSpotDirectTransaction(sessionCurrencyId: Int!, spotRateId: Int!, type: Boolean!): SpotBlotter
   addUserFwdRate(buy: Float!, cvDeposit: Float!, cvLoan: Float!, sell: Float!, sessionCurrencyId: Int!, tenorId: Int!, vDeposit: Float!, vLoan: Float!): FwdRate
   addUserMmkRate(currencyId: Int!, deposit: Float!, loan: Float!, tenorId: Int!): MmkRate
-  addUserSpotRate(data: RateInput!): SpotMarketRate!
+  addUserSpotRate(data: RateInput!): SpotMarketRate
   adminUpdateUserAccount(data: UserCreateInput!, userId: Int!): AuthPayloadV2
+  autoGenerateTeam(nbrTeam: Int!, nbrUser: Int!, sessionId: Int!): Boolean!
   banAdmin(adminId: Int!): Boolean
   banUser(userId: Int!): Boolean
   banUserTeam(userTeamId: Int!): Boolean
@@ -1408,9 +1424,14 @@ type Mutation {
   createGraph(gid: Int!, sid: Int!): Graph!
   createMmkCorporate(amount: Int!, currencyId: Int!, sessionId: Int!, tenorId: Int!, type: Boolean!): MmkBestDealers
   createNews(name: String!, sid: Int!): News!
+  createScheduledNews(date: String!, name: String!, sid: Int!): News!
   createSpotCorporate(amount: Int!, sessionCurrencyId: Int!, sessionId: Int!, type: Boolean!): SpotBestDealers
   createTeam(data: [UserTeamInput], name: String!, sessionId: Int!): [UserTeam]!
   createUserSession(code: String!, id: Int!, session: String!): UserTeamDetails!
+  deleteSession(sessionId: Int!): Session!
+  deleteTeam(sessionId: Int!, teamId: Int!): Team!
+  deleteUserTeam(userTeamId: Int!): UserTeam!
+  expiredTokenLogOut: Token
   heartbreak: Boolean
   isClosedSession(id: Int!): SessionConfig!
   loadSessionById: Session
@@ -1436,7 +1457,8 @@ type Mutation {
   unBanUserTeam(userTeamId: Int!): Boolean
   updateSessionConfigLimit(amount: Int, sessionId: Int!): Session
   updateSessionCurrency(baseCurrencyId: Int!, cid: Int!, sid: Int!, value: Float!): SessionRate!
-  updateSpread(sid: Int!, value: Int!): Spread!
+  updateSessionTeam(data: [SessionTeamInput]!, marketId: Int!, sessionId: Int!): Boolean
+  updateSpread(sid: Int!, value: Float!): Spread!
   updateTeamStatus(sessionId: Int!, status: Boolean!, teamId: Int!): Team
   updateUserAccount(data: UserCreateInput!): AuthPayloadV2
   updateUserTeam(data: [UserTeamInput], sessionId: Int!, teamId: Int!): [UserTeam]!
@@ -1523,6 +1545,8 @@ type News {
   date: DateTime
   detail: String
   id: Int!
+  is_publish: Boolean
+  sessionId: Int
 }
 
 input NewsCreateInput {
@@ -1550,21 +1574,25 @@ type Query {
   allAdmins: [User!]!
   allCalls(id: Int!, marketId: Int!): [BlotterType!]!
   allOnlineUsers: [UserTeamDetails!]!
+  allScheduledSessionNews: [News!]!
   allSessionNews: [News!]!
   allTraders(id: Int!, marketId: Int!): [TraderType!]!
   allTransactions(id: Int!, marketId: Int!): [BlotterType!]!
   allUserSessions: [Session]
   allUsers(sessionId: Int): [User]
-  bestmarketBySession(id: Int, marketId: Int, tenorId: Int): [BestMarketType!]!
+  bestmarketBySession(id: Int, marketId: Int!, tenorId: Int): [BestMarketType!]!
   check: UserTeamDetails
   checkIfSessionCurrencyExist(baseCurrencyId: Int!, currencyId: Int!, sessionId: Int!): SessionRate
+  checkNews(sessionId: Int!): [News]
+  checkUsersPrivilege(marketId: Int!, sessionId: Int!): LastUserTeamPrivilege
+  deleteScheduledNews(id: Int!): [News]
   fwdBestRateHistoryBySession(sessionId: Int): [FwdBestRateHistory]
   fwdRateHistoryBySession(sessionId: Int): [GeneralFwdQuotation]
   fwdTeamBestRateHistoryBySession(sessionId: Int): [FwdBestRateHistory]
   fwdTeamRankBySession(sessionId: Int): [FwdRank]
   fwdTransactionBySession(sessionId: Int): [FwdBlotter]
   fwdUserRankBySession(sessionId: Int): [FwdRank]
-  getCurrency(sessionId: Int!): [Currency!]!
+  getCurrency(sessionId: Int): [Currency]
   getCurrencyBySession(id: Int): [Currency!]!
   getDefaultSessionCrossCurrency(baseCurrencyId: Int!, currencyId: Int!, sessionId: Int!): [SpotLastSessionRate!]!
   getDefaultSessionCurrencies(sessionId: Int!): [SpotLastSessionRate!]!
@@ -1572,10 +1600,12 @@ type Query {
   getFxsessionCurrencies(id: Int): [FxSessionCurrency!]!
   getMarket: [Market!]!
   getMmkSessionCurrencies(id: Int): [MmkSessionCurrency!]!
+  getSessionCount: Int!
   getSessionCrossCurrency(sessionId: Int!): [SpotLastSessionRate!]!
   getSessionCurrency(sessionId: Int!): [SpotLastSessionRate!]!
   getSessionRate(sessionId: Int): [SessionRate!]!
   getTenors: [Tenor!]!
+  getTraderCount: Int!
   getUsersCrossRates(recipienTeamIdtId: Int, senderTeamId: Int, sessionCrossCurrency: Int): [SpotMarketRate!]!
   graphById(gid: Int!, id: Int!): [GraphData!]!
   graphByIdFinal(gid: Int!, id: Int!, sid: Int!): [GraphData!]!
@@ -1604,6 +1634,7 @@ type Query {
   loadFwdUserRank: Int
   loadFwdUserRate(sessionCurrencyId: Int): [FwdMarketRate!]!
   loadFwdUserRateById(userTeamId: Int): [FwdMarketRate!]!
+  loadGlobalSessionRank: Int
   loadGraphNewValues(gid: Int!, id: Int!, skip: Int!): [GraphData!]!
   loadHedge: [FwdBlotter]
   loadLastUserTeamPrivilege(userTeamId: Int): [LastUserTeamPrivilege]
@@ -1653,13 +1684,14 @@ type Query {
   loadSpotUserScore: [SpotUserScore!]!
   loadTeamFwdPosition: [FwdPosition!]!
   loadTeamFwdPositionByTenor(sessionCurrencyId: Int!, tenorId: Int!): [FwdPosition!]!
+  loadTeamMembers(userTeamId: Int!): [UserTeamDetails!]!
   loadTeamMmkPosition: [MmkPosition!]!
   loadTeamMmkPositionByTenor(currencyId: Int!, tenorId: Int!): MmkPosition!
   loadTeamNegotiateFwd: [NegotiateForward]
   loadTeamNegotiateMmk: [NegotiateMmk]
   loadTeamNegotiateSpot: [NegotiateSpot]
   loadTeamSpotPosition: [SpotPosition!]!
-  loadTeamSpotPositionByCurrency(sessionCurrencyId: Int): SpotPosition
+  loadTeamSpotPositionByCurrency(sessionCurrencyId: Int): [SpotPosition!]!
   loadTeams(sessionId: Int!): [TeamInfo!]!
   loadUserDefaultTeam(sessionId: Int!): [UserTeam!]!
   loadUserFwdPosition: [FwdPosition!]!
@@ -1677,7 +1709,8 @@ type Query {
   mmkTeamRankBySession(sessionId: Int): [MmkRank]
   mmkTransactionBySession(sessionId: Int): [MmkBlotter]
   mmkUserRankBySession(sessionId: Int): [MmkRank]
-  rateBySession(currencyId: Int, id: Int, marketId: Int, tenorId: Int): [MarketRateType!]!
+  playedCalls(sessionId: Int!): Int!
+  rateBySession(currencyId: Int, id: Int, marketId: Int, sessionCurrencyId: Int, tenorId: Int): [MarketRateType!]!
   sessionCheck: UserTeamDetails!
   sessionCurrencies: UserTeamDetails!
   sessionRateByMarketId(id: Int!, marketId: Int!): [SessionRates!]!
@@ -1870,6 +1903,11 @@ input SessionRateInput {
 
 union SessionRates = SessionFwdRate | SessionMmkRate | SessionRate
 
+input SessionTeamInput {
+  action: String!
+  privilege: Boolean!
+}
+
 type SimpleChat {
   chatId: Int
   id: Int!
@@ -1931,7 +1969,7 @@ type SpotBestMarketRate {
   currencyId: Int
   currencyName: String
   fullname: String
-  id: Int!
+  id: Int
   lastLogin: DateTime
   market: Int
   name: String
@@ -2077,13 +2115,15 @@ type SpotMarketRate {
   currencyId: Int
   currencyName: String
   fullname: String
-  id: Int
+  id: Int!
   lastLogin: DateTime
   market: Int
   name: String
+  position: Int
   sell: Float
   sessionCurrencyId: Int
   sessionId: Int
+  team: Team
   teamId: Int
   type: Boolean
   userId: Int
@@ -2115,6 +2155,7 @@ type SpotRank {
   rank: Int!
   sessionId: Int
   staticPnl: Float
+  team: Team
   teamId: Int
   userTeam: UserTeamDetails
   userTeamId: Int
@@ -2204,11 +2245,13 @@ type SpotUserScoreView {
   amount: Int
   avgBuy: Float
   avgSell: Float
+  baseCurrencyId: Int
   buyCount: Float
   currency: Currency
   currencyId: Int
-  id: Int!
+  id: Int
   sellCount: Float
+  sessionCurrencyId: Int
   staticPnl: Float
   userTeam: UserTeamDetails
   userTeamId: Int
@@ -2218,7 +2261,7 @@ type Spread {
   date: DateTime
   id: Int!
   sessionId: Int
-  value: String
+  value: Float
 }
 
 input SpreadCreateInput {
@@ -2237,7 +2280,7 @@ type Subscription {
   subscribeAdminBestMarket(marketId: Int!, sessionId: Int!, tenorId: Int!): [BestMarketType]
   subscribeAdminBlotter(marketId: Int!, sessionId: Int!): BlotterType
   subscribeAdminCalls(marketId: Int!, sessionId: Int!): BlotterType
-  subscribeAdminMarketRate(currencyId: Int!, marketId: Int!, sessionId: Int!, tenorId: Int!): MarketRateType
+  subscribeAdminMarketRate(currencyId: Int, marketId: Int!, sessionCurrencyId: Int, sessionId: Int!, tenorId: Int): MarketRateType
   subscribeAdminTraders(marketId: Int!, sessionId: Int!): TraderType
   subscribeBanAdmin: User
   subscribeBanTrader: User
@@ -2247,11 +2290,12 @@ type Subscription {
   subscribeCrossSessionRate: SessionRate
   subscribeEditSpread: Spread!
   subscribeFairValue(sessionCurrencyId: Int!): [FairValue]!
-  subscribeFwdBestMarketRate: [FwdBestMarketRate]!
+  subscribeFwdBestMarketRate(sessionCurrencyId: Int): [FwdBestMarketRate]!
   subscribeFwdBlotter: FwdBlotter
   subscribeFwdCorporate: FwdBestDealers
   subscribeFwdNegotiate: NegotiateForward
   subscribeFwdPosition: [FwdPosition]
+  subscribeFwdPrice: FwdRate
   subscribeFwdRate(sessionCurrencyId: Int!, tenorId: Int!): FwdMarketRate
   subscribeLimitConfig(sessionId: Int!): Session
   subscribeManyMmkBlotter: [MmkBlotter]!
@@ -2260,7 +2304,7 @@ type Subscription {
   subscribeMmkBlotter: MmkBlotter
   subscribeMmkCorporate: MmkBestDealers
   subscribeMmkNegotiate: NegotiateMmk
-  subscribeMmkPosition: [MmkPosition]
+  subscribeMmkPosition: MmkPosition
   subscribeMmkPrice: MmkMarketRate
   subscribeMmkRate(currencyId: Int!, tenorId: Int!): MmkMarketRate
   subscribeNews: News
@@ -2346,7 +2390,7 @@ type Tenor {
 type Token {
   createdAt: DateTime
   expiresAt: DateTime
-  id: String!
+  id: String
   refreshToken: String
   updatedAt: DateTime
   userId: Int
@@ -2427,6 +2471,9 @@ type UserTeam {
 
 type UserTeamDetails {
   baned: Boolean
+  canCorporate: Boolean
+  canDirect: Boolean
+  canNegotiate: Boolean
   directForward: [DirectForward!]!
   directMmk: [DirectMmk!]!
   directSpot: [DirectSpot!]!
@@ -2435,7 +2482,9 @@ type UserTeamDetails {
   fwdBlotter: [FwdBlotter!]!
   id: Int!
   isLoggedIn: Boolean
+  isPlayer: Boolean
   login: Boolean
+  marketId: Int
   mmkBlotter: [MmkBlotter!]!
   mmkRate: [MmkRate!]!
   name: String
@@ -2454,6 +2503,7 @@ type UserTeamDetails {
   user: User
   userId: Int
   userSpotRate: [SpotMarketRate!]!
+  userTeamPrivilege: UserTeamPrivilege
 }
 
 input UserTeamInput {

@@ -25,6 +25,7 @@ const MmkUserScore = objectType({
     t.float('staticPnl')
     t.float('loanCount')
     t.float('depositCount')
+    t.int('amount')
     t.int('userTeamId')
     t.int('currencyId')
     t.int('tenorId')
@@ -581,7 +582,7 @@ const BestMmkRate = objectType({
 const MmkBestMarketRate = objectType({
   name: 'MmkBestMarketRate',
   definition(t) {
-    t.nonNull.int('id')
+    t.int('id')
     t.int('bestMmkRateHistoryId')
     t.int('mmkRateId')
     t.int('sessionId')
@@ -1297,6 +1298,14 @@ const MmkRank = objectType({
     t.int('sessionId')
     t.float('position')
     t.int('teamId')
+    t.field('team', {
+      type: 'Team',
+      resolve: (parent, _, context) => {
+        return context.prisma.team.findFirst({
+          where: { id: parent.teamId },
+        })
+      },
+    })
     t.field('userTeam', {
       type: 'UserTeamDetails',
       resolve: (parent, _, context) => {
@@ -1349,14 +1358,7 @@ const MmkPosition = objectType({
     t.int('teamId')
     t.string('name')
     t.int('tenorId')
-    t.field('tenor', {
-      type: 'Tenor',
-      resolve: (parent, _, context) => {
-        return context.prisma.tenor.findUnique({
-          where: { id: parent.tenorId },
-        })
-      },
-    })
+    t.int('tenor')
     t.float('staticPnl')
     t.float('dynamicPnl')
     t.float('position')

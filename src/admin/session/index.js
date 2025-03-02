@@ -118,6 +118,8 @@ const Query = objectType({
               sessionId: args.sessionId,
             },
           })
+        } else {
+          return new GraphQLError('You are not allowed to do that')
         }
       },
     })
@@ -139,6 +141,9 @@ const Query = objectType({
       },
       resolve: async (_, args, context) => {
         const userType = getUserType(context)
+        if (!userType) {
+          return new GraphQLError('Unauthorized, please login again')
+        }
         const session = await context.prisma.session.findUnique({
           where: {
             id: args.sessionId,
@@ -223,6 +228,9 @@ const Query = objectType({
       },
       resolve: async (_, args, context) => {
         const userType = getUserType(context)
+        if (!userType) {
+          return new GraphQLError('Unauthorized, please login again')
+        }
         if (userType == 2) {
           return context.prisma.session.findUnique({
             where: {
@@ -230,6 +238,38 @@ const Query = objectType({
             },
           })
         }
+      },
+    })
+
+    /**
+     * Retrieves the total number of sessions.
+     * @returns {Promise<number>} The total number of sessions.
+     * @memberOf SessionQueries
+     * @name getSessionCount
+     * @function
+     */
+    t.nonNull.field('getSessionCount', {
+      type: 'Int',
+      resolve: async (_, __, context) => {
+        return context.prisma.session.count()
+      },
+    })
+
+    /**
+     * Retrieves the total number of traders.
+     * @returns {Promise<number>} The total number of traders.
+     * @memberOf SessionQueries
+     * @name getTraderCount
+     * @function
+     */
+    t.nonNull.field('getTraderCount', {
+      type: 'Int',
+      resolve: async (_, __, context) => {
+        return context.prisma.user.count({
+          where: {
+            role: true,
+          },
+        })
       },
     })
   },
@@ -259,216 +299,231 @@ const Mutation = objectType({
         sid: nonNull(intArg()),
       },
       resolve: async (_, args, context) => {
-        let data = args.data.map((obj) => ({ ...obj }))
-        const userId = getUserId(context)
+        try {
+          let data = args.data.map((obj) => ({ ...obj }))
+          const userId = getUserId(context)
 
-        // get the session info from the sessionId
-        const session = await context.prisma.session.findUnique({
-          where: {
-            id: args.sid,
-          },
-        })
+          if (!userId) {
+            return new GraphQLError('User not found')
+          }
 
-        // check if  he is an admin
-        const admin = await context.prisma.admin.findUnique({
-          where: {
-            userId: userId,
-          },
-        })
-
-        if (!admin) {
-          return new GraphQLError(
-            'you do not have a permission to add a session rate',
-          )
-        }
-
-        // get the UserTeam that are inside the Session and logged in
-        const userTeams = await context.prisma.userTeamDetails.findMany({
-          where: {
-            sessionId: args.sid,
-            login: true,
-          },
-        })
-
-        const list_userTeam = []
-
-        await userTeams.map(async (userTeam) => {
-          await list_userTeam.push(userTeam.id)
-        })
-
-        let sessionCurrency = null
-        let value = null
-
-        for (let i = 0; i < data.length; i++) {
-          const currencyId = data[i].currencyId
-          const spotRate = data[i].spotRate
-          const mmkRate = data[i].mmkRate
-
-          sessionCurrency = await context.prisma.sessionCurrency.findUnique({
+          // get the session info from the sessionId
+          const session = await context.prisma.session.findUnique({
             where: {
-              sessionId_currencyId_baseCurrencyId: {
-                sessionId: args.sid,
-                currencyId: currencyId,
-                baseCurrencyId: session.defaultCurrencyId,
-              },
+              id: args.sid,
             },
           })
 
-          if (spotRate && !sessionCurrency) {
-            sessionCurrency = await context.prisma.sessionCurrency.create({
-              data: {
-                sessionId: args.sid,
-                baseCurrencyId: session.defaultCurrencyId,
-                currencyId: currencyId,
-              },
-            })
-
-            value = await context.prisma.sessionRate.create({
-              data: {
-                rate: spotRate,
-                sessionCurrencyId: sessionCurrency.id,
-                sessionId: args.sid,
-              },
-            })
-
-            context.pubsub.publish('SESSION_RATE', {
-              data: value,
-            })
-
-            initGame({
-              prisma: context.prisma,
-              userTeamsId: list_userTeam,
-              sessionId: args.sid,
-              sessionCurrencyId: sessionCurrency.id,
-              market: 1,
-            })
+          if (!session) {
+            return new GraphQLError('Session not found')
           }
 
-          if (mmkRate) {
-            const data = []
-            const tenors = await context.prisma.tenor.findMany({})
-            let item = await tenors.map((tenor, i) => ({
-              rate: mmkRate,
-              currencyId: currencyId,
+          // check if  he is an admin
+          const admin = await context.prisma.admin.findUnique({
+            where: {
+              userId: userId,
+            },
+          })
+
+          if (!admin) {
+            return new GraphQLError(
+              'you do not have a permission to add a session rate',
+            )
+          }
+
+          // get the UserTeam that are inside the Session and logged in
+          const userTeams = await context.prisma.userTeamDetails.findMany({
+            where: {
               sessionId: args.sid,
-              tenorId: tenor.id,
-            }))
+              login: true,
+            },
+          })
 
-            value = await context.prisma.sessionMmkRate.createMany({
-              data: item,
-            })
+          const list_userTeam = []
 
-            value = await context.prisma.sessionMmkRate.findMany({
+          await userTeams.map(async (userTeam) => {
+            await list_userTeam.push(userTeam.id)
+          })
+
+          let sessionCurrency = null
+          let value = null
+
+          for (let i = 0; i < data.length; i++) {
+            const currencyId = data[i].currencyId
+            const spotRate = data[i].spotRate
+            const mmkRate = data[i].mmkRate
+
+            sessionCurrency = await context.prisma.sessionCurrency.findUnique({
               where: {
-                sessionId: args.sid,
-                currencyId: currencyId,
+                sessionId_currencyId_baseCurrencyId: {
+                  sessionId: args.sid,
+                  currencyId: currencyId,
+                  baseCurrencyId: session.defaultCurrencyId,
+                },
               },
             })
 
-            context.pubsub.publish('SESSION_MMK_RATE', {
-              data: value,
-            })
+            if (spotRate && !sessionCurrency) {
+              sessionCurrency = await context.prisma.sessionCurrency.create({
+                data: {
+                  sessionId: args.sid,
+                  baseCurrencyId: session.defaultCurrencyId,
+                  currencyId: currencyId,
+                },
+              })
 
-            initGame({
-              prisma: context.prisma,
-              userTeamsId: list_userTeam,
-              sessionId: args.sid,
-              currencyId: currencyId,
-              market: 3,
-            })
+              value = await context.prisma.sessionRate.create({
+                data: {
+                  rate: spotRate,
+                  sessionCurrencyId: sessionCurrency.id,
+                  sessionId: args.sid,
+                },
+              })
 
-            sessionCurrency = await context.prisma.sessionCurrency.findMany({
-              where: {
-                sessionId: args.sid,
-                OR: [
-                  { currencyId: currencyId },
-                  { baseCurrencyId: currencyId },
-                ],
-              },
-            })
+              context.pubsub.publish('SESSION_RATE', {
+                data: value,
+              })
 
-            sessionCurrency.map((v) => {
               initGame({
                 prisma: context.prisma,
                 userTeamsId: list_userTeam,
                 sessionId: args.sid,
-                sessionCurrencyId: v.id,
-                market: 2,
+                sessionCurrencyId: sessionCurrency.id,
+                market: 1,
               })
-            })
+            }
 
-            const fwdLastSessionRate =
-              await context.prisma.fwdLastSessionRate.findMany({
+            if (mmkRate) {
+              const data = []
+              const tenors = await context.prisma.tenor.findMany({})
+              let item = await tenors.map((tenor, i) => ({
+                rate: mmkRate,
+                currencyId: currencyId,
+                sessionId: args.sid,
+                tenorId: tenor.id,
+              }))
+
+              value = await context.prisma.sessionMmkRate.createMany({
+                data: item,
+              })
+
+              value = await context.prisma.sessionMmkRate.findMany({
                 where: {
                   sessionId: args.sid,
-                  sessionCurrencyId: sessionCurrency.id,
+                  currencyId: currencyId,
                 },
               })
 
-            context.pubsub.publish('SESSION_FWD_RATE', {
-              data: fwdLastSessionRate,
+              context.pubsub.publish('SESSION_MMK_RATE', {
+                data: value,
+              })
+
+              initGame({
+                prisma: context.prisma,
+                userTeamsId: list_userTeam,
+                sessionId: args.sid,
+                currencyId: currencyId,
+                market: 3,
+              })
+
+              sessionCurrency = await context.prisma.sessionCurrency.findMany({
+                where: {
+                  sessionId: args.sid,
+                  OR: [
+                    { currencyId: currencyId },
+                    { baseCurrencyId: currencyId },
+                  ],
+                },
+              })
+
+              sessionCurrency.map((v) => {
+                initGame({
+                  prisma: context.prisma,
+                  userTeamsId: list_userTeam,
+                  sessionId: args.sid,
+                  sessionCurrencyId: v.id,
+                  market: 2,
+                })
+              })
+
+              const fwdLastSessionRate =
+                await context.prisma.fwdLastSessionRate.findMany({
+                  where: {
+                    sessionId: args.sid,
+                    sessionCurrencyId: sessionCurrency.id,
+                  },
+                })
+
+              context.pubsub.publish('SESSION_FWD_RATE', {
+                data: fwdLastSessionRate,
+              })
+
+              // updateUsersGame({
+              //   prisma: context.prisma,
+              //   sessionId: args.sid,
+              //   sessionCurrencyId: sessionCurrency.id,
+              //   market: 2,
+              // })
+            }
+
+            const spotPosition = await context.prisma.spotPosition.findMany({
+              where: {
+                sessionId: args.sid,
+                currencyId: currencyId,
+                userTeamId: {
+                  in: list_userTeam,
+                },
+              },
+            })
+            context.pubsub.publish('SPOT_POSITION', {
+              data: spotPosition,
             })
 
-            // updateUsersGame({
-            //   prisma: context.prisma,
-            //   sessionId: args.sid,
-            //   sessionCurrencyId: sessionCurrency.id,
-            //   market: 2,
+            const mmkPosition = await context.prisma.mmkPosition.findMany({
+              where: {
+                sessionId: args.sid,
+                currencyId: currencyId,
+                userTeamId: {
+                  in: list_userTeam,
+                },
+              },
+            })
+            context.pubsub.publish('MMK_POSITION', {
+              data: mmkPosition,
+            })
+
+            const fwdPosition = await context.prisma.fwdPosition.findMany({
+              where: {
+                sessionId: args.sid,
+                currencyId: currencyId,
+                userTeamId: {
+                  in: list_userTeam,
+                },
+              },
+            })
+
+            context.pubsub.publish('FWD_POSITION', {
+              data: fwdPosition,
+            })
+
+            // const currency = await context.prisma.currency.findUnique({
+            //   where: {
+            //     id: currencyId,
+            //   },
+            // })
+
+            // await context.pubsub.publish('CURRENCY', {
+            //   data: { ...currency, marketId: args.currentMarket },
             // })
           }
 
-          const spotPosition = await context.prisma.spotPosition.findMany({
-            where: {
-              sessionId: args.sid,
-              currencyId: currencyId,
-              userTeamId: {
-                in: list_userTeam,
-              },
-            },
-          })
-          context.pubsub.publish('SPOT_POSITION', {
-            data: spotPosition,
-          })
-
-          const mmkPosition = await context.prisma.mmkPosition.findMany({
-            where: {
-              sessionId: args.sid,
-              currencyId: currencyId,
-              userTeamId: {
-                in: list_userTeam,
-              },
-            },
-          })
-          context.pubsub.publish('MMK_POSITION', {
-            data: mmkPosition,
-          })
-
-          const fwdPosition = await context.prisma.fwdPosition.findMany({
-            where: {
-              sessionId: args.sid,
-              currencyId: currencyId,
-              userTeamId: {
-                in: list_userTeam,
-              },
-            },
-          })
-
-          context.pubsub.publish('FWD_POSITION', {
-            data: fwdPosition,
-          })
-
-          // const currency = await context.prisma.currency.findUnique({
-          //   where: {
-          //     id: currencyId,
-          //   },
-          // })
-
-          // await context.pubsub.publish('CURRENCY', {
-          //   data: { ...currency, marketId: args.currentMarket },
-          // })
+          return value
+        } catch (error) {
+          console.error('Error in addSessionRate resolver:', error)
+          return new GraphQLError(
+            'An unexpected error occurred while adding session rate',
+          )
         }
-
-        return value
       },
     })
 
@@ -490,136 +545,153 @@ const Mutation = objectType({
         sid: nonNull(intArg()),
       },
       resolve: async (_, args, context) => {
-        // get the session
-        const session = await context.prisma.session.findUnique({
-          where: {
-            id: args.sid,
-          },
-        })
-
-        const data = args.data
-
-        // get the userTeam that are inside the Session
-        const userTeams = await context.prisma.userTeamDetails.findMany({
-          where: {
-            sessionId: args.sid,
-          },
-        })
-
-        const list_userTeam = []
-
-        userTeams.map(async (userTeam) => {
-          list_userTeam.push(userTeam.id)
-        })
-
-        // add the new market to the session
-        const new_market = await context.prisma.marketSession.create({
-          data: {
-            sessionId: args.sid,
-            marketId: args.marketId,
-          },
-        })
-
-        let value = null
-        const list_added_currency = []
-
-        for (let i = 0; i < data.length; i++) {
-          const currencyId = data[i].currencyId
-          const baseCurrencyId = session.defaultCurrencyId
-          const spotRate = data[i].spotRate
-          const mmkRate = data[i].mmkRate
-          let sessionCurrency = null
-
-          // get the sessionCurrency
-          sessionCurrency = await context.prisma.sessionCurrency.findUnique({
+        try {
+          // get the session
+          const session = await context.prisma.session.findUnique({
             where: {
-              sessionId_currencyId_baseCurrencyId: {
-                sessionId: args.sid,
-                currencyId: currencyId,
-                baseCurrencyId: baseCurrencyId,
-              },
+              id: args.sid,
             },
           })
 
-          if (!sessionCurrency && currencyId !== session.defaultCurrencyId) {
-            sessionCurrency = await context.prisma.sessionCurrency.create({
-              data: {
-                sessionId: args.sid,
-                baseCurrencyId: baseCurrencyId,
-                currencyId: currencyId,
-              },
-            })
-            await context.prisma.sessionRate.create({
-              data: {
-                rate: spotRate,
-                sessionCurrencyId: sessionCurrency.id,
-                sessionId: args.sid,
-              },
-            })
-            await initGame({
-              prisma: context.prisma,
-              userTeamsId: list_userTeam,
-              sessionId: args.sid,
-              sessionCurrencyId: sessionCurrency.id,
-              market: 1,
-            })
+          if (!session) {
+            return new GraphQLError('Session not found')
           }
 
-          if (mmkRate) {
-            const tenors = await context.prisma.tenor.findMany({})
-            let item = tenors.map((tenor, i) => ({
-              rate: mmkRate,
-              currencyId: currencyId,
-              sessionId: args.sid,
-              tenorId: tenor.id,
-            }))
+          const data = args.data
 
-            await context.prisma.sessionMmkRate.createMany({
-              data: item,
+          // get the userTeam that are inside the Session
+          const userTeams = await context.prisma.userTeamDetails.findMany({
+            where: {
+              sessionId: args.sid,
+            },
+          })
+
+          const list_userTeam = []
+
+          userTeams.map(async (userTeam) => {
+            list_userTeam.push(userTeam.id)
+          })
+
+          let new_market
+
+          try {
+            // add the new market to the session
+            new_market = await context.prisma.marketSession.create({
+              data: {
+                sessionId: args.sid,
+                marketId: args.marketId,
+              },
+            })
+          } catch (error) {
+            return new GraphQLError(`Market already created`)
+          }
+
+          let value = null
+          const list_added_currency = []
+
+          for (let i = 0; i < data.length; i++) {
+            const currencyId = data[i].currencyId
+            const baseCurrencyId = session.defaultCurrencyId
+            const spotRate = data[i].spotRate
+            const mmkRate = data[i].mmkRate
+            let sessionCurrency = null
+
+            // get the sessionCurrency
+            sessionCurrency = await context.prisma.sessionCurrency.findUnique({
+              where: {
+                sessionId_currencyId_baseCurrencyId: {
+                  sessionId: args.sid,
+                  currencyId: currencyId,
+                  baseCurrencyId: baseCurrencyId,
+                },
+              },
             })
 
-            await initGame({
-              prisma: context.prisma,
-              userTeamsId: list_userTeam,
-              sessionId: args.sid,
-              market: args.marketId,
-              currencyId: currencyId,
-            })
+            if (!sessionCurrency && currencyId !== session.defaultCurrencyId) {
+              sessionCurrency = await context.prisma.sessionCurrency.create({
+                data: {
+                  sessionId: args.sid,
+                  baseCurrencyId: baseCurrencyId,
+                  currencyId: currencyId,
+                },
+              })
+              await context.prisma.sessionRate.create({
+                data: {
+                  rate: spotRate,
+                  sessionCurrencyId: sessionCurrency.id,
+                  sessionId: args.sid,
+                },
+              })
+              await initGame({
+                prisma: context.prisma,
+                userTeamsId: list_userTeam,
+                sessionId: args.sid,
+                sessionCurrencyId: sessionCurrency.id,
+                market: 1,
+              })
+            }
 
-            if (currencyId !== session.defaultCurrencyId) {
-              list_added_currency.push(currencyId)
+            if (mmkRate) {
+              const tenors = await context.prisma.tenor.findMany({})
+              let item = tenors.map((tenor, i) => ({
+                rate: mmkRate,
+                currencyId: currencyId,
+                sessionId: args.sid,
+                tenorId: tenor.id,
+              }))
+
+              await context.prisma.sessionMmkRate.createMany({
+                data: item,
+              })
+
+              await initGame({
+                prisma: context.prisma,
+                userTeamsId: list_userTeam,
+                sessionId: args.sid,
+                market: args.marketId,
+                currencyId: currencyId,
+              })
+
+              if (currencyId !== session.defaultCurrencyId) {
+                list_added_currency.push(currencyId)
+              }
             }
           }
-        }
 
-        // n'ajouiw traitements data.currencies --> list currencies
+          // n'ajouiw traitements data.currencies --> list currencies
 
-        if (list_added_currency.length > 0) {
-          sessionCurrency = await context.prisma.sessionCurrency.findMany({
-            where: {
-              sessionId: args.sid,
-              currencyId: {
-                in: list_added_currency,
+          if (list_added_currency.length > 0) {
+            sessionCurrency = await context.prisma.sessionCurrency.findMany({
+              where: {
+                sessionId: args.sid,
+                currencyId: {
+                  in: list_added_currency,
+                },
               },
-            },
-          })
-
-          sessionCurrency.forEach(async (v) => {
-            await initGame({
-              prisma: context.prisma,
-              userTeamsId: list_userTeam,
-              sessionId: args.sid,
-              market: 2,
-              sessionCurrencyId: v.id,
             })
+
+            sessionCurrency.forEach(async (v) => {
+              await initGame({
+                prisma: context.prisma,
+                userTeamsId: list_userTeam,
+                sessionId: args.sid,
+                market: 2,
+                sessionCurrencyId: v.id,
+              })
+            })
+          }
+
+          context.pubsub.publish('ADD_MARKET', {
+            data: new_market,
           })
+
+          return new_market
+        } catch (error) {
+          console.error('Error in addMarket resolver:', error)
+          return new GraphQLError(
+            'An unexpected error occurred while adding the market',
+          )
         }
-
-        context.pubsub.publish('ADD_MARKET', {
-          data: new_market,
-        })
-
-        return new_market
       },
     })
 
@@ -690,72 +762,77 @@ const initGame = async ({
   sessionCurrencyId = null,
   currencyId = null,
 }) => {
-  const data = []
+  try {
+    const data = []
 
-  if (market == 1) {
-    const rate = await prisma.spotLastSessionRate.findFirst({
-      where: {
-        sessionId: sessionId,
-        sessionCurrencyId: sessionCurrencyId,
-      },
-    })
-    let item = userTeamsId.map((userTeamId, i) => ({
-      avgSell: rate.rate,
-      avgBuy: rate.rate,
-      sessionCurrencyId: sessionCurrencyId,
-      userTeamId: userTeamId,
-    }))
-    data.push(
-      prisma.spotUserScore.createMany({
-        data: item,
-      }),
-    )
-  } else if (market == 3) {
-    const rate = await prisma.mmkLastSessionRate.findMany({
-      where: {
-        sessionId: sessionId,
-        currencyId: currencyId,
-      },
-    })
-
-    const item = rate.flatMap((rateObj) =>
-      userTeamsId.map((userTeamId) => ({
-        avgLoan: rateObj.rate,
-        avgDeposit: rateObj.rate,
-        currencyId: currencyId,
-        userTeamId: userTeamId,
-        tenorId: rateObj.tenorId,
-      })),
-    )
-    data.push(
-      prisma.mmkUserScore.createMany({
-        data: item,
-      }),
-    )
-  } else if (market == 2) {
-    const rate = await prisma.fwdLastSessionRate.findMany({
-      where: {
-        sessionId: sessionId,
-        sessionCurrencyId: sessionCurrencyId,
-      },
-    })
-    const item = rate.flatMap((rateObj) =>
-      userTeamsId.map((userTeamId) => ({
-        avgBid: rateObj.rate,
-        avgAsk: rateObj.rate,
+    if (market == 1) {
+      const rate = await prisma.spotLastSessionRate.findFirst({
+        where: {
+          sessionId: sessionId,
+          sessionCurrencyId: sessionCurrencyId,
+        },
+      })
+      let item = userTeamsId.map((userTeamId, i) => ({
+        avgSell: rate.rate,
+        avgBuy: rate.rate,
         sessionCurrencyId: sessionCurrencyId,
         userTeamId: userTeamId,
-        tenorId: rateObj.tenorId,
-      })),
-    )
-    data.push(
-      prisma.fwdUserScore.createMany({
-        data: item,
-      }),
-    )
-  }
-  if (data.length > 0) {
-    await prisma.$transaction(data)
+      }))
+      data.push(
+        prisma.spotUserScore.createMany({
+          data: item,
+        }),
+      )
+    } else if (market == 3) {
+      const rate = await prisma.mmkLastSessionRate.findMany({
+        where: {
+          sessionId: sessionId,
+          currencyId: currencyId,
+        },
+      })
+
+      const item = rate.flatMap((rateObj) =>
+        userTeamsId.map((userTeamId) => ({
+          avgLoan: rateObj.rate,
+          avgDeposit: rateObj.rate,
+          currencyId: currencyId,
+          userTeamId: userTeamId,
+          tenorId: rateObj.tenorId,
+        })),
+      )
+      data.push(
+        prisma.mmkUserScore.createMany({
+          data: item,
+        }),
+      )
+    } else if (market == 2) {
+      const rate = await prisma.fwdLastSessionRate.findMany({
+        where: {
+          sessionId: sessionId,
+          sessionCurrencyId: sessionCurrencyId,
+        },
+      })
+      const item = rate.flatMap((rateObj) =>
+        userTeamsId.map((userTeamId) => ({
+          avgBid: rateObj.rate,
+          avgAsk: rateObj.rate,
+          sessionCurrencyId: sessionCurrencyId,
+          userTeamId: userTeamId,
+          tenorId: rateObj.tenorId,
+        })),
+      )
+      data.push(
+        prisma.fwdUserScore.createMany({
+          data: item,
+        }),
+      )
+    }
+    if (data.length > 0) {
+      await prisma.$transaction(data)
+    }
+  } catch (error) {
+    console.error('Error in initGame function:', error)
+    throw new Error(`Failed to initialize game`)
   }
 }
 

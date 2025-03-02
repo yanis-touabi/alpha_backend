@@ -3,6 +3,7 @@ const Forward = require('./forward')
 const Hedged = require('./hedge')
 const Swap = require('./swap')
 const Mmk = require('./mmk')
+const { GraphQLError } = require('graphql')
 const { extendType, objectType, intArg, unionType, nonNull } = require('nexus')
 
 const Query = extendType({
@@ -26,27 +27,85 @@ const Query = extendType({
           id: intArg(),
           marketId: intArg(),
           tenorId: intArg(),
+          sessionCurrencyId: intArg(),
           currencyId: intArg(),
         },
         resolve: async (_, args, context) => {
+          if (![1, 2, 3].includes(args.marketId)) {
+            return new GraphQLError('you must provide the marketId')
+          }
           switch (args.marketId) {
             case 1: {
-              const value = await context.prisma.spotMarketRate.findMany({
+              const value = await context.prisma.spotTeamMarketRate.findMany({
                 where: {
                   sessionId: args.id,
-                  currencyId: args.currencyId,
+                  sessionCurrencyId: args.sessionCurrencyId,
                 },
                 orderBy: {
                   id: 'desc',
                 },
               })
-              return value.map((v) => ({
+
+              // Use Promise.all to resolve all promises created in map
+              const valueWithPosition = await Promise.all(
+                value.map(async (v) => {
+                  const userPosition =
+                    await context.prisma.spotUserScoreView.findFirst({
+                      where: {
+                        userTeamId: v.userTeamId,
+                        sessionCurrencyId: v.sessionCurrencyId,
+                      },
+                    })
+
+                  return {
+                    ...v,
+                    position: userPosition?.amount || 0, // Default to 0 if no position is found
+                  }
+                }),
+              )
+
+              return valueWithPosition.map((v) => ({
                 ...v,
                 market: 1,
               }))
             }
             case 2: {
               const value = await context.prisma.fwdTeamMarketRate.findMany({
+                where: {
+                  sessionId: args.id,
+                  sessionCurrencyId: args.sessionCurrencyId,
+                  tenorId: args.tenorId,
+                },
+                orderBy: {
+                  id: 'desc',
+                },
+              })
+
+              const valueWithPosition = await Promise.all(
+                value.map(async (v) => {
+                  const userPosition =
+                    await context.prisma.fwdUserScoreView.findFirst({
+                      where: {
+                        userTeamId: v.userTeamId,
+                        sessionCurrencyId: v.sessionCurrencyId,
+                        tenorId: v.tenorId,
+                      },
+                    })
+
+                  return {
+                    ...v,
+                    position: userPosition?.amount || 0,
+                  }
+                }),
+              )
+
+              return valueWithPosition.map((v) => ({
+                ...v,
+                market: 2,
+              }))
+            }
+            case 3: {
+              const value = await context.prisma.mmkTeamMarketRate.findMany({
                 where: {
                   sessionId: args.id,
                   currencyId: args.currencyId,
@@ -56,27 +115,32 @@ const Query = extendType({
                   id: 'desc',
                 },
               })
-              return value.map((v) => ({
+
+              // Use Promise.all to resolve all promises created in map
+              const valueWithPosition = await Promise.all(
+                value.map(async (v) => {
+                  const userPosition =
+                    await context.prisma.mmkUserScore.findFirst({
+                      where: {
+                        userTeamId: v.userTeamId,
+                        currencyId: v.currencyId,
+                        tenorId: v.tenorId,
+                      },
+                    })
+
+                  return {
+                    ...v,
+                    position: userPosition?.amount || 0, // Default to 0 if no position is found
+                  }
+                }),
+              )
+
+              return valueWithPosition.map((v) => ({
                 ...v,
-                market: 2,
+                market: 3,
               }))
             }
           }
-          const value = await context.prisma.mmkTeamMarketRate.findMany({
-            where: {
-              sessionId: args.id,
-              currencyId: args.currencyId,
-              tenorId: args.tenorId,
-            },
-            orderBy: {
-              id: 'desc',
-            },
-          })
-
-          return value.map((v) => ({
-            ...v,
-            market: 3,
-          }))
         },
       }),
       t.nonNull.list.nonNull.field('bestmarketBySession', {
@@ -84,7 +148,7 @@ const Query = extendType({
         args: {
           id: intArg(),
           tenorId: intArg(),
-          marketId: intArg(),
+          marketId: nonNull(intArg()),
         },
         resolve: async (_, args, context) => {
           switch (args.marketId) {
@@ -251,37 +315,42 @@ const Query = extendType({
       resolve: async (_, args, context) => {
         switch (args.marketId) {
           case 1: {
-            const value = await context.prisma.userTeamDetails.findMany({
-              where: {
-                sessionId: args.id,
-              },
-              orderBy: {
-                id: 'desc',
-              },
-            })
+            const value =
+              await context.prisma.userTeamPrivilegeDetails.findMany({
+                where: {
+                  sessionId: args.id,
+                  marketId: 1,
+                },
+                orderBy: {
+                  id: 'desc',
+                },
+              })
             return value.map((v) => ({
               ...v,
               type: 1,
             }))
           }
           case 2: {
-            const value = await context.prisma.userTeamDetails.findMany({
-              where: {
-                sessionId: args.id,
-              },
-              orderBy: {
-                id: 'desc',
-              },
-            })
+            const value =
+              await context.prisma.userTeamPrivilegeDetails.findMany({
+                where: {
+                  sessionId: args.id,
+                  marketId: 2,
+                },
+                orderBy: {
+                  id: 'desc',
+                },
+              })
             return value.map((v) => ({
               ...v,
               type: 2,
             }))
           }
         }
-        const value = await context.prisma.userTeamDetails.findMany({
+        const value = await context.prisma.userTeamPrivilegeDetails.findMany({
           where: {
             sessionId: args.id,
+            marketId: 3,
           },
           orderBy: {
             id: 'desc',

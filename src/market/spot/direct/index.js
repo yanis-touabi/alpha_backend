@@ -27,30 +27,36 @@ const DirectSpotQuery = extendType({
         action: booleanArg(),
       },
       resolve: async (_, args, context) => {
-        // get the userTeamId of the user
-        const userTeamId = getUserTeamId(context)
-        if (!userTeamId) {
-          return new GraphQLError('invalid Token')
+        try {
+          // get the userTeamId of the user
+          const userTeamId = getUserTeamId(context)
+          if (!userTeamId) {
+            return new GraphQLError('invalid Token')
+          }
+
+          const loadDirectBlotterSpot =
+            await context.prisma.spotBlotter.findMany({
+              where: {
+                OR: [
+                  {
+                    senderId: userTeamId,
+                  },
+                  {
+                    recipientId: userTeamId,
+                  },
+                ],
+                market: 'DIRECT',
+                action: args.action,
+              },
+            })
+
+          return loadDirectBlotterSpot
+        } catch (error) {
+          console.error('Error in loadSpotUserDirect:', error)
+          return new GraphQLError(
+            'Error in loading your spot direct transactions',
+          )
         }
-
-        const loadDirectBlotterSpot = await context.prisma.spotBlotter.findMany(
-          {
-            where: {
-              OR: [
-                {
-                  senderId: userTeamId,
-                },
-                {
-                  recipientId: userTeamId,
-                },
-              ],
-              market: 'DIRECT',
-              action: args.action,
-            },
-          },
-        )
-
-        return loadDirectBlotterSpot
       },
     })
   },
@@ -85,6 +91,10 @@ const SpotMutation = extendType({
         // fetch the recipient id
         const recipientId = getUserTeamId(context)
         const session = getSession(context)
+
+        if (!recipientId || !session) {
+          return new GraphQLError('invalid Token')
+        }
 
         // Fetch the SessionRate associated with the sessionCurrencyId
         const sessionRate = await context.prisma.spotLastSessionRate.findFirst({
@@ -133,6 +143,10 @@ const SpotMutation = extendType({
             id: args.spotRateId,
           },
         })
+
+        if (!spotRate) {
+          return new GraphQLError('SpotRate element not found')
+        }
 
         //TODO if you want to play without limit uncomment this
         // // check spotLimit for the recipientId
@@ -184,16 +198,20 @@ const SpotMutation = extendType({
           data: {
             rateId: args.spotRateId,
             recipientId: recipientId,
-            transactionId: transaction.id,
+            transactionId: transaction?.id,
             pnlStatic: [],
           },
         })
 
         let spotBlotter = await context.prisma.spotBlotter.findUnique({
           where: {
-            id: spotDirectTransaction.transactionId,
+            id: spotDirectTransaction?.transactionId,
           },
         })
+
+        if (!spotBlotter) {
+          return new GraphQLError('something went wrong with the transaction')
+        }
 
         const pnl = await updateSpotScore({
           prisma: context.prisma,
@@ -218,7 +236,7 @@ const SpotMutation = extendType({
 
         await context.prisma.directSpot.update({
           where: {
-            id: spotDirectTransaction.id,
+            id: spotDirectTransaction?.id,
           },
           data: {
             pnlStatic: pnl,
@@ -227,7 +245,7 @@ const SpotMutation = extendType({
 
         spotBlotter = await context.prisma.spotBlotter.findUnique({
           where: {
-            id: spotDirectTransaction.transactionId,
+            id: spotDirectTransaction?.transactionId,
           },
         })
 

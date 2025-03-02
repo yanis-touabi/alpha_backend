@@ -25,7 +25,7 @@ const pubsub = new RedisPubSub({
 })
 
 const sqlite = new PrismaClientSqlite()
-const prisma = new PrismaClient()
+const prisma = new PrismaClient({ log: ['warn', 'error'] })
 
 const xprisma = prisma.$extends({
   query: {
@@ -350,10 +350,8 @@ const xprisma = prisma.$extends({
 
         if (values.length > 0) {
           pubsub.publish('FWD_BEST_MARKET', { data: values })
-
           pubsub.publish('ADMIN_BEST_MARKET', {
-            data: values,
-            marketId: 2,
+            data: values.map((v) => ({ ...v, market: 2 })),
           })
         }
 
@@ -825,12 +823,44 @@ const xprisma = prisma.$extends({
     mmkRate: {
       async create({ model, operation, args, query }) {
         const result = await query(args)
-
         args = args.data
 
         const userTeam = await prisma.userTeamDetails.findUnique({
           where: { id: args.userTeamId },
         })
+
+        const lastMaxBidId = await prisma.mmkTeamBestMarketRate.findFirst({
+          where: {
+            type: true,
+            sessionId: userTeam.sessionId,
+            currencyId: args.currencyId,
+            tenorId: args.tenorId,
+          },
+          select: {
+            deposit: true,
+            id: true,
+          },
+          orderBy: {
+            id: 'desc',
+          },
+        })
+
+        const lastMinAskId = await prisma.mmkTeamBestMarketRate.findFirst({
+          where: {
+            sessionId: userTeam.sessionId,
+            currencyId: args.currencyId,
+            tenorId: args.tenorId,
+            type: false,
+          },
+          select: {
+            id: true,
+            loan: true,
+          },
+          orderBy: {
+            id: 'asc',
+          },
+        })
+
         let bestFwdRateBid = null
         let bestFwdRateAsk = null
 
@@ -850,27 +880,12 @@ const xprisma = prisma.$extends({
             },
           })
 
-        const lastMaxBidId = await prisma.mmkTeamBestMarketRate.findFirst({
-          where: {
-            type: true,
-            sessionId: userTeam.sessionId,
-            currencyId: args.currencyId,
-            tenorId: args.tenorId,
-          },
-          select: {
-            id: true,
-          },
-          orderBy: {
-            id: 'desc',
-          },
-        })
-
         if (!lastMaxBidId) {
           // Insert a new row into BestFwdRate for max bid
           bestFwdRateBid = await prisma.bestMmkRate.create({
             data: {
               type: true,
-              mmkRateId: result.id,
+              mmkRateId: lastMaxQotationBid.id,
             },
           })
         } else if (lastMaxQotationBid.id != lastMaxBidId.fwdRateId) {
@@ -898,27 +913,12 @@ const xprisma = prisma.$extends({
             },
           })
 
-        const lastMinAskId = await prisma.mmkTeamBestRateHistory.findFirst({
-          where: {
-            sessionId: userTeam.sessionId,
-            currencyId: args.currencyId,
-            tenorId: args.tenorId,
-            type: false,
-          },
-          select: {
-            id: true,
-          },
-          orderBy: {
-            id: 'desc',
-          },
-        })
-
         if (!lastMinAskId) {
           // Insert a new row into BestFwdRate for max bid
           bestFwdRateAsk = await prisma.bestMmkRate.create({
             data: {
               type: false,
-              mmkRateId: result.id,
+              mmkRateId: lastMinQotationAsk.id,
             },
           })
         } else if (lastMinQotationAsk?.id != lastMinAskId.id) {
@@ -968,35 +968,32 @@ const xprisma = prisma.$extends({
           })
 
           // update the position, cause the best market impact the dynamic position
-          let mmkPositionByTeam = await prisma.mmkPositionByTeam.findMany({
+          let mmkPositionByTeams = await prisma.mmkPositionByTeam.findMany({
             where: {
-              currencyId: values[0].currencyId,
-              tenorId: values[0].tenorId,
-              sessionId: values[0].sessionId,
+              sessionId: args.sessionId,
+              currencyId: args.currencyId,
+              tenorId: args.tenorId,
+            },
+          })
+
+          mmkPositionByTeams.map((mmkPositionByTeam) => {
+            pubsub.publish('MMK_POSITION', {
+              data: mmkPositionByTeam,
+            })
+          })
+
+          const fairValue = await prisma.fairValue.findMany({
+            where: {
+              tenorId: args.tenorId,
+              sessionId: userTeam.sessionId,
               OR: [
-                {
-                  teamId: values[0].teamId ? values[0].teamId : 0,
-                },
-                {
-                  teamId: values[1].teamId ? values[1].teamId : 0,
-                },
+                { baseCurrencyId: args.currencyId },
+                { currencyId: args.currencyId },
               ],
             },
           })
 
-          pubsub.publish('MMK_POSITION', {
-            data: mmkPositionByTeam,
-          })
-
-          const fairValue = await prisma.fairValue.findFirst({
-            where: {
-              tenorId: args.tenorId,
-              sessionId: userTeam.sessionId,
-              currencyId: args.currencyId,
-            },
-          })
-
-          pubsub.publish('FAIR_VALUE', { data: [fairValue] })
+          pubsub.publish('FAIR_VALUE', { data: fairValue })
         }
 
         /** BEST FORWARD RATE */

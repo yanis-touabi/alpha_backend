@@ -1,14 +1,14 @@
-const { extendType, intArg, booleanArg, floatArg, nonNull } = require("nexus");
-const { prisma } = require("../../../context.js");
-const { GraphQLError } = require("graphql");
-const { getUserSessionId, getSession } = require("../../../utils/index.js");
+const { extendType, intArg, booleanArg, floatArg, nonNull } = require('nexus')
+const { prisma } = require('../../../context.js')
+const { GraphQLError } = require('graphql')
+const { getUserSessionId, getSession } = require('../../../utils/index.js')
 
 /**
  * @namespace SwapDirect
  */
 
 const DirectSwapQuery = extendType({
-  type: "Query",
+  type: 'Query',
   definition(t) {
     /**
      * Retrieves a list of completed Direct swap transactions for a specific user.
@@ -20,47 +20,47 @@ const DirectSwapQuery = extendType({
      * @name loadUserDirectSwap
      * @function
      */
-    t.list.field("loadUserDirectSwap", {
-      type: "BlotterSwap",
+    t.list.field('loadUserDirectSwap', {
+      type: 'BlotterSwap',
       args: {
         transactionType: nonNull(booleanArg()),
       },
       resolve: async (_, args, context) => {
         // get the userSeesionId of the user
-        const userSessionId = getUserSessionId(context);
+        const userSessionId = getUserSessionId(context)
         if (!userSessionId) {
-          return new GraphQLError("invalid Token");
+          return new GraphQLError('invalid Token')
         }
-        let loadDirectBlotterSwap;
+        let loadDirectBlotterSwap
 
         if (args.transactionType == null) {
           loadDirectBlotterSwap = await context.prisma.BlotterSwap.findMany({
             where: {
-              method: "DIRECT",
+              method: 'DIRECT',
             },
-          });
+          })
         } else if (args.transactionType) {
           loadDirectBlotterSwap = context.prisma.BlotterSwap.findMany({
             where: {
-              method: "DIRECT",
+              method: 'DIRECT',
             },
-          });
+          })
         } else {
           loadDirectBlotterSwap = context.prisma.BlotterSwap.findMany({
             where: {
-              method: "DIRECT",
+              method: 'DIRECT',
             },
-          });
+          })
         }
 
-        return loadDirectBlotterSwap;
+        return loadDirectBlotterSwap
       },
-    });
+    })
   },
-});
+})
 
 const DirectSwapMutation = extendType({
-  type: "Mutation",
+  type: 'Mutation',
   definition(t) {
     /**
      * Adds a new DirectSwap to the system.
@@ -72,8 +72,8 @@ const DirectSwapMutation = extendType({
      * @name addDirectSwap
      * @function
      */
-    t.field("addDirectSwap", {
-      type: "DirectSwap",
+    t.field('addDirectSwap', {
+      type: 'DirectSwap',
       args: {
         type: nonNull(booleanArg()),
         forwardRateSenderId: nonNull(intArg()),
@@ -82,10 +82,10 @@ const DirectSwapMutation = extendType({
 
       resolve: async (_, args, context) => {
         // fetch the recipient id
-        const recipientId = getUserSessionId(context);
+        const recipientId = getUserSessionId(context)
 
         // get the session id from headers in the context
-        const session = getSession(context);
+        const session = getSession(context)
 
         // Fetch currencyId based on ForwardRateId
         const fwdRate = await prisma.FwdRateView.findUnique({
@@ -95,27 +95,27 @@ const DirectSwapMutation = extendType({
           include: {
             Currency: true,
           },
-        });
+        })
 
         if (!fwdRate) {
           // Return a new GraphQLError to create a GraphQL error
           return new GraphQLError(
-            "FwdRate element with the id " + args.ForwardRateId + " not found"
-          );
+            'FwdRate element with the id ' + args.ForwardRateId + ' not found',
+          )
         }
 
-        const currency = fwdRate.Currency;
+        const currency = fwdRate.Currency
 
         // Fetch the SessionRate associated with the currencyId
         const sessionRate = await prisma.sessionRate.findFirst({
           where: {
             currencyId: currency.id,
           },
-        });
+        })
 
         if (!sessionRate) {
           // Return a new GraphQLError to create a GraphQL error
-          return new GraphQLError("SessionRate record not found");
+          return new GraphQLError('SessionRate record not found')
         }
 
         // Create a new Transaction
@@ -124,7 +124,7 @@ const DirectSwapMutation = extendType({
             type: args.type,
             sessionRateId: sessionRate.id, // Use the sessionRateId obtained from the previous step
           },
-        });
+        })
 
         // // get the fwdrate with the id of fwdRateSenderId
         // const senderFwdRate = await prisma.FwdRateView.findUnique({
@@ -148,13 +148,13 @@ const DirectSwapMutation = extendType({
             currencyId: fwdRate.currencyId,
           },
           orderBy: {
-            id: "desc", // Order by 'id' column in descending order
+            id: 'desc', // Order by 'id' column in descending order
           },
-        });
+        })
 
         // throw an error if createdRecipientFwdRate is not found
         if (!recipientFwdRate) {
-          throw new GraphQLError("RecipientFwdRate not found");
+          return new GraphQLError('RecipientFwdRate not found')
         }
 
         // Create a new DirectSwap associated with the Transaction
@@ -166,35 +166,35 @@ const DirectSwapMutation = extendType({
             fwdRateRecipientId: recipientFwdRate.id,
             transactionId: transaction.id,
           },
-        });
+        })
 
         const BlotterSwap = await context.prisma.BlotterSwap.findUnique({
           where: {
             transactionId: createdDirectSwap.transactionId,
             finished: true,
-            method: "DIRECT",
+            method: 'DIRECT',
           },
-        });
+        })
 
         if (!BlotterSwap) {
-          return createdDirectSwap;
+          return createdDirectSwap
         } else {
-          context.pubsub.publish("DIRECT_SWAP_ADDED", {
+          context.pubsub.publish('DIRECT_SWAP_ADDED', {
             directSwapAdded: {
               blotterSwap: BlotterSwap,
               recipient: recipientId,
               sender: senderFwdRate.id,
             },
-          });
+          })
 
-          return createdDirectSwap;
+          return createdDirectSwap
         }
       },
-    });
+    })
   },
-});
+})
 
 module.exports = {
   DirectSwapMutation,
   DirectSwapQuery,
-};
+}

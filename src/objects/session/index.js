@@ -255,8 +255,14 @@ const UserTeamDetails = objectType({
     t.string('email')
     t.boolean('baned')
     t.boolean('role')
+    t.int('marketId')
+    t.boolean('isPlayer')
+    t.boolean('canDirect')
+    t.boolean('canNegotiate')
+    t.boolean('canCorporate')
     t.int('teamId')
     t.string('name')
+    t.int('marketId')
     t.boolean('isLoggedIn')
     t.boolean('login')
     t.field('session', {
@@ -273,6 +279,14 @@ const UserTeamDetails = objectType({
       resolve: (parent, _, context) => {
         return context.prisma.user.findFirst({
           where: { id: parent.userId },
+        })
+      },
+    })
+    t.field('userTeamPrivilege', {
+      type: 'UserTeamPrivilege',
+      resolve: (parent, _, context) => {
+        return context.prisma.userTeamPrivilege.findFirst({
+          where: { userTeamId: parent.id },
         })
       },
     })
@@ -1109,6 +1123,8 @@ const News = objectType({
   definition(t) {
     t.nonNull.int('id')
     t.string('detail')
+    t.int('sessionId')
+    t.boolean('is_publish')
     t.field('date', { type: 'DateTime' })
   },
 })
@@ -1124,7 +1140,7 @@ const Spread = objectType({
   name: 'Spread',
   definition(t) {
     t.nonNull.int('id')
-    t.string('value')
+    t.float('value')
     t.int('sessionId')
     t.field('date', { type: 'DateTime' })
   },
@@ -1345,6 +1361,7 @@ const AuthPayload = objectType({
     t.string('tokenId')
     t.field('accessTokenExpires', { type: 'DateTime' })
     t.field('user', { type: 'UserTeamDetails' })
+    t.list.field('userTeamPrivilege', { type: 'UserTeamPrivilege' })
     t.list.field('market', { type: 'Market' })
   },
 })
@@ -1382,7 +1399,7 @@ const AuthAdminPayload = objectType({
 const Token = objectType({
   name: 'Token',
   definition(t) {
-    t.nonNull.string('id')
+    t.string('id')
     t.int('userId')
     t.string('refreshToken')
     t.field('expiresAt', { type: 'DateTime' })
@@ -1709,6 +1726,18 @@ const SessionCurrencyView = objectType({
   },
 })
 
+const GlobalRank = objectType({
+  name: 'GlobalRank',
+  definition(t) {
+    t.nonNull.int('globalRank')
+    t.int('sessionId')
+    t.int('teamId')
+    t.float('dynamicPnl')
+    t.float('staticPnl')
+    t.float('position')
+  },
+})
+
 module.exports = {
   SuperUser,
   User,
@@ -1762,4 +1791,5 @@ module.exports = {
   UserTeamPrivilege,
   LastUserTeamPrivilege,
   SessionCurrencyView,
+  GlobalRank,
 }

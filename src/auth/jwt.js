@@ -22,9 +22,13 @@ function getUserId(context) {
 function getUserIdRefresh(context) {
   const authHeader = context.req.headers.authorization
   if (authHeader) {
-    const token = authHeader.replace('Bearer ', '')
-    const verifiedToken = verify(token, REFRECH_SECRET)
-    return verifiedToken && Number(verifiedToken.sub)
+    try {
+      const token = authHeader.replace('Bearer ', '')
+      const verifiedToken = verify(token, REFRECH_SECRET)
+      return verifiedToken && Number(verifiedToken.sub)
+    } catch (e) {
+      console.log('error', e)
+    }
   }
 }
 

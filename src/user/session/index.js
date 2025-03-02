@@ -125,6 +125,9 @@ const Query = extendType({
       },
       resolve: async (_, args, context) => {
         const userId = getUserId(context)
+        if (!userId) {
+          return new GraphQLError('Unauthorized, please login again')
+        }
         switch (args.marketId) {
           case 1: {
             const value = await context.prisma.spotBlotter.findMany({
@@ -225,20 +228,23 @@ const Query = extendType({
       },
       resolve: async (_, args, context) => {
         const userId = getUserId(context)
+        if (!userId) {
+          return new GraphQLError('Unauthorized, please login again')
+        }
         switch (args.marketId) {
           case 1: {
             const value = await context.prisma.spotBlotter.findMany({
               where: {
                 market: 'CORPORATE',
                 sessionId: args.id,
-                OR: [
-                  {
-                    recipientId: userId,
-                  },
-                  {
-                    senderId: userId,
-                  },
-                ],
+                // OR: [
+                //   {
+                //     recipientId: userId,
+                //   },
+                //   {
+                //     senderId: userId,
+                //   },
+                // ],
               },
               orderBy: {
                 id: 'desc',
@@ -299,6 +305,39 @@ const Query = extendType({
         return []
       },
     })
+
+    // Canceled calls
+    t.nonNull.field('playedCalls', {
+      type: 'Int', // Return type as an integer
+      args: {
+        sessionId: nonNull(intArg()),
+      },
+      resolve: async (_, args, context) => {
+        const userId = getUserId(context)
+
+        const userTeam = await context.prisma.userTeam.findUnique({
+          where: {
+            id: userId,
+          },
+        })
+
+        const groupedDeals = await context.prisma.spotCorporateDeal.groupBy({
+          by: ['dealerId', 'corporateId'],
+          where: {
+            dealer: {
+              team: {
+                sessionId: args.sessionId, // Filtering by sessionId
+              },
+            },
+            dealerId: userTeam.id,
+          },
+        })
+
+        // Fix: Use length correctly
+        return groupedDeals.length ? groupedDeals.length : 0
+      },
+    })
+
     //EDIT SESSION
     /**
      * Retrieve user's sessions.
@@ -312,7 +351,7 @@ const Query = extendType({
       type: 'UserTeamDetails',
       resolve: async (_, args, context) => {
         const user = getUser(context)
-        const value = await context.prisma.userTeam.findMany({
+        const value = await context.prisma.userTeamDetails.findMany({
           where: {
             userId: user.id,
           },

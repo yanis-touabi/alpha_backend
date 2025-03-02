@@ -68,7 +68,7 @@ const Mutation = extendType({
         })
 
         if (isTeamExist) {
-          return new GraphQLError('team already exist')
+          return new GraphQLError('team already exists')
         }
 
         // create the team
@@ -80,7 +80,7 @@ const Mutation = extendType({
         })
 
         if (!team) {
-          return new GraphQLError('cant create the team')
+          return new GraphQLError('cant create the Team')
         }
 
         // create the user inside the team with their priviliges
@@ -97,7 +97,7 @@ const Mutation = extendType({
         })
 
         if (!defaultTeam) {
-          return new GraphQLError('cant find the dafault team of the session')
+          return new GraphQLError('cant find the dafault Team of the session')
         }
 
         const list_userTeam = await Promise.all(
@@ -253,7 +253,56 @@ const Mutation = extendType({
           return new GraphQLError('cant find the dafault team of the session')
         }
 
-        const list_userTeam = await Promise.all(
+        for (const user of users) {
+          for (const v of user.data) {
+            let isplayerAlreadyExist
+
+            // check the unicity of the spot and mmk market
+            if (v.marketId == 1 && v.isPlayer) {
+              isplayerAlreadyExist =
+                await context.prisma.lastUserTeamPrivilege.findFirst({
+                  where: {
+                    sessionId: args.sessionId,
+                    teamId: args.teamId,
+                    marketId: v.marketId,
+                    isPlayer: true,
+                  },
+                })
+
+              if (
+                isplayerAlreadyExist &&
+                isplayerAlreadyExist.userId != user.userId
+              ) {
+                return new GraphQLError(
+                  'Only one trader is allowed in spot and mmk market',
+                )
+              }
+            }
+
+            if (v.marketId == 3 && v.isPlayer) {
+              isplayerAlreadyExist =
+                await context.prisma.lastUserTeamPrivilege.findFirst({
+                  where: {
+                    sessionId: args.sessionId,
+                    teamId: args.teamId,
+                    marketId: v.marketId,
+                    isPlayer: true,
+                  },
+                })
+
+              if (
+                isplayerAlreadyExist &&
+                isplayerAlreadyExist.userId != user.userId
+              ) {
+                return new GraphQLError(
+                  'Only one trader is allowed in spot and mmk market',
+                )
+              }
+            }
+          }
+        }
+
+        await Promise.all(
           users.map(async (user) => {
             const userInDefaultTeam = await context.prisma.userTeam.findUnique({
               where: {
@@ -298,24 +347,9 @@ const Mutation = extendType({
                 sessionId: session.id,
                 markets: session.markets.map((v) => v.market),
               })
-
-              return userTeam.id
-            } else {
-              const userTeam = await context.prisma.userTeam.findUnique({
-                where: {
-                  userId_teamId: {
-                    userId: user.userId,
-                    teamId: args.teamId,
-                  },
-                },
-              })
-
-              return userTeam.id
             }
           }),
         )
-
-        let userPrivileges = []
 
         await Promise.all(
           users.map(async (user, index) => {
@@ -383,6 +417,86 @@ const Mutation = extendType({
         return userTeam
       },
     })
+    t.field('updateSessionTeam', {
+      type: 'Boolean',
+      args: {
+        sessionId: nonNull(intArg()),
+        marketId: nonNull(intArg()),
+        data: nonNull(
+          arg({
+            type: list('SessionTeamInput'),
+          }),
+        ),
+      },
+      resolve: async (_, args, context) => {
+        // get all userTeam that are playing in the session
+        let userTeamDetails = await context.prisma.userTeamDetails.findMany({
+          where: {
+            sessionId: args.sessionId,
+          },
+        })
+
+        userTeamDetailsId = userTeamDetails.map((v) => v.id)
+
+        if (!userTeamDetails) {
+          return new GraphQLError('there is no user inside the market')
+        }
+
+        const lastUserTeamPrivilege =
+          await context.prisma.lastUserTeamPrivilege.findMany({
+            where: {
+              userTeamId: { in: userTeamDetailsId },
+              marketId: args.marketId,
+              isPlayer: true,
+            },
+          })
+
+        await Promise.all(
+          lastUserTeamPrivilege.map(async (v) => {
+            const updates = args.data.reduce((acc, entry) => {
+              if (entry.action === 'canDirect') {
+                acc.canDirect = entry.privilege
+              } else if (entry.action === 'canNegotiate') {
+                acc.canNegotiate = entry.privilege
+              } else if (entry.action === 'canCorporate') {
+                acc.canCorporate = entry.privilege
+              }
+              return acc
+            }, {})
+
+            const userPrivilege = {
+              marketId: v.marketId,
+              userTeamId: v.userTeamId,
+              isPlayer: v.isPlayer,
+              ...updates,
+            }
+
+            // Publish updates to the pubsub channel
+            context.pubsub.publish('UPDATE_USER_PRIVILEGE', {
+              data: userPrivilege,
+            })
+
+            // Update the database with the new privileges
+            await context.prisma.userTeamPrivilege.update({
+              where: {
+                marketId_userTeamId: {
+                  userTeamId: userPrivilege.userTeamId,
+                  marketId: userPrivilege.marketId,
+                },
+              },
+              data: {
+                isPlayer: userPrivilege.isPlayer,
+                canDirect: userPrivilege.canDirect,
+                canNegotiate: userPrivilege.canNegotiate,
+                canCorporate: userPrivilege.canCorporate,
+              },
+            })
+          }),
+        )
+
+        return true
+      },
+    })
     /**
      * Updates the status of a team.
      * @param {int} sessionId - The ID of the session.
@@ -417,7 +531,7 @@ const Mutation = extendType({
 
         for (const userTeam of userTeams) {
           if (userTeam.isLoggedIn) {
-            throw new GraphQLError(
+            return new GraphQLError(
               'Cannot delete the team because there is a user that is already logged in.',
             )
           }
@@ -477,7 +591,7 @@ const Query = extendType({
         })
 
         // get the users that are in the default team inside the session
-        const users = await context.prisma.userTeam.findMany({
+        let users = await context.prisma.userTeam.findMany({
           where: {
             teamId: team?.id,
           },
@@ -489,6 +603,7 @@ const Query = extendType({
         return users ? users : []
       },
     })
+
     /**
      * @description Get the user teams in the session.
      * @param {int} sessionId - The ID of the session.
@@ -546,6 +661,7 @@ const Query = extendType({
         })
       },
     })
+
     /**
      * @description Get all the teams in the session.
      * @param {int} sessionId - The ID of the session.
@@ -567,6 +683,10 @@ const Query = extendType({
           },
         })
 
+        if (!session) {
+          return new GraphQLError('Session not found')
+        }
+
         // get the default of the session
         const defaultTeam = await context.prisma.team.findUnique({
           where: {
@@ -577,6 +697,10 @@ const Query = extendType({
           },
         })
 
+        if (!defaultTeam) {
+          return new GraphQLError('Default team not found')
+        }
+
         const teams = await context.prisma.teamInfo.findMany({
           where: {
             AND: [
@@ -586,16 +710,119 @@ const Query = extendType({
           },
         })
 
-        const marketSession = await context.prisma.marketSession.findMany({
-          where: {
-            sessionId: session.id,
+        // const marketSession = await context.prisma.marketSession.findMany({
+        //   where: {
+        //     sessionId: session.id,
+        //   },
+        //   include: {
+        //     market: true,
+        //   },
+        // })
+
+        return teams
+      },
+    })
+
+    t.nonNull.list.nonNull.field('loadTeamMembers', {
+      type: 'UserTeamDetails',
+      args: {
+        userTeamId: nonNull(intArg()),
+      },
+      resolve: async (_, args, context) => {
+        const userTeamDetails = await context.prisma.userTeamDetails.findUnique(
+          {
+            where: {
+              id: args.userTeamId,
+            },
           },
-          include: {
-            market: true,
+        )
+        if (!userTeamDetails) {
+          return new GraphQLError("you don't have team")
+        }
+
+        const teamMembers = await context.prisma.userTeamDetails.findMany({
+          where: {
+            sessionId: userTeamDetails.sessionId,
+            teamId: userTeamDetails.teamId,
           },
         })
 
-        return teams
+        const team = await Promise.all(
+          teamMembers.map(async (userTeam) => {
+            const market = await context.prisma.lastUserTeamPrivilege.findFirst(
+              {
+                where: {
+                  userTeamId: userTeam.id,
+                  isPlayer: true,
+                },
+                select: {
+                  marketId: true,
+                },
+              },
+            )
+
+            return { ...userTeam, marketId: market?.marketId }
+          }),
+        )
+
+        return team
+      },
+    })
+
+    t.field('checkUsersPrivilege', {
+      type: 'LastUserTeamPrivilege',
+      args: {
+        sessionId: nonNull(intArg()),
+        marketId: nonNull(intArg()),
+      },
+      resolve: async (_, args, context) => {
+        // get all userTeam that are playing in the session
+        let userTeamDetails = await context.prisma.userTeamDetails.findMany({
+          where: {
+            sessionId: args.sessionId,
+          },
+        })
+
+        userTeamDetailsId = userTeamDetails.map((v) => v.id)
+
+        if (!userTeamDetails) {
+          return new GraphQLError('there is no user inside the market')
+        }
+
+        const lastUserTeamPrivilege =
+          await context.prisma.lastUserTeamPrivilege.findMany({
+            where: {
+              userTeamId: { in: userTeamDetailsId },
+              marketId: args.marketId,
+              isPlayer: true,
+            },
+          })
+
+        if (lastUserTeamPrivilege.length === 0) {
+          return new GraphQLError(
+            'No privileges found for the given session and market',
+          )
+        }
+
+        // Extract the common privileges (set to true only if all users have them set to true)
+        const allCanDirect = lastUserTeamPrivilege.every(
+          (priv) => priv.canDirect === true,
+        )
+        const allCanNegotiate = lastUserTeamPrivilege.every(
+          (priv) => priv.canNegotiate === true,
+        )
+        const allCanCorporate = lastUserTeamPrivilege.every(
+          (priv) => priv.canCorporate === true,
+        )
+
+        // Return the object with marketId, sessionId, and aggregated privileges
+        return {
+          marketId: args.marketId,
+          sessionId: args.sessionId,
+          canDirect: allCanDirect,
+          canNegotiate: allCanNegotiate,
+          canCorporate: allCanCorporate,
+        }
       },
     })
   },
@@ -756,4 +983,4 @@ const initUserPrivileges = async ({ prisma, userTeamId }) => {
   })
 }
 
-module.exports = { Mutation, Query }
+module.exports = { Mutation, Query, initGame }

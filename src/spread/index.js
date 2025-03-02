@@ -1,4 +1,4 @@
-const { extendType, nonNull, intArg } = require('nexus')
+const { extendType, nonNull, intArg, floatArg } = require('nexus')
 
 /**
  * @namespace SpreadMutation
@@ -21,7 +21,7 @@ const Mutation = extendType({
       type: 'Spread',
       args: {
         sid: nonNull(intArg()),
-        value: nonNull(intArg()),
+        value: nonNull(floatArg()),
       },
       resolve: async (_, args, context) => {
         const value = await context.prisma.spread.create({
