@@ -48,7 +48,7 @@ const Mutation = extendType({
 
         // Validate the parsed date
         if (isNaN(parsedDate.getTime())) {
-          throw new GraphQLError(
+          return new GraphQLError(
             'Invalid date format. Please provide a valid ISO date string.',
           )
         }
@@ -68,6 +68,65 @@ const Mutation = extendType({
             sessionId: sid,
             is_publish: false,
             date: new Date(date),
+          },
+        })
+      },
+    })
+    t.list.field('checkNews', {
+      type: 'News',
+      resolve: async (_, args, context) => {
+        const session = getSession(context)
+        const sessionId = session?.id
+
+        const date = new Date()
+
+        // Step 1: Fetch news that will be updated
+        const newsToUpdate = await context.prisma.news.findMany({
+          where: {
+            sessionId: sessionId,
+            date: { lt: date },
+            is_publish: false, // Only update unpublished news
+          },
+        })
+
+        if (newsToUpdate.length === 0) {
+          return [] // No news to update
+        }
+
+        // Step 2: Update the news
+        await context.prisma.news.updateMany({
+          where: {
+            id: { in: newsToUpdate.map((news) => news.id) },
+          },
+          data: {
+            is_publish: true,
+          },
+        })
+
+        // Step 3: Fetch the updated news
+        const updatedNews = await context.prisma.news.findMany({
+          where: {
+            id: { in: newsToUpdate.map((news) => news.id) },
+          },
+        })
+
+        // Step 4: Publish the updated news
+        updatedNews.map((news) => {
+          context.pubsub.publish('ADD_NEWS_SESSION', news)
+        })
+
+        return updatedNews
+      },
+    })
+    t.field('deleteScheduledNews', {
+      type: 'News',
+      args: {
+        id: nonNull(intArg()),
+      },
+      resolve: async (_, args, context) => {
+        return await context.prisma.news.delete({
+          where: {
+            id: args.id,
           },
         })
       },
@@ -111,73 +170,7 @@ const Query = extendType({
             is_publish: false,
           },
           orderBy: {
-            id: 'desc',
-          },
-        })
-      },
-    })
-
-    t.list.field('checkNews', {
-      type: 'News',
-      args: {
-        sessionId: nonNull(intArg()),
-      },
-      resolve: async (_, args, context) => {
-        const date = new Date()
-        console.log('date', date)
-
-        // Step 1: Fetch news that will be updated
-        const newsToUpdate = await context.prisma.news.findMany({
-          where: {
-            sessionId: args.sessionId,
-            date: { lt: date },
-            is_publish: false, // Only update unpublished news
-          },
-        })
-
-        console.log('newsToUpdate', newsToUpdate)
-
-        if (newsToUpdate.length === 0) {
-          return [] // No news to update
-        }
-
-        // Step 2: Update the news
-        await context.prisma.news.updateMany({
-          where: {
-            id: { in: newsToUpdate.map((news) => news.id) },
-          },
-          data: {
-            is_publish: true,
-          },
-        })
-
-        // Step 3: Fetch the updated news
-        const updatedNews = await context.prisma.news.findMany({
-          where: {
-            id: { in: newsToUpdate.map((news) => news.id) },
-          },
-        })
-
-        console.log('updatedNews', updatedNews)
-
-        // Step 4: Publish the updated news
-        for (news in updatedNews) {
-          context.pubsub.publish('ADD_NEWS_SESSION', news)
-        }
-
-        return updatedNews
-      },
-    })
-
-    t.list.field('deleteScheduledNews', {
-      type: 'News',
-      args: {
-        id: nonNull(intArg()),
-      },
-      resolve: async (_, args, context) => {
-        return await context.prisma.news.delete({
-          where: {
-            id: id,
+            date: 'asc',
           },
         })
       },

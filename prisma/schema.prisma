@@ -501,8 +501,8 @@ model SessionMmkRate {
   currencyId     Int?
   tenorId        Int?
   date           DateTime         @default(now())
-  session        Session?         @relation(fields: [sessionId], references: [id])
-  currency       Currency?        @relation(fields: [currencyId], references: [id])
+  session        Session?         @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+  currency       Currency?        @relation(fields: [currencyId], references: [id], onDelete: Cascade)
   tenor          Tenor?           @relation(fields: [tenorId], references: [id])
   mmkTransaction MmkTransaction[]
 }
@@ -519,7 +519,7 @@ model MmkTransaction {
   mmkCorporate         MmkCorporate[]
   mmkDirectTransaction DirectMmk[]
   negotiateMmk         NegotiateMmk[]
-  sessionMmkRate       SessionMmkRate?       @relation(fields: [sessionMmkRateId], references: [id])
+  sessionMmkRate       SessionMmkRate?       @relation(fields: [sessionMmkRateId], references: [id], onDelete: Cascade)
   bestMmkDepositRate   BestMmkRate?          @relation("deposit", fields: [bestMmkRateDepositId], references: [id])
   bestMmkLoanRate      BestMmkRate?          @relation("loan", fields: [bestMmkRateLoanId], references: [id])
   hedgedDeposit        Hedged[]              @relation("deposit")
@@ -537,8 +537,8 @@ model MmkRate {
   date       DateTime @default(now())
 
   tenor                Tenor?                @relation(fields: [tenorId], references: [id])
-  currency             Currency?             @relation(fields: [currencyId], references: [id])
-  UserTeam             UserTeam?             @relation(fields: [userTeamId], references: [id])
+  currency             Currency?             @relation(fields: [currencyId], references: [id], onDelete: Cascade)
+  UserTeam             UserTeam?             @relation(fields: [userTeamId], references: [id], onDelete: Cascade)
   bestMmkRate          BestMmkRate[]
   mmkDirectTransaction DirectMmk[]
   adminMmkTransaction  AdminMmkTransaction[]
@@ -550,9 +550,9 @@ model DirectMmk {
   mmkRateId     Int
   recipientId   Int
 
-  mmkRate        MmkRate?        @relation(fields: [mmkRateId], references: [id])
-  recipient      UserTeam?       @relation(fields: [recipientId], references: [id])
-  mmktransaction MmkTransaction? @relation(fields: [transactionId], references: [id])
+  mmkRate        MmkRate?        @relation(fields: [mmkRateId], references: [id], onDelete: Cascade)
+  recipient      UserTeam?       @relation(fields: [recipientId], references: [id], onDelete: Cascade)
+  mmktransaction MmkTransaction? @relation(fields: [transactionId], references: [id], onDelete: Cascade)
 }
 
 model NegotiateMmk {
@@ -567,9 +567,9 @@ model NegotiateMmk {
   transactionId Int?
   tenorId       Int
 
-  recipient      UserTeam?       @relation("recipient", fields: [recipientId], references: [id])
-  sender         UserTeam?       @relation("sender", fields: [senderId], references: [id])
-  mmktransaction MmkTransaction? @relation(fields: [transactionId], references: [id])
+  recipient      UserTeam?       @relation("recipient", fields: [recipientId], references: [id], onDelete: Cascade)
+  sender         UserTeam?       @relation("sender", fields: [senderId], references: [id], onDelete: Cascade)
+  mmktransaction MmkTransaction? @relation(fields: [transactionId], references: [id], onDelete: Cascade)
   tenor          Tenor?          @relation(fields: [tenorId], references: [id])
 }
 
@@ -578,7 +578,7 @@ model BestMmkRate {
   type      Boolean
   mmkRateId Int
 
-  mmkUserRate     MmkRate?         @relation(fields: [mmkRateId], references: [id])
+  mmkUserRate     MmkRate?         @relation(fields: [mmkRateId], references: [id], onDelete: Cascade)
   MmkTransactionD MmkTransaction[] @relation("deposit")
   MmkTransactionL MmkTransaction[] @relation("loan")
 }
@@ -591,7 +591,7 @@ model MmkCorporate {
   transactionId Int
 
   tenor            Tenor?             @relation(fields: [tenorId], references: [id])
-  mmktransaction   MmkTransaction?    @relation(fields: [transactionId], references: [id])
+  mmktransaction   MmkTransaction?    @relation(fields: [transactionId], references: [id], onDelete: Cascade)
   mmkCorporateDeal MmkCorporateDeal[]
 }
 
@@ -601,8 +601,8 @@ model MmkCorporateDeal {
   dealerId    Int
   corporateId Int
 
-  mmkCorporate MmkCorporate? @relation(fields: [corporateId], references: [id])
-  dealer       UserTeam?     @relation(fields: [dealerId], references: [id])
+  mmkCorporate MmkCorporate? @relation(fields: [corporateId], references: [id], onDelete: Cascade)
+  dealer       UserTeam?     @relation(fields: [dealerId], references: [id], onDelete: Cascade)
 }
 
 model AdminMmkTransaction {
@@ -616,9 +616,9 @@ model AdminMmkTransaction {
 
   time DateTime @default(now())
 
-  mmkTransaction MmkTransaction? @relation(fields: [transactionId], references: [id])
-  mmkUserRate    MmkRate?        @relation(fields: [userMmkRateId], references: [id])
-  admin          Admin?          @relation(fields: [adminId], references: [id])
+  mmkTransaction MmkTransaction? @relation(fields: [transactionId], references: [id], onDelete: Cascade)
+  mmkUserRate    MmkRate?        @relation(fields: [userMmkRateId], references: [id], onDelete: Cascade)
+  admin          Admin?          @relation(fields: [adminId], references: [id], onDelete: Cascade)
 }
 
 //******************************** END MMK ************************//
@@ -636,9 +636,9 @@ model FwdUserScore {
   userTeamId        Int?
   sessionCurrencyId Int?
   tenorId           Int?
-  userTeam          UserTeam?        @relation(fields: [userTeamId], references: [id])
-  sessionCurrency   SessionCurrency? @relation(fields: [sessionCurrencyId], references: [id])
-  tenor             Tenor?           @relation(fields: [tenorId], references: [id])
+  userTeam          UserTeam?        @relation(fields: [userTeamId], references: [id], onDelete: Cascade)
+  sessionCurrency   SessionCurrency? @relation(fields: [sessionCurrencyId], references: [id], onDelete: Cascade)
+  tenor             Tenor?           @relation(fields: [tenorId], references: [id], onDelete: Cascade)
 
   @@unique([userTeamId, sessionCurrencyId, tenorId])
 }
@@ -657,9 +657,9 @@ model FwdRate {
   tenorId           Int
   date              DateTime @default(now())
 
-  userTeam        UserTeam?        @relation(fields: [userTeamId], references: [id])
-  sessionCurrency SessionCurrency? @relation(fields: [sessionCurrencyId], references: [id])
-  tenor           Tenor?           @relation(fields: [tenorId], references: [id])
+  userTeam        UserTeam?        @relation(fields: [userTeamId], references: [id], onDelete: Cascade)
+  sessionCurrency SessionCurrency? @relation(fields: [sessionCurrencyId], references: [id], onDelete: Cascade)
+  tenor           Tenor?           @relation(fields: [tenorId], references: [id], onDelete: Cascade)
 
   directForward       DirectForward[]
   bestFwdRate         BestFwdRate[]
@@ -691,9 +691,9 @@ model DirectForward {
   recipientId   Int
   pnlStatic     Float[]
 
-  fwdRate     FwdRate?        @relation(fields: [fwdRateId], references: [id])
-  recipient   UserTeam?       @relation(fields: [recipientId], references: [id])
-  transaction FwdTransaction? @relation(fields: [transactionId], references: [id])
+  fwdRate     FwdRate?        @relation(fields: [fwdRateId], references: [id], onDelete: Cascade)
+  recipient   UserTeam?       @relation(fields: [recipientId], references: [id], onDelete: Cascade)
+  transaction FwdTransaction? @relation(fields: [transactionId], references: [id], onDelete: Cascade)
 }
 
 model NegotiateForward {
@@ -714,11 +714,11 @@ model NegotiateForward {
   tenorId           Int
   pnlStatic         Float[]
 
-  recipient       UserTeam?        @relation("recipient", fields: [recipientId], references: [id])
-  sender          UserTeam?        @relation("sender", fields: [senderId], references: [id])
-  transaction     FwdTransaction?  @relation(fields: [transactionId], references: [id])
-  tenor           Tenor?           @relation(fields: [tenorId], references: [id])
-  sessionCurrency SessionCurrency? @relation(fields: [sessionCurrencyId], references: [id])
+  recipient       UserTeam?        @relation("recipient", fields: [recipientId], references: [id], onDelete: Cascade)
+  sender          UserTeam?        @relation("sender", fields: [senderId], references: [id], onDelete: Cascade)
+  transaction     FwdTransaction?  @relation(fields: [transactionId], references: [id], onDelete: Cascade)
+  tenor           Tenor?           @relation(fields: [tenorId], references: [id], onDelete: Cascade)
+  sessionCurrency SessionCurrency? @relation(fields: [sessionCurrencyId], references: [id], onDelete: Cascade)
 }
 
 model ForwardCorporate {
@@ -731,10 +731,10 @@ model ForwardCorporate {
   transactionId     Int     @unique
   pnlStatic         Float[]
 
-  tenor                Tenor?                 @relation(fields: [tenorId], references: [id])
-  session              Session?               @relation(fields: [sessionId], references: [id])
-  sessionCurrency      SessionCurrency?       @relation(fields: [sessionCurrencyId], references: [id])
-  transaction          FwdTransaction?        @relation(fields: [transactionId], references: [id])
+  tenor                Tenor?                 @relation(fields: [tenorId], references: [id], onDelete: Cascade)
+  session              Session?               @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+  sessionCurrency      SessionCurrency?       @relation(fields: [sessionCurrencyId], references: [id], onDelete: Cascade)
+  transaction          FwdTransaction?        @relation(fields: [transactionId], references: [id], onDelete: Cascade)
   forwardCorporateDeal ForwardCorporateDeal[]
 }
 
@@ -746,8 +746,8 @@ model ForwardCorporateDeal {
   dealerId    Int
   corporateId Int
 
-  forwardCorporate ForwardCorporate? @relation(fields: [corporateId], references: [id])
-  dealer           UserTeam?         @relation(fields: [dealerId], references: [id])
+  forwardCorporate ForwardCorporate? @relation(fields: [corporateId], references: [id], onDelete: Cascade)
+  dealer           UserTeam?         @relation(fields: [dealerId], references: [id], onDelete: Cascade)
 }
 
 model Hedged {
@@ -760,10 +760,10 @@ model Hedged {
   pnlStatic               Float[]
   date                    DateTime @default(now())
 
-  mmkTransactionDeposit MmkTransaction?  @relation("deposit", fields: [mmkTransactionDepositId], references: [id])
-  mmkTransactionLoan    MmkTransaction?  @relation("loan", fields: [mmkTransactionLoanId], references: [id])
-  UserTeam              UserTeam?        @relation(fields: [userTeamId], references: [id])
-  spotTransaction       SpotTransaction? @relation(fields: [spotTransactionId], references: [id])
+  mmkTransactionDeposit MmkTransaction?  @relation("deposit", fields: [mmkTransactionDepositId], references: [id], onDelete: Cascade)
+  mmkTransactionLoan    MmkTransaction?  @relation("loan", fields: [mmkTransactionLoanId], references: [id], onDelete: Cascade)
+  UserTeam              UserTeam?        @relation(fields: [userTeamId], references: [id], onDelete: Cascade)
+  spotTransaction       SpotTransaction? @relation(fields: [spotTransactionId], references: [id], onDelete: Cascade)
 
   @@unique([userTeamId, transactionId])
 }
