@@ -34,4 +34,5 @@ temp
 prisma/migrations11
 
 
-# jsdoc ./src -r -d ./docs --> command to generate the documentation
+# Environment variables
+.env
